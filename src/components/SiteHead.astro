@@ -1,6 +1,7 @@
 ---
 import interUrl from "../assets/fonts/brands/inter.woff2?url";
 import PageMeta from "./PageMeta.astro";
+import { ORDER } from "../site/pages.ts";
 import whenShown from "../scripts/when-shown.js?raw";
 import { brandSheet } from "../site/brands.ts";
 import { typeset, type Company } from "../site/words.ts";
@@ -14,19 +15,23 @@ interface Props {
   brands?: Company[];
   /** Styles that are worked out from data. */
   sheet?: string;
+  /** A script that must stand before every sheet. */
+  early?: string;
   /** Scripts that must run before the first paint. */
   scripts?: string[];
 }
 
-const { title, description, waitsFor, brands = [], sheet, scripts = [] } = Astro.props;
+const { title, description, waitsFor, brands = [], sheet, early, scripts = [] } = Astro.props;
 ---
 
 <meta charset="utf-8" />
 <script is:inline set:html={whenShown} />
+{early && <script is:inline set:html={early} />}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <PageMeta title={typeset(title)} description={typeset(description)} />
 <style is:inline set:html={brandSheet(brands)}></style>
 {sheet && <style is:inline set:html={sheet} />}
 <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
 {waitsFor && <link rel="expect" href={`#${waitsFor}`} blocking="render" />}
+<script is:inline set:html={`document.documentElement.dataset.order=${JSON.stringify(ORDER.join(" "))}`} />
 {scripts.map((script) => <script is:inline set:html={script} />)}

@@ -3,9 +3,10 @@ import "../styles/company.css";
 import Footer from "../components/Footer.astro";
 import Breadcrumb from "../components/Breadcrumb.astro";
 import Section from "../components/company/Section.astro";
+import Pager from "../components/Pager.astro";
 import SiteHead from "../components/SiteHead.astro";
 import { exhibitOf, fontsOf } from "../site/exhibits.ts";
-import { HEAD_SCRIPTS } from "../site/inline.ts";
+import { EARLY_SCRIPT, HEAD_SCRIPTS } from "../site/inline.ts";
 import { LAYOUT } from "../site/layout.ts";
 import { sectionsOf } from "../site/sections.ts";
 import { COMPANIES, deck, type Company } from "../site/words.ts";
@@ -25,12 +26,13 @@ const brands = COMPANIES.filter((name, index) => Math.abs(index - at) < 2);
 <!doctype html>
 <html lang="en" data-brand="light">
   <head>
-    <SiteHead {...deck.meta[company]} waitsFor="seen" brands={brands} sheet={fonts} scripts={HEAD_SCRIPTS.company} />
+    <SiteHead {...deck.meta[company]} waitsFor="seen" brands={brands} sheet={fonts} early={EARLY_SCRIPT} scripts={HEAD_SCRIPTS.company} />
     {firstPicture && <link rel="preload" href={firstPicture} as="image" fetchpriority="high" />}
   </head>
   <body class="company">
     <Breadcrumb company={company} />
     <main class:list={["sheet", LAYOUT[company].layout]} data-brand={company}>
+      <Pager company={company} />
       {sections.map((section, at) => <Section company={company} section={section} isFirst={at === 0} />)}
     </main>
     <Footer />

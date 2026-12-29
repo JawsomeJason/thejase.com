@@ -1,12 +1,13 @@
 ---
 import Page from "../components/Page.astro";
+import { HEAD_SCRIPTS } from "../site/inline.ts";
 import { addressOf } from "../site/pages.ts";
 import { COMPANIES, deck, labels, stressed, wordsOf } from "../site/words.ts";
 
 const { home, meta } = deck;
 ---
 
-<Page {...meta.home} class="home">
+<Page {...meta.home} scripts={HEAD_SCRIPTS.home} class="home">
   <div class="opening">
     <h1 set:html={stressed(home.opening.line)} />
     <p set:html={stressed(home.opening.under)} />

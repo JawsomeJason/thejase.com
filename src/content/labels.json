@@ -18,6 +18,9 @@
   },
   "work": "Work",
   "menu": "Menu",
+  "previous": "Previous",
+  "next": "Next",
+  "chooseCompany": "Choose a company",
   "moreAt": "More at",
   "breadcrumb": "Breadcrumb",
   "player": {

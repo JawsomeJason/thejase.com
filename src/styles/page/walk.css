@@ -1,0 +1,8 @@
+/* order.js sets data-from-wall before the first paint. */
+@layer page {
+  html:not([data-from-wall]) {
+    --_strips: initial;
+    body > .top { > .who { display: block } > .path { display: none } }
+    .ways { visibility: hidden }   /* it keeps its row in the grid of the page, so nothing moves */
+  }
+}

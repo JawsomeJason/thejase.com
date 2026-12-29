@@ -3,6 +3,7 @@ import "../../styles/contact.css";
 import Breadcrumb from "../../components/Breadcrumb.astro";
 import ContactForm from "../../components/ContactForm.astro";
 import Page from "../../components/Page.astro";
+import Pager from "../../components/Pager.astro";
 import { HEAD_SCRIPTS } from "../../site/inline.ts";
 import { deck, labels, typeset } from "../../site/words.ts";
 
@@ -11,6 +12,7 @@ const { form } = deck;
 
 <Page title={`${form.title} ${labels.name}`} description={form.placeholder} waitsFor="ask" scripts={HEAD_SCRIPTS.contact}>
   <Breadcrumb slot="header" title={typeset(form.title)} />
+  <Pager company="contact" />
   <ContactForm />
 </Page>
 
