@@ -1,0 +1,10 @@
+---
+import Breadcrumb from "../../../components/Breadcrumb.astro";
+import Page from "../../../components/Page.astro";
+---
+
+<Page title="Title" description="Description" class="text-page">
+  <Breadcrumb slot="header" title="Title" within={{ name: "Notes", address: "/notes/" }} />
+  <h1>Title</h1>
+  <p>Introduction</p>
+</Page>

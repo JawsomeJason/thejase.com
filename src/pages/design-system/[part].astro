@@ -1,0 +1,262 @@
+---
+import CodeSample from "../../components/design-system/CodeSample.astro";
+import ExampleFrame from "../../components/design-system/ExampleFrame.astro";
+import DesignPage from "../../components/design-system/DesignPage.astro";
+import Button from "../../components/Button.astro";
+import Tile from "../../components/wall/Tile.astro";
+import Terms from "../../components/design-system/Terms.astro";
+import words from "../../content/design-system/words.json";
+import { apiOfPart, exampleOf, PARTS, stateSheet } from "../../design-system/parts.ts";
+import { COMPANIES, wordsOf, type Company } from "../../site/words.ts";
+
+export const getStaticPaths = () => PARTS.map((part) => ({ params: { part: part.slug }, props: { part } }));
+
+const { part } = Astro.props;
+const { slug, title, says } = part;
+const say = words.part;
+const api = apiOfPart(slug);
+const examples = part.examples.map((example) => ({ ...example, ...exampleOf(slug, example.file) }));
+const { Example: Stage, code: stageCode } = exampleOf(slug, "stage");
+const CHOICES: Partial<Record<typeof slug, { companies: Company[]; codeFor: (company: Company) => string }>> = {
+  tile: { companies: ["unicycle", "hgtv", "one-kings-lane"], codeFor: (company) => `<Tile company="${company}" />` },
+  button: { companies: ["humu", "travel-channel", "cooking-channel"], codeFor: (company) => `<div data-brand="${company}">\n  <Button>Copy</Button>\n  <Button variant="outline">Save as PDF</Button>\n  <Button variant="solid">Play</Button>\n</div>` },
+};
+const { companies: choices, codeFor } = CHOICES[slug] ?? { companies: [], codeFor: () => stageCode };
+const tight = (["narrow", "long", "noScript"] as const).flatMap((name) => part[name] ? [{ name: say[name], text: part[name] }] : []);
+const hasAccessibility = part.keyboard.length + part.names.length > 0;
+const sections = (["variants", "examples", "states", "parts", "api", "tight", "keyboard", "uses"] as const).filter((id) => (id !== "variants" || part.variants) && (id !== "examples" || examples.length) && (id !== "states" || part.states.length) && (id !== "tight" || tight.length) && (id !== "keyboard" || hasAccessibility)).map((id) => ({ id, name: say[id] }));
+const TILE_STATES: Record<string, { company: Company; class?: string }> = { Rest: { company: "diy-network" }, Open: { company: "travel-channel", class: "held" } };
+const VARIANTS = ["plain", "outline", "solid"] as const;
+const frame = part.frame && { ...part.frame, addressOf: (file: string) => part.frame!.pages[file] ?? `/design-system/frames/${slug}/${file}/` };
+const sheet = slug === "button" ? stateSheet() : undefined;
+---
+
+<DesignPage title={title} description={says} sheet={sheet} sections={sections}>
+  <div class="card live">
+    <p class="label">{say.example}</p>
+  <div class="stage" data-part={slug}>
+    {choices.length > 0 && (
+      <fieldset>
+        <legend class="visually-hidden">{say.choose}</legend>
+        {choices.map((company, at) => <label><input type="radio" name="company" checked={at === 0} />{wordsOf(company).name}</label>)}
+      </fieldset>
+    )}
+    {slug === "page" ? <ol class="areas">{part.parts.map(({ name }) => <li>{name}</li>)}</ol> : frame ? <ExampleFrame title={title} address={frame.addressOf("stage")} height={frame.height} fits={frame.fits} /> : Stage && <Stage companies={choices} />}
+  </div>
+  {frame?.note && <p class="frame-note">{frame.note}</p>}
+  <div class="lines">{choices.length > 0 ? choices.map((company) => <CodeSample code={codeFor(company)} />) : <CodeSample code={stageCode} />}</div>
+  </div>
+  <details class="on-this-page">
+    <summary>{say.onThisPage}</summary>
+    <ul>{sections.map(({ id, name }) => <li><a href={`#${id}`}>{name}</a></li>)}</ul>
+  </details>
+
+  <p class="says"><Terms text={says} /></p>
+
+  <section class="when" aria-label={say.use}>
+    {part.use.length > 0 && <div class="card"><h2>{say.use}</h2><ul class="lines-of-text">{part.use.map((text) => <li><Terms text={text} /></li>)}</ul></div>}
+    {part.avoid.length > 0 && <div class="card"><h2>{say.avoid}</h2><ul class="lines-of-text">{part.avoid.map((text) => <li><Terms text={text} /></li>)}</ul></div>}
+    {part.needs.length > 0 && <div class="card"><h2>{say.needs}</h2><ul class="lines-of-text">{part.needs.map((text) => <li><Terms text={text} /></li>)}</ul></div>}
+  </section>
+
+  {part.variants && (
+    <section id="variants">
+      <h2>{say.variants}</h2>
+      <ul class="variants">
+        {part.variants.values.map(({ value, says }) => (
+          <li class="card">
+            <div><Button variant={value as "plain"}>Play</Button></div>
+            <p><Terms text={`\`${part.variants!.prop}="${value}"\``} />{value === api.props.find(({ name }) => name === part.variants!.prop)?.fallback && <b>{say.default}</b>}</p>
+            <p><Terms text={says} /></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {examples.length > 0 && <section id="examples">
+    <h2>{say.examples}</h2>
+    {examples.map(({ file, title, says, height, Example, code }) => (
+      <div class="card example">
+        <p class="label">{say.example}</p>
+        <div>
+          <h3>{title}</h3>
+          <p><Terms text={says} /></p>
+        </div>
+        {frame && <ExampleFrame title={title} address={frame.addressOf(file)} height={height ?? frame.height} />}
+        {slug !== "page" && Example && <div class="shown" data-part={slug} data-example={file}><Example /></div>}
+        <CodeSample code={code} />
+      </div>
+    ))}
+  </section>}
+
+  {part.states.length > 0 && <section id="states">
+    <h2>{say.states}</h2>
+    <ul class:list={["states", { framed: frame }]}>
+      {part.states.map((state) => typeof state === "string" ? (
+        <li class="card">
+          <h3>{state}</h3>
+          {VARIANTS.map((variant) => <Button variant={variant} data-state={state} inert>{variant}</Button>)}
+        </li>
+      ) : (
+        <li class="card">
+          {slug === "tile" && TILE_STATES[state.name] && <ul class="one-tile"><Tile {...TILE_STATES[state.name]!} /></ul>}
+          <div><h3>{state.name}</h3><p><Terms text={state.says} /></p></div>
+          {frame && state.file && <ExampleFrame title={state.name} address={frame.addressOf(state.file)} height={state.height ?? frame.height} fits={frame.fits && !state.height} mode={state.mode} isStill />}
+        </li>
+      ))}
+    </ul>
+  </section>}
+
+  <section id="parts">
+    <h2>{say.parts}</h2>
+    <dl>{part.parts.map(({ name, says }) => <div><dt>{name}</dt><dd><Terms text={says} /></dd></div>)}</dl>
+  </section>
+
+  <section id="api">
+    <h2>{say.api}</h2>
+    <h3>{say.props}</h3>
+    {api.props.length === 0 && <p>{say.noProps}</p>}
+    {api.props.length > 0 && <table class="props" role="table">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{say.prop}</th><th scope="col" role="columnheader">{say.values}</th><th scope="col" role="columnheader">{say.what}</th></tr></thead>
+      <tbody role="rowgroup">
+        {api.props.map(({ name, type, fallback, isRequired, alternative, says }) => (
+          <tr role="row">
+            <th scope="row" role="rowheader">
+              <code>{name}</code>
+              {isRequired && <b>{say.required}</b>}
+              {alternative && <b>{say.unless} <code>{alternative}</code></b>}
+            </th>
+            <td role="cell"><ul>{type.split(" | ").map((value) => <li><Terms text={`\`${value}\``} />{value === `"${fallback}"` && <b>{say.default}</b>}</li>)}</ul></td>
+            <td role="cell"><Terms text={says} /></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>}
+    {api.props.some(({ type }) => type.includes("Company")) && <p><Terms text={say.names} /></p>}
+    {api.props.some(({ type }) => type.includes("Company")) && <ul class="values">{COMPANIES.map((company) => <li><Terms text={`\`"${company}"\``} /></li>)}</ul>}
+    {api.nativeElements.length > 0 && <p>{say.passes} {api.nativeElements.map((tag, at) => <>{at > 0 && ", "}<code>{`<${tag}>`}</code></>)}.</p>}
+    {api.slots.length > 0 && (
+      <h3>{say.slots}</h3>
+      <dl>{api.slots.map(({ name, says }) => <div><dt><code>{name}</code></dt><dd><Terms text={says} /></dd></div>)}</dl>
+    )}
+    {api.properties.length > 0 && (
+      <h3>{say.properties}</h3>
+      <dl>{api.properties.map(({ name, fallback, says }) => <div><dt><code>{name}</code></dt><dd>{says}, <code>{fallback}</code></dd></div>)}</dl>
+    )}
+  </section>
+
+  {tight.length > 0 && <section id="tight">
+    <h2>{say.tight}</h2>
+    <dl>
+      {tight.map(({ name, text }) => <div><dt>{name}</dt><dd><Terms text={text} /></dd></div>)}
+    </dl>
+  </section>}
+
+  {hasAccessibility && <section id="keyboard">
+    <h2>{say.keyboard}</h2>
+    {part.keyboard.length > 0 && <dl>{part.keyboard.map(({ keys, does }) => <div><dt><kbd>{keys}</kbd></dt><dd>{does}</dd></div>)}</dl>}
+    <ul class="lines-of-text">{part.names.map((text) => <li><Terms text={text} /></li>)}</ul>
+  </section>}
+
+  <section id="uses">
+    <h2>{say.uses}</h2>
+    <ul class="lines-of-text">{part.places.map(({ says, href }) => <li><a href={href}>{says}</a></li>)}</ul>
+  </section>
+</DesignPage>
+
+<style is:global>
+  @layer page {
+    .design-page {
+      .variants b { margin-inline-start: var(--thejase-spacing-xs); color: var(--thejase-color-text-muted); font-size: var(--thejase-text-sm); font-weight: var(--thejase-font-weight-normal) }
+      .stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--thejase-spacing-md);
+
+        > fieldset { display: flex; flex-wrap: wrap; gap: 0 var(--thejase-spacing-lg); border: 0 }
+        label { display: inline-flex; align-items: center; gap: var(--thejase-spacing-xs); min-block-size: var(--thejase-size-target); cursor: pointer }
+        > fieldset input { inline-size: 1.125rem; block-size: 1.125rem; margin: 0; accent-color: var(--thejase-color-text) }
+      }
+      .stage[data-part="button"] > ul > li {
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: var(--thejase-spacing-sm);
+        min-block-size: 15rem;
+        border-radius: var(--thejase-radius-tile);
+        background: var(--thejase-color-brand);
+        color: var(--thejase-color-on-brand);
+        > .button { zoom: 1.5; @media (width < 900px) { zoom: 1.2 } }
+        @media (width < 900px) { min-block-size: 12.5rem }
+      }
+      .stage[data-part="tile"] > ul { display: grid; block-size: min(34rem, 72svh); > .tile { grid-area: 1 / 1 } @media (width < 900px) { block-size: 26rem } }
+      .stage > ul > li, .stage:has(fieldset) + .lines > .code { display: none }
+      .stage:has(label:nth-of-type(1) :checked) { > ul > :nth-child(1) { display: flex } + .lines > :nth-child(1) { display: block } }
+      .stage:has(label:nth-of-type(2) :checked) { > ul > :nth-child(2) { display: flex } + .lines > :nth-child(2) { display: block } }
+      .stage:has(label:nth-of-type(3) :checked) { > ul > :nth-child(3) { display: flex } + .lines > :nth-child(3) { display: block } }
+
+
+      .example {
+        + .example { margin-block-start: var(--thejase-spacing-gutter) }
+        > .label + div { padding: var(--thejase-spacing-lg) var(--thejase-spacing-lg) 0; > p { max-inline-size: 42rem; margin-block-start: var(--thejase-spacing-xs) } }
+        > .shown { padding: var(--thejase-spacing-lg) }
+        > div:has(+ :is(.code, .example-frame)):not(.shown) { padding-block-end: var(--thejase-spacing-lg) }
+      }
+      .states {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+        gap: var(--thejase-spacing-gutter);
+        > .card { padding: var(--thejase-spacing-md); > .button { display: flex; inline-size: fit-content } > .one-tile { display: grid; block-size: 9rem; margin-block-end: var(--thejase-spacing-md) } }
+        &.states h3 { margin-block-end: var(--thejase-spacing-xs); font: var(--thejase-font-weight-semibold) var(--thejase-text-base) / var(--thejase-leading-normal) var(--thejase-font-sans); letter-spacing: normal }
+      }
+      .frame-note { padding: var(--thejase-spacing-sm) var(--thejase-spacing-lg); color: var(--thejase-color-text-muted) }
+      [data-part="film-player"] > .film-player { max-inline-size: 80rem; margin-inline: auto }
+      [data-example="silent"] > .film-player { max-inline-size: 40rem }
+      .states.framed { grid-template-columns: minmax(0, 1fr); > .card { padding: 0; overflow: clip; > div { padding: var(--thejase-spacing-md) var(--thejase-spacing-lg) } > .example-frame { border-block-end: 0 } } }
+      .areas {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        inline-size: min(24rem, 100%);
+        block-size: 22rem;
+        margin: var(--thejase-spacing-lg) auto;
+        border: var(--thejase-line-thick) solid;
+        > li { display: grid; place-items: center; padding: var(--thejase-spacing-sm); + li { border-block-start: var(--thejase-line-thin) dashed } }
+      }
+      .states:has(.one-tile) { grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)) }
+      .live {
+        > .stage { padding: var(--thejase-spacing-md) }
+        > .stage:not([data-part="tile"]) { padding: 0 }
+        > .stage > fieldset { padding-inline: var(--thejase-spacing-md) }
+        > .stage:not([data-part="tile"]) > fieldset { padding-block-start: var(--thejase-spacing-xs) }
+        > .stage[data-part="tile"] > fieldset { padding: 0; margin-block-start: calc(-1 * var(--thejase-spacing-xs)) }
+        > .stage[data-part="button"] > ul > li, > .stage > .film-player { border-radius: 0 }
+      }
+
+      .shown {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: center;
+        gap: var(--thejase-spacing-xs);
+        min-inline-size: 0;
+        > [data-brand] { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--thejase-spacing-xs); padding: var(--thejase-spacing-lg); border-radius: var(--thejase-radius-tile); background: var(--thejase-color-brand); color: var(--thejase-color-on-brand) }
+        > ul { display: grid; inline-size: 100%; block-size: 18rem }
+      }
+
+      dl { display: grid; > div { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 42rem); gap: 0 var(--thejase-spacing-lg); padding-block: var(--thejase-spacing-sm); border-block-start: var(--thejase-line-thin) solid var(--thejase-color-border); @media (width < 900px) { grid-template-columns: minmax(0, 1fr) } } }
+      dt { font-weight: var(--thejase-font-weight-semibold); > code { font-weight: inherit } }
+
+      #api { > h3 { margin-block: var(--thejase-spacing-xl) var(--thejase-spacing-sm) } > h2 + h3 { margin-block-start: 0 } > p { margin-block-start: var(--thejase-spacing-md) } }
+      .values { display: flex; flex-wrap: wrap; gap: var(--thejase-spacing-xs); margin-block-start: var(--thejase-spacing-xs) }
+      .on-this-page {
+        margin-block-start: var(--thejase-spacing-md);
+        > summary { display: flex; align-items: center; min-block-size: var(--thejase-size-target); font-weight: var(--thejase-font-weight-medium); cursor: pointer; &::before { content: "+"; content: "+" / ""; inline-size: 1.25rem } }
+        &[open] > summary::before { content: "\2212"; content: "\2212" / "" }
+        a { display: flex; align-items: center; min-block-size: var(--thejase-size-target); padding-inline-start: var(--thejase-spacing-lg); color: inherit; text-underline-offset: 0.2em }
+        > ul { gap: 0 !important }
+        @media (width >= 900px) { display: none }
+      }
+    }
+  }
+</style>

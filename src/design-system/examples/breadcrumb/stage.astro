@@ -1,0 +1,12 @@
+---
+import Breadcrumb from "../../../components/Breadcrumb.astro";
+import { logoOf } from "../../../site/logos.ts";
+---
+
+<Breadcrumb company="hgtv" />
+<main data-brand="hgtv">
+  <h1 data-logo>
+    <span class="visually-hidden">HGTV</span>
+    <Fragment set:html={logoOf("hgtv").drawing} />
+  </h1>
+</main>

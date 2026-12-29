@@ -1,0 +1,34 @@
+---
+import "../../../../styles/contact.css";
+import SiteHead from "../../../../components/SiteHead.astro";
+import { FRAMES } from "../../../../design-system/frames.ts";
+import { PARTS } from "../../../../design-system/parts.ts";
+import { COMPANIES } from "../../../../site/words.ts";
+
+export const getStaticPaths = () => FRAMES.map(({ part, example, Example }) => ({ params: { part, example }, props: { Example } }));
+
+const { Example } = Astro.props;
+const { title, says } = PARTS.find(({ slug }) => slug === Astro.params.part)!;
+---
+
+<!doctype html>
+<html lang="en" data-from-wall>
+  <head>
+    <SiteHead title={title} description={says} brands={COMPANIES} />
+    <meta name="robots" content="noindex" />
+    <base target="_top" />
+  </head>
+  <body>
+    <Example />
+  </body>
+</html>
+
+<style is:global>
+  @layer page {
+    body > .ask:not(.tile) { padding: var(--thejase-spacing-lg) }
+    body > .yours:not([data-open]) { inline-size: 20rem; block-size: 11rem; margin: var(--thejase-spacing-lg); border-radius: var(--thejase-radius-tile) }
+    body > .is-open > .ways > a > .strip { translate: 0 }
+    main:has(> [data-logo]) { min-block-size: 40rem; padding: calc(var(--thejase-spacing-topbar) + var(--thejase-spacing-lg)) var(--thejase-spacing-lg) }
+    main > [data-logo] { box-sizing: border-box; inline-size: 14rem; padding: var(--thejase-spacing-lg); border-radius: var(--thejase-radius-tile); background: var(--thejase-color-brand); color: var(--thejase-color-on-brand) }
+  }
+</style>

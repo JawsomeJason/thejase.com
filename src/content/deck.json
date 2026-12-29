@@ -22,7 +22,8 @@
   },
   "links": {
     "resume": "Resume",
-    "labs": "Labs"
+    "labs": "Labs",
+    "designSystem": "Design system"
   },
   "form": {
     "title": "What's your idea?",

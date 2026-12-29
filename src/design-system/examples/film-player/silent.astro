@@ -1,0 +1,13 @@
+---
+import FilmPlayer from "../../../components/FilmPlayer.astro";
+import film from "../../../small-things/marble.mp4?url";
+import cover from "../../../small-things/marble.jpg?url";
+---
+
+<FilmPlayer
+  title="A marble run"
+  src={film}
+  poster={cover}
+  muted
+  told="A man lets a marble roll down a wooden run on the wall."
+/>

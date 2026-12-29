@@ -1,0 +1,34 @@
+title: Page
+says: This component is the shell of a page. It adds the header, the footer, and the head of the document. It finds the companies on the page and loads their colors, typefaces, and logos.
+use:
+  - Start a page of the site itself, such as the resume.
+avoid:
+  - Add a company to `src/content/deck.json` for a page about one company. The site builds that page.
+parts:
+  - name: Header
+    says: The masthead, or what you put in the slot `header`.
+  - name: Content
+    says: What you put inside, in a `<main>`.
+  - name: Footer
+    says: The links to the other pages, and the name.
+examples:
+  - file: words
+    title: A page of text
+    says: Set the class `text-page`. It styles the title, the headings of two levels, the text, and the links, and it sets the distances between them.
+  - file: under
+    title: A page under another page
+    says: Put a breadcrumb in the slot `header`. It takes the place of the masthead.
+  - file: tiles
+    title: A page with tiles
+    says: Set the size of the tiles in the layout of their list.
+narrow: The content is as wide as the window, and it has no padding. The class `text-page` adds padding. It limits paragraphs and sections to 46rem, and it leaves tiles and films as wide as the window allows.
+long: A long title in the header wraps under 350 px.
+noScript: The component works without a script.
+keyboard:
+  - keys: Tab
+    does: Moves through the header, the content, and the footer.
+names:
+  - The header, the content, and the footer are landmarks.
+places:
+  - { says: The resume, href: /resume/ }
+  - { says: The contact page, href: /contact/ }

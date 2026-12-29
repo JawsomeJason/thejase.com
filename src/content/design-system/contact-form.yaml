@@ -1,0 +1,45 @@
+title: Contact form
+says: The contact form sends me a message. It asks for the message, a name, and an email address.
+frame: { height: 26rem, fits: true, note: The form in this example does not send. }
+use:
+  - Let the reader write to me on the contact page or at the end of the wall.
+avoid:
+  - Use a link to the contact page inside other content.
+needs:
+  - Use one form in a page.
+parts:
+  - name: Message
+    says: The label is a large heading. On a page of its own it is the `<h1>`, so add no other one. The field grows with the text.
+  - name: Name and email
+    says: The browser can fill in both fields.
+  - name: Send
+    says: A solid button.
+  - name: Answer
+    says: It says if the message was sent.
+  - name: Close
+    says: It shows only when the tile is open.
+states:
+  - name: Blank tile
+    says: With `isTile`, the form is blank until the reader points at it. After a press it covers the page.
+    file: tile
+    height: 14rem
+  - name: Sent
+    says: The fields are empty again, and the answer shows.
+    file: stage
+    mode: sent
+  - name: Not sent
+    says: The text stays in the fields. The answer has a mail link.
+    file: stage
+    mode: not-sent
+narrow: Up to 760 px, the fields stand in one column.
+long: A message can have 5,000 characters. The field grows, then it scrolls.
+noScript: The form sends the message and opens a page with the answer. The tile is a link to the contact page.
+keyboard:
+  - keys: Esc
+    does: Shuts the open tile.
+names:
+  - Each field has a visible label.
+  - A screen reader announces the answer.
+places:
+  - { says: The contact page, href: /contact/ }
+  - { says: The last tile of the wall, href: "/#ask" }

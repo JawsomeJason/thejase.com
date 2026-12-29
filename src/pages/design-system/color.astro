@@ -1,0 +1,108 @@
+---
+import DesignPage from "../../components/design-system/DesignPage.astro";
+import CodeSample from "../../components/design-system/CodeSample.astro";
+import Terms from "../../components/design-system/Terms.astro";
+import words from "../../content/design-system/words.json";
+import { PAGE_COLORS, PAIRS } from "../../design-system/colors.ts";
+import { ratio } from "../../design-system/contrast.ts";
+import { logoOf } from "../../site/logos.ts";
+import { wordsOf } from "../../site/words.ts";
+
+const { color: say } = words;
+const uses: Record<string, string> = say.pageUses;
+const code = `<div data-brand="hgtv">…</div>
+
+.your-part {
+  background: var(--thejase-color-brand);
+  color: var(--thejase-color-on-brand);
+}`;
+---
+
+<DesignPage title={say.title} description={say.description}>
+  <p class="pairs-head" aria-hidden="true"><span>{say.hex}</span><span>{say.ratio}</span></p>
+  <ul class="pairs">
+    {PAIRS.map(({ company, color, contrast }) => (
+      <li data-brand={company}>
+        <span class="visually-hidden">{wordsOf(company).name}</span>
+        <Fragment set:html={logoOf(company).drawing} />
+        <code>{color}</code>
+        <b><span class="visually-hidden">{say.ratio} </span>{ratio(contrast)}</b>
+      </li>
+    ))}
+  </ul>
+  <p class="says">{say.says}</p>
+  <section>
+    <h2>{say.companies}</h2>
+    <p><Terms text={say.companiesSays} /></p>
+  </section>
+  <section>
+    <h2>{say.ground}</h2>
+    <p><Terms text={say.groundSays} /></p>
+    <CodeSample code={code} />
+  </section>
+  <section>
+    <h2>{say.page}</h2>
+    <p>{say.pageSays}</p>
+    <ul class="grays">
+      {PAGE_COLORS.map(({ name, color, contrast }) => (
+        <li>
+          <i style={`--_gray:${color}`}></i>
+          <div><code>--thejase-color-{name}</code><p>{uses[name]}</p></div>
+          <p><code>{color}</code>{contrast && <Fragment>{" "}<br />{`${ratio(contrast)} ${say.against}`}</Fragment>}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section>
+    <h2>{say.not}</h2>
+    <ul class="nots">{say.notList.map((text) => <li>{text}</li>)}</ul>
+  </section>
+</DesignPage>
+
+<style is:global>
+  @layer page {
+    .pairs-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 6rem 5rem;
+      gap: var(--thejase-spacing-lg);
+      padding-inline: var(--thejase-spacing-lg);
+      color: var(--thejase-color-text-muted);
+      font-size: var(--thejase-text-sm);
+      > :first-child { grid-column: 2 }
+      > :last-child { text-align: end }
+      + .pairs { margin-block-start: var(--thejase-spacing-xs) !important }
+      @media (width < 900px) { grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--thejase-spacing-sm); padding-inline: var(--thejase-spacing-md) }
+    }
+    .pairs {
+      overflow: clip;
+      border-radius: var(--thejase-radius-tile);
+      > li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 6rem 5rem;
+        align-items: center;
+        gap: var(--thejase-spacing-lg);
+        min-block-size: 4.5rem;
+        padding-inline: var(--thejase-spacing-lg);
+        background: var(--thejase-color-brand);
+        color: var(--thejase-color-on-brand);
+        > svg { inline-size: calc(min(2.25rem, 13rem / var(--thejase-aspect-logo)) * var(--thejase-aspect-logo)); aspect-ratio: var(--thejase-aspect-logo) }
+        > b { font: var(--thejase-font-heading); text-align: end; white-space: nowrap }
+        @media (width < 900px) { grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--thejase-spacing-sm); padding-inline: var(--thejase-spacing-md); > svg { inline-size: calc(min(1.75rem, 8rem / var(--thejase-aspect-logo)) * var(--thejase-aspect-logo)) } }
+      }
+    }
+    .grays > li {
+      display: grid;
+      grid-template-columns: 6rem minmax(0, 1fr) auto;
+      gap: var(--thejase-spacing-lg);
+      align-items: center;
+      padding-block: var(--thejase-spacing-sm);
+      border-block-start: var(--thejase-line-thin) solid var(--thejase-color-border);
+      > i { block-size: 4rem; border: var(--thejase-line-thin) solid var(--thejase-color-border); border-radius: var(--thejase-radius-lg); background: var(--_gray); forced-color-adjust: none }
+      code { overflow-wrap: anywhere }
+      > div > p { color: var(--thejase-color-text-muted) }
+      > p { text-align: end }
+      @media (width < 900px) { grid-template-columns: 3rem minmax(0, 1fr); gap: var(--thejase-spacing-sm) var(--thejase-spacing-md); > p { grid-column: 2; text-align: start; > br { display: none } } }
+    }
+    .nots { display: grid; gap: var(--thejase-spacing-sm); max-inline-size: 42rem }
+  }
+</style>

@@ -1,0 +1,13 @@
+---
+import FilmPlayer from "../../../components/FilmPlayer.astro";
+import film from "../../../small-things/marble-run.mp4?url";
+import captions from "../../../small-things/marble-run.vtt?url";
+import poster from "../../../small-things/marble-run.jpg?url";
+---
+
+<FilmPlayer
+  title="A marble run"
+  src={film}
+  poster={poster}
+  captions={captions}
+/>

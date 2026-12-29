@@ -1,0 +1,10 @@
+---
+import Section from "../../../components/company/Section.astro";
+import { sectionsOf } from "../../../site/sections.ts";
+
+const [, more] = sectionsOf("nerdwallet");
+---
+
+<main class="sheet" data-brand="nerdwallet">
+  <Section company="nerdwallet" section={more!} />
+</main>

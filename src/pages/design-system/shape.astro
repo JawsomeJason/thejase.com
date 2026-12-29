@@ -1,0 +1,120 @@
+---
+import CodeSample from "../../components/design-system/CodeSample.astro";
+import DesignPage from "../../components/design-system/DesignPage.astro";
+import Terms from "../../components/design-system/Terms.astro";
+import Tile from "../../components/wall/Tile.astro";
+import words from "../../content/design-system/words.json";
+import { sizeOf } from "../../design-system/tokens.ts";
+
+const { shape: say } = words;
+const sections = (["inner", "cut", "radii", "lines", "shadow", "rules"] as const).map((id) => ({ id, name: say[id] }));
+const [R, G] = [48, 24];
+const bite = R + G;
+---
+
+<DesignPage title={say.title} description={say.description} sections={sections}>
+  <div class="says"><p>{say.says}</p></div>
+
+  <section id="inner">
+    <h2>{say.inner}</h2>
+    <p><Terms text={say.innerSays} /></p>
+    <div class="card concentric" style="--_outer: 48; --_distance: 16">
+      <div class="corner-outer"><div class="corner-inner"></div></div>
+      <div class="corner-controls">
+        <label>{say.outer} <input type="range" name="outer" min="0" max="80" value="48" /><output>48 px</output></label>
+        <label>{say.distance} <input type="range" name="distance" min="0" max="80" value="16" /><output>16 px</output></label>
+        <p>{say.innerRadius}: <output class="result">48 − 16 = 32 px</output></p>
+      </div>
+    </div>
+    <CodeSample code={say.code} />
+  </section>
+
+  <section id="cut">
+    <h2>{say.cut}</h2>
+    <p>{say.cutSays}</p>
+    <div class="card cut-corner">
+      <svg viewBox="0 0 640 300" role="img" aria-label={`${say.cutParts.sum}: ${bite}. ${say.cutParts.radius}: ${R}. ${say.cutParts.gap}: ${G}.`}>
+        <path d={`M ${R} 0 H ${400 - R} A ${R} ${R} 0 0 1 400 ${R} V ${150 - R} A ${R} ${R} 0 0 1 ${400 - R} 150 H ${240 + bite} A ${bite} ${bite} 0 0 0 240 ${150 + bite} V ${300 - R} A ${R} ${R} 0 0 1 ${240 - R} 300 H ${R} A ${R} ${R} 0 0 1 0 ${300 - R} V ${R} A ${R} ${R} 0 0 1 ${R} 0 Z`} />
+        <path d={`M ${264 + R} 174 H ${640 - R} A ${R} ${R} 0 0 1 640 ${174 + R} V ${300 - R} A ${R} ${R} 0 0 1 ${640 - R} 300 H ${264 + R} A ${R} ${R} 0 0 1 264 ${300 - R} V ${174 + R} A ${R} ${R} 0 0 1 ${264 + R} 174 Z`} />
+        <circle cx={264 + R} cy={174 + R} r="4" />
+        <path class="measure" d={`M ${264 + R} ${174 + R} L ${264 + R - bite * Math.SQRT1_2} ${174 + R - bite * Math.SQRT1_2}`} />
+      </svg>
+      <p>{say.cutParts.radius} {R} + {say.cutParts.gap} {G} = {bite}</p>
+    </div>
+  </section>
+
+  {([["radii", say.radiusList], ["lines", say.lineList]] as const).map(([id, list]) => (
+    <section id={id}>
+      <h2>{say[id]}</h2>
+      <ul class="shape-steps">
+        {list.map(({ token, says }) => (
+          <li>
+            <i data-kind={id} style={id === "radii" ? `border-start-start-radius: var(--thejase-${token})` : `border-block-start-width: var(--thejase-${token})`}></i>
+            <div><code>{`--thejase-${token}`}</code><p class="numbers">{token === "radius-full" ? "" : sizeOf(`--thejase-${token}`)}</p></div>
+            <p>{says}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <section id="shadow">
+    <h2>{say.shadow}</h2>
+    <p>{say.shadowSays}</p>
+    <ul class="one-tile"><Tile company="hgtv" /></ul>
+  </section>
+
+  <section id="rules">
+    <h2>{say.rules}</h2>
+    <ul class="lines-of-text">{say.ruleList.map((text) => <li><Terms text={text} /></li>)}</ul>
+  </section>
+</DesignPage>
+
+<script>
+  const box = document.querySelector<HTMLElement>(".concentric")!;
+  const [outer, distance] = ["outer", "distance"].map((name) => box.querySelector<HTMLInputElement>(`[name=${name}]`)!) as [HTMLInputElement, HTMLInputElement];
+  box.addEventListener("input", () => {
+    for (const input of [outer, distance]) {
+      box.style.setProperty(`--_${input.name}`, input.value);
+      (input.nextElementSibling as HTMLOutputElement).value = `${input.value} px`;
+    }
+    const inner = Math.max(0, outer.valueAsNumber - distance.valueAsNumber);
+    box.querySelector<HTMLOutputElement>(".result")!.value = `${outer.value} − ${distance.value} = ${inner} px`;
+  });
+</script>
+
+<style is:global>
+  @layer page {
+    .concentric {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: var(--thejase-spacing-xl);
+      margin-block-end: var(--thejase-spacing-gutter);
+      padding: var(--thejase-spacing-lg);
+
+      .corner-outer { box-sizing: border-box; block-size: 15rem; padding: calc(var(--_distance) * 1px); border-radius: calc(var(--_outer) * 1px); background: var(--thejase-color-text); forced-color-adjust: none }   /* no-token: the reader sets this value */
+      .corner-inner { block-size: 100%; border-radius: max(0px, (var(--_outer) - var(--_distance)) * 1px); background: var(--thejase-color-background) }   /* no-token: the reader sets this value */
+      .corner-controls { display: grid; gap: var(--thejase-spacing-md) }
+      label { display: grid; grid-template-columns: 8rem minmax(0, 1fr) 4rem; align-items: center; gap: var(--thejase-spacing-sm); min-block-size: var(--thejase-size-target) }
+      input { inline-size: 100%; accent-color: var(--thejase-color-text) }
+      @media (width < 900px) { grid-template-columns: minmax(0, 1fr); label { grid-template-columns: minmax(0, 1fr) 4rem; > input { grid-column: 1; grid-row: 2 } > output { grid-area: 2 / 2 } } }
+    }
+    .cut-corner {
+      padding: var(--thejase-spacing-lg);
+      > svg { inline-size: 100%; max-inline-size: 40rem; block-size: auto; overflow: visible }
+      path:not(.measure) { fill: var(--thejase-color-text) }
+      path + path:not(.measure) { fill: none; stroke: var(--thejase-color-text); stroke-width: 2 }
+      circle { fill: var(--thejase-color-text) }
+      .measure { stroke: var(--thejase-color-text); stroke-width: 2; stroke-dasharray: 5 5 }
+      > p { margin-block-start: var(--thejase-spacing-sm) }
+    }
+    .shape-steps {
+      > li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: var(--thejase-spacing-xs) var(--thejase-spacing-lg); padding-block: var(--thejase-spacing-sm); border-block-start: var(--thejase-line-thin) solid var(--thejase-color-border) }
+      i { display: block; inline-size: 4rem; block-size: 2.75rem; border: 0 solid; border-block-start-width: var(--thejase-line-outline); border-inline-start-width: var(--thejase-line-outline); &[data-kind="lines"] { block-size: 0; inline-size: 100%; border-inline-start: 0 } }
+      .numbers { color: var(--thejase-color-text-muted); font: var(--thejase-font-note) }
+      @media (width < 900px) { > li { grid-template-columns: minmax(0, 1fr) } }
+    }
+    #shadow > .one-tile { display: grid; inline-size: min(26rem, 100%); block-size: 16rem }
+  }
+</style>

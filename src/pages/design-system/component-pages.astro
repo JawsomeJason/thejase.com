@@ -1,0 +1,70 @@
+---
+import Button from "../../components/Button.astro";
+import DesignPage from "../../components/design-system/DesignPage.astro";
+import Terms from "../../components/design-system/Terms.astro";
+import words from "../../content/design-system/words.json";
+import { PARTS } from "../../design-system/parts.ts";
+
+const { writing: say, part } = words;
+const button = PARTS.find(({ slug }) => slug === "button")!;
+const [variant] = button.variants!.values.slice(-1);
+const ORDER = [part.use, part.avoid, part.variants, part.examples, part.states, part.parts, part.api, part.tight, part.keyboard, part.uses];
+---
+
+<DesignPage title={say.title} description={say.description}>
+  <p class="says">{say.says}</p>
+  <section>
+    <h2>{say.addTitle}</h2>
+    <ol class="steps">{say.add.map((text) => <li><Terms text={text} /></li>)}</ol>
+  </section>
+  <section>
+    <h2>{part.sections}</h2>
+    <ol class="steps">{ORDER.map((name) => <li>{name}</li>)}</ol>
+  </section>
+  <section>
+    <h2>{say.formsTitle}</h2>
+    <ul class="forms">
+      {say.forms.map(({ id, name, says }) => (
+        <li class="card">
+          <div>
+            {id === "directive" && <ul class="lines-of-text"><li>{button.use[0]}</li></ul>}
+            {id === "variant" && <Fragment><Button variant="solid">Play</Button><p><Terms text={`\`variant="${variant!.value}"\``} /></p></Fragment>}
+            {id === "literal" && <Terms text={'`"solid"`'} />}
+            {id === "type" && <Terms text="`string`" />}
+            {id === "prop" && <span class="prop"><code>title</code><b>{part.required}</b></span>}
+            {id === "default" && <span class="prop"><Terms text={'`"plain"`'} /> <b>{part.default}</b></span>}
+            {id === "place" && <a href={button.places[0]!.href}>{button.places[0]!.says}</a>}
+          </div>
+          <div>
+            <h3>{name}</h3>
+            <p>{says}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section>
+    <h2>{say.examplesTitle}</h2>
+    <div class="when">
+      <div class="card"><h2>{part.do}</h2><ul class="lines-of-text">{say.examplesDo.map((text) => <li>{text}</li>)}</ul></div>
+      <div class="card"><h2>{part.dont}</h2><ul class="lines-of-text">{say.examplesDont.map((text) => <li>{text}</li>)}</ul></div>
+    </div>
+  </section>
+</DesignPage>
+
+<style is:global>
+  @layer page {
+    .design-page {
+      .steps { display: grid; gap: var(--thejase-spacing-xs); max-inline-size: 42rem; padding-inline-start: var(--thejase-spacing-lg); list-style: decimal }
+      .forms {
+        display: grid;
+        gap: var(--thejase-spacing-gutter);
+        > li { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); align-items: center; gap: var(--thejase-spacing-lg); padding: var(--thejase-spacing-lg); @media (width < 900px) { grid-template-columns: minmax(0, 1fr) } }
+        a { color: inherit; text-underline-offset: 0.2em }
+        h3 { font: var(--thejase-font-weight-semibold) var(--thejase-text-base) / var(--thejase-leading-normal) var(--thejase-font-sans); letter-spacing: normal }
+        .button + p { margin-block-start: var(--thejase-spacing-xs) }
+      }
+      .prop { > code:not(.literal) { display: block; font-weight: var(--thejase-font-weight-semibold) } > b { color: var(--thejase-color-text-muted); font-size: var(--thejase-text-sm); font-weight: var(--thejase-font-weight-normal) } }
+    }
+  }
+</style>

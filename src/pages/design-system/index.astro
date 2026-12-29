@@ -1,0 +1,69 @@
+---
+import film from "../../small-things/marble-run.mp4?url";
+import captions from "../../small-things/marble-run.vtt?url";
+import poster from "../../small-things/marble-run.jpg?url";
+import Button from "../../components/Button.astro";
+import FilmPlayer from "../../components/FilmPlayer.astro";
+import Tile from "../../components/wall/Tile.astro";
+import CodeSample from "../../components/design-system/CodeSample.astro";
+import DesignPage from "../../components/design-system/DesignPage.astro";
+import Terms from "../../components/design-system/Terms.astro";
+import words from "../../content/design-system/words.json";
+import { exampleOf, FOUNDATIONS, PARTS } from "../../design-system/parts.ts";
+import { COMPANIES, labels } from "../../site/words.ts";
+
+const pages = [...FOUNDATIONS, ...PARTS];
+const linkTo = (slug: string) => pages.find((page) => page.slug === slug)!;
+const [color, button, player, tile] = ["color", "button", "film-player", "tile"].map(linkTo) as [typeof pages[number], typeof pages[number], typeof pages[number], typeof pages[number]];
+const code = [exampleOf("page", "words").code, exampleOf("page", "tiles").code];
+---
+
+<DesignPage title={words.name} description={words.description}>
+  <p class="says">{words.opening}</p>
+  <ul class="shelf">
+    <li class="of-tile"><ul><Tile company="travel-channel" /></ul><h2><a href={tile.address}>{tile.title}</a></h2></li>
+    <li class="of-button">
+      <div data-brand="cooking-channel"><Button>Copy</Button><Button variant="outline">Save as PDF</Button><Button variant="solid">Play</Button></div>
+      <h2><a href={button.address}>{button.title}</a></h2>
+    </li>
+    <li class="of-color"><div aria-hidden="true">{COMPANIES.map((company) => <i data-brand={company}></i>)}</div><h2><a href={color.address}>{color.title}</a></h2></li>
+    <li class="of-film"><FilmPlayer title={labels.table.film.title} src={film} poster={poster} captions={captions} /><h2><a href={player.address}>{player.title}</a></h2></li>
+  </ul>
+  <section class="begin">
+    <h2>{words.begin.title}</h2>
+    <ol>
+      {words.begin.steps.map((text, at) => <li><p><Terms text={text} /></p>{code[at] && <CodeSample code={code[at]} />}</li>)}
+    </ol>
+  </section>
+  <p class="says">{words.exception.says} <a href="/resume-lcars/">{words.exception.link}</a></p>
+</DesignPage>
+
+<style is:global>
+  @layer page {
+    .shelf {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: var(--thejase-spacing-xl) var(--thejase-spacing-gutter);
+      --_high: clamp(18rem, 46svh, 26rem);
+
+      > li > :first-child { block-size: var(--_high) }
+      > li > h2 { margin-block-start: var(--thejase-spacing-xs); font: var(--thejase-font-label); letter-spacing: normal }
+      > li > h2 > a { display: inline-flex; align-items: center; min-block-size: var(--thejase-size-target); color: inherit; text-decoration: underline 1px transparent; text-underline-offset: 0.2em; &:hover { text-decoration-color: currentcolor } }
+
+      > .of-tile { grid-column: span 5; > ul { display: grid } }
+      > .of-button { grid-column: span 4; > div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--thejase-spacing-md); border-radius: var(--thejase-radius-tile); background: var(--thejase-color-brand); color: var(--thejase-color-on-brand); > .button { zoom: 1.4 } } }
+      > .of-color { grid-column: span 4; > div { display: grid; grid-auto-flow: column; overflow: clip; border-radius: var(--thejase-radius-tile); > i { background: var(--thejase-color-brand) } } }
+      > .of-film { grid-column: span 5; > .film-player { aspect-ratio: auto; border-radius: var(--thejase-radius-tile) } }
+      @media (width < 900px) { --_high: 17rem; > li:nth-child(n) { grid-column: 1 / -1 } }
+    }
+    .begin > ol {
+      display: grid;
+      gap: var(--thejase-spacing-xl);
+      padding-inline-start: var(--thejase-spacing-lg);
+      list-style: decimal;
+      > li::marker { font-family: var(--thejase-font-serif); font-weight: var(--thejase-font-weight-semibold) }
+      p { max-inline-size: 42rem; font-size: var(--thejase-text-lg); text-wrap: pretty }
+      .code { margin-block-start: var(--thejase-spacing-md) }
+    }
+  }
+</style>

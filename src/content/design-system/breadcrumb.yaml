@@ -1,0 +1,47 @@
+title: Breadcrumb
+says: The breadcrumb is the header of a page that stands under another page. It shows where the page is, and it stays at the top of the window.
+frame: { height: 14rem }
+use:
+  - Begin a company page, the contact page, or a page under a list.
+avoid:
+  - Use a masthead for a page of words that readers open directly.
+needs:
+  - Put it in the slot `header` of a `Page`.
+  - With `company`, put `data-logo` on the `<h1>` with the large logo. The small logo waits until that one has left the window. The first `Section` of a company page does it for you.
+parts:
+  - name: Name
+    says: My name and a link to the home page. It takes the place of the path on a company page and on the contact page, when the reader did not come from the wall. A search result or a shared address leads there.
+  - name: Work
+    says: A link to the wall on the home page. From a company page, it goes to the tile of that company.
+  - name: Page between
+    says: The page from `within`. It is a plain button, and it takes the place of Work.
+  - name: Current page
+    says: The name of the company or the title. It is not a link.
+  - name: Logo
+    says: The small logo of the company, on its color.
+  - name: Menu
+    says: The menu of the site, as in the masthead.
+states:
+  - name: Top of the page
+    says: It shows the name of the company.
+    file: stage
+    height: 3.5rem
+  - name: Scrolled
+    says: The large logo has left the window, and the small logo takes the place of the name.
+    file: stage
+    height: 3.5rem
+    mode: scrolled
+examples:
+  - file: within
+    height: 3.5rem
+    title: A page between
+    says: Set `within` to the page that lists this one.
+long: A long title does not wrap. Keep titles short.
+noScript: The logo comes with a scroll-driven animation in CSS. A browser without that feature shows the name only.
+names:
+  - The list stands in a `<nav>` with the name Breadcrumb.
+  - The current page has `aria-current="page"`.
+  - A screen reader does not read the slashes.
+places:
+  - { says: "A company page, when you open it from the home page", href: / }
+  - { says: The film player in Labs, href: /labs/film-player/ }

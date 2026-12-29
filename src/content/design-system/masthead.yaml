@@ -1,0 +1,30 @@
+title: Masthead
+says: The masthead is the header of the home page and of each page that has no breadcrumb. It shows my name and job title, and the menu of the site.
+frame: { height: 4rem, pages: { current: /resume/ } }
+use:
+  - Begin a page that readers open directly, for example the home page or the resume.
+avoid:
+  - Use a breadcrumb on a page that stands under another page.
+needs:
+  - Do not add it to a `Page`, which has one already.
+parts:
+  - name: Name
+    says: A link to the home page. On the home page it is plain text.
+  - name: Job title
+    says: It is hidden up to a width of 760 px.
+  - name: Menu
+    says: The five sections of the site. The list `MENU` in `src/site/menu.ts` holds them. The breadcrumb has the same menu.
+states:
+  - name: Current page
+    says: The link to the current page has `aria-current="page"` and a thick underline. On a page inside a section, the link to the section has it too.
+    file: current
+narrow: Up to a width of 60em, a button opens the menu.
+noScript: The button is hidden. All links stand in the header and wrap to more lines.
+keyboard:
+  - keys: Escape
+    does: Closes the open menu and moves the focus back to the button.
+names:
+  - The menu stands in a `<nav>` with the name Site.
+places:
+  - { says: The home page, href: / }
+  - { says: The resume, href: /resume/ }

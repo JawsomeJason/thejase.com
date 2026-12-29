@@ -1,0 +1,16 @@
+---
+import Button from "../../../components/Button.astro";
+import type { Company } from "../../../site/words.ts";
+
+type Props = { companies: Company[] };
+---
+
+<ul>
+  {Astro.props.companies.map((company) => (
+    <li data-brand={company}>
+      <Button>Copy</Button>
+      <Button variant="outline">Save as PDF</Button>
+      <Button variant="solid">Play</Button>
+    </li>
+  ))}
+</ul>

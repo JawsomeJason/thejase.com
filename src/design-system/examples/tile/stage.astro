@@ -1,0 +1,10 @@
+---
+import Tile from "../../../components/wall/Tile.astro";
+import type { Company } from "../../../site/words.ts";
+
+type Props = { companies: Company[] };
+---
+
+<ul>
+  {Astro.props.companies.map((company) => <Tile company={company} />)}
+</ul>

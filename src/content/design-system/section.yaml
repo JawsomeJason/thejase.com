@@ -1,0 +1,41 @@
+title: Section
+says: A section shows one part of my work for a company. Most sections hold an exhibit, which is the working product in its frame. The other sections tell of the work in words.
+frame: { height: 46rem, pages: { stage: /unicycle/, words: "/nerdwallet/#transfers" } }
+use:
+  - Show one project on a company page.
+  - Tell of several smaller projects together.
+avoid:
+  - Use a tile to lead the reader to a company.
+  - Use a film player for work that the reader cannot try.
+needs:
+  - Put it in a `<main class="sheet">` with the `data-brand` of the company.
+  - Set `isFirst` on the first section only.
+parts:
+  - name: Tab
+    says: The title on the color of the company. In the first section it is the logo.
+  - name: Words
+    says: What I did, my role, the years, and up to three facts.
+  - name: Frame
+    says: The color of the company around the exhibit or the words.
+  - name: Exhibit
+    says: The working product. It has its own styles, and it shares none with the site.
+  - name: Play button
+    says: It plays the steps of the exhibit. It shows only for an exhibit with steps.
+  - name: Caption
+    says: What the exhibit is, and its date.
+examples:
+  - file: words
+    title: Without an exhibit
+    says: A section without an exhibit shows its projects in words.
+narrow: Under 900 px, the words stand above the frame.
+long: A title with more than 15 characters gets a smaller size.
+noScript: The exhibit shows its first screen. The play button is hidden.
+keyboard:
+  - keys: Tab
+    does: Moves the focus through the links, the exhibit, and its controls.
+names:
+  - The logo in the first section is the `<h1>`. Its name is the name of the company.
+  - The title of each other section is an `<h2>`.
+places:
+  - { says: The page of Kickstarter, href: /kickstarter/ }
+  - { says: The page of PagerDuty, href: /pagerduty/ }

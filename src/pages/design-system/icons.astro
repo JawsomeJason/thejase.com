@@ -1,0 +1,57 @@
+---
+import CodeSample from "../../components/design-system/CodeSample.astro";
+import DesignPage from "../../components/design-system/DesignPage.astro";
+import Terms from "../../components/design-system/Terms.astro";
+import words from "../../content/design-system/words.json";
+import { ICONS } from "../../design-system/icons.ts";
+
+const { icons: say } = words;
+const about: Record<string, string> = say.iconWords;
+const says = say.says.replace("{n}", String(ICONS.length));
+const sections = (["list", "word", "rules"] as const).map((id) => ({ id, name: say[id] }));
+---
+
+<DesignPage title={say.title} description={say.description} sections={sections}>
+  <div class="says"><p><Terms text={says} /></p></div>
+
+  <section id="list">
+    <h2>{say.list}</h2>
+    <ul class="icon-list">
+      {ICONS.map(({ name, Icon, files }) => (
+        <li class="card">
+          <span aria-hidden="true"><Icon /><Icon class="large" /></span>
+          <code>{name}</code>
+          <p>{about[name]}</p>
+          <p class="numbers">{say.usedIn} {files.join(", ")}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="word">
+    <h2>{say.word}</h2>
+    <ul class="lines-of-text">{say.wordList.map((text) => <li><Terms text={text} /></li>)}</ul>
+    <CodeSample code={say.code} />
+  </section>
+
+  <section id="rules">
+    <h2>{say.rules}</h2>
+    <ul class="lines-of-text">{say.ruleList.map((text) => <li><Terms text={text} /></li>)}</ul>
+  </section>
+</DesignPage>
+
+<style is:global>
+  @layer page {
+    .icon-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
+      gap: var(--thejase-spacing-gutter);
+
+      > li { display: grid; justify-items: start; align-content: start; gap: var(--thejase-spacing-xs); padding: var(--thejase-spacing-md) }
+      > li > span { display: flex; align-items: center; gap: var(--thejase-spacing-md); margin-block-end: var(--thejase-spacing-sm) }
+      .lucide.large { inline-size: 3rem; block-size: 3rem }
+      .numbers { color: var(--thejase-color-text-muted); font: var(--thejase-font-note) }
+    }
+    #word > .code { margin-block-start: var(--thejase-spacing-lg) }
+  }
+</style>

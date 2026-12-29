@@ -1,0 +1,82 @@
+---
+import CodeSample from "../../components/design-system/CodeSample.astro";
+import DesignPage from "../../components/design-system/DesignPage.astro";
+import Terms from "../../components/design-system/Terms.astro";
+import words from "../../content/design-system/words.json";
+import { numbersOf } from "../../design-system/tokens.ts";
+
+const { typography: say } = words;
+const sections = (["faces", "styles", "rules", "changes"] as const).map((id) => ({ id, name: say[id] }));
+---
+
+<DesignPage title={say.title} description={say.description} sections={sections}>
+  <div class="says"><p><Terms text={say.says} /></p></div>
+  <CodeSample code={say.code} />
+
+  <section id="faces">
+    <h2>{say.faces}</h2>
+    <ul class="faces">
+      {say.faceList.map(({ font, name, says }) => (
+        <li class="card" data-face={font}>
+          <p>{name}</p>
+          <p><Terms text={says} /></p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="styles">
+    <h2>{say.styles}</h2>
+    <ul class="type-styles">
+      {say.styleList.map(({ token, name, sample, says }) => (
+        <li class="card">
+          <p class="sample" style={`font: var(--thejase-font-${token})`} data-token={token}>{sample}</p>
+          <div>
+            <h3>{name}</h3>
+            <div><code>{`--thejase-font-${token}`}</code><p class="numbers">{numbersOf(`--thejase-font-${token}`).map((number, at) => number && `${say.numbers[at]} ${number}`).filter(Boolean).join(", ")}</p></div>
+            <p><Terms text={says} /></p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="rules">
+    <h2>{say.rules}</h2>
+    <ul class="lines-of-text">{say.ruleList.map((text) => <li><Terms text={text} /></li>)}</ul>
+  </section>
+
+  <section id="changes">
+    <h2>{say.changes}</h2>
+    <dl class="facts-of-type">{say.changeList.map(({ name, says }) => <div><dt>{name}</dt><dd><Terms text={says} /></dd></div>)}</dl>
+    <p class="all"><a href="/design-system/tokens/#text">{say.all}</a></p>
+  </section>
+</DesignPage>
+
+<style is:global>
+  @layer page {
+    .faces {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+      gap: var(--thejase-spacing-gutter);
+
+      > li { display: grid; gap: var(--thejase-spacing-sm); padding: var(--thejase-spacing-lg) }
+      > li > :first-child { font-size: var(--thejase-text-6xl); line-height: var(--thejase-leading-tight) }
+      > [data-face="serif"] > :first-child { font-family: var(--thejase-font-serif); font-weight: var(--thejase-font-weight-semibold); letter-spacing: var(--thejase-tracking-tight) }
+    }
+    .type-styles {
+      display: grid;
+      gap: var(--thejase-spacing-gutter);
+
+      > li { overflow: clip }
+      .sample { max-inline-size: 46rem; padding: var(--thejase-spacing-lg); text-wrap: pretty }
+      :is([data-token="page-title"], [data-token="title"], [data-token="heading"]) { letter-spacing: var(--thejase-tracking-tight) }
+      > li > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr) minmax(0, 1.4fr); align-items: baseline; gap: var(--thejase-spacing-xs) var(--thejase-spacing-lg); padding: var(--thejase-spacing-md) var(--thejase-spacing-lg); border-block-start: var(--thejase-line-thin) solid var(--thejase-color-border) }
+      .numbers { color: var(--thejase-color-text-muted); font: var(--thejase-font-note) }
+      &.type-styles > li > div > h3 { font: var(--thejase-font-label); letter-spacing: normal }
+      @media (width < 900px) { > li > div { grid-template-columns: minmax(0, 1fr) } }
+    }
+    .facts-of-type > div { display: grid; grid-template-columns: 10rem minmax(0, 46rem); gap: var(--thejase-spacing-xs) var(--thejase-spacing-lg); padding-block: var(--thejase-spacing-sm); border-block-start: var(--thejase-line-thin) solid var(--thejase-color-border); > dt { font: var(--thejase-font-label) } @media (width < 900px) { grid-template-columns: minmax(0, 1fr) } }
+    .design-page .all { margin-block-start: var(--thejase-spacing-lg) }
+  }
+</style>

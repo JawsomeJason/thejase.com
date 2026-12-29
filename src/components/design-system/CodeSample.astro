@@ -1,0 +1,32 @@
+---
+import { Code } from "astro:components";
+import CopyIcon from "@lucide/astro/icons/copy";
+import words from "../../content/design-system/words.json";
+import Button from "../Button.astro";
+
+type Props = { code: string };
+const { copy, copied, notCopied } = words.part;
+---
+
+<div class="code">
+  <Code code={Astro.props.code} lang="astro" theme="github-light-high-contrast" />
+  <Button icon={CopyIcon} data-copied={copied} data-not-copied={notCopied}><span role="status">{copy}</span></Button>
+</div>
+
+<style is:global>
+  @layer components {
+    .code {
+      position: relative;
+      container-type: inline-size;
+      min-inline-size: 0;
+      border: var(--thejase-line-thin) solid var(--thejase-color-border);
+      border-radius: var(--thejase-radius-lg);
+
+      .card & { border-width: var(--thejase-line-thin) 0 0; border-radius: 0 }
+      > pre { overflow-x: auto; margin: 0; padding: var(--thejase-spacing-lg); border-radius: inherit; background: none !important; font: var(--thejase-font-code) }
+      > .button { position: absolute; inset: var(--thejase-spacing-xs) var(--thejase-spacing-xs) auto auto; background: var(--thejase-color-background); border-radius: var(--thejase-radius-full) }
+      @container (width < 34rem) { > pre { padding-block-start: var(--thejase-spacing-2xl) } }
+      @media (scripting: none) { > .button { display: none } }
+    }
+  }
+</style>

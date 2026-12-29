@@ -29,6 +29,7 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 | `/resume/`, `/resume.pdf` | `src/content/resume.md`, `src/pages/resume.astro`, `public/resume.pdf` |
 | `/labs/`, `/labs/knob/` and the other small things | `src/small-things/`, `src/components/table/`, `src/pages/labs/` |
 | `/labs/live-chat/`, which `/labs/` does not show | `labs/live-chat/`, `src/pages/labs/live-chat/index.astro` |
+| `/design-system/` | `src/pages/design-system/`, `src/design-system/`, `src/content/design-system/`, `src/components/design-system/` |
 | `/resume-lcars/` | The resume in my LCARS design: `src/content/resume-lcars.ts`, `src/pages/resume-lcars.astro`. Its measures are in `src/styles/lcars.css`, and the small LCARS panel uses the same |
 
 - `src/content/` has the words of the site. The words inside an exhibit are in its own folder. `src/site/` turns the words into pages.

@@ -1,0 +1,87 @@
+---
+import DesignPage from "../../components/design-system/DesignPage.astro";
+import Terms from "../../components/design-system/Terms.astro";
+import words from "../../content/design-system/words.json";
+import { sizeOf } from "../../design-system/tokens.ts";
+
+const { spacing: say } = words;
+const { sample } = say;
+const sections = (["example", "steps", "rules"] as const).map((id) => ({ id, name: say[id] }));
+---
+
+<DesignPage title={say.title} description={say.description} sections={sections}>
+  <div class="says"><p><Terms text={say.says} /></p></div>
+
+  <section id="example">
+    <h2>{say.example}</h2>
+    <p>{say.exampleSays}</p>
+    <div class="card measured">
+      <p class="sample-title">{sample.title}</p>
+      <i data-step="xs"><code>xs</code></i>
+      <p>{sample.text}</p>
+      <i data-step="lg"><code>lg</code></i>
+      <div class="pair">
+        {[[sample.one, sample.oneSays], [sample.two, sample.twoSays]].map(([name, says], at) => (
+          <>
+            {at > 0 && <i data-step="gutter"><code>gutter</code></i>}
+            <div class="padded"><code>lg</code><div><p class="sample-heading">{name}</p><i data-step="xs"><code>xs</code></i><p>{says}</p></div></div>
+          </>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="steps">
+    <h2>{say.steps}</h2>
+    {say.groups.map(({ name, steps }) => (
+      <h3>{name}</h3>
+      <ul class="distances">
+        {steps.map(({ token, says }) => (
+          <li>
+            <i style={`inline-size: var(--thejase-spacing-${token})`}></i>
+            <div><code>{`--thejase-spacing-${token}`}</code><p class="numbers">{sizeOf(`--thejase-spacing-${token}`)}</p></div>
+            <p><Terms text={says} /></p>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </section>
+
+  <section id="rules">
+    <h2>{say.rules}</h2>
+    <ul class="lines-of-text">{say.ruleList.map((text) => <li><Terms text={text} /></li>)}</ul>
+    <p class="all"><a href="/design-system/tokens/#spacing">{say.all}</a></p>
+  </section>
+</DesignPage>
+
+<style is:global>
+  @layer page {
+    .design-page .all { margin-block-start: var(--thejase-spacing-lg) }
+    .measured, .distances {
+      --_distance: color-mix(in srgb, var(--thejase-color-text) 14%, transparent);
+      i { display: grid; place-items: center; background: var(--_distance); font-style: normal; forced-color-adjust: none }
+      i > code, .padded > code { font-size: var(--thejase-text-sm); line-height: var(--thejase-leading-none) }
+    }
+    .measured {
+      padding: var(--thejase-spacing-lg);
+
+      .sample-title { font: var(--thejase-font-title); letter-spacing: var(--thejase-tracking-tight) }
+      .sample-heading { font: var(--thejase-font-heading); letter-spacing: var(--thejase-tracking-tight) }
+      [data-step="xs"] { block-size: var(--thejase-spacing-xs); > code { justify-self: end; margin-inline-end: var(--thejase-spacing-lg); padding-inline: var(--thejase-spacing-2xs); background: var(--thejase-color-background) } }
+      [data-step="lg"] { block-size: var(--thejase-spacing-lg) }
+      .pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) }
+      .pair > [data-step="gutter"] { inline-size: var(--thejase-spacing-gutter); > code { writing-mode: vertical-rl } }
+      .padded { position: relative; padding: var(--thejase-spacing-lg); border-radius: var(--thejase-radius-tile); outline: var(--thejase-line-thin) solid var(--thejase-color-border); background: var(--_distance); > code { position: absolute; inset: 0 0 auto var(--thejase-spacing-lg); line-height: var(--thejase-spacing-lg) } > div { background: var(--thejase-color-background) } }
+    }
+    @media (width < 900px) {
+      .measured .pair { grid-template-columns: minmax(0, 1fr); > [data-step="gutter"] { inline-size: auto; block-size: var(--thejase-spacing-gutter); > code { writing-mode: horizontal-tb } } }
+    }
+    .distances {
+      margin-block: var(--thejase-spacing-sm) var(--thejase-spacing-xl);
+      > li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: var(--thejase-spacing-xs) var(--thejase-spacing-lg); padding-block: var(--thejase-spacing-sm); border-block-start: var(--thejase-line-thin) solid var(--thejase-color-border) }
+      .numbers { color: var(--thejase-color-text-muted); font: var(--thejase-font-note) }
+      i { block-size: var(--thejase-spacing-lg); background: var(--thejase-color-text) }
+      @media (width < 900px) { > li { grid-template-columns: minmax(0, 1fr) } }
+    }
+  }
+</style>

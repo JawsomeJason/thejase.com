@@ -1,0 +1,176 @@
+---
+import CodeSample from "../../components/design-system/CodeSample.astro";
+import DesignPage from "../../components/design-system/DesignPage.astro";
+import Terms from "../../components/design-system/Terms.astro";
+import Button from "../../components/Button.astro";
+import FilmPlayer from "../../components/FilmPlayer.astro";
+import Tile from "../../components/wall/Tile.astro";
+import Again from "@lucide/astro/icons/rotate-ccw";
+import film from "../../small-things/marble.mp4?url";
+import cover from "../../small-things/marble.jpg?url";
+import words from "../../content/design-system/words.json";
+import { easingPath, sizeOf } from "../../design-system/tokens.ts";
+import { labels } from "../../site/words.ts";
+
+const { motion: say } = words;
+const sections = (["moves", "times", "eases", "rules"] as const).map((id) => ({ id, name: say[id] }));
+---
+
+<DesignPage title={say.title} description={say.description} sections={sections}>
+  <div class="says"><p>{say.says}</p></div>
+
+  <section id="moves">
+    <h2>{say.moves}</h2>
+    {say.moveList.map(({ id, name, tells, time, ease, less }) => (
+      <article class="card move" data-move={id}>
+        <header>
+          <h3>{name}</h3>
+          <Button icon={Again} variant="outline" data-run>{say.run}</Button>
+        </header>
+        <div class="move-stage">
+          {id === "press" && <ul class="one-tile"><Tile company="humu" /></ul>}
+          {id === "open" && <ul class="one-tile"><Tile company="travel-channel" /></ul>}
+          {id === "grow" && <p>{say.loadSays}</p>}
+          {id === "strip" && <iframe src="/design-system/frames/pager/stage/" title={name} loading="lazy" sandbox="allow-scripts allow-same-origin allow-top-navigation-by-user-activation"></iframe>}
+          {id === "film" && <FilmPlayer title={labels.table.film.title} src={film} poster={cover} muted told={labels.table.film.told} preload="none" />}
+        </div>
+        <dl>
+          {([["tells", tells], ["time", time], ["ease", ease], ["less", less]] as const).map(([key, text]) => <div><dt>{say.facts[key]}</dt><dd><Terms text={text} /></dd></div>)}
+        </dl>
+      </article>
+    ))}
+  </section>
+
+  <section id="times">
+    <h2>{say.times}</h2>
+    <p class="run-times"><Button icon={Again} variant="outline" data-times>{say.runAll}</Button></p>
+    <ul class="timing">
+      {say.timeList.map(({ token, says }) => (
+        <li>
+          <i style={`--_time: var(--thejase-${token})`}></i>
+          <div><code>{`--thejase-${token}`}</code><p class="numbers">{sizeOf(`--thejase-${token}`)}</p></div>
+          <p>{says}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="eases">
+    <h2>{say.eases}</h2>
+    <ul class="timing">
+      {say.easeList.map(({ token, says }) => (
+        <li>
+          <svg viewBox="-2 -12 104 116" aria-hidden="true"><path d={easingPath(`--thejase-${token}`)} /></svg>
+          <div><code>{`--thejase-${token}`}</code></div>
+          <p>{says}</p>
+        </li>
+      ))}
+    </ul>
+    <CodeSample code=".strip { transition: translate var(--thejase-duration-normal) var(--thejase-ease-glide) }" />
+  </section>
+
+  <section id="rules">
+    <h2>{say.rules}</h2>
+    <ul class="lines-of-text">{say.ruleList.map((text) => <li><Terms text={text} /></li>)}</ul>
+  </section>
+</DesignPage>
+
+<script>
+  const wait = (time: number) => new Promise((ready) => setTimeout(ready, time));
+  const HOLDS = 1800;
+
+  const RUNS: Record<string, (stage: HTMLElement) => Promise<void> | void> = {
+    async press(stage) {
+      const tile = stage.querySelector(".tile")!;
+      const { left, top, width, height } = tile.getBoundingClientRect();
+      const point = (type: string, x: number) => tile.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "mouse", clientX: left + width * x, clientY: top + height * 0.3 }));
+      tile.classList.add("held");
+      point("pointerover", 0.2);
+      point("pointermove", 0.25);
+      await wait(HOLDS);
+      tile.classList.add("down");
+      await wait(HOLDS / 2);
+      tile.classList.remove("down");
+      await wait(HOLDS / 2);
+      point("pointerout", 0.25);
+      tile.classList.remove("held");
+    },
+    async open(stage) {
+      const tile = stage.querySelector(".tile")!;
+      tile.classList.remove("held");
+      await wait(50);
+      tile.classList.add("held");
+      await wait(HOLDS * 2);
+      tile.classList.remove("held");
+    },
+    async grow(stage) {
+      stage.querySelector("iframe")?.remove();
+      const frame = Object.assign(document.createElement("iframe"), { src: "/", title: stage.closest("article")!.querySelector("h3")!.textContent! });
+      stage.replaceChildren(frame);
+      await new Promise((ready) => frame.addEventListener("load", ready, { once: true }));
+      await wait(900);
+      frame.contentDocument!.querySelector<HTMLAnchorElement>('.tile[data-brand="kickstarter"] > a')!.click();
+      await wait(HOLDS);
+    },
+    async strip(stage) {
+      const pages = stage.querySelector("iframe")!.contentDocument!.querySelector("main")!;
+      pages.classList.add("is-open");
+      await wait(HOLDS);
+      pages.classList.remove("is-open");
+    },
+    async film(stage) {
+      const film = stage.querySelector(".film-player")!;
+      const video = film.querySelector("video")!;
+      film.classList.add("is-cover");
+      video.pause();
+      await wait(700);
+      film.querySelector("button")!.click();
+      await wait(HOLDS);
+      video.pause();
+    },
+  };
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-run]")) {
+    const move = button.closest<HTMLElement>("[data-move]")!;
+    button.addEventListener("click", async () => {
+      if (button.ariaDisabled === "true") return;
+      button.ariaDisabled = "true";
+      await RUNS[move.dataset.move!]!(move.querySelector<HTMLElement>(".move-stage")!);
+      button.ariaDisabled = "false";
+    });
+  }
+
+  const times = document.querySelector("#times .timing")!;
+  document.querySelector("[data-times]")!.addEventListener("click", () => times.classList.toggle("is-there"));
+</script>
+
+<style is:global>
+  @layer page {
+    .move {
+      overflow: clip;
+      + .move { margin-block-start: var(--thejase-spacing-gutter) }
+      > header { display: flex; align-items: center; justify-content: space-between; gap: var(--thejase-spacing-md); padding: var(--thejase-spacing-sm) var(--thejase-spacing-lg) }
+      > header > .button { flex: none }
+      [aria-disabled="true"] { opacity: 0.5 }
+      .move-stage { display: grid; place-items: center; min-block-size: 18rem; padding: var(--thejase-spacing-lg); border-block: var(--thejase-line-thin) solid var(--thejase-color-border) }
+      .one-tile { display: grid; inline-size: min(26rem, 100%); block-size: 16rem }
+      .film-player { max-inline-size: 26rem }
+      iframe { display: block; inline-size: 100%; block-size: 9rem; border: 0 }
+      &[data-move="grow"] iframe { block-size: 34rem; max-block-size: 80svh }
+      &[data-move="grow"] .move-stage:has(iframe), &[data-move="strip"] .move-stage { min-block-size: 0; padding: 0 }
+      dl { padding: var(--thejase-spacing-sm) var(--thejase-spacing-lg) }
+      dl > div { display: grid; grid-template-columns: 11rem minmax(0, 42rem); gap: 0 var(--thejase-spacing-lg); padding-block: var(--thejase-spacing-xs); @media (width < 900px) { grid-template-columns: minmax(0, 1fr) } }
+      dt { font: var(--thejase-font-label) }
+    }
+    .design-page .run-times { margin-block-end: var(--thejase-spacing-md) }
+    .timing {
+      > li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: var(--thejase-spacing-xs) var(--thejase-spacing-lg); padding-block: var(--thejase-spacing-sm); border-block-start: var(--thejase-line-thin) solid var(--thejase-color-border) }
+      i { inline-size: 2rem; block-size: 2rem; border-radius: var(--thejase-radius-md); background: var(--thejase-color-text); transition: translate var(--_time) var(--thejase-ease-glide); forced-color-adjust: none }
+      &.is-there i { translate: 6rem 0 }
+      svg { inline-size: 6rem; overflow: visible; path { fill: none; stroke: var(--thejase-color-text); stroke-width: 2 } }
+      .numbers { color: var(--thejase-color-text-muted); font: var(--thejase-font-note) }
+      @media (width < 900px) { > li { grid-template-columns: minmax(0, 1fr) } }
+    }
+    #eases > .code { margin-block-start: var(--thejase-spacing-lg) }
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+import PlayIcon from "@lucide/astro/icons/play";
+import Button from "../../components/Button.astro";
+import Tile from "../../components/wall/Tile.astro";
+import DesignPage from "../../components/design-system/DesignPage.astro";
+import words from "../../content/design-system/words.json";
+import intent from "../../content/design-system/intent.json";
+import { exhibitOf, fontsOf } from "../../site/exhibits.ts";
+import { logoOf } from "../../site/logos.ts";
+import { RESUME } from "../../site/pages.ts";
+import { labels, typeset, wordsOf, type Company } from "../../site/words.ts";
+
+const TILES: Company[] = ["humu", "hgtv", "cooking-channel", "travel-channel"];
+const { default: Slash } = await exhibitOf("unicycle", "slash");
+const sheet = await fontsOf([{ company: "unicycle", flow: "slash" }]);
+const examples: Record<string, string> = intent.examples;
+const nerdwallet = logoOf("nerdwallet");
+---
+
+<DesignPage title={intent.title} description={intent.description} sheet={sheet}>
+  <p class="says">{typeset(intent.opening)}</p>
+  {intent.decisions.map(({ id, title, text }) => (
+    <section class="decision" id={id}>
+      <h2>{typeset(title)}</h2>
+      <div>{text.map((paragraph) => <p>{typeset(paragraph)}</p>)}</div>
+      <figure data-example={id}>
+        {id === "out-of-the-way" && <div><ul>{TILES.map((company) => <Tile company={company} />)}</ul><Button href={RESUME} variant="outline">{intent.button}</Button></div>}
+        {id === "branding" && <div data-brand="nerdwallet" role="img" aria-label={wordsOf("nerdwallet").name}><Fragment set:html={nerdwallet.drawing} /><Fragment set:html={nerdwallet.copy} /></div>}
+        {id === "try-the-work" && <div><Slash /></div>}
+        {id === "my-controls" && <div data-brand="pagerduty"><Button icon={PlayIcon}>{labels.player.watch}</Button><Button variant="outline">Try it yourself</Button></div>}
+        <figcaption>{words.part.example}: {examples[id]}</figcaption>
+      </figure>
+    </section>
+  ))}
+</DesignPage>
+
+<style is:global>
+  @layer page {
+    .decision {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0 var(--thejase-spacing-xl);
+      scroll-margin-block-start: calc(var(--thejase-spacing-topbar) + var(--thejase-spacing-lg));
+
+      > h2 { grid-column: 1 / -1; max-inline-size: 20em }
+      > div > p + p { margin-block-start: var(--thejase-spacing-md) }
+      > div > p { text-wrap: pretty }
+      > figure > :first-child { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--thejase-spacing-md); place-items: center; min-block-size: 20rem }
+      ul { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 9rem; gap: var(--thejase-spacing-gutter); inline-size: 100% }
+      figcaption { margin-block-start: var(--thejase-spacing-sm); color: var(--thejase-color-text-muted); font-size: var(--thejase-text-sm) }
+
+      > [data-example="my-controls"] > div { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; border-radius: var(--thejase-radius-tile); background: var(--thejase-color-brand) }
+      > [data-example="branding"] > div { border-radius: var(--thejase-radius-tile); background: var(--thejase-color-brand); color: #000; > svg { inline-size: min(18rem, 70%); aspect-ratio: var(--thejase-aspect-logo); + svg { color: var(--thejase-color-background) } } }
+      > [data-example="try-the-work"] > div { place-items: stretch; overflow: clip; min-block-size: 27rem; border: var(--thejase-line-thin) solid var(--thejase-color-border); border-radius: var(--thejase-radius-tile); > * { min-inline-size: 0; block-size: 27rem } }
+      @media (width < 900px) { grid-template-columns: minmax(0, 1fr); > figure { margin-block-start: var(--thejase-spacing-lg) } }
+    }
+  }
+</style>

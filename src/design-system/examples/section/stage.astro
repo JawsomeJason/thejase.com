@@ -1,0 +1,10 @@
+---
+import Section from "../../../components/company/Section.astro";
+import { sectionsOf } from "../../../site/sections.ts";
+
+const [first] = sectionsOf("unicycle");
+---
+
+<main class="sheet" data-brand="unicycle">
+  <Section company="unicycle" section={first!} isFirst />
+</main>

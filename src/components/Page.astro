@@ -4,6 +4,7 @@ import type { HTMLAttributes } from "astro/types";
 import Footer from "./Footer.astro";
 import Masthead from "./Masthead.astro";
 import SiteHead from "./SiteHead.astro";
+import { companiesIn } from "../site/companies-in.ts";
 
 type Props = Omit<HTMLAttributes<"body">, "title"> & {
   /** The title in the browser tab and in search results. */
@@ -23,12 +24,13 @@ type Props = Omit<HTMLAttributes<"body">, "title"> & {
 const { title, description, isHidden, sheet, waitsFor, scripts, ...native } = Astro.props;
 const body = await Astro.slots.render("default");
 const header = Astro.slots.has("header") ? await Astro.slots.render("header") : "";
+const { brands, fonts } = await companiesIn(header + body);
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <SiteHead title={title} description={description} waitsFor={waitsFor} scripts={scripts} sheet={sheet} />
+    <SiteHead title={title} description={description} waitsFor={waitsFor} scripts={scripts} brands={brands} sheet={[fonts, sheet].filter(Boolean).join("\n") || undefined} />
     {isHidden && <meta name="robots" content="noindex" />}
   </head>
   <body {...native}>

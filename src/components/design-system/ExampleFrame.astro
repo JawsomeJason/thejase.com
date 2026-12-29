@@ -1,0 +1,54 @@
+---
+type Props = {
+  title: string;
+  address: string;
+  height: string;
+  fits?: boolean;
+  mode?: "scrolled" | "sent" | "not-sent";
+  isStill?: boolean;
+};
+
+const { title, address, height, fits, mode, isStill } = Astro.props;
+const [page, section] = address.split("#");
+const isOwn = address.startsWith("/design-system/");
+---
+
+<iframe class="example-frame" src={page} data-section={section} data-fits={fits || undefined} data-mode={mode} title={title} loading="lazy" scrolling={isStill ? "no" : undefined} style={`block-size: ${height}`} sandbox={isOwn ? "allow-scripts allow-same-origin allow-top-navigation-by-user-activation" : undefined}></iframe>
+
+<script>
+  const MODES: Record<string, (inside: Document) => void> = {
+    scrolled(inside) {
+      inside.documentElement.classList.add("logo-gone");
+      inside.defaultView!.scrollTo({ top: 9999, behavior: "instant" });
+    },
+    sent(inside) {
+      const answer = inside.querySelector<HTMLElement>("[data-sent]")!;
+      answer.textContent = answer.dataset.sent!;
+    },
+    "not-sent"(inside) {
+      inside.querySelector("[data-sent]")!.replaceChildren(inside.querySelector("template")!.content.cloneNode(true));
+    },
+  };
+
+  const show = (frame: HTMLIFrameElement) => {
+    const { contentDocument: inside, contentWindow: view } = frame;
+    const first = inside?.body?.firstElementChild;
+    if (!inside || !view || !first) return;
+    if (frame.dataset.mode) MODES[frame.dataset.mode]!(inside);
+    if ("fits" in frame.dataset) new ResizeObserver(() => { frame.style.blockSize = `${first.getBoundingClientRect().height + frame.offsetHeight - frame.clientHeight}px`; }).observe(first);
+    /* A hash in the address of a frame scrolls the page around it too. */
+    const section = frame.dataset.section && inside.getElementById(frame.dataset.section);
+    if (section) view.scrollTo({ top: section.getBoundingClientRect().top + view.scrollY - parseFloat(view.getComputedStyle(inside.documentElement).scrollPaddingBlockStart || "0"), behavior: "instant" });
+  };
+
+  for (const frame of document.querySelectorAll<HTMLIFrameElement>(".example-frame")) {
+    frame.addEventListener("load", () => show(frame));
+    if (frame.contentDocument?.readyState === "complete") show(frame);
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .example-frame { display: block; box-sizing: border-box; inline-size: 100%; border: 0; border-block: var(--thejase-line-thin) solid var(--thejase-color-border) }
+  }
+</style>

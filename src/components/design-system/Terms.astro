@@ -1,0 +1,22 @@
+---
+type Props = { text: string };
+
+const parts = Astro.props.text.split("`");
+const isLiteral = (term: string) => /(^|=)"[^"]*"$|^(true|false)$/.test(term);
+const isType = (term: string) => /^(string|boolean|number|URL|Company|Lucide icon)$/.test(term);
+---
+
+{parts.map((part, at) => at % 2 === 0 ? part : isLiteral(part) ? <code class="literal">{part}</code> : isType(part) ? <i class="type">{part}</i> : <code>{part}</code>)}
+
+<style is:global>
+  @layer components {
+    .literal {
+      padding: var(--thejase-spacing-2xs) var(--thejase-spacing-xs);
+      border: var(--thejase-line-thin) solid var(--thejase-color-border-strong);
+      border-radius: var(--thejase-radius-md);
+      background: color-mix(in srgb, var(--thejase-color-text) 6%, var(--thejase-color-background));
+      white-space: nowrap;
+    }
+    .type { color: var(--thejase-color-text-muted) }
+  }
+</style>

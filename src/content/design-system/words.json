@@ -1,0 +1,564 @@
+{
+  "name": "Design system",
+  "description": "Components, colors, and design decisions of thejase.com, with examples and API tables.",
+  "opening": "This section documents the components of this site: when to use each one, its API, and its states. It describes the code that the site runs.",
+  "list": "Parts of the design system",
+  "groups": {
+    "principles": "Principles",
+    "foundations": "Foundations",
+    "components": "Components",
+    "contributing": "Contributing"
+  },
+  "begin": {
+    "title": "How to build a page",
+    "steps": [
+      "Put the content inside `Page`. It adds the header, the footer, and the colors, typefaces, and logos of every company on the page.",
+      "Add components. Each component page lists the props and has examples to copy.",
+      "Use a token for every color, space, and text size, and for the ring of the keyboard focus. The Tokens page lists them. `Page` loads them, so no import is needed. The gap between cards and tiles is `--thejase-spacing-gutter`. If no token fits, add one to `src/styles/thejase/tokens.css`."
+    ]
+  },
+  "color": {
+    "title": "Color",
+    "description": "The company colors and the page colors of thejase.com, with contrast ratios.",
+    "says": "The page uses white, near-black, and two grays. All other color comes from a company.",
+    "ground": "Company colors in a component",
+    "groundSays": "A component reads two properties: one for the color behind it, and one for its text and lines. `data-brand` sets both. Without it, they are the page colors.",
+    "companies": "Company colors",
+    "companiesSays": "The number is the contrast ratio between the text and the company color. Text needs at least 4.5. Browsers that support `contrast-color()` choose black or white themselves, and other browsers use the text color of the site. The table shows the lower ratio of the two.",
+    "page": "Page colors",
+    "pageSays": "Four tokens set the colors of the page.",
+    "pageUses": {
+      "background": "Page background, and text on black",
+      "text": "Text, icons, focus ring, and footer",
+      "text-muted": "Captions and secondary text",
+      "border-strong": "Border of a form field, which needs a ratio of 3"
+    },
+    "against": "on the page",
+    "not": "Rules",
+    "notList": [
+      "Do not show a state with color alone. Add text or a shape.",
+      "Do not put a company color on a control of a neutral page.",
+      "Do not put one company color on another."
+    ],
+    "hex": "Color",
+    "ratio": "Contrast"
+  },
+  "part": {
+    "use": "When to use",
+    "avoid": "When not to use",
+    "parts": "Anatomy",
+    "states": "States",
+    "needs": "Requirements",
+    "examples": "Examples",
+    "api": "API",
+    "props": "Props",
+    "slots": "Slots",
+    "properties": "Custom properties",
+    "prop": "Prop",
+    "type": "Type",
+    "default": "default",
+    "what": "Description",
+    "slot": "Slot",
+    "required": "required",
+    "none": "none",
+    "names": "`Company` is one of these values:",
+    "passes": "The other attributes of these elements pass through:",
+    "noProps": "The component takes no props.",
+    "tight": "Layouts and behavior",
+    "narrow": "Narrow container",
+    "long": "Long text",
+    "noScript": "Without JavaScript",
+    "keyboard": "Accessibility",
+    "uses": "Where it is used",
+    "copy": "Copy",
+    "copied": "Copied",
+    "notCopied": "Not copied",
+    "code": "Code",
+    "choose": "Company",
+    "unless": "required without",
+    "onThisPage": "On this page",
+    "noEvents": "The component adds no events of its own.",
+    "variants": "Variants",
+    "do": "Do",
+    "dont": "Do not",
+    "values": "Values",
+    "keys": "Keyboard",
+    "example": "Example",
+    "sections": "Sections, in this order"
+  },
+  "tokens": {
+    "title": "Tokens",
+    "description": "Every design token of thejase.com with its value.",
+    "says": "A token is a CSS custom property with a value of the design. Every page of the site has all of them. Use them with `var()`.",
+    "name": "Token",
+    "value": "Value",
+    "narrow": "Some values change in a narrow or a very wide window. The table shows the value for a window of 900 to 2200 px.",
+    "groups": {
+      "color": "Color",
+      "font": "Typeface",
+      "text": "Text size",
+      "font-weight": "Font weight",
+      "leading": "Line height",
+      "tracking": "Letter spacing",
+      "spacing": "Space",
+      "size": "Size of controls and icons",
+      "radius": "Corner radius",
+      "line": "Line width",
+      "container": "Maximum width",
+      "duration": "Duration",
+      "ease": "Easing",
+      "z": "Layer order",
+      "focus": "Keyboard focus",
+      "other": "Other values"
+    },
+    "guide": "When to use"
+  },
+  "writing": {
+    "title": "Component pages",
+    "description": "How to write a page for a component of thejase.com.",
+    "says": "Every component page has the same sections in the same order, and one form for each kind of content.",
+    "addTitle": "Add a component",
+    "add": [
+      "Write the component in `src/components/`. Put a comment on every prop. The API table prints it.",
+      "Add the file to `src/design-system/components.ts`.",
+      "Write `src/content/design-system/name.yaml`. It has a field for each section of the page.",
+      "Put a `stage.astro` and the examples into `src/design-system/examples/name/`.",
+      "Use the component on a page of the site. Use every prop and every value at least once.",
+      "Run `pnpm check`. It names what is missing, and what the site does not use."
+    ],
+    "formsTitle": "Forms",
+    "forms": [
+      {
+        "id": "directive",
+        "name": "Directive",
+        "says": "Write one sentence that starts with a verb. Put it where the reader needs it."
+      },
+      {
+        "id": "variant",
+        "name": "Choice between variants",
+        "says": "Show each variant in a card of its own, with its value and one rule."
+      },
+      {
+        "id": "literal",
+        "name": "Literal value",
+        "says": "Put a frame around a value that a reader types letter for letter."
+      },
+      {
+        "id": "type",
+        "name": "Type",
+        "says": "Write a type in italics, without a frame."
+      },
+      {
+        "id": "prop",
+        "name": "Prop",
+        "says": "Write the name of a prop in bold code. Write \"required\" below it if the component needs it."
+      },
+      {
+        "id": "default",
+        "name": "Default",
+        "says": "Write \"default\" next to the value."
+      },
+      {
+        "id": "place",
+        "name": "Place",
+        "says": "Link to a page of the site where the reader can see the component."
+      }
+    ],
+    "examplesTitle": "Examples",
+    "examplesDo": [
+      "Show the component and nothing else.",
+      "Put the example in a card with the label \"Example\".",
+      "Show the areas of a page as a drawing with their names."
+    ],
+    "examplesDont": [
+      "Write a result, a number, a date, or a promise about this site in an example.",
+      "Put a real page inside a page. Link to it."
+    ]
+  },
+  "exception": {
+    "says": "The resume in the LCARS style does not use this system. It has a look of its own.",
+    "link": "See the LCARS resume"
+  },
+  "typography": {
+    "title": "Typography",
+    "description": "The type styles of thejase.com, each with its use.",
+    "says": "A type style sets the typeface, the size, the line height, and the weight together. Pick a style by its job, and set it with one token.",
+    "code": ".card > h3 { font: var(--thejase-font-heading) }",
+    "faces": "Typefaces",
+    "faceList": [
+      {
+        "font": "serif",
+        "name": "Besley",
+        "says": "For titles. The site uses one weight, semibold."
+      },
+      {
+        "font": "sans",
+        "name": "Inter",
+        "says": "For everything else. The site uses regular, medium, and semibold."
+      }
+    ],
+    "styles": "Styles",
+    "narrow": "Up to {w} px wide",
+    "styleList": [
+      {
+        "token": "page-title",
+        "name": "Page title",
+        "sample": "Accessibility",
+        "says": "The `<h1>` of a page of text. Its size follows the width of the window."
+      },
+      {
+        "token": "title",
+        "name": "Title",
+        "sample": "When to use",
+        "says": "The `<h2>` of a section in this design system."
+      },
+      {
+        "token": "heading",
+        "name": "Heading",
+        "sample": "Requirements",
+        "says": "The title of a card, or of a section in a page of text."
+      },
+      {
+        "token": "lead",
+        "name": "Lead",
+        "sample": "Pick a style by its job, and set it with one token. A style sets the typeface, the size, the line height, and the weight together.",
+        "says": "The first lines under a title."
+      },
+      {
+        "token": "text",
+        "name": "Text",
+        "sample": "The card has one link, and the link goes to the page of the company. Its name is the name of the company, the role, and the years. A screen reader reads the three together.",
+        "says": "Paragraphs, lists, and tables."
+      },
+      {
+        "token": "label",
+        "name": "Label",
+        "sample": "Your name",
+        "says": "The role on a company page, and a heading of the third level."
+      },
+      {
+        "token": "note",
+        "name": "Note",
+        "sample": "Principles",
+        "says": "The caption of an exhibit, and the name of a group."
+      },
+      {
+        "token": "code",
+        "name": "Code",
+        "sample": "pnpm check",
+        "says": "Lines of code. Code inside a sentence takes its size from the sentence."
+      },
+      {
+        "token": "control",
+        "name": "Control",
+        "sample": "Copy",
+        "says": "Buttons and the breadcrumb."
+      }
+    ],
+    "numbers": [
+      "Size",
+      "line height",
+      "weight"
+    ],
+    "rules": "Rules",
+    "ruleList": [
+      "Set `font` with a style. Do not set `font-size`, `line-height`, and `font-weight` one by one.",
+      "Give a serif title `letter-spacing: var(--thejase-tracking-tight)`. The `font` property cannot hold it.",
+      "Keep a paragraph under 46rem.",
+      "Use `text-wrap: balance` for a title and `text-wrap: pretty` for a paragraph.",
+      "Choose the heading level by the structure of the page, and the style by its job."
+    ],
+    "changes": "Screens and company pages",
+    "changeList": [
+      {
+        "name": "Small screen",
+        "says": "The page title becomes smaller. Text stays at 16 px, so that it is easy to read and a phone does not zoom into a field."
+      },
+      {
+        "name": "Company page",
+        "says": "Titles and the first sentence use the typeface of the company. All other text stays in Inter."
+      },
+      {
+        "name": "Large screen",
+        "says": "On a company page, all sizes grow with the window from a width of 1512 px, up to twice their size."
+      }
+    ],
+    "all": "All values of type are on the Tokens page."
+  },
+  "spacing": {
+    "title": "Spacing",
+    "description": "The space steps of thejase.com and where to use each one.",
+    "says": "Every distance on the site is one of these steps. The step says how close two things belong together: the smaller the distance, the closer they are.",
+    "example": "In use",
+    "exampleSays": "The gray areas are the distances between the parts of a section, in their real size.",
+    "sample": {
+      "title": "When to use",
+      "text": "Mark the main action of a page.",
+      "one": "Solid",
+      "oneSays": "One main action.",
+      "two": "Outline",
+      "twoSays": "The other actions."
+    },
+    "steps": "Steps",
+    "groups": [
+      {
+        "name": "Inside a component",
+        "steps": [
+          {
+            "token": "2xs",
+            "says": "Around code in a sentence, and between two lines of links."
+          },
+          {
+            "token": "xs",
+            "says": "Between a title and its text, and between an icon and a label."
+          },
+          {
+            "token": "sm",
+            "says": "Between the items of a list."
+          },
+          {
+            "token": "md",
+            "says": "Between two paragraphs, and inside a small card."
+          },
+          {
+            "token": "lg",
+            "says": "Inside a card, and the indent of a list."
+          }
+        ]
+      },
+      {
+        "name": "Between components",
+        "steps": [
+          {
+            "token": "gutter",
+            "says": "Between two cards or two tiles. On a phone it is 10 px."
+          },
+          {
+            "token": "lg",
+            "says": "Between a heading and the component under it."
+          },
+          {
+            "token": "xl",
+            "says": "Between two columns."
+          }
+        ]
+      },
+      {
+        "name": "Between sections",
+        "steps": [
+          {
+            "token": "2xl",
+            "says": "Between two sections of a page."
+          },
+          {
+            "token": "chapter",
+            "says": "Between the content and the footer. It follows the height of the window."
+          }
+        ]
+      },
+      {
+        "name": "Edge of the page",
+        "steps": [
+          {
+            "token": "page",
+            "says": "From the edge of the window to the content. It follows the width of the window, from 16 to 40 px."
+          }
+        ]
+      }
+    ],
+    "rules": "Rules",
+    "ruleList": [
+      "Let the parent set the distance between its children, with `gap`. An element has no margin of its own.",
+      "Use `padding` for the space inside a component.",
+      "Set `list-style: disc` for a list with bullets. The site removes them from every list.",
+      "Do not write a distance in `px` or `rem`. The check stops the build and names the nearest step.",
+      "If a value must stay, for example the width of a border, end the line with `/* no-token: the reason */`."
+    ],
+    "all": "All values of space are on the Tokens page."
+  },
+  "motion": {
+    "title": "Motion",
+    "description": "The movements of thejase.com, each with its reason, duration and easing.",
+    "says": "A movement shows what happened or where a thing went. The site uses three durations and two easings, and one tile has steps of its own.",
+    "times": "Durations",
+    "timeList": [
+      {
+        "token": "duration-fast",
+        "says": "A color or a fade that answers the pointer."
+      },
+      {
+        "token": "duration-normal",
+        "says": "A small part slides, for example a strip."
+      },
+      {
+        "token": "duration-slow",
+        "says": "One large thing moves, or one page becomes the next."
+      }
+    ],
+    "eases": "Easings",
+    "easeList": [
+      {
+        "token": "ease-glide",
+        "says": "For everything that goes to a place. It starts fast and slows down."
+      },
+      {
+        "token": "ease-overshoot",
+        "says": "For the things on the table below the tiles. It goes a little too far and comes back."
+      }
+    ],
+    "moves": "Movements",
+    "run": "Run again",
+    "facts": {
+      "tells": "Tells the reader",
+      "time": "Duration",
+      "ease": "Easing",
+      "less": "With reduced motion"
+    },
+    "moveList": [
+      {
+        "id": "press",
+        "name": "Press",
+        "tells": "The press has arrived. The parts of the tile that stand up under the pointer lie flat.",
+        "time": "`--thejase-duration-fast`",
+        "ease": "The easing of the browser",
+        "less": "No part rises under the pointer, so no part moves."
+      },
+      {
+        "id": "open",
+        "name": "A tile opens",
+        "tells": "The page behind the tile. The old page slides in, reaches the logo, and the logo moves aside.",
+        "time": "1.6 seconds, in steps that only the tile has",
+        "ease": "Its own. The logo moves when the picture reaches it.",
+        "less": "The tile shows its open state at once."
+      },
+      {
+        "id": "grow",
+        "name": "A tile grows into its page",
+        "tells": "The page that the tile opens. The color and the logo of the tile move to their places on the page.",
+        "time": "`--thejase-duration-slow`",
+        "ease": "`--thejase-ease-glide`",
+        "less": "The page opens with no movement."
+      },
+      {
+        "id": "strip",
+        "name": "A strip opens",
+        "tells": "Where the link leads. The logo of the next company comes from the edge. On a phone both strips are always open.",
+        "time": "`--thejase-duration-normal`, after a wait of 60 ms",
+        "ease": "`--thejase-ease-glide`",
+        "less": "The strip is open at once."
+      },
+      {
+        "id": "film",
+        "name": "A film starts",
+        "tells": "Where the controls are. The title and the button move from the poster to the corners.",
+        "time": "450 ms, in the code that people copy",
+        "ease": "Fast, then slow",
+        "less": "The title and the button are in the corners at once."
+      }
+    ],
+    "load": "Load the home page",
+    "loadSays": "This example is the home page itself. It loads when you press the button.",
+    "rules": "Rules",
+    "ruleList": [
+      "Use a token for the duration. With reduced motion the three tokens are 0, so a movement that uses them stops with no other code.",
+      "If a script moves something, ask `matchMedia(\"(prefers-reduced-motion: reduce)\")` first.",
+      "Move `translate`, `scale`, and `opacity`. Do not move the size or the margin of a part that has text beside it.",
+      "Do not start a movement when the page loads. Start it with a press, a pointer, or the keyboard.",
+      "Move one large thing at a time."
+    ],
+    "runAll": "Run all three"
+  },
+  "shape": {
+    "title": "Shape",
+    "description": "The corners, lines and shadows of thejase.com, with the rule for corners inside corners.",
+    "says": "Two corners, one inside the other, have the same center. The distance between the two edges is then the same all the way round.",
+    "inner": "Corner inside a corner",
+    "innerSays": "Subtract the distance from the outer radius. The distance goes from the outer edge to the inner part, so a border counts too. If the distance is larger than the radius, the inner corner is square.",
+    "code": ".card {\n  --_distance: var(--thejase-spacing-xs);\n  padding: var(--_distance);\n  border: var(--thejase-line-thin) solid var(--thejase-color-border);\n  border-radius: var(--thejase-radius-lg);\n}\n.card img {\n  border-radius: max(0px, var(--thejase-radius-lg) - var(--thejase-line-thin) - var(--_distance));\n}",
+    "distance": "Distance",
+    "outer": "Outer radius",
+    "innerRadius": "Inner radius",
+    "cut": "Cut corner",
+    "cutSays": "On the home page, some tiles give a corner to the tile beside them. This corner curves the other way, so add the gap to the radius. The gap then has the same width everywhere.",
+    "cutParts": {
+      "radius": "radius",
+      "gap": "gap",
+      "sum": "radius + gap"
+    },
+    "radii": "Radii",
+    "radiusList": [
+      {
+        "token": "radius-md",
+        "says": "Fields of a form, and small logos."
+      },
+      {
+        "token": "radius-lg",
+        "says": "Cards, code, and strips."
+      },
+      {
+        "token": "radius-tile",
+        "says": "Tiles, and the frame of an exhibit. It follows the size of the window."
+      },
+      {
+        "token": "radius-full",
+        "says": "Buttons."
+      }
+    ],
+    "lines": "Lines",
+    "lineList": [
+      {
+        "token": "line-thin",
+        "says": "Between rows, and around a card."
+      },
+      {
+        "token": "line-outline",
+        "says": "Around a button, and inside a tile. It does not get thicker under the pointer."
+      },
+      {
+        "token": "line-thick",
+        "says": "The ring of the keyboard focus, and the line under a link that the pointer is on."
+      }
+    ],
+    "shadow": "Shadow",
+    "shadowSays": "A tile is flat at rest. When the pointer is on it, the page inside rises and gets a shadow in a darker shade of the company color. Buttons, cards and headers have no shadow.",
+    "rules": "Rules",
+    "ruleList": [
+      "Compute an inner corner. Do not pick it by eye.",
+      "Clip what moves at the inner corner, not at the outer edge.",
+      "If a part has a line around it and a ring outside, add the distance to the radius of the ring."
+    ]
+  },
+  "icons": {
+    "title": "Icons",
+    "description": "The icons that thejase.com uses, with their size, line width and place.",
+    "says": "The site has {n} icons, all from Lucide. An icon is 20 px wide with a line width of 2 on a grid of 24, and it has the color of the text beside it.",
+    "list": "Icons in use",
+    "iconWords": {
+      "arrow-left": "To the previous company.",
+      "arrow-right": "To the next company, or to the page of a company.",
+      "copy": "Copy the code.",
+      "download": "Save a file.",
+      "external-link": "Open another site.",
+      "mouse-pointer-2": "The pointer that shows the steps of an exhibit.",
+      "pause": "Stop.",
+      "play": "Start.",
+      "rotate-ccw": "Start again.",
+      "x": "Close."
+    },
+    "usedIn": "Used in",
+    "word": "Icon or word",
+    "wordList": [
+      "Write a word on a button. Add an icon only if it is on many buttons of the page, as Copy is.",
+      "Use an icon alone only for Close, for play and pause, and for the arrow on a strip. Give the button an `aria-label`.",
+      "If an action has no icon that most people know, use the word alone."
+    ],
+    "code": "import X from \"@lucide/astro/icons/x\";\n\n<Button icon={X} aria-label=\"Close\" />",
+    "rules": "Rules",
+    "ruleList": [
+      "Import each icon by its own path, so that the page loads no other icon.",
+      "Do not change the size or the line width. Both come from `--thejase-size-icon` and `--thejase-stroke-icon`.",
+      "Do not use an icon of another set, a character, or an emoji.",
+      "A company logo is not an icon. It keeps its shape."
+    ]
+  }
+}

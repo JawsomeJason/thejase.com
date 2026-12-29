@@ -1,0 +1,43 @@
+title: Pager
+says: The pager links to the previous and the next company. Each link shows the color of the company that it leads to.
+frame: { height: 9rem }
+use:
+  - Put it on a company page or on the contact page.
+avoid:
+  - Use a breadcrumb for the way back to all work.
+needs:
+  - Put it in the `<main>`, before the first section.
+parts:
+  - name: Strip
+    says: The field with the arrow, in the color of the company. The resume shows it beside each job too.
+  - name: Previous
+    says: On the first company it leads to the home page.
+  - name: Next
+    says: After the last company it leads to the contact page.
+  - name: Logo
+    says: It shows when the strip opens. A page without a company shows its name.
+states:
+  - name: By its address
+    says: Somebody who did not come from the wall sees no pager, and the arrow keys do nothing. Its row in the page stays empty.
+  - name: Rest
+    says: Only the arrow shows.
+    file: stage
+  - name: Hover and focus
+    says: The strip slides in and shows the logo.
+    file: open
+examples:
+  - file: last
+    title: On the contact page
+    says: The contact page comes last, so it has no next page.
+narrow: Under 900 px, and on a touch screen, both strips stand open at the bottom of the window. They stop above the footer.
+noScript: The links work. The left and right arrow keys do nothing.
+keyboard:
+  - keys: Tab
+    does: Moves the focus to a link and opens its strip.
+  - keys: Left and right arrow
+    does: Opens the previous or the next page.
+names:
+  - "The name of a link begins with Previous or Next, for example Next: HGTV."
+  - The links stand in a `<nav>` with the name Choose a company.
+places:
+  - { says: "A company page, when you open it from the home page", href: / }

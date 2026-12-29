@@ -1,0 +1,40 @@
+title: Film player
+says: The film player shows a poster, a title, and one play button. After the first press, the title and the button move to the corners, and the time control appears.
+use:
+  - Show a film that the reader starts, pauses, and seeks.
+avoid:
+  - Use a muted `<video>` with a pause button for a film that starts by itself.
+  - Use an exhibit to show how a product works, so that the reader can try it.
+parts:
+  - name: Poster
+    says: The picture before the first press, with a dark gradient under the title.
+  - name: Title
+    says: The name of the film.
+  - name: Play button
+    says: One button for play, pause, and play again. When a film starts, every other film on the page pauses.
+  - name: Time control
+    says: A range input for the position in the film.
+  - name: Sound button
+    says: It shows only for a film with sound.
+  - name: Captions button
+    says: It shows only for a film with captions.
+examples:
+  - file: silent
+    title: Without sound
+    says: Set `muted` for a film without sound. Write in `told` what it shows, for people who cannot see it.
+narrow: The player is as wide as its container, with a ratio of 16 to 9. Under a width of 480 px, the title on the poster is smaller. The buttons stay 44 px.
+long: A long title wraps on the poster. If it does not fit above the play button, the player does not show it. The name of the play button still contains it.
+noScript: The browser shows its own controls. The title stays on the picture.
+keyboard:
+  - keys: Tab
+    does: Moves the focus through play, time, sound, and captions.
+  - keys: Space or Enter
+    does: Presses the button that has the focus.
+  - keys: Left and right arrow
+    does: On the time control, seeks by 5 seconds. In a film shorter than 50 seconds, seeks by 10 percent of its length.
+names:
+  - "The name of the play button contains the title, for example Play: A marble run."
+  - The time control announces the position and the length in seconds.
+places:
+  - { says: The film on the home page, href: "/#table" }
+  - { says: The film player in Labs, href: /labs/film-player/ }

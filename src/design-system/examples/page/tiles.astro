@@ -1,0 +1,23 @@
+---
+import Page from "../../../components/Page.astro";
+import Tile from "../../../components/wall/Tile.astro";
+---
+
+<Page title="Title" description="Description">
+  <h1>Title</h1>
+  <ul class="tiles">
+    <Tile company="hgtv" />
+    <Tile company="travel-channel" />
+  </ul>
+</Page>
+
+<style>
+  @layer page {
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+      grid-auto-rows: 18rem;
+      gap: var(--thejase-spacing-gutter);
+    }
+  }
+</style>

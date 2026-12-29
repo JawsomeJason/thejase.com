@@ -1,0 +1,54 @@
+title: Button and link
+says: A button starts an action. With an `href`, it is a link that stands alone.
+use:
+  - Start an action on the page, such as copying code or playing a film.
+  - Link to a page from the header, or from below a picture.
+avoid:
+  - Use a plain `<a>` for a link in a sentence.
+  - Use a tile for a block that links to a company.
+  - Write what is missing next to the form, and leave the button enabled.
+variants:
+  prop: variant
+  values:
+    - { value: plain, says: Use it for most actions. The shape shows on hover. }
+    - { value: outline, says: Use it when the shape must be visible at rest. }
+    - { value: solid, says: "Use it for the main action, once on a page." }
+parts:
+  - name: Target
+    says: The area that receives the press. It is 44 px high, and 48 px high if the browser is narrower than 900 px.
+  - name: Shape
+    says: The visible pill. It is 32 px high, and it grows with the font size.
+  - name: Icon
+    says: One Lucide icon of 20 px, in front of the label.
+  - name: Label
+    says: The text of the button. Start it with a verb. Add a second word when a word has two meanings, as in "View my resume".
+states: [Rest, Hover, Pressed, Focus]
+examples:
+  - file: link
+    title: Link
+    says: Set `href` to render an `<a>`.
+  - file: icons
+    title: Icon
+    says: Set `aria-label` on a button without a label. The build stops without it.
+  - file: grounds
+    title: Company colors
+    says: Put the button inside an element with `data-brand`. Set the background of that element to `var(--thejase-color-brand)`.
+narrow: The button is never wider than its container.
+long: A long label wraps to more lines, and the target grows in height.
+noScript: The component has no script. Hide the button when scripts are off if its action needs a script.
+keyboard:
+  - keys: Tab
+    does: Moves the focus to the button. A ring shows around the shape.
+  - keys: Enter
+    does: Presses the button, or follows the link.
+  - keys: Space
+    does: Presses the button. On a link, it scrolls the page.
+names:
+  - The label is the accessible name.
+  - The icon is hidden from assistive technology.
+places:
+  - { says: "The links, in the header of the film player page", href: /labs/film-player/ }
+  - { says: "Watch and Find a recipe, below the exhibit of Food Network", href: /food-network/#watch }
+  - { says: "Send, in the contact form", href: /contact/ }
+  - { says: "Close, in the contact form on the home page", href: "/#ask" }
+  - { says: "Copy, above the code of the knob in Labs", href: /labs/knob/ }

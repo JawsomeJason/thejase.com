@@ -1,0 +1,48 @@
+{
+  "title": "Intent",
+  "description": "What the design of thejase.com is for, and why it is simple.",
+  "opening": "People come to this site to see work that I did for other companies. The design is simple, so that they look at the work and not at the site.",
+  "examples": {
+    "out-of-the-way": "Company tiles and a button on a page of this site.",
+    "branding": "The NerdWallet logo on the company color, in black and in white.",
+    "try-the-work": "An exhibit from Unicycle. Type / in the message.",
+    "my-controls": "Controls of this site on a company color."
+  },
+  "decisions": [
+    {
+      "id": "out-of-the-way",
+      "title": "This design system stays out of the way of the brands",
+      "text": [
+        "My own pages have a white background, near-black text, and no accent color. The header is one line. The home page puts all the companies next to each other, each in its own color, and an accent color would draw attention away from them.",
+        "Company colors also stay off the buttons and links on my own pages. If one company's color is on them, it looks as if I work there now.",
+        "For something new on these pages, start in black and white."
+      ]
+    },
+    {
+      "id": "branding",
+      "title": "On a company page, the company's branding takes over",
+      "text": [
+        "The page takes the company's color, typeface, and logo. You may know these companies already, and their branding is how you recognize them.",
+        "Logos are black or white, whichever is easier to read on the company's color. The Kickstarter logo is the exception, and it is always white. The NerdWallet logo needed its own version. Its N has several shades, and in one flat color you cannot see the parts of the letter. In my version, some parts of the N are partly transparent, so you can see them in black and in white. The shape is the same."
+      ]
+    },
+    {
+      "id": "try-the-work",
+      "title": "You can try the work",
+      "text": [
+        "A company page has one or more exhibits. An exhibit is a working part of a product, with one screen or several. Some exhibits play a short demo. The demo stops when you interact with it, and then you can try the product yourself.",
+        "The buttons and links that work show an outline for a moment, like the hotspots in a Figma prototype. The others do nothing.",
+        "Many of these products look different today. An exhibit lets you step back in time and try one. I enjoy that too.",
+        "For a new project, look for the part that a visitor can try."
+      ]
+    },
+    {
+      "id": "my-controls",
+      "title": "The controls around an exhibit look like this site",
+      "text": [
+        "Play, pause, and \"Try it yourself\" were not in the product. I added them. They use the buttons and the typeface of this site, so that you can tell them from the product."
+      ]
+    }
+  ],
+  "button": "View my resume"
+}

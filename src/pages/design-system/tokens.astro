@@ -1,0 +1,51 @@
+---
+import DesignPage from "../../components/design-system/DesignPage.astro";
+import Terms from "../../components/design-system/Terms.astro";
+import words from "../../content/design-system/words.json";
+import { TOKEN_GROUPS } from "../../design-system/tokens.ts";
+
+const { tokens: say } = words;
+const SHOWN: Record<string, (name: string) => string> = {
+  color: (name) => `background:var(${name})`,
+  spacing: (name) => `inline-size:var(${name});block-size:1rem;background:currentcolor`,
+  text: (name) => `font-size:min(var(${name}),4rem)`,
+  radius: (name) => `border-radius:min(var(${name}),2rem)`,
+};
+---
+
+<DesignPage title={say.title} description={say.description} sections={TOKEN_GROUPS.map(({ id, title }) => ({ id, name: title }))}>
+  <div class="says">
+    <p><Terms text={say.says} /></p>
+    <p>{say.narrow}</p>
+  </div>
+  {TOKEN_GROUPS.map(({ id, title, tokens }) => (
+    <section id={id}>
+      <h2>{title}</h2>
+      <ul class="tokens" data-group={id}>
+        {tokens.map(({ name, value }) => (
+          <li>
+            {SHOWN[id] && <span aria-hidden="true"><i style={SHOWN[id](name)}>{id === "text" ? "Aa" : ""}</i></span>}
+            <code>{name}</code>
+            <code>{value}</code>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</DesignPage>
+
+<style is:global>
+  @layer page {
+    .tokens {
+      > li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: var(--thejase-spacing-xs) var(--thejase-spacing-lg); padding-block: var(--thejase-spacing-sm); border-block-start: var(--thejase-line-thin) solid var(--thejase-color-border) }
+      > li:has(> span) { grid-template-columns: 7rem minmax(0, 2fr) minmax(0, 3fr) }
+      > li > code { overflow-wrap: anywhere; + code { color: var(--thejase-color-text-muted) } }
+      > li > span { overflow: clip }
+      i { display: block; font-style: normal; line-height: var(--thejase-leading-tight); forced-color-adjust: none }
+      &:is([data-group="color"], [data-group="radius"]) i { inline-size: 4rem; block-size: 2.5rem; border: var(--thejase-line-thin) solid var(--thejase-color-border) }
+      &[data-group="color"] i { border-radius: var(--thejase-radius-md) }
+      &[data-group="radius"] i { border-color: currentcolor }
+      @media (width < 900px) { > li, > li:has(> span) { grid-template-columns: minmax(0, 1fr) } }
+    }
+  }
+</style>
