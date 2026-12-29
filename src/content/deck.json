@@ -1,6 +1,9 @@
 {
   "brands": [
     "kickstarter",
+    "humu",
+    "unicycle",
+    "nerdwallet",
     "pagerduty"
   ],
   "buttons": {
@@ -95,6 +98,106 @@
       "changed": "The components reached about 80% of pages. Accessibility problems counted by axe fell 86%.",
       "homePageDate": "July 2025"
     },
+    "humu": {
+      "name": "Humu",
+      "shortName": "Humu",
+      "years": "2022 to 2023",
+      "role": "Senior Front-End Engineer",
+      "job": "I was a main contributor to Humu's Material UI library, and the department's lead on accessibility and CSS.",
+      "projects": [
+        {
+          "id": "library",
+          "title": "Humu Design System",
+          "text": "About 50 components, used by 15 or more engineers on about five teams.",
+          "caption": "Building screens from shared components."
+        },
+        {
+          "id": "insights",
+          "title": "Engagement reports",
+          "text": "For Insights, the reports on user engagement that went to administrators, I led the discovery and the planning on the front end.",
+          "caption": "Reading an engagement report."
+        },
+        {
+          "id": "mentoring",
+          "title": "Mentoring",
+          "text": "I was mentor to 12 engineers, some working front-end and others full-stack.",
+          "caption": ""
+        }
+      ],
+      "facts": [],
+      "changed": "",
+      "homePageDate": "July 2022"
+    },
+    "unicycle": {
+      "name": "Unicycle",
+      "shortName": "Unicycle",
+      "years": "2021 to 2022",
+      "role": "Senior Front-End Engineer",
+      "job": "Unicycle made teaching software: a syllabus builder and a shared inbox for instructors, TAs and students. On most projects I was technical lead.",
+      "projects": [
+        {
+          "id": "slash",
+          "title": "Slash commands",
+          "text": "I led the slash commands in Unicycle Inbox. Someone answering a student types a slash, a list of ready blocks opens, and it completes while they type.",
+          "caption": "Answering a student in Unicycle Inbox, January 2022."
+        },
+        {
+          "id": "lead",
+          "title": "Technical lead",
+          "text": "I divided large features into parallel pieces and kept stakeholders informed of each.",
+          "caption": ""
+        },
+        {
+          "id": "standards",
+          "title": "Standards",
+          "text": "I set and taught standards for CSS, accessibility and site architecture.",
+          "caption": "Unicycle's extra credit page, December 2021."
+        }
+      ],
+      "facts": [
+        "I set and shared how the team wrote CSS and handled accessibility."
+      ],
+      "changed": "",
+      "homePageDate": "February 2022"
+    },
+    "nerdwallet": {
+      "name": "NerdWallet",
+      "shortName": "NerdWallet",
+      "years": "2016 to 2017",
+      "role": "Senior UX Engineer",
+      "job": "NerdWallet helps people compare money products. I built comparison pages and worked on the shared React components.",
+      "projects": [
+        {
+          "id": "transfers",
+          "title": "Transfer rates",
+          "text": "Where people weighed one transfer rate against another, the interface and the experience of using it were mine.",
+          "caption": "Comparing money transfer rates."
+        },
+        {
+          "id": "banking",
+          "title": "Banking marketplace",
+          "text": "I redesigned the product finder and the banking pages to fit any screen.",
+          "caption": "NerdWallet's checking accounts page, December 2016."
+        },
+        {
+          "id": "support",
+          "title": "Browser support",
+          "text": "Every quarter I renewed the list of which new browser features engineers should or could use, based on the site's usage numbers.",
+          "caption": ""
+        },
+        {
+          "id": "grid",
+          "title": "CSS Grid",
+          "text": "I introduced the standards for CSS Grid.",
+          "caption": "Arranging a page on CSS Grid."
+        }
+      ],
+      "facts": [
+        "CSS Grid reached Chrome, Firefox and Safari four months after I started."
+      ],
+      "changed": "",
+      "homePageDate": "March 2017"
+    },
     "pagerduty": {
       "name": "PagerDuty",
       "shortName": "PagerDuty",
@@ -145,6 +248,18 @@
     "kickstarter": {
       "title": "Kickstarter, Jason Featheringham",
       "description": "The Kickstarter Design System. Kickstarter, 2023 to 2026."
+    },
+    "humu": {
+      "title": "Humu, Jason Featheringham",
+      "description": "Humu's component library. Humu, 2022 to 2023."
+    },
+    "unicycle": {
+      "title": "Unicycle, Jason Featheringham",
+      "description": "Technical lead at Unicycle. Unicycle, 2021 to 2022."
+    },
+    "nerdwallet": {
+      "title": "NerdWallet, Jason Featheringham",
+      "description": "Banking pages, transfer rates and CSS Grid. NerdWallet, 2016 to 2017."
     },
     "pagerduty": {
       "title": "PagerDuty, Jason Featheringham",

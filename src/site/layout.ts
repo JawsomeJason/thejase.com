@@ -22,5 +22,8 @@ export const LAYOUT: Record<Company, CompanyLayout> = {
     jobSentence: 1,
     beside: { tokens: ["Design and engineering"], a11y: ["I tested"] },
   },
+  humu: { layout: "turned" },
+  unicycle: { layout: "high", opens: { exhibit: "slash", leads: "project" }, jobSentence: 1 },
+  nerdwallet: { layout: "high", jobSentence: 1, beside: { grid: ["CSS Grid"] } },
   pagerduty: { layout: "low", opens: { exhibit: "invite", leads: "job" }, jobSentence: 1 },
 };

@@ -1,0 +1,61 @@
+<div class="uni-slash" style="--tall: 1000px"><template shadowrootmode="open">
+<svg style="display:none">
+<symbol id="plane" viewBox="0 0 20 20"><path d="M17 3 2.8 8.6l5.8 2.8 2.8 5.8zM8.6 11.4 17 3"/></symbol>
+<symbol id="search" viewBox="0 0 20 20"><circle cx="8.6" cy="8.6" r="5.6"/><path d="m13 13 4.2 4.2"/></symbol>
+<symbol id="mark" viewBox="0 0 20 20"><path d="M5.500 3h9v14L10 13.600 5.500 17z"/></symbol>
+<symbol id="compose" viewBox="0 0 20 20"><path d="M10 3.500H4.500a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V10M8.500 11.500 16.500 3.500"/></symbol>
+<symbol id="announce" viewBox="0 0 20 20"><path d="M9 3.500H4.500a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V11M12.500 3.200a4.400 4.400 0 0 1 4.300 4.300M12.500 6.200a1.500 1.500 0 0 1 1.300 1.300"/></symbol>
+<symbol id="sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.2"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/></symbol>
+<symbol id="grid" viewBox="0 0 20 20"><path d="M3.500 3.500h5v5h-5zM11.500 3.500h5v5h-5zM3.500 11.500h5v5h-5zM11.500 11.500h5v5h-5z"/></symbol>
+<symbol id="mail" viewBox="0 0 20 20"><path d="M3 4.500h14v11H3zM3.300 5l6.700 5.500L16.700 5"/></symbol>
+<symbol id="slash" viewBox="0 0 20 20"><path d="M12.500 3.500 7.500 16.500"/></symbol>
+<symbol id="fold" viewBox="0 0 20 20"><path d="M9.500 5 4.500 10l5 5M15.500 5l-5 5 5 5"/></symbol>
+<symbol id="back" viewBox="0 0 20 20"><path d="M16 10H4M8.5 5.5 4 10l4.5 4.5"/></symbol>
+<symbol id="check" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.6"/><path d="m6.6 10.2 2.4 2.4 4.6-4.8"/></symbol>
+<symbol id="trash" viewBox="0 0 20 20"><path d="M3.5 5.5h13M7.5 5.5V3.6h5v1.9M5 5.5l.8 11h8.4l.8-11M8.3 8.5v5M11.7 8.5v5"/></symbol>
+<symbol id="menu" viewBox="0 0 20 20"><path d="M4 6h12M4 10h12M4 14h12"/></symbol>
+<symbol id="plus" viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11"/></symbol>
+</svg>
+<template id="list">
+<div class="tabs"><span class="open"><svg aria-hidden="true"><use href="#menu"/></svg>Open</span><span class="on dot">History of Invented Languages</span><span>Advanced Elvish</span><span class="dot">Everything Else</span><span class="tag" aria-hidden="true"><svg><use href="#plus"/></svg></span></div>
+<div class="chips" aria-hidden="true"><span class="tag mono">All</span><span class="tag mono on">809</span><span class="tag mono">909</span><span class="tag"><svg><use href="#plus"/></svg></span></div>
+<ul class="rows" tabindex="-1" aria-label="Open messages"></ul>
+</template>
+<div class="app">
+<div class="school"><span class="name">Quillmoor College</span><span class="tools" aria-hidden="true"><svg aria-hidden="true"><use href="#search"/></svg><span class="initial">J</span></span></div>
+<div class="main"><div class="view message">
+<div class="bar"><button type="button" class="icon outlined" data-back aria-label="Back to inbox"><svg aria-hidden="true"><use href="#back"/></svg></button><h1>History of Invented Languages</h1><span class="tag mono">809</span></div>
+<article class="card">
+<div class="subject"><h2 tabindex="-1">Office hours</h2><button type="button" class="icon" data-done aria-label="Mark done"><svg aria-hidden="true"><use href="#check"/></svg></button><button type="button" class="icon" data-trash aria-label="Delete message"><svg aria-hidden="true"><use href="#trash"/></svg></button></div>
+<div class="msg"><div class="from"><span><span class="sender">Mateo Torres</span> <span class="muted">to You</span></span><time class="muted">11:15am</time></div><p class="body">When can I come to office hours?</p></div>
+<div class="reply">
+<div class="to"><span>To</span><span class="tag chip mono">Mateo Torres &lt;mtorres5343@example.edu&gt;</span><button type="button" class="cc" data-field="Cc">Cc</button><button type="button" class="cc" data-field="Bcc">Bcc</button></div>
+<div class="editor">
+<textarea rows="7" aria-label="Reply" aria-placeholder="Type / to search and add a blurb" aria-haspopup="listbox" aria-autocomplete="list" autocomplete="off">Hi Mateo,
+
+/o
+
+
+--
+Dr. Josephine Pepper</textarea>
+<span class="hint" aria-hidden="true" hidden>Type / to search and add a blurb</span>
+<div class="mirror" aria-hidden="true"></div>
+<div class="blurbs" id="blurbs" role="listbox" aria-label="Blurbs" style="top:5.6em;left:0">
+<div role="group" aria-label="Matching blurbs"><ul role="presentation"><li role="option" aria-selected="true">Office Hours - Appointment</li><li role="option" aria-selected="false">Office Hours - Schedule</li><li role="option" aria-selected="false">Oral Presentations</li><li role="option" aria-selected="false">Orientation</li></ul></div>
+<div role="group" aria-label="All Blurbs (A-Z)"><h3 aria-hidden="true">All Blurbs (A-Z)</h3><ul role="presentation"><li role="option" aria-selected="false">Attendance - Absence</li><li role="option" aria-selected="false">Attendance - Unexcused</li></ul></div>
+</div>
+</div>
+<div class="foot"><button type="button" class="send" data-send><svg aria-hidden="true"><use href="#plane"/></svg><span>Send &amp; Mark Done</span></button><button type="button" class="icon" data-discard aria-label="Discard draft"><svg aria-hidden="true"><use href="#trash"/></svg></button></div>
+</div>
+</article>
+</div>
+</div>
+<nav class="side" id="side" aria-label="Sidebar">
+<h3>Favorites</h3><ul class="favorites"><li><svg aria-hidden="true"><use href="#mark"/></svg>History of Invented Languages</li><li><svg aria-hidden="true"><use href="#mark"/></svg>Advanced Elvish</li></ul>
+<h3>Quick Actions</h3><ul><li><svg aria-hidden="true"><use href="#compose"/></svg>New message</li><li><svg aria-hidden="true"><use href="#announce"/></svg>New announcement</li></ul>
+<h3>Workspace</h3><ul><li><svg aria-hidden="true"><use href="#sun"/></svg>This Week</li><li><svg aria-hidden="true"><use href="#grid"/></svg>Classrooms</li><li aria-current="page"><svg aria-hidden="true"><use href="#mail"/></svg>Inbox</li><li><svg aria-hidden="true"><use href="#slash"/></svg>Blurbs</li></ul>
+</nav>
+<button type="button" class="fold" data-fold aria-label="Sidebar" aria-controls="side" aria-expanded="false"><svg aria-hidden="true"><use href="#fold"/></svg></button>
+<div class="rail" aria-hidden="true"><span class="add"><svg aria-hidden="true"><use href="#plus"/></svg></span></div>
+<p class="sr" role="status"></p></div>
+</template></div>
