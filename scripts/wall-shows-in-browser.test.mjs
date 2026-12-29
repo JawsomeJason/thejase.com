@@ -18,6 +18,7 @@ async function watchKickstarter(engine, act, { address = "/", reducedMotion = "n
     }));
     await page.goto(home + address, { waitUntil: "load" });
     await act?.(page);
+    await page.waitForFunction(() => location.pathname === "/" && window.seen);
     await page.waitForTimeout(address === "/" && !act ? 6500 : 2500);
     return { seen: await page.evaluate(() => window.seen), played: await page.evaluate(() => document.querySelector("#kickstarter .old-site").shadowRoot.querySelector("video").currentTime) };
   } finally {
