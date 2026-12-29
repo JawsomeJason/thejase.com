@@ -69,8 +69,13 @@ Use these words in records:
 | [0002](0002-accessible-controls.md) | Controls follow WCAG 2.2 AA and the ARIA patterns, native HTML first | accepted | 2026-05-16 |
 | [0005](0005-company-look-on-company-pages.md) | Each company page uses the colors, logo and headline face of its company | proposed | 2026-12-27 |
 | [0007](0007-ink-from-contrast-color.md) | The text color comes from `contrast-color()`, with a fallback | proposed | 2026-12-27 |
+| [0008](0008-container-queries-inside-tiles.md) | The size of its box decides how an exhibit opens, not the size of the window | proposed | 2026-12-27 |
+| [0009](0009-old-sites-as-html-in-shadow-roots.md) | Old sites are live HTML in declarative shadow roots, not pictures | proposed | 2026-12-27 |
+| [0010](0010-only-media-that-needs-no-credit.md) | Use only footage, pictures and sound that need no credit | proposed | 2026-12-27 |
 | [0013](0013-astro-on-the-newest-stable-version.md) | The site uses Astro, on the newest stable version | accepted | 2026-12-27 |
 | [0014](0014-one-order-of-cascade-layers.md) | The site uses one order of cascade layers | accepted | 2026-12-27 |
 | [0015](0015-styles-in-the-file-they-belong-to.md) | A style stands in the file that it styles | accepted | 2026-12-27 |
+| [0016](0016-each-exhibit-stands-alone.md) | Each exhibit stands alone in its folder and its shadow root | proposed | 2026-12-27 |
+| [0017](0017-a-small-design-system-for-each-exhibit.md) | Each exhibit has a small design system of its own | accepted | 2026-12-27 |
 | [0018](0018-names-of-custom-properties.md) | A custom property says who owns it, and each value stands once | accepted | 2026-12-27 |
 | [0019](0019-lucide-icons.md) | Our own icons come from Lucide | accepted | 2026-12-27 |

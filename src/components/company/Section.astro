@@ -1,4 +1,5 @@
 ---
+import { exhibitOf, HOME_PAGE } from "../../site/exhibits.ts";
 import { logoOf } from "../../site/logos.ts";
 import { addressOf } from "../../site/pages.ts";
 import type { Section } from "../../site/sections.ts";
@@ -14,11 +15,16 @@ type Props = {
 };
 
 const { company, section, isFirst = false } = Astro.props;
-const { id, lead, facts, told } = section;
+const { id, lead, facts, window, told } = section;
 const { name, role, years, link } = wordsOf(company);
 const logo = logoOf(company);
 const title = typeset(section.title || `${labels.moreAt} ${name}`);
+const exhibit = window && (await exhibitOf(company, window.flow));
+const Exhibit = exhibit?.default;
+const isHomePage = window?.flow === HOME_PAGE;
 const linked = isFirst && link && { href: `${addressOf(link.company)}#${link.project}`, title: wordsOf(link.company).projects.find((project) => project.id === link.project)!.title };
+
+const Figure = window ? "figure" : Fragment;
 
 const one = told?.length === 1 ? told[0] : undefined;
 const LONG = 190;
@@ -74,7 +80,20 @@ const cells =
     </div>
   </div>
   <div class="ground" aria-hidden="true"></div>
+  <Figure>
   <div class="frame" data-cover={isFirst ? "" : undefined}><div class="edge"></div>{
+      window && Exhibit && (
+        <div
+          class="window"
+          data-work={isFirst ? "" : undefined}
+          style={exhibit?.height && `--_height: ${exhibit.height / 16}rem`}
+        >
+          <div class:list={["slot", { old: isHomePage }]} data-slot data-own-arrows={isHomePage ? undefined : ""}><Exhibit {...isHomePage && { hasMenus: true }} /></div>
+          <div class="shade" />
+          <div class="line" />
+        </div>
+      )
+    }{
       said && (
         <div class:list={["words", size]}>
           <p>{typeset(said[0]!)}</p>
@@ -95,10 +114,13 @@ const cells =
         </div>
       )
     }</div>
+  {window && <figcaption id={isFirst ? "seen" : undefined}>{typeset(window.caption)}</figcaption>}
+  </Figure>
 </section>
 
 <style is:global>
   @layer page {
+    .part > figure { display: contents }
     .part :is(a, button, input) { scroll-margin-block: calc(var(--thejase-spacing-topbar) + var(--thejase-spacing-md)) var(--thejase-spacing-md) }
 
     /* a section: the tab, the words under it, the frame beside them */
@@ -180,7 +202,7 @@ const cells =
       background: var(--_painted);
 
       /* The edge is as high as the tab, so that both let go at the same moment. The window lies under all of it but the color. */
-      > .words { flex: 1; margin-block: calc(var(--_bar) - var(--_cap)) var(--_inset) }
+      > :is(.window, .words) { flex: 1; margin-block: calc(var(--_bar) - var(--_cap)) var(--_inset) }
     }
 
     /* The edge: its own box is the outer shape with the color at its top, and its shadow is the page around it. What a round box leaves of its corner, its shadow fills.
@@ -269,7 +291,50 @@ const cells =
       > li { font: var(--thejase-font-weight-normal) var(--thejase-text-lg)/ var(--thejase-leading-snug) var(--thejase-font-sans); text-wrap: pretty }
       a { color: inherit; font-weight: var(--thejase-font-weight-medium); text-underline-offset: 0.25rem; text-decoration-thickness: 1px; &:hover { text-decoration-thickness: 2px } }
     }
+    figcaption { grid-area: under; position: relative; z-index: 1; padding: var(--thejase-spacing-xs) var(--thejase-spacing-lg) 0 var(--_pad); background: var(--thejase-color-background); font: var(--thejase-font-note); color: var(--thejase-color-text-muted); text-wrap: pretty }
 
+    /* the window */
+    .window {
+      position: relative;
+      min-inline-size: 0;
+      border-radius: 0 0 var(--_r) var(--_r);
+      overflow: clip;
+      background: var(--thejase-color-background);
+      color: var(--thejase-color-text);
+      color-scheme: light;
+    }
+    /* Nothing in a site or a piece comes over the line, the edge or the foot. */
+    .slot { position: absolute; inset: 0; isolation: isolate; > * { inline-size: 100%; block-size: 100% } }
+
+    /* A shade under the edge and above the foot says that the window goes on there. It comes in over the first 2.5rem of the way, and without view timelines there is none. */
+    @supports (animation-timeline: view()) {
+      .window { view-timeline-name: --window; view-timeline-inset: calc(var(--_rest) + var(--_bar)) var(--_below) }
+      .shade {
+        --_tall: 1.75rem;
+        --_way: 2.5rem;
+        --_dim: rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.141) 20%, rgb(0 0 0 / 0.079) 40%, rgb(0 0 0 / 0.035) 60%, rgb(0 0 0 / 0.009) 80%, #0000;
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        pointer-events: none;
+
+        &::before, &::after { content: ""; flex: none; position: sticky; block-size: var(--_tall); opacity: 0; animation: shade-comes linear both; animation-timeline: --window }
+        &::before { inset-block-start: calc(var(--_rest) + var(--_bar)); margin-block-end: calc(var(--_cap) - var(--_bar) - var(--_tall) - var(--_under, var(--_inset))); border-radius: var(--_r) var(--_r) 0 0; background: linear-gradient(var(--_dim)); animation-range: exit-crossing 0% exit-crossing var(--_way) }
+        &::after { inset-block-end: var(--_below); margin-block-start: calc(var(--_least) - var(--_bar) - var(--_tall)); border-radius: 0 0 var(--_r) var(--_r); background: linear-gradient(to top, var(--_dim)); animation-direction: reverse; animation-range: entry-crossing calc(100% - var(--_way)) entry-crossing 100% }
+      }
+    }
+    @keyframes shade-comes { to { opacity: 1 } }
+
+    /* A piece runs on this class. An old site makes its one move, a moment after it is seen. */
+    .slot.old > .run { --thejase-turn: 1; transition: --thejase-turn 0s 1.1s }   /* no-token: the old page starts when its picture has settled */
+
+    /* The old site is drawn for a window of its own year, about 1000 px wide. In a larger one it grows as the page does, and in one a little narrower it shrinks to fit. */
+    .slot.old { display: grid; grid-template-columns: 100%; background: color-mix(in oklab, var(--thejase-color-brand) 14%, var(--thejase-color-background)); container: old / size; > * { zoom: tan(atan2(1rem, 16px)); inline-size: 100% } }
+    @container old (width >= 860px) { .slot.old > * { zoom: tan(atan2(min(1rem, 100cqw / 63), 16px)) } }
+
+    /* Work nobody outside could see is told in the window's place: the sentences, large, on the company's color, inside the line that every tile has. */
     .words {
       position: relative;
       display: grid;
@@ -319,13 +384,15 @@ const cells =
       .lead > .role { margin-block-start: var(--thejase-spacing-xs); line-height: var(--thejase-leading-normal) }
       .ground { display: none }
       .frame { order: 1; margin-block-start: var(--thejase-spacing-md) }
-      .lead > .facts { position: relative; z-index: 4 }   /* over the room under the foot */
+      figcaption, .lead > .facts { position: relative; z-index: 4 }   /* over the room under the foot */
+      figcaption { order: 2; padding: var(--thejase-spacing-sm) var(--thejase-spacing-xs) 0 }
       .lead > .facts { order: 3; margin: var(--thejase-spacing-sm) 0 0; padding-inline: var(--thejase-spacing-xs); gap: var(--thejase-spacing-xs); > li { font-size: var(--thejase-text-lg) } }
+      .frame > .window { flex: none; block-size: max(26rem, min(var(--_height, 43.75rem), 75svh)); &:has(> .old) { block-size: max(26rem, min(35rem, 75svh)) } }
       .words { min-block-size: 0; padding: var(--thejase-spacing-xl) var(--thejase-spacing-lg); > p { font-size: var(--thejase-text-3xl) } &.mid > p { font-size: var(--thejase-text-2xl) } &.long > p { font-size: var(--thejase-text-xl) } }
       .words > p.more { margin-block-start: var(--thejase-spacing-md); font-size: var(--thejase-text-lg) }
       .words.several.several { padding: 0; > section { padding: var(--thejase-spacing-lg) var(--thejase-spacing-lg); > h3 { font-size: var(--thejase-text-2xl) } > p { margin-block-start: var(--thejase-spacing-xs); font-size: var(--thejase-text-lg) } } }
     }
 
-    @media print, (forced-colors: active) { .tab, .edge, .line::before, .line::after { position: relative; inset: auto } }
+    @media print, (forced-colors: active) { .tab, .edge, .line::before, .line::after { position: relative; inset: auto } .shade { display: none } }
   }
 </style>

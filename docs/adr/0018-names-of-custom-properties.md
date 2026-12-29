@@ -40,7 +40,7 @@ The rules:
 - `--thejase-color-brand` is the color of a company. `--thejase-color-on-brand` is the text and the lines on it.
 - A component uses a token when a token has the value.
 - What stands three times becomes one component, one function or one token. Two times can be chance.
-Two values cross on purpose: `--thejase-font-brand` and `--thejase-turn`.
+- An exhibit shares nothing with the site, as [0016](0016-each-exhibit-stands-alone.md) says. Two values cross on purpose: `--thejase-font-brand` and `--thejase-turn`.
 
 The trap: two parts once used the name `--side`. One part registered it as a number. The margin of the page was a length, so it became 0, and no tool reported it.
 

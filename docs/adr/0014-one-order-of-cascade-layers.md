@@ -27,7 +27,7 @@ Chosen option: "The usual order, with one layer more for the companies", because
 
 The layer `brand` stands right after `tokens`. It holds what one company changes on our page, and only values. A reader finds a company in one place. `src/site/brands.ts` writes it from the one list of companies.
 
-Exhibits are the exception. 
+Exhibits are the exception. Each exhibit has its own order inside its shadow root, as [0016](0016-each-exhibit-stands-alone.md) and [0017](0017-a-small-design-system-for-each-exhibit.md) say.
 
 ```css
 @layer reset, tokens, brand, base, components, page, utilities;
@@ -55,4 +55,4 @@ A test with Astro 7.5.3 on 2026-12-27 showed this in Chromium, Firefox and WebKi
 
 ## More Information
 
-[0015](0015-styles-in-the-file-they-belong-to.md) says where a style block stands. A layer does not stop a rule from reaching an element. 
+[0015](0015-styles-in-the-file-they-belong-to.md) says where a style block stands. A layer does not stop a rule from reaching an element. [0016](0016-each-exhibit-stands-alone.md) covers that.

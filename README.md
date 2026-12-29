@@ -1,6 +1,6 @@
 # Jason Featheringham's website
 
-The source of [thejase.com](https://thejase.com/), a static site built with [Astro](https://astro.build/). Each company has a page with its logo, the role and the years, and the work in words.
+The source of [thejase.com](https://thejase.com/), a static site built with [Astro](https://astro.build/). Each company has a page with working parts of the products I worked on there.
 
 [docs/adr/](docs/adr/) has the reasons for the larger decisions.
 
@@ -24,10 +24,10 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 | Address | Source |
 | --- | --- |
 | `/` | `src/pages/index.astro` |
-| `/<company>/` | `src/pages/[company].astro`, `src/components/company/` |
+| `/<company>/` | `src/pages/[company].astro`, `src/components/company/`, `src/exhibits/<company>/` |
 | `/contact/` | `src/components/ContactForm.astro`, `src/scripts/contact.js` in the browser, `api/contact.ts` on the server, `src/site/contact.ts` for both |
 
-- `src/content/` has the words of the site. `src/site/` turns the words into pages.
+- `src/content/` has the words of the site. The words inside an exhibit are in its own folder. `src/site/` turns the words into pages.
 - `src/site/inline.ts` lists the scripts that each page carries in its head.
 - `src/styles/thejase/tokens.css` has the values of the design, and `src/site/brands.ts` the color and typeface of each company. A component keeps its styles in its own file.
 - [CONTEXT.md](CONTEXT.md) defines the words this project uses. [docs/adr/](docs/adr/) says why things are the way they are.
@@ -37,8 +37,9 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 1. Add its words to `src/content/deck.json`: under `companies`, `meta` and, for its place in the order, `brands`.
 2. Add its color and typeface to `src/site/brands.ts`, and its logo to `src/assets/logos/<company>.svg`.
 3. Give its page a layout in `src/site/layout.ts`.
+4. Put its home page into `src/exhibits/<company>/home-page/`, and each other exhibit into a folder named after its project in `deck.json`. [Record 0016](docs/adr/0016-each-exhibit-stands-alone.md) has the rules. In an exhibit, a link that leads nowhere has no `href`, and a control that never works has `inert`. A press on either shows an outline around what does work.
 
-`pnpm check` stops when a company has no page.
+`pnpm check` stops when a company has no page, or an exhibit has no company.
 
 ## The contact form
 

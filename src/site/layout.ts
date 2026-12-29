@@ -1,12 +1,18 @@
 import type { Company } from "./words.ts";
 
 type Layout = "low" | "high" | "turned";
+type Opening = { exhibit: string; leads: "job" | "project" } | { project: string } | undefined;
 
 interface CompanyLayout {
   /** low: words left, a low block of color. high: words left, a high block. turned: words right. No two neighbors the same. */
   layout: Layout;
+  /** What stands in the first window. Without it, the company's own home page. */
+  opens?: Opening;
   /** Which sentence of the job leads, when it is not the first. */
   jobSentence?: number;
+  /** Facts that stand beside one project: how each begins, or "changed" for what came of the work. */
+  beside?: Record<string, string[]>;
+  captions?: Record<string, string>;
 }
 
 export const LAYOUT: Record<Company, CompanyLayout> = {

@@ -1,0 +1,56 @@
+(() => {
+  /* A piece runs while half of it, or half of the window, is in view. */
+  const watch = () => {
+    const seen = new Map();
+    const look = () => {
+      for (const [slot, visible] of seen) {
+        const isReady = slot.matches(".old") || "ready" in slot.firstElementChild.dataset;
+        slot.firstElementChild.classList.toggle("run", isReady && visible && !document.hidden);
+      }
+    };
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting, intersectionRatio, intersectionRect } of entries) {
+        seen.set(target, intersectionRatio >= 0.5 || intersectionRect.height >= innerHeight / 2);
+        if (!isIntersecting) target.firstElementChild.classList.remove("used");
+      }
+      look();
+    }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6] });
+    for (const slot of document.querySelectorAll("[data-slot]")) observer.observe(slot);
+    /* A page that the browser keeps comes back as it was left. */
+    addEventListener("pagehide", () => { for (const slot of seen.keys()) slot.firstElementChild.classList.remove("used"); });
+    document.addEventListener("visibilitychange", look);
+    document.addEventListener("exhibit", look);
+    const PASSING_KEYS = ["Tab", "Shift", "Control", "Alt", "Meta"];
+    /* Until somebody uses a piece, the wheel and the finger move the page. */
+    for (const kind of ["pointerup", "click", "keydown"]) document.addEventListener(kind, ({ target, key }) => {
+      if (!PASSING_KEYS.includes(key)) target.closest?.("[data-slot]")?.firstElementChild.classList.add("used");
+    }, true);
+  };
+
+  /* What Tab brings the focus to comes out from under the header. The browser does not know that it lies over the window. */
+  const GAP = 8;
+  const bringOut = () => {
+    let target = document.activeElement;
+    const frame = target?.closest(".frame");
+    while (target?.shadowRoot?.activeElement) target = target.shadowRoot.activeElement;
+    if (!frame || target === document.activeElement) return;
+    target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    const box = target.getBoundingClientRect();
+    const top = document.querySelector("body > .top").getBoundingClientRect().bottom + GAP;
+    const bottom = innerHeight - GAP;
+    const over = box.bottom - bottom;
+    scrollBy({ top: over > 0 ? Math.min(over, box.top - top) : Math.min(0, box.top - top), behavior: "instant" });
+  };
+  addEventListener("keyup", ({ key }) => key === "Tab" && bringOut());
+
+  let arriving = Promise.resolve();
+  addEventListener("pagereveal", ({ viewTransition }) => {
+    if (viewTransition) arriving = viewTransition.finished.catch(() => {});
+  });
+  addEventListener("DOMContentLoaded", async () => {
+    await new Promise(whenShown);
+    await new Promise(requestAnimationFrame);
+    await arriving;
+    watch();
+  });
+})();

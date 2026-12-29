@@ -10,7 +10,7 @@ Each font is under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt), an
 | --- | --- | --- |
 | Arimo | Copyright 2020 The Arimo Project Authors | `src/assets/fonts/brands/` |
 | Arvo, as "Country Slab" | Copyright (c) 2010-2013, Anton Koovit (anton@korkork.com), with Reserved Font Name 'Arvo' | `src/assets/fonts/brands/` |
-| Barlow | Copyright 2017 The Barlow Project Authors | `src/assets/fonts/brands/` |
+| Barlow | Copyright 2017 The Barlow Project Authors | `src/assets/fonts/brands/`, `src/exhibits/pagerduty/home-page/` |
 | Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors | `src/assets/fonts/brands/` |
 | Besley | Copyright 2020 The Besley Project Authors | `src/assets/fonts/brands/` |
 | Figtree | Copyright 2022 The Figtree Project Authors | `src/assets/fonts/brands/` |

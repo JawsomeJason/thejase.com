@@ -40,6 +40,7 @@ A separate file is right in three cases:
 
 - The tokens of the site.
 - The base: the reset, the order of layers, and the base and utility rules.
+- A sheet of an exhibit, as [0016](0016-each-exhibit-stands-alone.md) says.
 
 ### Consequences
 
