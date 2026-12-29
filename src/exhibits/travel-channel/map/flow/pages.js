@@ -4,6 +4,7 @@ import { slides } from "../data/slideshow.js";
 import { fetchPictures } from "../lib/picture.js";
 import { greeting } from "../components/greeting.js";
 import { city } from "../screens/city.js";
+import { places } from "../screens/places.js";
 import { region } from "../screens/region.js";
 import { slideshow } from "../screens/slideshow.js";
 import { host, parts } from "./window.js";
@@ -11,6 +12,7 @@ import { host, parts } from "./window.js";
 const SITE = "http://www.travelchannel.com/";
 const { view, main, address } = parts;
 const home = main.innerHTML;
+const PLACES = "Places_Trips";
 
 const words = (part) => part.replaceAll("_", " ");
 
@@ -20,6 +22,7 @@ function cityPage(path) {
 }
 
 function pageOf(target) {
+  if (target === PLACES) return { kind: "places", markup: places };
   if (slides.includes(target)) return { kind: "slideshow", markup: slideshow(slides.indexOf(target)) };
   const [path, query] = target.split("?");
   if (regions[path]) return { kind: "region", markup: region(regions[path]) };
@@ -29,8 +32,8 @@ function pageOf(target) {
 
 export function show(target) {
   const { kind, markup, banner } = pageOf(target);
-  address.value = kind === "home" ? SITE : `${SITE}travelchannel/Places_Trips/Destinations/${target}`;
-  for (const link of host.shadowRoot.querySelectorAll('.masthead [href="#"]')) link.ariaCurrent = kind === "home" ? "page" : null;
+  address.value = kind === "home" ? SITE : `${SITE}travelchannel/Places_Trips/Destinations${kind === "places" ? "" : `/${target}`}`;
+  for (const link of host.shadowRoot.querySelectorAll(".masthead a")) link.ariaCurrent = link.hash === (target && `#${target}`) ? "page" : null;
   main.className = kind;
   main.innerHTML = markup;
   host.shadowRoot.querySelector(".greeting")?.remove();

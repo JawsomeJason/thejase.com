@@ -1,0 +1,5 @@
+.globe {
+  h3 { padding-bottom: var(--travel-channel-spacing-2); font-size: var(--travel-channel-text-sm); }
+  .spin { display: block; width: 155px; }
+  img { width: 155px; height: 95px; }
+}

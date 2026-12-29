@@ -5,8 +5,7 @@ import { go, here, restart } from "./history.js";
 import { host, wait } from "./window.js";
 
 const name = (path) => path.replace("?slidevalue=", "/").split("?")[0].toLowerCase().replaceAll("_", "-") || "home";
-const paths = new Map([...Object.keys(regions), ...Object.keys(cities), ...slides].map((path) => [name(path), path]));
-
+const paths = new Map(["Places_Trips", ...Object.keys(regions), ...Object.keys(cities), ...slides].map((path) => [name(path), path]));
 
 host.screens = {
   id: "map",

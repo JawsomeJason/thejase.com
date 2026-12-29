@@ -6,9 +6,6 @@
   li {
     position: relative;
     padding: 0 var(--travel-channel-spacing-5) 0 10px;
-    color: var(--travel-channel-color-link);
-
-    &:last-child { color: var(--travel-channel-color-text); }
 
     &:not(:last-child)::after {
       content: "";
@@ -22,7 +19,7 @@
       transform: scaleX(.4) rotate(45deg);
     }
   }
-  a { display: block; }
+  a { display: block; color: var(--travel-channel-color-link); }
 
   @container travel-channel (width < 700px) {
     overflow: hidden;

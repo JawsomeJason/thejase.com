@@ -5,6 +5,7 @@
 @import "./components/browser.css" layer(components);
 @import "./components/masthead.css" layer(components);
 @import "./components/world.css" layer(components);
+@import "./components/globe.css" layer(components);
 @import "./components/greeting.css" layer(components);
 @import "./components/hero.css" layer(components);
 @import "./components/trail.css" layer(components);
@@ -15,6 +16,7 @@
 @import "./components/footer.css" layer(components);
 @import "./screens/window.css" layer(screens);
 @import "./screens/home.css" layer(screens);
+@import "./screens/places.css" layer(screens);
 @import "./screens/region.css" layer(screens);
 @import "./screens/city.css" layer(screens);
 @import "./screens/slideshow.css" layer(screens);
