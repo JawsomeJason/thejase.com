@@ -17,6 +17,7 @@
     "audit:page": "node scripts/audit/audit.mjs",
     "test:browser": "astro build && node --test scripts/check-pages.test.mjs scripts/company-in-browser.test.mjs scripts/contact-in-browser.test.mjs scripts/exhibits-in-browser.test.mjs scripts/hgtv-diy-in-browser.test.mjs scripts/last-tile-in-browser.test.mjs scripts/load-ahead-webkit-in-browser.test.mjs scripts/move-in-browser.test.mjs scripts/pagerduty-in-browser.test.mjs scripts/pages-in-browser.test.mjs scripts/table-in-browser.test.mjs scripts/wall-opens-in-browser.test.mjs scripts/wall-shows-in-browser.test.mjs scripts/wall-in-browser.test.mjs scripts/resume-lcars.test.mjs scripts/lcars-measures.test.mjs scripts/lcars-list.test.mjs scripts/load-ahead.test.mjs scripts/small-things.test.mjs scripts/scroll.test.mjs scripts/hotspots.test.mjs scripts/offline-chat-in-browser.test.mjs scripts/labs-index.test.mjs scripts/walk.test.mjs",
     "resume:pdf": "astro build && node scripts/print-resume.mjs",
+    "share:picture": "astro build && node scripts/share-picture.mjs",
     "test:print": "astro build && node --test scripts/resume-print.test.mjs",
     "record:accessibility": "node scripts/record-accessibility.mjs",
     "test:audit": "node --test scripts/audit/audit.test.mjs scripts/record-accessibility.test.mjs",

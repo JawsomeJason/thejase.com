@@ -65,6 +65,8 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 
 After a change in `src/content/resume.md`, print the PDF again: `RESUME_EMAIL=... pnpm resume:pdf`. A test fails when the words changed and the PDF did not.
 
+The picture of a shared link, `public/share.jpg`, is drawn from the home page. After a change of the wall’s words, colors, logos or places, draw it again: `pnpm share:picture`. `pnpm check` fails until you do.
+
 ## The accessibility page
 
 `/accessibility/` shows measured numbers. `pnpm record:accessibility` measures them again, and writes nothing when it finds a fault.

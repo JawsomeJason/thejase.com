@@ -1,4 +1,6 @@
 ---
+import { SHARE_PICTURE } from "../site/share.ts";
+
 interface Props {
   title: string;
   description: string;
@@ -16,4 +18,8 @@ const address = new URL(Astro.url.pathname, Astro.site);
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={address} />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image" content={new URL(SHARE_PICTURE.address, Astro.site)} />
+<meta property="og:image:width" content={SHARE_PICTURE.width} />
+<meta property="og:image:height" content={SHARE_PICTURE.height} />
+<meta property="og:image:alt" content={SHARE_PICTURE.alt} />
+<meta name="twitter:card" content="summary_large_image" />
