@@ -46,3 +46,7 @@ The first command finds the guarded rule. The second command finds the fallback.
 grep -c '@supports (color: contrast-color' src/site/brands.ts
 grep -c -e '--thejase-color-on-brand: ${onColor}' src/site/brands.ts
 ```
+
+## More Information
+
+[0006](0006-clip-path-shape-for-interlocked-tiles.md) describes the tiles.

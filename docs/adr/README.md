@@ -70,6 +70,7 @@ Use these words in records:
 | [0003](0003-wall-of-companies-and-a-page-per-company.md) | The home page is a wall of companies, and each company has a page | proposed | 2026-12-27 |
 | [0004](0004-show-working-flows-not-only-pictures.md) | Show working flows, not only pictures | accepted | 2026-12-27 |
 | [0005](0005-company-look-on-company-pages.md) | Each company page uses the colors, logo and headline face of its company | proposed | 2026-12-27 |
+| [0006](0006-clip-path-shape-for-interlocked-tiles.md) | Tiles interlock with `clip-path: shape()`, not `border-shape` | proposed | 2026-12-27 |
 | [0007](0007-ink-from-contrast-color.md) | The text color comes from `contrast-color()`, with a fallback | proposed | 2026-12-27 |
 | [0008](0008-container-queries-inside-tiles.md) | The size of its box decides how an exhibit opens, not the size of the window | proposed | 2026-12-27 |
 | [0009](0009-old-sites-as-html-in-shadow-roots.md) | Old sites are live HTML in declarative shadow roots, not pictures | proposed | 2026-12-27 |

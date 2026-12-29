@@ -84,6 +84,8 @@
     --thejase-focus-ring: var(--thejase-line-thick) solid currentcolor;
     --thejase-focus-outside: 2px;
     --thejase-focus-inside: -4px;
+    /* The inner line of a tile at rest, against its ground: 1 is invisible. */
+    --thejase-contrast-line: 1.3;
 
     --thejase-container-wall: 2200px;
     --thejase-container-form: 60rem;

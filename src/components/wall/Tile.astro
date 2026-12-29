@@ -19,7 +19,7 @@ const logo = logoOf(company).drawing;
   <a href={addressOf(company)}>
     <span class="visually-hidden">{`${name}, ${role}, ${years}`}</span>
     <div class="face" aria-hidden="true">
-      <Fragment set:html={logo} />
+      <div class="inner"><Fragment set:html={logo} /></div>
     </div>
   </a>
 </li>
@@ -32,38 +32,67 @@ const logo = logoOf(company).drawing;
       container: tile / size;
       border-radius: var(--thejase-radius-tile);
 
-      &:has(> a:focus-visible) { z-index: var(--thejase-z-focus) }
-
+      /* The link is a flat copy of the shape. */
       > a {
         position: absolute;
         inset: 0;
         color: var(--thejase-color-logo);
         border-radius: inherit;
-        outline-color: var(--thejase-color-text);
+        outline: 0;
+        &::before { content: ""; position: absolute; z-index: 2; inset: 0; border-radius: inherit }
       }
 
       .face {
+        --_inset: 10px;
         --_most: max(560px, min(50cqw, 60cqh * var(--thejase-aspect-logo)));
         --_w0: min(100cqw - 72px, (100cqh - 64px) * var(--thejase-aspect-logo), var(--_most));
         position: absolute;
         inset: 0;
         border-radius: inherit;
-        background: var(--thejase-color-brand);
         pointer-events: none;
+
+        /* The color of the tile, and the line inside it. */
+        &::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--thejase-color-brand) }
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          /* The line is a tone of the ground, with the same contrast to it on every tile: lighter on a dark ground, darker on a bright one. */
+          --_brightness: (0.2126 * r + 0.7152 * g + 0.0722 * b);
+          --_is-dark: clamp(0, (0.179 - var(--_brightness)) * 9999, 1);
+          --_tone: (var(--_is-dark) * var(--thejase-contrast-line) + (1 - var(--_is-dark)) / var(--thejase-contrast-line));
+          --_line: color(from var(--thejase-color-brand) srgb-linear calc(r * var(--_tone) + 0.05 * (var(--_tone) - 1)) calc(g * var(--_tone) + 0.05 * (var(--_tone) - 1)) calc(b * var(--_tone) + 0.05 * (var(--_tone) - 1)));
+          background: var(--_line);
+        }
 
         svg {
           position: absolute;
-          inset-inline-start: 50cqw;
-          inset-block-start: 50cqh;
+          inset-inline-start: var(--_x0, 50cqw);
+          inset-block-start: var(--_y0, 50cqh);
           inline-size: var(--_w0);
           aspect-ratio: var(--thejase-aspect-logo);
           max-inline-size: none;
           translate: -50% -50%;
         }
       }
+
+      /* The ring of the keyboard. It follows the shape of the tile, outside it. */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border: 4px solid #0000;   /* no-token: the ring stands 4 px around the tile */
+        background: var(--thejase-color-text);
+        pointer-events: none;
+        visibility: hidden;
+        @media (forced-colors: active) { forced-color-adjust: none; background: Highlight }
+      }
+      &:has(> a:focus-visible) { z-index: var(--thejase-z-focus); &::after { visibility: visible } }
+
+      .inner { position: absolute; inset: 0; clip-path: inset(var(--_inset) round calc(var(--thejase-radius-tile) - var(--_inset))) }
     }
 
-    @container tile (max-height: 139px) { .tile .face { --_w0: min(100cqw - 48px, (100cqh - 32px) * var(--thejase-aspect-logo), 260px) } }
+    @container tile (max-height: 139px) { .tile .face { --_inset: 6px; --_w0: min(100cqw - 48px, (100cqh - 32px) * var(--thejase-aspect-logo), 260px) } }
     @container tile (min-width: 230px) and (min-height: 240px) { .tile .face { --_w0: min(100cqw - 84px, (100cqh - 100px) * var(--thejase-aspect-logo), var(--_most)) } }
   }
 </style>

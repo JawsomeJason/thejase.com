@@ -53,6 +53,12 @@ export const PHONE_ROWS: [high: number, tiles: TileName[]][] = [
   [110, ["great-american-country"]],
 ];
 
+export type Corner = "tl" | "tr" | "br" | "bl";
+/** What a smaller neighbor takes out of a corner, in columns and rows. */
+export type Bites = Partial<Record<Corner, { columns: number; rows: number }>>;
+
+const span = (start: number, length: number) => Array.from({ length }, (_, i) => start + i);
+
 const overlaps = (a: Place, b: Place) => a.row < b.row + b.high && b.row < a.row + a.high && a.column < b.column + b.wide && b.column < a.column + a.wide;
 export function standsOn(name: string, other: string, places: Record<string, Place> = PLACES): boolean {
   const [mine, its] = [places[name]!, places[other]!];
@@ -60,4 +66,17 @@ export function standsOn(name: string, other: string, places: Record<string, Pla
   const larger = its.wide * its.high - mine.wide * mine.high;
   const order = Object.keys(places);
   return larger ? larger > 0 : order.indexOf(name) > order.indexOf(other);
+}
+
+export function bitesOf(name: TileName, places: Record<string, Place> = PLACES): Bites {
+  const mine = places[name]!;
+  const bites: Bites = {};
+  for (const [other, its] of Object.entries(places)) {
+    if (!standsOn(other, name, places)) continue;
+    const columns = span(mine.column, mine.wide).filter((c) => c >= its.column && c < its.column + its.wide);
+    const rows = span(mine.row, mine.high).filter((r) => r >= its.row && r < its.row + its.high);
+    const corner = `${rows[0] === mine.row ? "t" : "b"}${columns[0] === mine.column ? "l" : "r"}` as Corner;
+    bites[corner] = { columns: columns.length, rows: rows.length };
+  }
+  return bites;
 }

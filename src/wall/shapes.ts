@@ -1,8 +1,22 @@
-import { PHONE_ROWS, TILE_NAMES, placeOf, standsOn, type Place, type TileName } from "./places.ts";
+import { INSET, RADIUS, lineShape, ringShape, solid, type Cuts } from "./contour.ts";
+import { PHONE_ROWS, TILE_NAMES, bitesOf, placeOf, standsOn, type Corner, type Place, type TileName } from "./places.ts";
+import { WAYS } from "./ways.ts";
+
+const GAP = "var(--thejase-spacing-gutter)";
+
+/** The length of n of the `of` tracks that fill `full`, with a gap after each. */
+const tracks = (n: number, of: number, full: string) => `((${full} - ${of - 1}*${GAP})/${of}*${n} + ${n}*${GAP})`;
 
 const rule = (selector: string, said: Record<string, string>) => `${selector}{${Object.entries(said).map(([name, value]) => `${name}:${value}`).join(";")}}`;
 
 const tile = (name: TileName) => `.tile[data-brand=${name}]`;
+/** The color of a tile, its picture, its line and the ring of the keyboard follow one edge. */
+const cutRules = (who: string, cuts: Cuts) => [
+  rule(`${who}>a::before,${who} .face::before`, { "border-radius": "0", "clip-path": solid(0, cuts) }),
+  rule(`${who} .inner`, { "clip-path": solid(INSET, cuts) }),
+  rule(`${who} .face::after`, { "clip-path": lineShape(cuts) }),
+  rule(`${who}::after`, { "clip-path": ringShape(cuts) }),
+];
 
 const WIDE = "@media (min-width:761px)";
 const NARROW = "@media (max-width:760px)";
@@ -20,7 +34,8 @@ function phoneRule(name: TileName): string {
 
 /** Every rule of the wall that follows from where the tiles stand. */
 export function wallShapes(): string {
-  const sheets: string[] = [];
+  const everyTile = ".tile[data-brand]";
+  const sheets = [rule(`${everyTile} .face::after`, { "clip-path": lineShape() }), rule(".tile::after", { "clip-path": ringShape() })];
 
   for (const name of TILE_NAMES) {
     const { logoWidth } = placeOf(name);
@@ -31,9 +46,26 @@ export function wallShapes(): string {
   for (const name of TILE_NAMES) {
     const place = placeOf(name);
     const who = tile(name);
+    const bites = Object.entries(bitesOf(name)) as [Corner, { columns: number; rows: number }][];
     const isOnAnother = TILE_NAMES.some((other) => standsOn(name, other));
     wide.push(rule(who, { "grid-area": areaOf(place), ...(isOnAnother && { "z-index": "var(--thejase-z-tile)" }) }));
     if (place.hasWideLogo) wide.push(rule(`${who} .face`, { "--_most": "max(560px,64cqw)" }));
+    if (!bites.length) continue;
+
+    const cuts: Cuts = Object.fromEntries(
+      bites.map(([corner, { columns, rows }]) => [
+        corner,
+        { width: tracks(columns, place.wide, "100%"), height: tracks(rows, place.high, "100%"), inner: `${RADIUS} + ${GAP}` },
+      ]),
+    );
+    // The tile itself takes no pointer, so a press on the bite reaches the neighbor that stands in it.
+    wide.push(rule(`${who},${who}>a`, { "pointer-events": "none" }), rule(`${who}>a::before`, { "pointer-events": "auto" }));
+    wide.push(...cutRules(who, cuts));
+    const ways = WAYS[name];
+    if (!ways) continue;
+    const { columns, rows } = bites[0]![1];
+    const bite = [tracks(columns, place.wide, "100cqw"), tracks(rows, place.high, "100cqh")] as const;
+    wide.push(rule(`${who} .face`, ways.closed(...bite)));
   }
   sheets.push(within(WIDE, wide));
 
