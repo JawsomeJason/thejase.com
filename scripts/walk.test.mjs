@@ -144,11 +144,12 @@ for (const engine of ENGINES) {
         await arrive(page, pathname, at + 1);
         assert.equal(await page.evaluate(() => location.hash), hash);
       });
-      await t.test("Escape twice", async () => {
+      await t.test("Escape three times", async () => {
         await fromWall(brands[2]);
         const wall = await index() - 1;
         await page.keyboard.press("Escape");
-        await page.keyboard.press("Escape").catch(() => {});
+        for (let press = 0; press < 2; press++) await page.keyboard.press("Escape").catch(() => {});
+        await arrive(page, "/", wall);
         await page.waitForTimeout(600);
         assert.deepEqual([await page.evaluate(() => location.pathname), await index()], ["/", wall]);
       });

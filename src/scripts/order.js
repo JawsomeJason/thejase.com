@@ -13,10 +13,16 @@ globalThis._pages = (() => {
     }
     return null;
   };
+  /* WebKit drops the way back when it is asked for a second time before it has arrived. */
+  let isGoingBack = false;
+  const stay = () => { isGoingBack = false; };
+  addEventListener("pageshow", stay);
   const go = (at) => {
     const wall = at === 0 && wallBehind();
     if (!wall) return location.assign(order[at]);
-    for (const step of Object.values(navigation.traverseTo(wall.key))) step.catch(() => {});
+    if (isGoingBack) return;
+    isGoingBack = true;
+    for (const step of Object.values(navigation.traverseTo(wall.key))) step.catch(stay);
   };
   const mark = () => document.documentElement.toggleAttribute("data-from-wall", Boolean(wallBehind()));
   mark();
