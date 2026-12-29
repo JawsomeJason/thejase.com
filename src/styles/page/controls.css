@@ -88,10 +88,7 @@
     transition: background-color var(--thejase-duration-fast);
 
     > :is(img, svg) { display: block; max-inline-size: 7rem; max-block-size: 1.5rem }
-    @media (hover: hover) { &:hover { background: var(--_point) } }
-    &:active { background: var(--_press) }
     &:focus-visible { outline: var(--thejase-focus-ring); outline-offset: var(--thejase-focus-inside) }
-    &:is([aria-selected="true"], [aria-current]) { background: var(--thejase-color-background); color: var(--thejase-color-text) }
   }
 
   .control-value {
