@@ -1,0 +1,32 @@
+details {
+  border-bottom: 1px solid var(--kickstarter-color-border);
+}
+details:last-child {
+  border: 0;
+}
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 500;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary .i {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.2s;
+}
+[open] > summary .i {
+  transform: rotate(180deg);
+}
+details p {
+  padding: 0 24px 14px 0;
+  line-height: 21px;
+  color: var(--kickstarter-color-text-soft);
+}

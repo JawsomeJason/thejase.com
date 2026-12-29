@@ -1,0 +1,13 @@
+.scroll {
+  display: flex;
+  flex-direction: column;
+}
+.scroll > * {
+  flex: none;
+}
+.scroll > .view {
+  flex: 1 0 auto;
+}
+.scroll .tabs {
+  position: static;
+}

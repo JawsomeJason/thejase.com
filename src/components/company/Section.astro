@@ -87,6 +87,7 @@ const cells =
         <div
           class="window"
           data-work={isFirst ? "" : undefined}
+          data-nosnippet={company === "kickstarter" && isFirst ? "" : undefined}
           style={exhibit?.height && `--_height: ${exhibit.height / 16}rem`}
         >
           <div class:list={["slot", { old: isHomePage }]} data-slot data-own-arrows={isHomePage ? undefined : ""}><Exhibit {...isHomePage && { hasMenus: true }} /></div>

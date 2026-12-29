@@ -1,0 +1,26 @@
+export const SHIPPING = {
+  'United States': 12,
+  Australia: 28,
+  Austria: 24,
+  Belgium: 24,
+  Canada: 18,
+  Denmark: 24,
+  France: 24,
+  Germany: 24,
+  Ireland: 24,
+  Italy: 24,
+  Japan: 28,
+  Mexico: 20,
+  Netherlands: 24,
+  'New Zealand': 28,
+  Norway: 26,
+  Poland: 24,
+  Singapore: 28,
+  'South Korea': 28,
+  Spain: 24,
+  Sweden: 24,
+  Switzerland: 26,
+  'United Kingdom': 22,
+}
+
+export const shippingFor = (thing, to) => Math.round(SHIPPING[to] * thing.ship)

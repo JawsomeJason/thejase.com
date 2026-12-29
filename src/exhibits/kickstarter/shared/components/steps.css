@@ -1,0 +1,40 @@
+.steps {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  margin-top: -24px;
+  padding: 0 16px;
+  border-radius: var(--kickstarter-radius-3xl);
+  background: var(--kickstarter-color-surface);
+  box-shadow: var(--kickstarter-shadow-lg);
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  color: var(--kickstarter-color-text-muted);
+}
+.steps button,
+.steps span {
+  padding: 6px 8px;
+  border-radius: var(--kickstarter-radius-tag);
+}
+.steps [aria-current] {
+  color: var(--kickstarter-color-text-current);
+  font-weight: 600;
+}
+.steps button:hover {
+  color: var(--kickstarter-color-text-current);
+  text-decoration: underline;
+}
+.steps .i {
+  width: 10px;
+  height: 10px;
+}
+@container page (width < 800px) {
+  .steps button,
+  .steps span {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}

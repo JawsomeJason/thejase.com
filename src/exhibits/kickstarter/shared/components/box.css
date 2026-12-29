@@ -1,0 +1,26 @@
+.box {
+  border: 1px solid var(--kickstarter-color-border);
+  border-radius: var(--kickstarter-radius-md);
+  background: var(--kickstarter-color-surface);
+  padding: 22px 24px;
+  margin-bottom: 18px;
+}
+.box h3,
+.box legend {
+  font-size: var(--kickstarter-text-lg);
+  line-height: 25px;
+}
+.box legend {
+  float: left;
+  margin-bottom: 14px;
+  width: 100%;
+  font-weight: 500;
+}
+.box legend + * {
+  clear: both;
+}
+@container page (width < 800px) {
+  .box {
+    padding: 18px 16px;
+  }
+}

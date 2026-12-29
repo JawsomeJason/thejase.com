@@ -1,0 +1,136 @@
+.site,
+.find input,
+.cats li:last-child,
+.show {
+  border-color: #dcdedd;
+}
+.find input::placeholder {
+  color: #6f6f6f;
+}
+.find input:focus {
+  border-color: var(--kickstarter-color-border-active);
+}
+.hits li.on,
+.opt em {
+  background: #f0f0f0;
+}
+.hits .cap {
+  border-color: #e5e5e5;
+}
+.for,
+.asked details,
+.asked details:last-child,
+.count,
+.count output {
+  border-color: #c9c9c9;
+}
+.stats :is(dt, dd) {
+  color: #656969;
+}
+.stats div:first-child dt {
+  color: var(--kickstarter-color-text-accent);
+}
+.tabs mark {
+  background: #ecebff;
+  color: #4327c9;
+}
+.free {
+  border-color: #d9d9de;
+}
+.card,
+.opt,
+.more {
+  border-color: #d9d9d9;
+}
+.tiers .card {
+  border-color: #a3b3ad;
+}
+.asked summary:hover,
+.more:hover {
+  background: #fafafa;
+}
+.asked details p:has(small),
+.steps li,
+.pick small,
+.pick .soft {
+  color: #656565;
+}
+.box,
+.pick figure {
+  border-color: #e6e6e6;
+}
+.includes span,
+.extra span,
+.total,
+.yes,
+details,
+.brand {
+  border-color: #e3e3e3;
+}
+.count button:hover {
+  background: #f3f3f3;
+}
+.sums,
+.risk,
+.risk h4 {
+  border-color: #ececec;
+}
+.check input {
+  border-color: #c0c0c0;
+}
+.opt input {
+  border-color: #b9b9b9;
+}
+.check input:is(:hover, :checked),
+.opt.on,
+.opt input:checked {
+  border-color: var(--kickstarter-color-border-active);
+}
+.opt.off {
+  color: #707070;
+}
+.form .i {
+  color: #777;
+}
+.goal::before {
+  background: #dcdcdc;
+}
+.tile h3,
+.tile p {
+  position: static;
+  cursor: auto;
+}
+.tile img {
+  transition: transform 0.5s var(--kickstarter-ease-out);
+}
+.tile:hover img {
+  transform: scale(1.03);
+}
+.tile h3 button {
+  font-weight: 500;
+}
+.tile h3 button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.tile h3 button:focus-visible {
+  outline: 0;
+}
+.tile h3 button:focus-visible::after {
+  outline: 2px solid var(--kickstarter-color-border-focus);
+  outline-offset: 4px;
+  border-radius: var(--kickstarter-radius-sm);
+}
+.tile:hover h3 {
+  color: var(--kickstarter-color-text-accent);
+}
+.tile .face::before {
+  grid-row: span 3;
+}
+.tile .left {
+  gap: 6px;
+  margin-left: 0;
+  font-weight: 400;
+}

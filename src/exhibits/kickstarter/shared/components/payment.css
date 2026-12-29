@@ -1,0 +1,193 @@
+.opt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  min-height: 56px;
+  margin: -1px 0 0;
+  padding: 10px 16px;
+  border: 1px solid var(--kickstarter-color-border-strong);
+  border-radius: var(--kickstarter-radius-sm);
+  font-weight: 400;
+  cursor: pointer;
+}
+legend + .opt {
+  margin-top: 0;
+}
+.opt.on {
+  border-color: var(--kickstarter-color-border-active);
+  position: relative;
+  z-index: 1;
+}
+.opt input {
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--kickstarter-color-border-strong);
+  border-radius: 50%;
+  background: var(--kickstarter-color-surface);
+}
+.opt input:checked {
+  border: 6px solid var(--kickstarter-color-border-active);
+}
+.opt.off {
+  color: var(--kickstarter-color-text-muted);
+  cursor: not-allowed;
+}
+.opt em {
+  padding: 1px 6px;
+  border-radius: var(--kickstarter-radius-tag);
+  background: var(--kickstarter-color-surface-sunken);
+  color: var(--kickstarter-color-text);
+  font-style: normal;
+  font-size: var(--kickstarter-text-note);
+}
+.opt > small {
+  flex-basis: 100%;
+  padding-left: 32px;
+  font-size: var(--kickstarter-text-note);
+}
+.ends {
+  font-weight: 500;
+  line-height: 19px;
+}
+.ends small {
+  display: block;
+  font-weight: 400;
+  font-size: var(--kickstarter-text-note);
+  color: var(--kickstarter-color-text-muted);
+}
+.brand {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 27px;
+  border: 1px solid var(--kickstarter-color-border);
+  border-radius: var(--kickstarter-radius-tag);
+  font:
+    italic 700 13px/1 Arial,
+    sans-serif;
+  letter-spacing: normal;
+  color: var(--kickstarter-color-text-visa);
+  background: var(--kickstarter-color-surface);
+}
+.brand.mc {
+  align-content: center;
+  font-size: 0;
+}
+.brand.mc::before {
+  content: '';
+  width: 28px;
+  height: 17px;
+  background:
+    radial-gradient(circle at 8.5px 50%, #eb001b 8.4px, #0000 8.5px),
+    radial-gradient(circle at 19.5px 50%, #f79e1b 8.4px, #0000 8.5px);
+}
+.more {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 1px solid var(--kickstarter-color-border-strong);
+  border-top: 0;
+  border-radius: 0 0 var(--kickstarter-radius-sm) var(--kickstarter-radius-sm);
+}
+.more:hover {
+  background: var(--kickstarter-color-surface-subtle);
+}
+.form {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 14px 12px;
+  margin-top: 18px;
+}
+.form label {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--kickstarter-text-label);
+  font-weight: 400;
+}
+.form label:nth-child(5) {
+  grid-column: span 2;
+}
+.form .field {
+  height: 44px;
+  margin-top: 4px;
+  box-shadow: var(--kickstarter-shadow-xs);
+}
+.form .field:focus {
+  border-color: var(--kickstarter-color-border-focus-field);
+  box-shadow: var(--kickstarter-shadow-focus);
+  outline: 0;
+}
+.form .brand,
+.form .i {
+  position: absolute;
+  right: 9px;
+  top: 32px;
+}
+.form .i {
+  width: 26px;
+  height: 20px;
+  top: 36px;
+  color: var(--kickstarter-color-text-muted);
+}
+.form .check {
+  grid-column: 1/-1;
+  margin-top: 4px;
+  font-size: var(--kickstarter-text-sm);
+  line-height: 22px;
+}
+.check {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--kickstarter-text-note);
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--kickstarter-color-text-soft);
+  cursor: pointer;
+}
+.check input {
+  appearance: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--kickstarter-color-border-strong);
+  border-radius: var(--kickstarter-radius-tag);
+  background: var(--kickstarter-color-surface);
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+.check input:hover {
+  border-color: var(--kickstarter-color-border-active);
+}
+.check input:checked {
+  border-color: var(--kickstarter-color-border-active);
+  background: var(--kickstarter-color-surface-inverse)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E")
+    center/16px;
+}
+@container page (width <= 1100px) {
+  .form {
+    grid-template-columns: 1fr 1fr;
+  }
+  .form label:first-child {
+    grid-column: 1/-1;
+  }
+  .form label:nth-child(5) {
+    grid-column: auto;
+  }
+}
+@container page (width < 800px) {
+  .opt em {
+    margin-left: 32px;
+  }
+  .form label:is(:nth-child(4), :nth-child(5)) {
+    grid-column: 1/-1;
+  }
+}

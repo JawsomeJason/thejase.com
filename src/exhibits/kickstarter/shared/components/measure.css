@@ -1,0 +1,15 @@
+.story,
+.tiers,
+.asked,
+.recs,
+.found,
+.columns {
+  width: min(var(--kickstarter-spacing-page), 100% - 2 * var(--kickstarter-spacing-page-side));
+  margin-inline: auto;
+}
+.top,
+.trust,
+.tabs,
+.thanks {
+  padding-inline: max(var(--kickstarter-spacing-page-side), (100% - var(--kickstarter-spacing-page))/2);
+}

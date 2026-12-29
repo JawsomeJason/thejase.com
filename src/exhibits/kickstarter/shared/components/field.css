@@ -1,0 +1,58 @@
+.field {
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--kickstarter-color-border-strong);
+  border-radius: var(--kickstarter-radius-sm);
+  background: var(--kickstarter-color-surface);
+  font-size: var(--kickstarter-text-base);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.field:hover {
+  border-color: var(--kickstarter-color-border-heavy);
+}
+select.field {
+  appearance: none;
+  padding-right: 36px;
+  background: var(--kickstarter-color-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23282828' stroke-width='1.6'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 12px center/12px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.sum {
+  display: flex;
+  border: 1px solid var(--kickstarter-color-border-strong);
+  border-radius: var(--kickstarter-radius-xs);
+  background: var(--kickstarter-color-surface);
+}
+.sum:focus-within {
+  border-color: var(--kickstarter-color-border-active);
+  box-shadow: 0 0 0 1px var(--kickstarter-color-border-active);
+}
+.sum::before {
+  box-sizing: border-box;
+  content: '$';
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border-right: 1px solid var(--kickstarter-color-border);
+}
+.sum input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  padding: 0 10px;
+  background: none;
+  font-size: var(--kickstarter-text-base);
+  outline: 0;
+}
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--kickstarter-text-sm);
+  font-weight: 500;
+}

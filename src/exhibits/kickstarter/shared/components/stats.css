@@ -1,0 +1,30 @@
+.stats {
+  display: flex;
+  flex-direction: column;
+}
+.stats::after {
+  order: -1;
+}
+.stats::before {
+  order: -2;
+}
+.stats dl {
+  margin: 17px 0 18px;
+  display: grid;
+  gap: clamp(8px, 1.5cqw, 21px);
+}
+.stats dt {
+  font-size: var(--kickstarter-text-title);
+  line-height: 36px;
+  font-weight: 600;
+  color: var(--kickstarter-color-text-muted);
+  letter-spacing: -0.02em;
+}
+.stats div:first-child dt {
+  color: var(--kickstarter-color-text-accent);
+}
+.stats dd {
+  font-size: var(--kickstarter-text-sm);
+  line-height: 20px;
+  color: var(--kickstarter-color-text-muted);
+}

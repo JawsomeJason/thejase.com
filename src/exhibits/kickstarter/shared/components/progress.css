@@ -1,0 +1,14 @@
+.fund::before,
+.fund::after {
+  content: '';
+  flex: none;
+  height: 5px;
+  background: var(--kickstarter-color-surface-track);
+}
+.fund::after {
+  margin-top: -5px;
+  background: var(--kickstarter-color-accent-funded);
+  transform: scaleX(var(--_part));
+  transform-origin: 0 0;
+  transition: transform 0.9s var(--kickstarter-ease-out);
+}

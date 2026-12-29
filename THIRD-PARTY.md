@@ -15,7 +15,7 @@ Each font is under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt), an
 | Besley | Copyright 2020 The Besley Project Authors | `src/assets/fonts/brands/` |
 | Figtree | Copyright 2022 The Figtree Project Authors | `src/assets/fonts/brands/` |
 | Fira Sans | Digitized data copyright 2012-2016, The Mozilla Foundation and Telefonica S.A | `src/assets/fonts/brands/` |
-| Inter | Copyright 2016 The Inter Project Authors | `src/assets/fonts/brands/` |
+| Inter | Copyright 2016 The Inter Project Authors | `src/assets/fonts/brands/`, `src/exhibits/kickstarter/shared/files/` |
 | Inter Tight | Copyright 2022 The Inter Project Authors | `src/assets/fonts/brands/` |
 | Montserrat | Copyright 2011 The Montserrat Project Authors | `src/assets/fonts/brands/` |
 | Libre Franklin | Copyright (c) 2015, Impallari Type | `src/assets/fonts/brands/` |
@@ -32,5 +32,7 @@ The icons of the site are from [Lucide](https://lucide.dev/) through `@lucide/as
 ## Photos and footage
 
 The photos in these folders are CC0 or in the public domain:
+
+- `src/exhibits/kickstarter/shared/files/`, only the pictures of the chess set, the cups, the keyboard, the notebook and the yarn
 
 The files called `header.avif` are drawings, and so is `winter.avif` of Great American Country. All pictures and films that are not listed here belong to the author, apart from the names, logos and designs of the companies in them.

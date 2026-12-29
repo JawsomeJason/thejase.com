@@ -1,0 +1,198 @@
+.slim {
+  display: grid;
+  place-items: center;
+  height: 69px;
+  border-bottom: 1px solid var(--kickstarter-color-border);
+  background: var(--kickstarter-color-surface);
+}
+.slim .logo {
+  width: 180px;
+}
+.whose {
+  background: var(--kickstarter-color-surface);
+  text-align: center;
+  padding: 24px 20px 38px;
+}
+.whose h1 {
+  font-size: var(--kickstarter-text-display);
+  line-height: 40px;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.whose h1 button {
+  text-align: center;
+  letter-spacing: inherit;
+}
+.whose h1 button:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.whose p {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: var(--kickstarter-text-body);
+  color: var(--kickstarter-color-text-soft);
+}
+.pay {
+  --_widest: 1180px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.53fr) minmax(290px, 1fr);
+  gap: 0 clamp(18px, 2.1cqw, 27px);
+  align-items: start;
+  padding: 0 max(32px, (100% - var(--_widest))/2) 70px;
+  background: var(--kickstarter-color-surface-subtle);
+}
+.pay nav {
+  grid-column: 1/-1;
+  justify-self: start;
+}
+.pay h2 {
+  font-size: var(--kickstarter-text-2xl);
+  line-height: 32px;
+  letter-spacing: -0.025em;
+  margin-top: 22px;
+}
+.sub {
+  font-size: var(--kickstarter-text-sm);
+  line-height: 21px;
+  color: var(--kickstarter-color-text-soft);
+  margin: 4px 0 20px;
+}
+.none {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.none hgroup {
+  flex: 1;
+}
+.none .field {
+  width: 92px;
+  text-align: center;
+}
+.ships {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 28px 0 16px;
+}
+.ships h3 {
+  font-size: var(--kickstarter-text-lg);
+}
+.ships label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.ships .field {
+  width: 210px;
+}
+.pay aside {
+  margin-top: 22px;
+}
+.risk {
+  border: 1px solid var(--kickstarter-color-border);
+  border-radius: var(--kickstarter-radius-tag);
+  padding: 16px 14px 0;
+}
+.risk h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: var(--kickstarter-text-body);
+  line-height: 22px;
+  margin-bottom: 6px;
+}
+.risk h3 .i {
+  width: 22px;
+  height: 22px;
+}
+.risk > p {
+  font-size: var(--kickstarter-text-sm);
+  line-height: 21px;
+  color: var(--kickstarter-color-text-soft);
+  margin-bottom: 16px;
+}
+.risk > p a {
+  text-decoration: underline;
+}
+.risk h4 {
+  margin: 0 -14px;
+  padding: 14px 14px 4px;
+  border-top: 1px solid var(--kickstarter-color-border);
+  font-size: var(--kickstarter-text-body);
+}
+@container page (width < 800px) {
+  .slim {
+    height: 58px;
+  }
+  .slim .logo {
+    width: 140px;
+  }
+  .whose {
+    padding: 18px 16px 38px;
+  }
+  .whose h1 {
+    font-size: var(--kickstarter-text-2xl);
+    line-height: 30px;
+  }
+  .whose p {
+    margin-top: 8px;
+  }
+  .whose.whose p::before {
+    width: 32px;
+    height: 32px;
+  }
+  .pay {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding-inline: 16px;
+  }
+  .pay nav {
+    align-self: flex-start;
+    order: -2;
+  }
+  .pay aside {
+    margin-top: 0;
+  }
+  .pay aside.first {
+    order: -1;
+    margin-top: 20px;
+  }
+  .first .risk {
+    display: none;
+  }
+  .none {
+    flex-wrap: wrap;
+  }
+  .none hgroup {
+    flex-basis: 100%;
+  }
+  .none .field {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+  }
+  .none .btn {
+    flex: 2;
+  }
+  .ships {
+    flex-wrap: wrap;
+  }
+  .ships label {
+    flex: 1 0 100%;
+  }
+  .ships .field {
+    flex: 1;
+    width: auto;
+  }
+}

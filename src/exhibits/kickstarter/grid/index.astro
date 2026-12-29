@@ -1,0 +1,26 @@
+---
+import fonts from "../shared/fonts.css?inline";
+import { frame } from "../shared/base/frame.js";
+import * as page from "./page.js";
+import sheet from "./style.css?inline";
+
+/** Fonts belong to the document, so the page writes these rules in its head. */
+export { fonts };
+export const hasStory = false;
+---
+
+<Fragment set:html={frame(page, sheet)} />
+<script>
+  const host = document.querySelector<HTMLElement>(".grid-window")!;
+  const near = new IntersectionObserver(
+    async (seen, watch) => {
+      if (!seen.some(({ isIntersecting }) => isIntersecting)) return;
+      watch.disconnect();
+      const parts = await import("./start.js");
+      host.dataset.ready = "";
+      host.dispatchEvent(new CustomEvent("exhibit", { bubbles: true, detail: parts }));
+    },
+    { rootMargin: "100% 0px" },
+  );
+  whenShown(() => near.observe(host));
+</script>

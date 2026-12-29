@@ -12,6 +12,7 @@ interface Brand {
 
 /** What a company changes on our pages. Its places on the wall are in wall/places.ts. */
 export const BRANDS: Record<Company, Brand> = {
+  kickstarter: { color: "#05ce78", onColor: "#000000", logoColor: "#ffffff", font: "Inter Tight" },
   pagerduty: { color: "#06ac38", onColor: "#0c0c0c", font: "Outfit" },
 };
 

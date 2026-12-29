@@ -1,0 +1,14 @@
+---
+import fonts from "../shared/fonts.css?inline";
+import { page } from "./page.js";
+import sheet from "./sheet.css?inline";
+
+/** Fonts belong to the document, so the page writes these rules in its head. */
+export { fonts };
+const media = import.meta.glob<string>("./*.{avif,mp4}", { eager: true, query: "?url", import: "default" });
+const html = page
+  .replace(/\.\/[\w./-]+\.\w+/g, (file) => media[file] ?? file)
+  .replace(/<template shadowrootmode="open"[^>]*>/, (root) => `${root}<style>${sheet}</style>`);
+---
+
+<Fragment set:html={html} />

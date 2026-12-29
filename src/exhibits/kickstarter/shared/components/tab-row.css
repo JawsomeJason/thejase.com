@@ -1,0 +1,99 @@
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  height: calc(var(--kickstarter-spacing-tabs) + 1px);
+  background: var(--kickstarter-color-surface);
+  border-bottom: 1px solid var(--kickstarter-color-border);
+  font-size: var(--kickstarter-text-sm);
+  letter-spacing: var(--kickstarter-tracking-tabs);
+}
+.tabs > div {
+  display: flex;
+  flex: 1;
+  gap: var(--kickstarter-spacing-tabs-gap);
+  min-width: 0;
+  height: 100%;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.tabs > div > * {
+  flex: none;
+  padding: 0 var(--kickstarter-spacing-tabs-inset);
+  color: var(--kickstarter-color-text-tabs);
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tabs > div a {
+  display: flex;
+  align-items: center;
+  cursor: default;
+}
+.tabs > div button {
+  height: 100%;
+  padding: 0 5px;
+  outline-offset: -3px;
+  transition: color 0.15s;
+}
+.tabs > div button:hover {
+  color: var(--kickstarter-color-text-strong);
+}
+.tabs > div :is([aria-selected='true'], [aria-selected='true']:hover, [aria-current]) {
+  color: var(--kickstarter-color-text);
+  font-weight: 600;
+  box-shadow: inset 0 -3px var(--kickstarter-color-border-active);
+}
+.tabs sup {
+  align-self: flex-start;
+  margin: var(--kickstarter-spacing-tabs-count) 0 0 3px;
+  color: var(--kickstarter-color-text-accent-deep);
+  font-size: var(--kickstarter-text-count);
+  line-height: 12px;
+}
+.tabs button sup {
+  margin: 0 0 0 1px;
+  line-height: 0;
+  vertical-align: 8px;
+}
+.tabs mark {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--kickstarter-radius-tag);
+  background: var(--kickstarter-color-surface-selected);
+  color: var(--kickstarter-color-text-selected);
+  font-size: var(--kickstarter-text-note);
+}
+.tabs .btn {
+  min-height: var(--kickstarter-spacing-tabs-button);
+  margin-left: var(--kickstarter-spacing-tabs-button-gap);
+  font-size: var(--kickstarter-text-sm);
+}
+.remind {
+  display: flex;
+  gap: 8px;
+  margin-left: 20px;
+  font-weight: 500;
+}
+.remind .i {
+  width: 14px;
+  height: 20px;
+  stroke-width: 1.5;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+@container page (width < 1100px) {
+  .remind {
+    display: none;
+  }
+}
+@container page (width < 800px) {
+  .tabs {
+    padding: var(--kickstarter-spacing-tabs-side);
+  }
+  .tabs .btn {
+    display: none;
+  }
+}

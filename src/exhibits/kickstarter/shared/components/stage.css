@@ -1,0 +1,71 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  container: piece/size;
+  overflow: hidden;
+  color-scheme: light;
+}
+.stage {
+  --_scale: clamp(1, min(tan(atan2(100cqw, 954px)), tan(atan2(100cqh, 744px))), 2);
+  position: relative;
+  width: calc(100% / var(--_scale));
+  height: calc(100% / var(--_scale));
+  transform: scale(var(--_scale));
+  transform-origin: 0 0;
+  background: var(--kickstarter-color-surface);
+  color: var(--kickstarter-color-text);
+  font: var(--kickstarter-text-page) / var(--kickstarter-leading-page) var(--kickstarter-font-sans);
+  letter-spacing: var(--kickstarter-tracking-page);
+  text-align: left;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  -webkit-font-smoothing: antialiased;
+}
+.scroll {
+  height: 100%;
+  container: page/size;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
+  position: relative;
+}
+:host(:not(.used)) .scroll {
+  overflow: hidden;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.moved {
+  animation: come 0.22s ease-out;
+}
+@keyframes come {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition: none !important;
+  }
+  .spin {
+    animation-duration: 2s !important;
+  }
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 8;
+}

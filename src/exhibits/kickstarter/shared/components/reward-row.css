@@ -1,0 +1,129 @@
+.pick {
+  overflow: hidden;
+  display: grid;
+  grid-template: 'got got' auto 'text picture' auto 'text control' 1fr / minmax(0, 1fr) clamp(150px, 31%, 210px);
+  column-gap: 24px;
+}
+.pick .got {
+  grid-area: got;
+  margin: -22px -24px 34px;
+  padding: 9px;
+  text-align: center;
+  background: var(--kickstarter-color-surface-selected);
+  color: var(--kickstarter-color-text-selected);
+  border-bottom: 1px solid var(--kickstarter-color-border-selected);
+  font-size: var(--kickstarter-text-sm);
+}
+.pick section {
+  grid-area: text;
+}
+.pick figure {
+  grid-area: picture;
+  aspect-ratio: 3/2;
+  border-radius: var(--kickstarter-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--kickstarter-color-border);
+}
+.pick > :last-child {
+  grid-area: control;
+  align-self: start;
+  margin-top: 14px;
+}
+.pick p {
+  margin-bottom: 12px;
+}
+.pick h3 + p {
+  font-size: var(--kickstarter-text-body);
+  color: var(--kickstarter-color-text-soft);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.pick h3 + p .i {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.4;
+}
+.pick small,
+.pick .soft {
+  color: var(--kickstarter-color-text-muted);
+}
+.pick h4 {
+  font-size: var(--kickstarter-text-fine);
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--kickstarter-color-text-soft);
+}
+.includes li,
+.extra dt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 18px;
+}
+.includes li {
+  margin-top: 8px;
+}
+.includes span,
+.extra span {
+  flex: none;
+  width: 46px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--kickstarter-color-border);
+  border-radius: var(--kickstarter-radius-tag);
+  font-size: var(--kickstarter-text-note);
+}
+.count {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  height: 48px;
+  border: 1px solid var(--kickstarter-color-border-strong);
+  border-radius: var(--kickstarter-radius-sm);
+  text-align: center;
+  align-items: center;
+}
+.count button {
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.count button:hover {
+  background: var(--kickstarter-color-surface-sunken);
+}
+.count output {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border: solid var(--kickstarter-color-border-strong);
+  border-width: 0 1px;
+  font-size: var(--kickstarter-text-body);
+}
+@container page (width < 800px) {
+  .pick {
+    padding: 16px;
+    column-gap: 14px;
+  }
+  .pick .got {
+    margin: -16px -16px 28px;
+  }
+  .pick .btn,
+  .count {
+    min-height: 48px;
+  }
+}
+@container page (500px <= width < 800px) {
+  .pick {
+    grid-template-columns: minmax(0, 1fr) 170px;
+  }
+}
+@container page (width < 500px) {
+  .pick {
+    grid-template: 'got' 'picture' 'control' 'text' / minmax(0, 1fr);
+  }
+  .pick section {
+    margin-top: 14px;
+  }
+}

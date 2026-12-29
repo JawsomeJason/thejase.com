@@ -1,5 +1,6 @@
 {
   "brands": [
+    "kickstarter",
     "pagerduty"
   ],
   "buttons": {
@@ -30,6 +31,70 @@
     }
   },
   "companies": {
+    "kickstarter": {
+      "name": "Kickstarter",
+      "shortName": "Kickstarter",
+      "years": "2023 to 2026",
+      "role": "Senior Front-End Engineer",
+      "job": "I was the one engineer among five people in Design. I owned the design system: its components, its tokens and its accessibility.",
+      "projects": [
+        {
+          "id": "kds",
+          "title": "The component library",
+          "text": "I started the library in React and TypeScript and built it to 55 components. Teams used it on about 80% of pages.",
+          "caption": "Backing a project on Kickstarter."
+        },
+        {
+          "id": "card-link",
+          "title": "A link that covers the whole card",
+          "text": "Designers wanted every part of a project card to be clickable. A link around the lot would rule out other controls inside it, and screen readers would read the whole card aloud. I made a layer that screen readers don't announce, standing in for the main link. A click anywhere else reaches it, and hovering still underlines the title.",
+          "caption": "Kickstarter's Discover page, July 2025."
+        },
+        {
+          "id": "grid",
+          "title": "A grid component",
+          "text": "People needed to place things precisely, and most didn't know the ins and outs of CSS Grid. I made a grid component that nests inside itself, so an inner one takes up part of the outer grid as a subgrid. Every prop carried a JSDoc note to guide people.",
+          "caption": "A Kickstarter project page with its grid lines."
+        },
+        {
+          "id": "multi-select",
+          "title": "A field for choosing several things",
+          "text": "React Aria had no solution for this yet. I put other React Aria components together to get it working. It was one of the hardest to build.",
+          "caption": ""
+        },
+        {
+          "id": "tokens",
+          "title": "Figma to Tailwind",
+          "text": "With Design and Product, I built a pipeline that turns Figma variables for spacing, color, motion and type into Tailwind values. Each value keeps one name in design and code.",
+          "caption": "One color going from Figma to a button on Kickstarter, 2023 to 2026."
+        },
+        {
+          "id": "a11y",
+          "title": "Accessibility",
+          "text": "I built focus handling and semantic markup into the components, and audited ARIA with the teams using them. Axe then counted 86% fewer problems across the site.",
+          "caption": "The axe count on Kickstarter, 2023 to 2026."
+        },
+        {
+          "id": "migration",
+          "title": "The older pages",
+          "text": "With several teams, I moved pages written in HAML and jQuery over to React, or to the design system's styles alone where React wasn't needed. UI bugs dropped and the pages looked consistent across the product.",
+          "caption": ""
+        },
+        {
+          "id": "shopify",
+          "title": "The Shopify page",
+          "text": "With Kickstarter's designers, I built the page that explains how Kickstarter works with Shopify.",
+          "caption": "Kickstarter's Shopify page, 2023 to 2026."
+        }
+      ],
+      "facts": [
+        "The interactive components start from accessible React Aria parts.",
+        "I tested the components with VoiceOver as part of shipping them.",
+        "Design and engineering share one definition of color, motion, type and spacing."
+      ],
+      "changed": "The components reached about 80% of pages. Accessibility problems counted by axe fell 86%.",
+      "homePageDate": "July 2025"
+    },
     "pagerduty": {
       "name": "PagerDuty",
       "shortName": "PagerDuty",
@@ -76,6 +141,10 @@
     "notFound": {
       "title": "Page not found, Jason Featheringham",
       "description": "All the work is on the home page."
+    },
+    "kickstarter": {
+      "title": "Kickstarter, Jason Featheringham",
+      "description": "The Kickstarter Design System. Kickstarter, 2023 to 2026."
     },
     "pagerduty": {
       "title": "PagerDuty, Jason Featheringham",

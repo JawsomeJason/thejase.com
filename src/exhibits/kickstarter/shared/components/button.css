@@ -1,0 +1,58 @@
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: var(--kickstarter-spacing-button-border) solid transparent;
+  border-radius: var(--kickstarter-radius-sm);
+  font-size: var(--kickstarter-text-base);
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.15s;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.black {
+  background: var(--kickstarter-color-surface-strong);
+  color: var(--kickstarter-color-text-inverse);
+}
+.black:hover {
+  background: var(--kickstarter-color-surface-strong-hover);
+}
+.line {
+  background: var(--kickstarter-color-surface);
+  border-color: var(--kickstarter-color-border-strong);
+}
+.line:hover {
+  border-color: var(--kickstarter-color-border-active);
+}
+.btn:disabled {
+  background: var(--kickstarter-color-surface-off);
+  color: var(--kickstarter-color-text-inverse);
+  cursor: not-allowed;
+}
+.spin {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--kickstarter-color-border-spinner);
+  border-top-color: var(--kickstarter-color-border-inverse);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.still {
+  pointer-events: none;
+}

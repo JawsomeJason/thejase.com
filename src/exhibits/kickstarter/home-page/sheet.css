@@ -1,0 +1,60 @@
+@import '../shared/tokens/july-2025.css';
+@import '../shared/components/button.css';
+@import '../shared/components/progress.css';
+@import '../shared/components/stats.css';
+
+/* The project page of the exhibit, as small as the tile. Button, bar, numbers and tokens are the exhibit's own. The host gets data-shows while the tile plays by itself. */
+:host { display: block; width: 100%; height: 100%; overflow: hidden; container: site / size; color-scheme: light }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+img, svg, video { display: block }
+.page {
+  height: 100%;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / clamp(46cqw, (100cqh - 51px) * 1.47, 68cqw) minmax(0, 1fr);
+  background: var(--kickstarter-color-surface-paper);
+  color: var(--kickstarter-color-text);
+  font: var(--kickstarter-text-page) / var(--kickstarter-leading-page) var(--kickstarter-font-sans);
+  text-align: left;
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+}
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 9px 12px; border-bottom: 1px solid var(--kickstarter-color-border); background: var(--kickstarter-color-surface) }
+.logo { flex: none; width: 120px; color: var(--kickstarter-color-accent-bright) }
+.logo svg { width: 100% }
+.search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 12px; border: 1px solid var(--kickstarter-color-border); border-radius: var(--kickstarter-radius-md); background: var(--kickstarter-color-surface); box-shadow: var(--kickstarter-shadow-md); color: #767676 }
+.search svg { flex: none; width: 16px; height: 16px }
+.search span { height: 20px; overflow: hidden }
+.shot { position: relative; overflow: hidden }
+.shot > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 25% }
+.info { align-self: center; padding: 0 max(12px, 4cqh) }
+h3 { margin-bottom: clamp(8px, 4cqh, 16px); font-size: clamp(15px, 6.6cqh, 25px); line-height: 1.2; font-weight: 500; letter-spacing: -0.02em }
+.stats dl { margin: clamp(5px, 2.5cqh, 12px) 0 clamp(8px, 4cqh, 18px) }
+.stats dt { font-size: clamp(16px, 8cqh, var(--kickstarter-text-title)); line-height: 1.3 }
+.stats dd { font-size: clamp(11.5px, 4.1cqh, var(--kickstarter-text-sm)); line-height: 1.4; white-space: nowrap }
+.btn { position: relative; min-height: clamp(32px, 14cqh, 46px); padding: 0 8px; font-size: clamp(13px, 5.2cqh, var(--kickstarter-text-base)) }
+.sum { display: block; height: 1.3em; overflow: hidden }
+.sum > span { display: grid }
+.hand { display: none; position: absolute; left: 66%; top: 52%; width: clamp(16px, 8cqh, 28px) }
+
+/* Too narrow for two columns, the page stands under its film. */
+@container site (max-width: 400px) {
+  .page { grid-template: auto minmax(0, 1fr) auto / 100% }
+  .shot, .info { grid-column: 1 }
+  .info { align-self: auto; display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 8px 12px calc(10px + var(--cut-h, 0px)) }
+  h3 { margin: 0 }
+  h3 span, .stats dd { display: none }
+  .stats { display: contents }
+  .stats dl { grid-area: 1 / 2; margin: 0 }
+  .fund::before, .fund::after { grid-area: 2 / 1 / 3 / -1; margin: 5px 0 8px }
+  .btn { grid-column: 1 / -1 }
+}
+@container site (max-width: 299px) { .search { display: none } }
+
+:host([data-shows]) .hand { display: block; animation: reach 4.2s both }
+:host([data-shows]) .btn { animation: press 4.2s both }
+:host([data-shows]) .sum > span { animation: count 4.2s both }
+:host([data-shows]) .fund::after { animation: fill 4.2s both }
+@keyframes reach { 0%, 34% { opacity: 0 } 40% { opacity: 1 } 0%, 42% { transform: translate(9cqw, -52cqh); animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1) } 62%, to { transform: none } }
+@keyframes press { 0%, 65% { scale: 1; background: var(--kickstarter-color-surface-strong) } 68%, 72% { scale: 0.95; background: var(--kickstarter-color-surface-strong-hover) } 76%, to { scale: 1; background: var(--kickstarter-color-surface-strong) } }
+@keyframes count { 0%, 72% { transform: none; animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1) } 82%, to { transform: translateY(-50%) } }
+@keyframes fill { 0%, 72% { transform: scaleX(var(--_part)); animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1) } 82%, to { transform: none } }

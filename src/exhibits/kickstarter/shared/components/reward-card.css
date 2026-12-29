@@ -1,0 +1,96 @@
+.card {
+  border: 1px solid var(--kickstarter-color-border-strong);
+  border-radius: var(--kickstarter-radius-md);
+  background: var(--kickstarter-color-surface);
+  overflow: hidden;
+  margin-bottom: 22px;
+  padding: 0 14px 16px;
+}
+.card figure {
+  aspect-ratio: 3/2;
+  margin: 0 -14px 14px;
+  overflow: hidden;
+}
+.card h4 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--kickstarter-text-base);
+  line-height: 22px;
+}
+.card h4 span {
+  font-weight: 400;
+}
+.card .say {
+  margin-top: 8px;
+  line-height: 21px;
+}
+.card h5 {
+  font-size: var(--kickstarter-text-fine);
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--kickstarter-color-text-soft);
+}
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+}
+.facts dt {
+  font-size: var(--kickstarter-text-fine);
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--kickstarter-color-text-soft);
+}
+.facts dd {
+  font-size: var(--kickstarter-text-fact);
+}
+.facts mark,
+.pick mark {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: var(--kickstarter-radius-xs);
+  background: var(--kickstarter-color-surface-notice);
+  color: var(--kickstarter-color-text-notice);
+}
+.card .two {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.card .two .btn {
+  min-height: 42px;
+  font-size: var(--kickstarter-text-sm);
+  padding: 0 14px;
+}
+.card > .btn {
+  width: 100%;
+}
+.card form {
+  margin-top: 16px;
+  padding-top: 2px;
+  animation: drop 0.2s ease-out;
+}
+.card form > * + label {
+  margin-top: 14px;
+}
+.card form .btn {
+  width: 100%;
+  margin-top: 16px;
+}
+.quit {
+  display: block;
+  margin: 8px auto 0;
+  min-height: 36px;
+  padding: 0 12px;
+  text-decoration: underline;
+  color: var(--kickstarter-color-text-soft);
+}
+@container page (width < 800px) {
+  .card .two .btn,
+  .quit {
+    min-height: 44px;
+  }
+}

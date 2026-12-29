@@ -16,5 +16,11 @@ interface CompanyLayout {
 }
 
 export const LAYOUT: Record<Company, CompanyLayout> = {
+  kickstarter: {
+    layout: "low",
+    opens: { exhibit: "kds", leads: "job" },
+    jobSentence: 1,
+    beside: { tokens: ["Design and engineering"], a11y: ["I tested"] },
+  },
   pagerduty: { layout: "low", opens: { exhibit: "invite", leads: "job" }, jobSentence: 1 },
 };

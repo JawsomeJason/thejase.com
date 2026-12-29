@@ -1,0 +1,8 @@
+.logo {
+  color: var(--kickstarter-color-accent-bright);
+  border-radius: var(--kickstarter-radius-sm);
+}
+.logo svg {
+  width: 100%;
+  fill: currentColor;
+}

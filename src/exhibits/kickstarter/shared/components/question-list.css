@@ -1,0 +1,70 @@
+.asked {
+  margin-top: var(--kickstarter-spacing-questions-top);
+  padding-bottom: var(--kickstarter-spacing-questions-end);
+  display: grid;
+  grid-template-columns: var(--kickstarter-spacing-questions-split);
+  align-items: start;
+  align-content: start;
+  column-gap: var(--kickstarter-spacing-questions-gap);
+  font-size: var(--kickstarter-text-base);
+  line-height: 24px;
+}
+.asked h2 {
+  grid-column: 1 / -1;
+  margin-bottom: var(--kickstarter-spacing-questions-title);
+  font: 500 var(--kickstarter-text-questions) / var(--kickstarter-leading-questions) var(--kickstarter-font-sans);
+  letter-spacing: var(--kickstarter-tracking-questions);
+}
+.asked details,
+.asked details:last-child {
+  margin-bottom: 16px;
+  border: 1px solid var(--kickstarter-color-border-strong);
+  border-radius: var(--kickstarter-radius-sm);
+}
+.asked summary {
+  min-height: 56px;
+  padding: var(--kickstarter-spacing-question) 16px;
+  line-height: 20px;
+  letter-spacing: var(--kickstarter-tracking-question);
+}
+.asked summary:hover {
+  background: var(--kickstarter-color-surface-question);
+}
+.asked details p {
+  padding: 0 16px var(--kickstarter-spacing-answer);
+  color: var(--kickstarter-color-text-answer);
+  line-height: 24px;
+}
+.asked details p:has(small) {
+  padding-bottom: var(--kickstarter-spacing-answer-end);
+  color: var(--kickstarter-color-text-muted);
+  font: var(--kickstarter-text-answer-date) / var(--kickstarter-leading-answer-date) var(--kickstarter-font-sans);
+}
+.ask {
+  padding: 16px;
+  border-radius: var(--kickstarter-radius-md);
+  background: var(--kickstarter-color-surface-subtle);
+}
+.ask h3 {
+  font-size: var(--kickstarter-text-base);
+  line-height: var(--kickstarter-leading-ask);
+  letter-spacing: var(--kickstarter-tracking-ask);
+}
+.ask p {
+  margin-top: var(--kickstarter-spacing-ask-text);
+}
+.ask .btn {
+  display: inline-flex;
+  min-height: var(--kickstarter-spacing-ask-button);
+  margin-top: var(--kickstarter-spacing-ask-button-top);
+  padding: 0 var(--kickstarter-spacing-ask-button-side);
+  letter-spacing: var(--kickstarter-tracking-ask-button);
+}
+@container page (width < 800px) {
+  .asked {
+    display: block;
+  }
+  .ask {
+    margin-top: var(--kickstarter-spacing-ask-top);
+  }
+}
