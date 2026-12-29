@@ -24,6 +24,9 @@ export const BRANDS: Record<Company, Brand> = {
   hgtv: { color: "#1a817f", onColor: "#fff", font: "Fira Sans" },
   "food-network": { color: "#a8011b", onColor: "#fff", font: "Fira Sans" },
   "diy-network": { color: "#b60505", onColor: "#fff", font: "Arimo" },
+  "cooking-channel": { color: "#90d642", onColor: "#14210a", font: "Montserrat" },
+  "travel-channel": { color: "#172d93", onColor: "#fff", font: "Barlow Semi Condensed" },
+  "great-american-country": { color: "#382716", onColor: "#fff", font: "Country Slab" },
 };
 
 const ruleFor = (company: Company) => {

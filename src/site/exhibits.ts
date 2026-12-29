@@ -11,6 +11,8 @@ interface Exhibit {
   height?: number;
   /** It plays by itself, so its window gets controls. */
   hasStory?: boolean;
+  /** It can show one of the six brands, so its window gets their tabs. */
+  hasBrands?: boolean;
 }
 
 const doors = import.meta.glob<Exhibit>("../exhibits/*/*/index.astro");

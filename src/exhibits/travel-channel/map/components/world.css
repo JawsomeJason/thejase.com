@@ -1,0 +1,45 @@
+.world {
+  position: relative;
+  aspect-ratio: 476 / 224;
+  background: url("../world.svg") 0 0 / 100% 100% no-repeat;
+
+  a {
+    position: absolute;
+    left: calc(var(--_x) / 476 * 100%);
+    top: calc(var(--_y) / 224 * 100%);
+    padding-inline: var(--travel-channel-spacing-2);
+    background: var(--travel-channel-color-surface-label);
+    box-shadow: var(--travel-channel-shadow-label);
+    color: var(--travel-channel-color-text-heading);
+    font: 500 14px/21px var(--travel-channel-font-display);
+    white-space: nowrap;
+
+    &::after { content: ""; position: absolute; inset: -4px 0; }
+
+    &:is(:hover, :focus-visible) {
+      background: linear-gradient(#5a5a5a, var(--travel-channel-color-surface-dark));
+      color: var(--travel-channel-color-text-inverse);
+      text-decoration: none;
+    }
+  }
+
+  [href="#North_America"] { --_x: 2; --_y: 53; }
+  [href="#Caribbean"] { --_x: 92; --_y: 86; }
+  [href="#Central_America"] { --_x: 10; --_y: 114; }
+  [href="#South_America"] { --_x: 123; --_y: 157; }
+  [href="#Europe"] { --_x: 196; --_y: 57; }
+  [href="#Middle_East"] { --_x: 289; --_y: 86; }
+  [href="#Africa"] { --_x: 263; --_y: 151; }
+  [href="#Asia"] { --_x: 325; --_y: 45; }
+  [href="#Oceania"] { --_x: 407; --_y: 151; }
+
+  @container travel-channel (width < 700px) {
+    a { padding-inline: 5px; font-size: 12.5px; line-height: 19px; }
+    [href="#North_America"] { --_y: 37; }
+    [href="#Caribbean"] { --_y: 82; }
+    [href="#Central_America"] { --_y: 127; }
+    [href="#South_America"] { --_y: 172; }
+    [href="#Middle_East"] { --_y: 92; }
+    [href="#Asia"] { --_y: 43; }
+  }
+}

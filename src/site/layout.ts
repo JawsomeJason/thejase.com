@@ -37,5 +37,8 @@ export const LAYOUT: Record<Company, CompanyLayout> = {
     captions: { video: "The six home pages, October and December 2010." },
   },
   hgtv: { layout: "high", opens: { project: "front" }, beside: { front: ["I ran the HGTV"] } },
+  "travel-channel": { layout: "turned", opens: { exhibit: "map", leads: "project" } },
+  "cooking-channel": { layout: "low", opens: { project: "front" } },
   "diy-network": { layout: "high", opens: { project: "front" } },
+  "great-american-country": { layout: "turned", opens: { exhibit: "tours", leads: "project" } },
 };

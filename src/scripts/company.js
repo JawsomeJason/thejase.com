@@ -43,6 +43,32 @@
   };
   addEventListener("keyup", ({ key }) => key === "Tab" && bringOut());
 
+  /* The six brands over their window. The piece shows a brand, the tabs say which one. */
+  addEventListener("exhibit", ({ target, detail: { brands, show } }) => {
+    const list = target.closest(".frame").querySelector(".brands");
+    if (list && show) setTabs(list, brands, show);
+  });
+  const setTabs = (list, brands, show) => {
+      const tabs = [...list.children];
+      const choose = (tab, isAsked = true) => {
+        for (const each of tabs) {
+          each.setAttribute("aria-selected", each === tab);
+          each.tabIndex = each === tab ? 0 : -1;
+        }
+        if (isAsked) show(tab.dataset.show);
+      };
+      choose(tabs.find(({ dataset }) => dataset.show === brands.find(({ first }) => first)?.id) ?? tabs[0], false);
+      list.addEventListener("click", ({ target }) => target.closest("[data-show]") && choose(target.closest("[data-show]")));
+      list.addEventListener("keydown", (event) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const next = tabs.at((tabs.indexOf(document.activeElement) + step) % tabs.length);
+        next.focus();
+        choose(next);
+      });
+  };
+
   let arriving = Promise.resolve();
   addEventListener("pagereveal", ({ viewTransition }) => {
     if (viewTransition) arriving = viewTransition.finished.catch(() => {});

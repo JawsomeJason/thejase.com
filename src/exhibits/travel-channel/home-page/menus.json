@@ -1,0 +1,30 @@
+{
+  "travel-channel": {
+    "kind": "flyout",
+    "menus": {
+      "SHOWS": [
+        [
+          "Featured",
+          [
+            "Food Wars",
+            "Ghost Adventures",
+            "Man v. Food",
+            "No Reservations"
+          ]
+        ],
+        [
+          "Shows A-Z",
+          [
+            "Bizarre Foods",
+            "Food Wars",
+            "Ghost Adventures",
+            "Man v. Food",
+            "Mysteries at the Museum",
+            "No Reservations",
+            "Three Sheets"
+          ]
+        ]
+      ]
+    }
+  }
+}

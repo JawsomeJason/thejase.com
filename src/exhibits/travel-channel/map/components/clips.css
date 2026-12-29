@@ -1,0 +1,28 @@
+.clips {
+  h2 { border: 0; }
+  .all { margin-top: -21px; }
+
+  fieldset { display: flex; border-block: 1px solid var(--travel-channel-color-border-soft); background: var(--travel-channel-color-surface-tabs); font-size: var(--travel-channel-text-xs); line-height: 26px; }
+  legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  label {
+    position: relative;
+    padding-inline: var(--travel-channel-spacing-3);
+    color: var(--travel-channel-color-accent);
+    font-weight: 700;
+
+    &:has(:checked) { background: var(--travel-channel-color-surface); color: var(--travel-channel-color-text); }
+    &:has(:focus-visible) { outline: 2px solid var(--travel-channel-color-ring); outline-offset: -2px; }
+  }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+  ul { display: grid; grid-template-columns: repeat(auto-fit, 146px); gap: 14px 18px; padding-top: 10px; }
+  img { width: 146px; height: 82px; margin-bottom: var(--travel-channel-spacing-2); }
+  li p, time { font-size: var(--travel-channel-text-2xs); line-height: 14px; }
+  .kind { text-transform: uppercase; }
+  time { color: var(--travel-channel-color-text-muted); font-weight: 700; }
+
+  &:has(label:nth-of-type(1) :checked) ul:not(:nth-of-type(1)),
+  &:has(label:nth-of-type(2) :checked) ul:not(:nth-of-type(2)),
+  &:has(label:nth-of-type(3) :checked) ul:not(:nth-of-type(3)) { display: none; }
+}

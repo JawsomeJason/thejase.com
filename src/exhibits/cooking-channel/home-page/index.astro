@@ -1,0 +1,32 @@
+---
+import markup from "./markup.html?raw";
+import sheet from "./sheet.css?inline";
+
+interface Props {
+  hasMenus?: boolean;
+}
+
+const { hasMenus = false } = Astro.props;
+const media = import.meta.glob<string>("./**/*.{avif,webp,png,jpg,svg,woff2,mp4,webm,vtt}", { eager: true, query: "?url", import: "default" });
+const html = markup
+  .replace(/\.\/[\w./-]+\.\w+/g, (file) => media[file] ?? file)
+  .replace(/<template shadowrootmode="open"[^>]*>/, (root) => `${root}<style>${sheet}</style>`);
+---
+
+<Fragment set:html={html} />
+{hasMenus && (
+<script>
+  const host = document.querySelector<HTMLElement>(".old-site[data-site=cooking-channel]")!;
+  const near = new IntersectionObserver(
+    async (seen, watch) => {
+      if (!seen.some(({ isIntersecting }) => isIntersecting)) return;
+      watch.disconnect();
+      const parts = await import("./menus.js");
+      host.dataset.ready = "";
+      host.dispatchEvent(new CustomEvent("exhibit", { bubbles: true, detail: parts }));
+    },
+    { rootMargin: "100% 0px" },
+  );
+  whenShown(() => near.observe(host));
+</script>
+)}

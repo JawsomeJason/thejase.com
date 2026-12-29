@@ -1,0 +1,16 @@
+.footer {
+  color: var(--travel-channel-color-text-footer);
+  font-size: var(--travel-channel-text-xs);
+
+  dl { display: grid; grid-auto-flow: column; grid-template: auto 1fr / repeat(3, 1fr); gap: 5px 60px; width: 971px; height: 122px; margin: 0 auto; padding: 22px var(--travel-channel-spacing-4); background: var(--travel-channel-color-surface-footer); color: var(--travel-channel-color-text); box-shadow: 0 0 0 12px var(--travel-channel-color-surface); }
+  dt { color: var(--travel-channel-color-schedule); font: 500 15px/18px var(--travel-channel-font-display); text-transform: uppercase; }
+  dd { font: var(--travel-channel-text-sm) / 16px var(--travel-channel-font-serif); }
+  ul { display: flex; flex-wrap: wrap; gap: var(--travel-channel-spacing-1) 14px; width: 700px; margin: 36px auto var(--travel-channel-spacing-1); }
+  small { display: block; width: 700px; margin-inline: auto; padding-bottom: 24px; font-size: inherit; }
+
+  @container travel-channel (width < 700px) {
+    dl { display: block; width: auto; height: auto; box-shadow: none; }
+    dd { margin: 2px 0 10px; }
+    ul, small { width: auto; margin-inline: var(--travel-channel-spacing-3); }
+  }
+}

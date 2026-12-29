@@ -11,7 +11,10 @@
     "one-kings-lane",
     "food-network",
     "hgtv",
-    "diy-network"
+    "travel-channel",
+    "cooking-channel",
+    "diy-network",
+    "great-american-country"
   ],
   "buttons": {
     "home": "Home",
@@ -411,6 +414,66 @@
       "changed": "HGTV could run video with viewer counts and ads.",
       "homePageDate": "October 2010"
     },
+    "travel-channel": {
+      "name": "Travel Channel",
+      "shortName": "Travel Channel",
+      "years": "2009 to 2011",
+      "role": "Front-End Engineer",
+      "job": "I built Travel Channel's world map.",
+      "projects": [
+        {
+          "id": "map",
+          "title": "The map",
+          "text": "I built Travel Channel's world map. Spin the Globe was there for anyone who couldn't decide where to go. It picked a city and said hello in its language.",
+          "caption": "Travel Channel's world map and Spin the Globe, October 2010."
+        },
+        {
+          "id": "front",
+          "title": "The site",
+          "text": "The home page offered videos, shows and guides.",
+          "caption": "Travel Channel's home page, October 2010."
+        }
+      ],
+      "facts": [
+        "Every brand used the video interface I built."
+      ],
+      "changed": "",
+      "link": {
+        "company": "food-network",
+        "project": "video"
+      },
+      "homePageDate": "October 2010"
+    },
+    "cooking-channel": {
+      "name": "Cooking Channel",
+      "shortName": "Cooking Channel",
+      "years": "2010 to 2011",
+      "role": "Front-End Engineer",
+      "job": "I worked on the launch of Cooking Channel's site.",
+      "projects": [
+        {
+          "id": "launch",
+          "title": "The launch",
+          "text": "The channel was new in 2010, and so was its site.",
+          "caption": ""
+        },
+        {
+          "id": "front",
+          "title": "The site",
+          "text": "The home page offered recipes, shows and cooking videos.",
+          "caption": "Cooking Channel's home page, October 2010."
+        }
+      ],
+      "facts": [
+        "Every brand used the video interface I built."
+      ],
+      "changed": "",
+      "link": {
+        "company": "food-network",
+        "project": "video"
+      },
+      "homePageDate": "October 2010"
+    },
     "diy-network": {
       "name": "DIY Network",
       "shortName": "DIY Network",
@@ -439,6 +502,30 @@
         "company": "food-network",
         "project": "video"
       },
+      "homePageDate": "October 2010"
+    },
+    "great-american-country": {
+      "name": "Great American Country",
+      "shortName": "Great American Country",
+      "years": "2009 to 2011",
+      "role": "Front-End Engineer",
+      "job": "At Great American Country I built the Shine All Night tour page.",
+      "projects": [
+        {
+          "id": "tours",
+          "title": "A tour page that updated itself",
+          "text": "For the Shine All Night tour of Martina McBride and Trace Adkins, I put each show date in the table. A script turned Get Details into Buy Now when the sale opened, and into Photos after the show. Before, editors changed the pages by hand. The script still works. Today every show says Photos.",
+          "caption": "Shine All Night tour tickets on GAC, 2009 and 2010."
+        },
+        {
+          "id": "front",
+          "title": "The site",
+          "text": "The home page offered artist pages, news, interviews and videos.",
+          "caption": "Great American Country's home page, October 2010."
+        }
+      ],
+      "facts": [],
+      "changed": "",
       "homePageDate": "October 2010"
     }
   },
@@ -499,9 +586,21 @@
       "title": "HGTV, Jason Featheringham",
       "description": "HGTV's front end and video. HGTV, 2009 to 2011."
     },
+    "travel-channel": {
+      "title": "Travel Channel, Jason Featheringham",
+      "description": "Travel Channel's front end. Travel Channel, 2009 to 2011."
+    },
+    "cooking-channel": {
+      "title": "Cooking Channel, Jason Featheringham",
+      "description": "Cooking Channel's front end. Cooking Channel, 2010 to 2011."
+    },
     "diy-network": {
       "title": "DIY Network, Jason Featheringham",
       "description": "DIY Network's front end. DIY Network, 2009 to 2011."
+    },
+    "great-american-country": {
+      "title": "Great American Country, Jason Featheringham",
+      "description": "Great American Country's front end. Great American Country, 2009 to 2011."
     }
   }
 }

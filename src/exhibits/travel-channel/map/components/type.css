@@ -1,0 +1,10 @@
+h2, h3 { font-size: var(--travel-channel-text-base); line-height: 16px; }
+h2 { padding-bottom: 5px; border-bottom: 1px solid var(--travel-channel-color-border); }
+:is(a, button, input):focus-visible { outline: 2px solid var(--travel-channel-color-ring); outline-offset: 2px; }
+:where([data-page]):focus { outline: 0; }
+.all { float: right; margin-top: -26px; color: var(--travel-channel-color-accent); font-size: var(--travel-channel-text-sm); font-weight: 700; line-height: 16px; }
+.more::after { content: "\00a0»"; color: var(--travel-channel-color-accent); }
+
+@media (hover: hover) {
+  a:any-link:hover { color: var(--travel-channel-color-brand); text-decoration: underline; }
+}

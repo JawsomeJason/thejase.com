@@ -1,0 +1,63 @@
+:host{display:block;width:100%;height:100%;overflow:hidden;container:site/size;color-scheme:light}
+:host(:hover){--thejase-turn:1}
+@media (prefers-reduced-motion:reduce){.film{--thejase-turn:0!important}}
+*{box-sizing:border-box;margin:0;padding:0}
+.page{min-height:100%;font:13px/17px Arial,Helvetica,sans-serif;text-align:left;text-size-adjust:none;-webkit-text-size-adjust:none}
+img{display:block;width:100%;height:100%;object-fit:cover} li{list-style:none} i{font-style:normal}
+.bar{display:flex;align-items:center;gap:10px;height:50px;padding:0 10px 0 0}
+.logo{flex:none;align-self:stretch;width:var(--lw);display:grid;place-items:center} .logo svg{display:block;width:100%;height:100%}
+.search{flex:1;min-width:0;display:flex;height:30px;font-size:13px;line-height:28px} .search span{flex:1;min-width:0;padding-left:8px;overflow:hidden} .search svg{width:20px;height:18px}
+.go{flex:none;display:grid;place-items:center}
+.row{display:flex;flex-wrap:wrap;height:30px;line-height:30px;overflow:hidden;white-space:nowrap;font-weight:700} .row b{padding:0 9px}
+.wide{display:none}
+.pit{display:flex;flex-direction:column} .cap{display:contents}
+.shot{position:relative;aspect-ratio:4/3;overflow:hidden}
+.film{display:flex;width:200%;height:100%;transform:translateX(calc(var(--thejase-turn,0)*-50%));transition:transform .45s cubic-bezier(.3,.7,.2,1)} .film>*{flex:0 0 50%;width:50%;min-width:0}
+.page{--lw:104px;--la:1.9;--lp:12px 14px;background:#1d1610;color:#222} a{color:#7a1a0c;font-weight:700}
+h2{font:700 18px/22px Rockwell,Superclarendon,"Roboto Slab",Georgia,serif;text-transform:uppercase;color:#d9c397} .st{font-size:14px;letter-spacing:4px;color:#8a5a2c;margin-left:4px}
+header{position:relative;background:#ebb97a url(./header.avif) 0 0/max(100%,660px) auto} .bar,.row{position:relative} .snow{position:absolute;inset:0;width:100%;background:inherit;background-image:url(./winter.avif);--soft:linear-gradient(90deg,#000 45%,#0000 55%) calc((1 - var(--thejase-turn,0))*100%) 0/250% 100%;-webkit-mask:var(--soft);mask:var(--soft);transform:none;transition:-webkit-mask-position .45s,mask-position .45s} .bar{height:56px} .logo{padding:6px 0 6px 12px;filter:drop-shadow(0 1px 2px #0008)} .logo small{display:none}
+.search{align-items:center;height:22px;gap:6px;color:#7a1a0c;font:700 13px/22px Rockwell,Superclarendon,"Roboto Slab",Georgia,serif} .search span{height:20px;background:#fff;border:2px solid #222}
+.nav{background:#fff;color:#333;font:700 14px/28px "Arial Narrow",Arial,sans-serif;height:28px;padding:0 4px}
+.feature{background:#eedfb8;padding:12px} .pit{position:relative;box-shadow:0 1px 5px #0006;background:#2a1a0e;color:#f3e4bf} .shot{aspect-ratio:3/2} .cap{display:block;padding:8px 12px 10px} .pit .cap{padding:8px 12px 10px} h4{font:700 17px/21px Rockwell,Superclarendon,"Roboto Slab",Georgia,serif} .cap a{color:#f0b45a}
+.body{display:grid;grid-template-columns:minmax(0,1fr)} .cream{background:#eedfb8;padding:0 12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px} .wood{background:repeating-linear-gradient(90deg,#0000 0 7px,#0002 8px 9px,#0000 10px 23px,#5a30101f 24px 27px),#402208;padding:12px;display:grid;gap:14px;align-content:start}
+.poll,.gal{padding:10px 14px 14px;background:repeating-linear-gradient(90deg,#0000 0 9px,#0001 10px 12px),#641705;color:#fff;font-size:11px} .poll p{color:#ecd9a8;font-weight:700;line-height:14px;margin:6px 0} .poll li{padding:0 0 0 20px;line-height:20px;background:radial-gradient(circle at 9px 10px,#fff 5.5px,#777 6px,#0000 6.6px)} .poll b{display:inline-block;margin-top:8px;padding:0 13px;background:#eee;border-radius:2px;color:#111;line-height:19px}
+.gal{background:#0005} .gal h2{font-size:16px} .gal img{height:auto;aspect-ratio:2;margin:8px 0} .gal li{color:#ecd9a8;font-weight:700;line-height:24px} .gal li::before{content:"★";color:#a8703a;margin-right:7px}
+.tv{background:#f3f2f0;border-radius:5px;padding:12px;box-shadow:0 1px 4px #0005} .tv>div{border:3px double #777;padding:0 10px 10px;height:100%} .tv h2{color:#444;text-align:center;font-size:20px;margin:6px 0} .tv h3{font:700 14px/18px Rockwell,Superclarendon,"Roboto Slab",Georgia,serif;color:#222;margin:8px 0} .tv .bits{display:flex;flex-wrap:wrap;height:28px;overflow:hidden;white-space:nowrap;justify-content:space-around;border:dashed #888;border-width:1px 0;font:700 11px/26px "Arial Narrow",Arial,sans-serif;color:#333} .tv img{height:auto;aspect-ratio:2;margin-bottom:8px}
+.tops{background:#fff;border:2px solid #3c5123;font-size:11px;line-height:14px} .tops .row{background:#4a6430;color:#fff;font:700 15px/32px "Arial Narrow",Arial,sans-serif;height:32px} .tops .row b{padding:0 10px} .tops .on{background:#fff;color:#222} .item{display:grid;grid-template-columns:60px 1fr;gap:10px;padding:8px 10px 0} .item img{height:60px} .item:last-child{padding-bottom:10px}
+.art{background:#33230f;padding:8px 10px 10px} .art>div{background:#fbfaf7;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:11px;line-height:14px;margin-top:4px} .art img{height:auto;aspect-ratio:5/4;margin-bottom:6px} .art h3{font-size:13px;line-height:17px;border-bottom:1px solid #ccc;padding-bottom:6px;margin-bottom:6px} .art li{color:#7a1a0c;font-weight:700;line-height:21px} .art li::before{content:"★";color:#222;margin-right:6px} .art .chart{grid-column:1/-1}
+@container site (max-width:239px){.page{--lw:84px}  .art>div{grid-template-columns:1fr}}
+@container site (min-width:600px) and (min-height:221px){.shot{aspect-ratio:auto;height:290px} .body{grid-template-columns:675fr 313fr} .cream{grid-template-columns:1fr 1.3fr;align-content:start} .art{grid-column:1/-1} .art>div{grid-template-columns:1fr 1fr 1.7fr} .art .chart{grid-column:auto} .chart ul{columns:2}
+.pit .cap{position:absolute;inset:auto 0 0;background:#160c05cc}}
+@container site (min-width:900px) and (min-height:221px){
+.page{--w:min(988px,100cqw);background:linear-gradient(#070503,#1d1610 700px)} header,.main{width:var(--w);margin-inline:auto} header{position:relative;height:216px;background-size:auto 191px;box-shadow:0 3px 6px #0005;z-index:1} .bar{height:191px} .logo{position:absolute;left:22px;top:73px;width:171px;height:90px;padding:0;align-content:start} .logo svg{height:72px} .logo small{display:block;font:700 11.5px/16px Arial,sans-serif;letter-spacing:-.6px;color:#fff;white-space:nowrap}
+.search{position:absolute;left:394px;top:141px;width:280px;font-size:18px} .search::before{content:"SEARCH"} .search span{height:16px} .go{font-size:12px} .perks{display:block;position:absolute;right:22px;top:115px;width:172px;white-space:nowrap;color:#7a1a0c;font:700 13px/19.5px "Arial Narrow",Arial,sans-serif;letter-spacing:.6px} .perks b{display:block} .perks b:nth-child(2){margin-left:32px} .perks b:nth-child(3){margin-left:60px}
+.nav{height:25px;font-size:15px;line-height:25px;padding-left:10px} .nav b{padding:0 14px}
+.main{display:grid;grid-template:auto 1fr/675fr 313fr;background:#402208} .feature{grid-area:1/1} .feature,.cream{background:linear-gradient(90deg,#e3c78a,#eedfb8 8% 90%,#dcbf80)} .feature{padding:14px} .body{display:contents} .cream{grid-area:2/1;grid-template-columns:253fr 378fr;padding:0 14px 20px 13px} .wood{grid-area:1/2/3/3;padding:20px 11px} .tv img{aspect-ratio:2.2}
+}
+@container site (600px <= width < 900px) and (221px <= height <= 400px){
+.page{height:100%;display:flex;flex-direction:column} .main{display:contents} header{flex:none} .body,.feature>:not(.pit){display:none}
+.feature{flex:1;min-height:0;display:flex} .feature>.pit{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0} .pit .shot{flex:1;min-height:0;aspect-ratio:auto}
+.pit .cap{padding-left:calc(12px + var(--cut-w,0px))}
+}
+@container site (min-width:900px) and (301px <= height <= 480px){.page{height:100%;overflow:hidden} .main{height:calc(100cqh - 216px)} .cream,.gal,.poll b{display:none} .feature{min-height:0} .feature>.pit,.shot{height:100%} .pit .cap{padding-left:max(12px,var(--cut-w,0px) - 26px)}}
+@container site (900px <= width < 960px){.perks{display:none}}
+@container site ((240px <= width < 600px) and (301px <= height <= 620px)) or ((max-width:239px) and (131px <= height <= 620px)){
+.page{height:100%;display:flex;flex-direction:column} .main{display:contents} header{flex:none} .body,.feature>:not(.pit){display:none}
+.feature{flex:1;min-height:0;display:flex} .feature>.pit{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0} .pit .shot{flex:1;min-height:0;aspect-ratio:auto}
+.cap .more{display:none} .pit .cap{padding-bottom:calc(10px + var(--cut-h,0px))}
+}
+@container site (max-width:299px) and (131px <= height <= 620px){.cap h4~p{display:none}}
+@container site (max-width:239px) and (131px <= height <= 300px){.search,.cap h3,.tabs{display:none} .pit .cap h4{font-size:17px;line-height:19px}}
+@container site (max-width:179px) and (301px <= height <= 620px){.search{display:none}}
+@container site (max-width:119px) and (301px <= height <= 620px){.cap h3{display:none} .pit .cap h4{font-size:14px;line-height:16px} .pit .cap{padding-inline:8px}}
+@container site (max-width:119px) and (131px <= height <= 300px){.row{display:none} .pit .cap h4{font-size:14px;line-height:16px} .pit .cap{padding-inline:8px}}
+@container site ((240px <= width < 600px) and (max-height:300px)) or ((min-width:240px) and (max-height:220px)) or (max-height:130px){
+.page{height:100%;display:flex;flex-direction:column} .main{display:contents} .body,.feature>:not(.pit),.cap .more,.row:not(.keep){display:none} header{flex:none}
+.feature{flex:1;min-height:0;padding:0;display:block} .feature>.pit{height:100%;display:grid;grid-template:100%/46% 1fr;padding:0;border:0} .pit .shot{order:0;height:100%;aspect-ratio:auto;margin:0;border:0;padding:0}
+.pit .cap{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;padding:0 12px;overflow:hidden} .pit .cap h4{font-size:17px;line-height:19px;margin:0} .cap h3{font-size:12px;line-height:15px;white-space:normal} .cap p{margin:0} .cap p+p{display:none}
+}
+@container site (max-height:130px){
+.page{flex-direction:row} header{display:flex;height:100%} .bar{height:100%;padding:0} .search,.row,.cap p,.cap h4+h3{display:none!important} .logo{width:auto;max-width:38cqw;height:100%;aspect-ratio:var(--la);padding:var(--lp)}
+.feature{min-width:0;height:100%}
+}
+@container site (max-height:130px) and (max-width:330px){.logo{width:44cqw;max-width:none;aspect-ratio:auto} .pit .cap{display:none} .feature>.pit{grid-template:100%/100%}}

@@ -1,0 +1,124 @@
+{
+  "cooking-channel": {
+    "kind": "flyout",
+    "menus": {
+      "tv shows": [
+        [
+          "featured",
+          [
+            "Unique Eats",
+            "Chinese Food Made Easy"
+          ]
+        ],
+        [
+          "tv shows",
+          [
+            "Cook Like an Iron Chef",
+            "Everyday Exotic",
+            "Food(ography)",
+            "FoodCrafters",
+            "Fresh Food Fast",
+            "Indian Food Made Easy",
+            "My Life in Food",
+            "Spice Goddess",
+            "Two Fat Ladies"
+          ]
+        ],
+        [
+          "more in tv shows",
+          [
+            "TV Shows A-Z",
+            "Weekly Schedule",
+            "Daily Schedule"
+          ]
+        ]
+      ],
+      "recipes": [
+        [
+          "Popular Cuisines",
+          [
+            "Chinese",
+            "French",
+            "Indian",
+            "Italian",
+            "Mexican"
+          ]
+        ],
+        [
+          "Meals",
+          [
+            "Brunch",
+            "Lunch",
+            "Dinner",
+            "Dessert"
+          ]
+        ],
+        [
+          "In The Mood For",
+          [
+            "Appetizers",
+            "Baking",
+            "Burgers",
+            "Comfort Foods",
+            "Drinks",
+            "Entertaining",
+            "Grilling",
+            "Healthy",
+            "Side Dishes",
+            "Vegetarian"
+          ]
+        ],
+        [
+          "more",
+          [
+            "Browse All Recipes"
+          ]
+        ]
+      ],
+      "cooking videos": [
+        [
+          "How To's",
+          [
+            "Baking",
+            "Cocktails",
+            "Entertaining",
+            "Tailgating"
+          ]
+        ],
+        [
+          "Popular Cuisines",
+          [
+            "Chinese",
+            "Indian",
+            "Italian",
+            "Mexican"
+          ]
+        ],
+        [
+          "Popular Shows",
+          [
+            "Cook Like an Iron Chef",
+            "Everyday Exotic",
+            "French Food at Home",
+            "Spice Goddess"
+          ]
+        ],
+        [
+          "Meals for the Week",
+          [
+            "Chicken",
+            "Fish",
+            "Steak",
+            "Vegetables"
+          ]
+        ],
+        [
+          "more",
+          [
+            "Browse All Videos"
+          ]
+        ]
+      ]
+    }
+  }
+}

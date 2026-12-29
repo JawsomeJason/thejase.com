@@ -1,0 +1,33 @@
+.region {
+  display: grid;
+  grid-template-columns: 640px 311px;
+  column-gap: var(--travel-channel-spacing-5);
+  align-items: start;
+
+  > * { grid-column: 1; }
+  > section { margin-top: 26px; }
+  .guides { grid-area: 1 / 2 / span 3; margin: 0; }
+  .poll { grid-area: 3 / 2; margin-top: 26px; }
+
+  .cities {
+    padding-left: 10px;
+
+    h2 { padding: 0 0 var(--travel-channel-spacing-2); border: 0; text-transform: uppercase; }
+    ul { display: flex; flex-wrap: wrap; gap: 6px 35px; margin-bottom: var(--travel-channel-spacing-5); font-size: var(--travel-channel-text-sm); font-weight: 700; }
+    dl { columns: 4; column-gap: 10px; font-size: var(--travel-channel-text-sm); line-height: 15px; }
+    dt { margin-bottom: var(--travel-channel-spacing-1); break-after: avoid; font-weight: 700; }
+    dd { margin: 0 0 var(--travel-channel-spacing-1) 6px; }
+    a { color: var(--travel-channel-color-link); }
+    .guidebook::after { content: "✱"; margin-left: var(--travel-channel-spacing-1); color: var(--travel-channel-color-highlight); font-size: 9px; }
+    p { margin-top: 14px; font-size: var(--travel-channel-text-2xs); font-weight: 700; text-align: right; text-transform: uppercase; }
+    p::before { content: "✱ "; color: var(--travel-channel-color-highlight); }
+  }
+
+  @container travel-channel (width < 700px) {
+    display: block;
+    .cities { padding: 0; }
+    .cities dl { columns: 2; line-height: 19px; }
+    .cities ul { gap: 10px 22px; }
+    .guides { margin-top: 26px; }
+  }
+}

@@ -11,7 +11,7 @@ Each font is under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt), an
 | Arimo | Copyright 2020 The Arimo Project Authors | `src/assets/fonts/brands/` |
 | Arvo, as "Country Slab" | Copyright (c) 2010-2013, Anton Koovit (anton@korkork.com), with Reserved Font Name 'Arvo' | `src/assets/fonts/brands/` |
 | Barlow | Copyright 2017 The Barlow Project Authors | `src/assets/fonts/brands/`, `src/exhibits/humu/home-page/`, `src/exhibits/pagerduty/home-page/` |
-| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors | `src/assets/fonts/brands/` |
+| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors | `src/assets/fonts/brands/`, `src/exhibits/travel-channel/map/` |
 | Besley | Copyright 2020 The Besley Project Authors | `src/assets/fonts/brands/` |
 | Figtree | Copyright 2022 The Figtree Project Authors | `src/assets/fonts/brands/` |
 | Fira Sans | Digitized data copyright 2012-2016, The Mozilla Foundation and Telefonica S.A | `src/assets/fonts/brands/` |
@@ -19,6 +19,7 @@ Each font is under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt), an
 | Inter | Copyright 2016 The Inter Project Authors | `src/assets/fonts/brands/`, `src/exhibits/kickstarter/shared/files/`, `src/exhibits/unicycle/home-page/`, `src/exhibits/unicycle/slash/` |
 | Jost | Copyright 2020 The Jost Project Authors | `src/exhibits/hunters-alley/shared/fonts/` |
 | Inter Tight | Copyright 2022 The Inter Project Authors | `src/assets/fonts/brands/` |
+| League Gothic, as "GAC Night" | Copyright 2020 The League Gothic Project Authors | `src/exhibits/great-american-country/tours/` |
 | Lora, as "Inbox Serif" | Copyright 2011 The Lora Project Authors, with Reserved Font Name "Lora" | `src/exhibits/unicycle/home-page/` |
 | Montserrat | Copyright 2011 The Montserrat Project Authors | `src/assets/fonts/brands/`, `src/exhibits/nerdwallet/home-page/` |
 | Libre Franklin | Copyright (c) 2015, Impallari Type | `src/assets/fonts/brands/` |
@@ -41,19 +42,30 @@ The icons of the site are from [Lucide](https://lucide.dev/) through `@lucide/as
 | --- | --- | --- |
 | The cooking film in `src/exhibits/food-network/`, and the pictures from it | Cut from four clips of [Mixkit](https://mixkit.co/), 42906, 42909, 42910 and 42911 | [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree) |
 | Sounds in the cooking film | [Mixkit](https://mixkit.co/) 1798, 1799, 1831 and 3135 | [Mixkit Sound Effects Free License](https://mixkit.co/license/#sfxFree) |
+| The coastlines in `src/exhibits/travel-channel/` and `src/exhibits/food-network/video/travel-channel/` | [Natural Earth](https://www.naturalearthdata.com/) | Public domain |
 
 The photos in these folders are CC0 or in the public domain:
 
 - `src/exhibits/brightwheel/home-page/`
 - `src/exhibits/clover-health/home-page/`
+- `src/exhibits/cooking-channel/home-page/`
 - `src/exhibits/diy-network/home-page/`
 - `src/exhibits/diy-network/mvp/`
+- `src/exhibits/food-network/video/cooking-channel/`
+- `src/exhibits/food-network/video/diy-network/`
+- `src/exhibits/food-network/video/great-american-country/`
+- `src/exhibits/food-network/video/hgtv/`
+- `src/exhibits/food-network/video/travel-channel/`
 - `src/exhibits/food-network/watch/`, apart from the pictures of the cooking film
+- `src/exhibits/great-american-country/home-page/`
+- `src/exhibits/great-american-country/tours/`
 - `src/exhibits/hgtv/home-page/`
 - `src/exhibits/hgtv/mvp/`
 - `src/exhibits/kickstarter/shared/files/`, only the pictures of the chess set, the cups, the keyboard, the notebook and the yarn
 - `src/exhibits/nerdwallet/home-page/`
 - `src/exhibits/one-kings-lane/home-page/`
+- `src/exhibits/travel-channel/home-page/`
+- `src/exhibits/travel-channel/map/`
 - `src/exhibits/unicycle/home-page/`
 
 The files called `header.avif` are drawings, and so is `winter.avif` of Great American Country. All pictures and films that are not listed here belong to the author, apart from the names, logos and designs of the companies in them.

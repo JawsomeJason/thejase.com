@@ -1,0 +1,55 @@
+.greeting {
+  position: relative;
+  display: grid;
+  grid-template: auto 1fr / 440px 213px 1fr;
+  column-gap: 5px;
+  width: 1016px;
+  height: 96px;
+  margin: 0 auto;
+  padding: 5px var(--travel-channel-spacing-2) 0 25px;
+  background: linear-gradient(var(--travel-channel-color-surface-greeting), var(--travel-channel-color-surface-greeting-deep));
+  box-shadow: 0 2px 4px #0004;
+  color: var(--travel-channel-color-text-inverse);
+
+  &::before, &::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    border: solid transparent;
+    border-width: 0 0 10px 10px;
+    border-top: 0;
+    width: 10px;
+    height: 10px;
+    background: var(--travel-channel-color-brand);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+  &::after { left: auto; right: 0; scale: -1 1; }
+
+  h2 { padding: 2px 0 0; border: 0; font-size: var(--travel-channel-text-sm); }
+  q { grid-row: 2; font: 700 var(--travel-channel-text-3xl) / 30px var(--travel-channel-font-sans); quotes: '"' '"'; }
+  a { grid-area: 1 / 2 / -1; margin-top: -5px; height: 96px; }
+  img { width: 213px; height: 97px; }
+
+  button {
+    grid-area: 1 / 3;
+    justify-self: end;
+    font: 700 var(--travel-channel-text-xs) / 16px var(--travel-channel-font-sans);
+
+    &::after { content: "×"; display: inline-block; width: 14px; margin-left: var(--travel-channel-spacing-1); border-radius: 50%; background: var(--travel-channel-color-surface); color: var(--travel-channel-color-surface-greeting); line-height: 14px; text-align: center; }
+    &:hover { text-decoration: underline; }
+  }
+
+  @container travel-channel (width < 700px) {
+    grid-template: auto auto / 1fr 118px;
+    width: auto;
+    height: 96px;
+    padding: 6px var(--travel-channel-spacing-2) 0 var(--travel-channel-spacing-3);
+
+    q { grid-area: 2 / 1; font-size: 16px; line-height: 18px; }
+    a { grid-area: 1 / 2 / -1; align-self: end; margin: 0; height: auto; }
+    img { width: 118px; height: auto; }
+    button { grid-area: 1 / 2; z-index: 1; padding: var(--travel-channel-spacing-1) 0 10px var(--travel-channel-spacing-5); margin: -4px 0 0; }
+    &::before, &::after { display: none; }
+  }
+}

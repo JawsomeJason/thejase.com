@@ -1,0 +1,61 @@
+:host {
+  --travel-channel-font-sans: Arial, Helvetica, sans-serif;
+  --travel-channel-font-serif: Georgia, "Times New Roman", serif;
+  --travel-channel-font-display: "Travel Channel Display", "Arial Narrow", sans-serif;
+
+  --travel-channel-text-2xs: 10px;
+  --travel-channel-text-xs: 11px;
+  --travel-channel-text-sm: 12px;
+  --travel-channel-text-base: 13px;
+  --travel-channel-text-lg: 14px;
+  --travel-channel-text-2xl: 24px;
+  --travel-channel-text-3xl: 30px;
+  --travel-channel-text-4xl: 48px;
+
+  --travel-channel-spacing-1: 4px;
+  --travel-channel-spacing-2: 8px;
+  --travel-channel-spacing-3: 12px;
+  --travel-channel-spacing-4: 16px;
+  --travel-channel-spacing-5: 20px;
+
+  --travel-channel-color-text: #333;
+  --travel-channel-color-text-muted: #767676;
+  --travel-channel-color-text-inverse: #fff;
+  --travel-channel-color-link: #93270d;
+  --travel-channel-color-accent: #0083ae;
+  --travel-channel-color-brand: #f63f13;
+  --travel-channel-color-highlight: #00bdff;
+
+  --travel-channel-color-background: #eeeeef;
+  --travel-channel-color-surface: #fff;
+  --travel-channel-color-surface-muted: #e6e9e7;
+  --travel-channel-color-surface-strong: #2a378e;
+  --travel-channel-color-surface-footer: #dcdfe7;
+  --travel-channel-color-schedule: #0f2571;
+  --travel-channel-color-schedule-odd: #e3e4e8;
+  --travel-channel-color-schedule-even: #eee;
+
+  --travel-channel-color-border: #6d7376;
+  --travel-channel-color-border-muted: #a9abb2;
+  --travel-channel-color-ring: #0b6fd1;
+
+  --travel-channel-color-surface-dark: #1c1c1c;
+  --travel-channel-color-surface-label: #fffe;
+  --travel-channel-color-surface-field: #e8e8e8;
+  --travel-channel-color-surface-tabs: #f6f6f7;
+  --travel-channel-color-surface-greeting: #1475cf;
+  --travel-channel-color-surface-greeting-deep: #00539f;
+  --travel-channel-color-surface-food: #f8c400;
+  --travel-channel-color-surface-paris: #559fff;
+  --travel-channel-color-surface-ghosts: #07090c;
+  --travel-channel-color-brand-deep: #d7360c;
+  --travel-channel-color-marker: #f9a01b;
+  --travel-channel-color-text-schedule: #1a2f86;
+  --travel-channel-color-text-heading: #000;
+  --travel-channel-color-text-footer: #6b6b6b;
+  --travel-channel-color-border-soft: #d5d8e0;
+
+  --travel-channel-shadow-label: 0 1px 4px #0005;
+  --travel-channel-spacing-page: 995px;
+  --travel-channel-spacing-scale: max(0.9, min(tan(atan2(100cqw, 1016px)), tan(atan2(100cqh, 744px))));
+}

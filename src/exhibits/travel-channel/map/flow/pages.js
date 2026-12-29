@@ -1,0 +1,48 @@
+import { cities } from "../data/cities.js";
+import { regions } from "../data/regions.js";
+import { slides } from "../data/slideshow.js";
+import { fetchPictures } from "../lib/picture.js";
+import { greeting } from "../components/greeting.js";
+import { city } from "../screens/city.js";
+import { region } from "../screens/region.js";
+import { slideshow } from "../screens/slideshow.js";
+import { host, parts } from "./window.js";
+
+const SITE = "http://www.travelchannel.com/";
+const { view, main, address } = parts;
+const home = main.innerHTML;
+
+const words = (part) => part.replaceAll("_", " ");
+
+function cityPage(path) {
+  const [first, ...rest] = path.split("/").slice(0, -1);
+  return city(cities[path], [{ name: words(first), path: first }, ...rest.map((part) => ({ name: words(part) }))]);
+}
+
+function pageOf(target) {
+  if (slides.includes(target)) return { kind: "slideshow", markup: slideshow(slides.indexOf(target)) };
+  const [path, query] = target.split("?");
+  if (regions[path]) return { kind: "region", markup: region(regions[path]) };
+  if (cities[path]) return { kind: "city", markup: cityPage(path), banner: query && greeting(cities[path].greeting) };
+  return { kind: "home", markup: home };
+}
+
+export function show(target) {
+  const { kind, markup, banner } = pageOf(target);
+  address.value = kind === "home" ? SITE : `${SITE}travelchannel/Places_Trips/Destinations/${target}`;
+  for (const link of host.shadowRoot.querySelectorAll('.masthead [href="#"]')) link.ariaCurrent = kind === "home" ? "page" : null;
+  main.className = kind;
+  main.innerHTML = markup;
+  host.shadowRoot.querySelector(".greeting")?.remove();
+  if (banner) main.insertAdjacentHTML("beforebegin", banner);
+}
+
+export function fetchPicturesOf(target) {
+  const { markup, banner = "" } = pageOf(target);
+  fetchPictures(`${banner}${markup}`);
+}
+
+export function openAtTheMap() {
+  const world = main.querySelector(".explore");
+  view.scrollTop += world.getBoundingClientRect().top - view.getBoundingClientRect().top - 12;
+}

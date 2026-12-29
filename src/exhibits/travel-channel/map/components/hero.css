@@ -1,0 +1,14 @@
+.hero {
+  position: relative;
+  color: var(--travel-channel-color-text-inverse);
+  background: linear-gradient(#0000 45%, #0006);
+
+  img { position: relative; z-index: -1; width: 100%; aspect-ratio: 640 / 231; object-fit: cover; }
+  h1 { position: absolute; left: 17px; bottom: 9px; font-size: var(--travel-channel-text-4xl); line-height: .85; text-transform: uppercase; }
+  small { display: block; padding-left: 2px; font-size: var(--travel-channel-text-lg); line-height: 1.7; }
+
+  @container travel-channel (width < 700px) {
+    img { aspect-ratio: 2; }
+    h1 { font-size: 34px; }
+  }
+}

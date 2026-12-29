@@ -1,0 +1,41 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container: travel-channel / size;
+  color-scheme: light;
+  color: var(--travel-channel-color-text);
+  font: var(--travel-channel-text-base) / 16px var(--travel-channel-font-sans);
+  text-align: left;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
+.browser, .view > * { zoom: var(--travel-channel-spacing-scale); }
+
+.view {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
+  background: var(--travel-channel-color-background) url("../sky.svg") 50% 0 / calc(2440px * var(--travel-channel-spacing-scale)) auto no-repeat;
+}
+:host(:not(.used)) .view {
+  overflow: hidden;
+}
+
+:where([data-page]) {
+  isolation: isolate;
+  width: var(--travel-channel-spacing-page);
+  margin-inline: auto;
+  padding: var(--travel-channel-spacing-3) var(--travel-channel-spacing-3) 50px;
+  background: var(--travel-channel-color-surface);
+}
+
+@container travel-channel (width < 700px) {
+  .browser, .view > * { zoom: 1; }
+  .view { background-size: 1100px auto; }
+  :where([data-page]) { width: auto; }
+}

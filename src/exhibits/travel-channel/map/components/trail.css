@@ -1,0 +1,33 @@
+.trail {
+  background: var(--travel-channel-color-surface-muted);
+
+  ol { display: flex; font: 700 var(--travel-channel-text-sm) / 32px var(--travel-channel-font-sans); white-space: nowrap; }
+
+  li {
+    position: relative;
+    padding: 0 var(--travel-channel-spacing-5) 0 10px;
+    color: var(--travel-channel-color-link);
+
+    &:last-child { color: var(--travel-channel-color-text); }
+
+    &:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 22px;
+      height: 22px;
+      border: solid var(--travel-channel-color-surface);
+      border-width: 1px 1px 0 0;
+      transform: scaleX(.4) rotate(45deg);
+    }
+  }
+  a { display: block; }
+
+  @container travel-channel (width < 700px) {
+    overflow: hidden;
+    ol { font-size: var(--travel-channel-text-xs); }
+    li { padding: 0 14px 0 var(--travel-channel-spacing-2); }
+    li:not(:last-child)::after { right: 0; }
+  }
+}
