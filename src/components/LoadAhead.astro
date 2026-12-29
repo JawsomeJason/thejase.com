@@ -1,0 +1,11 @@
+---
+interface Props {
+  rules: object;
+}
+
+const rules = JSON.stringify(JSON.stringify(Astro.props.rules));
+/** Only a browser that can prerender gets the rules: WebKit only prefetches, and a page that is visited while its prefetch still comes can stay white there. */
+const script = `if("prerendering"in document)document.head.append(Object.assign(document.createElement("script"),{type:"speculationrules",text:${rules}}))`;
+---
+
+<script is:inline set:html={script} />

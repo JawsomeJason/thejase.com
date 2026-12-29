@@ -1,10 +1,11 @@
 ---
 import interUrl from "../assets/fonts/brands/inter.woff2?url";
+import LoadAhead from "./LoadAhead.astro";
 import PageMeta from "./PageMeta.astro";
-import { ORDER } from "../site/pages.ts";
+import { ORDER, RESUME, addressOf } from "../site/pages.ts";
 import whenShown from "../scripts/when-shown.js?raw";
 import { brandSheet } from "../site/brands.ts";
-import { typeset, type Company } from "../site/words.ts";
+import { COMPANIES, typeset, type Company } from "../site/words.ts";
 
 interface Props {
   title: string;
@@ -22,6 +23,9 @@ interface Props {
 }
 
 const { title, description, waitsFor, brands = [], sheet, early, scripts = [] } = Astro.props;
+/** The company pages and the resume load ahead, so that they open at once. Nothing else does: some pages act as soon as they open. */
+const ahead = { and: [{ href_matches: [...COMPANIES.map(addressOf), RESUME] }, { not: { selector_matches: "[download]" } }] };
+const rules = { prefetch: [{ where: ahead, eagerness: "eager" }], prerender: [{ where: ahead, eagerness: "moderate" }] };
 ---
 
 <meta charset="utf-8" />
@@ -35,3 +39,4 @@ const { title, description, waitsFor, brands = [], sheet, early, scripts = [] } 
 {waitsFor && <link rel="expect" href={`#${waitsFor}`} blocking="render" />}
 <script is:inline set:html={`document.documentElement.dataset.order=${JSON.stringify(ORDER.join(" "))}`} />
 {scripts.map((script) => <script is:inline set:html={script} />)}
+<LoadAhead rules={rules} />

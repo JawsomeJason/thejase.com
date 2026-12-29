@@ -12,6 +12,7 @@ export const COMPONENTS = {
 } as const;
 
 export const PART_OF = {
+  "components/LoadAhead.astro": "page",
   "components/PageMeta.astro": "page",
   "components/SiteHead.astro": "page",
   "components/SiteMenu.astro": "masthead",
