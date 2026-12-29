@@ -116,6 +116,14 @@ const USES = {
     });
     assert.deepEqual(weak, [], "a color with text that is hard to read");
   },
+  async "offline-chat"(page) {
+    await press(page, ".chat-plug", "Space");
+    await page.fill(".chat textarea >> nth=0", "One");
+    await page.keyboard.press("Enter");
+    assert.match(await page.textContent(".chat-log >> nth=0"), /OneWaiting$/);
+    await press(page, ".chat-plug", "Space");
+    await page.waitForFunction(() => [...document.querySelectorAll(".chat-log")].every((log) => log.textContent.endsWith("One")));
+  },
   async strip(page, engine) {
     const edge = () => page.locator(".next-strip > span").evaluate((strip) => strip.getBoundingClientRect().left);
     const before = await edge();
@@ -176,3 +184,33 @@ for (const engine of ["chromium", "webkit", "firefox"])
         await browser.close();
       }
     });
+
+test("a page shows its thing once, and a hand that comes has it", async () => {
+  const browser = await playwright.chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: SIZES[1] });
+    await page.goto(`${site.origin}/labs/strip/`);
+    await page.waitForSelector(".next-strip.is-open");
+    await page.waitForTimeout(400);
+    const { left, width } = await page.locator(".next-strip > span").evaluate((strip) => ({ left: strip.getBoundingClientRect().left - strip.closest(".window").getBoundingClientRect().right, width: strip.offsetWidth }));
+    assert.equal(Math.round(left), -width, "the strip does not open by itself");
+
+    await page.goto(`${site.origin}/labs/film-player/`);
+    await page.waitForFunction(() => document.querySelector(".small-film video").currentTime > 0.1);
+    await page.click(".film-play");
+    await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(() => document.querySelector(".small-film video").paused && !document.querySelector(".is-cover")), "a press on Pause does not pause");
+
+    await page.goto(`${site.origin}/labs/offline-chat/`);
+    await page.waitForSelector(".chat-plug[aria-checked=false]");
+    await page.hover(".chat-log");
+    await page.mouse.wheel(0, 10);
+    await page.waitForSelector(".chat-plug[aria-checked=true]");
+    await page.setViewportSize(SIZES[0]);
+    const gap = await page.evaluate(() => document.querySelectorAll(".chat")[1].getBoundingClientRect().top - document.querySelector(".chat-line").getBoundingClientRect().bottom);
+    assert.equal(Math.round(gap), 0, "the socket does not touch its window");
+    await page.setViewportSize(SIZES[1]);
+  } finally {
+    await browser.close();
+  }
+});

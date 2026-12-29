@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Keep a chat in step over a connection that drops</title>
+<meta name="description" content="Two people talk through one server. Cut either connection and keep writing. Reconnect within two minutes, and both logs end up the same.">
+<link rel="canonical" href="https://thejase.com/labs/live-chat/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Keep a chat in step over a connection that drops">
+<meta property="og:description" content="Two people talk through one server. Cut either connection and keep writing. Reconnect within two minutes, and both logs end up the same.">
+<meta property="og:url" content="https://thejase.com/labs/live-chat/">
+<meta property="og:image" content="https://thejase.com/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    color-scheme: light dark;
+    --ground: light-dark(#edf0f3, #13161a);
+    --sheet: light-dark(#ffffff, #1c2126);
+    --mine: light-dark(#e0e7ed, #303840);
+    --ink: light-dark(#14181c, #edf0f3);
+    --soft: light-dark(#505a64, #a9b4be);
+    --edge: light-dark(#7f8a95, #7a8691);
+    --live: light-dark(#0a6847, #5ccf9f);
+    --down: light-dark(#b0291b, #ff9c8c);
+    --line: 4px;
+    font: 1.0625rem/1.55 system-ui, sans-serif;
+    background: var(--ground);
+    color: var(--ink);
+  }
+
+  * { box-sizing: border-box; }
+  h1, h2, h3, p, ol, ul { margin: 0; }
+  a { color: inherit; text-underline-offset: 0.2em; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  body { display: grid; gap: clamp(1.25rem, 3vw, 2rem); max-inline-size: 72rem; margin: 0 auto; padding: 1.25rem clamp(1rem, 4vw, 3rem) 4rem; }
+  .home { font-weight: 600; }
+  main { display: grid; gap: clamp(1.5rem, 3vw, 2rem); min-inline-size: 0; }
+  h1 { max-inline-size: 20ch; font-size: clamp(2rem, 1.2rem + 3.6vw, 3.5rem); font-weight: 750; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+  h2 { font-size: 1.25rem; line-height: 1.3; }
+  .lead { max-inline-size: 60ch; margin-block-start: 0.75rem; font-size: 1.25rem; line-height: 1.45; color: var(--soft); }
+
+  /* #region The chat */
+  .unseen { position: absolute; inline-size: 1px; block-size: 1px; overflow: clip; clip-path: inset(50%); white-space: nowrap; }
+  .chat { padding: clamp(1rem, 2.5vw, 1.75rem); border-radius: 1rem; background: var(--sheet); scroll-margin-block-start: 1rem; }
+  button, input { min-block-size: 2.75rem; padding: 0.375rem 0.875rem; border: 1px solid var(--edge); border-radius: 0.5rem; background: var(--sheet); color: inherit; font: inherit; }
+  ::placeholder { color: var(--soft); opacity: 1; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--ink); }
+  button[aria-pressed="true"], .start { border-color: var(--ink); background: var(--ink); color: var(--sheet); }
+  [aria-disabled="true"], [readonly] { opacity: 0.6; cursor: default; }
+  .intro { display: grid; justify-items: start; gap: 1rem; }
+  .intro p { max-inline-size: 48ch; }
+  .room { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-block-end: 1.75rem; }
+
+  .people { display: grid; gap: 1.5rem; }
+  .server { font-size: 0.9375rem; color: var(--soft); }
+  .server b { color: var(--ink); }
+  .person { display: grid; align-content: start; gap: 0.75rem; min-inline-size: 0; padding-block-start: 0.75rem; border-block-start: var(--line) solid var(--live); }
+  .person.is-down { border-block-start: var(--line) dotted var(--down); }
+  .who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.625rem; }
+  .who h3 { font-size: 1.25rem; }
+  .who h3:focus { outline: none; }
+  .status, small { font-size: 0.9375rem; color: var(--soft); }
+  .is-down .status { color: var(--down); }
+  .log-area { position: relative; }
+  .log { block-size: 14rem; overflow-y: auto; border: 1px solid var(--edge); border-radius: 0.5rem; }
+  .messages { display: grid; gap: 0.5rem; padding: 0.75rem; list-style: ""; }
+  .messages li { justify-self: start; max-inline-size: 88%; padding: 0.375rem 0.75rem; border: 1px solid var(--edge); border-radius: 0.75rem; overflow-wrap: anywhere; }
+  .messages .is-mine { justify-self: end; border-color: transparent; background: var(--mine); }
+  .messages .is-failed { border: 1px dashed var(--down); }
+  .messages small { display: block; color: inherit; }
+  .messages button { min-block-size: 2.25rem; margin-block: 0.375rem 0.25rem; }
+  .unread { position: absolute; inset-block-end: 0.75rem; inset-inline: 0; inline-size: fit-content; min-block-size: 2.25rem; margin-inline: auto; font-size: 0.9375rem; }
+  form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; }
+  .faults { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.9375rem; }
+  .faults button { min-block-size: 2.25rem; }
+
+  @media (width >= 50rem) {
+    .people { grid-template-columns: minmax(0, 1fr) 9rem minmax(0, 1fr); column-gap: 0; }
+    .person { grid-row: 1; }
+    .person:nth-of-type(2) { grid-column: 3; }
+    .server { position: relative; grid-column: 2; grid-row: 1; text-align: center; }
+    .server::before, .server::after { content: ""; position: absolute; inset-block-start: 0; inline-size: 50%; border-block-start: var(--line) solid var(--live); }
+    .server::before { inset-inline-start: 0; }
+    .server::after { inset-inline-end: 0; }
+    .people:has(> .person:nth-of-type(1).is-down) .server::before,
+    .people:has(> .person:nth-of-type(2).is-down) .server::after { border-block-start: var(--line) dotted var(--down); }
+    .people:not(:has(> .person:nth-of-type(2))) .server::after { display: none; }
+    .server b { position: relative; z-index: 1; display: block; inline-size: fit-content; margin: calc(var(--line) / 2 - 1rem) auto 0.5rem; padding: 0.125rem 0.75rem; border: 2px solid; border-radius: 0.5rem; background: var(--sheet); }
+  }
+
+  /* #endregion */
+
+  .notes { margin-block-start: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2.5rem clamp(2rem, 6vw, 5rem); }
+  .notes > section { display: grid; align-content: start; gap: 0.75rem; min-inline-size: 0; }
+  .notes p, .notes li { max-inline-size: 60ch; }
+  .notes ol, .notes ul { display: grid; gap: 0.5rem; padding-inline-start: 1.25rem; }
+  .notes .wide { grid-column: 1 / -1; }
+  code, pre { font-family: ui-monospace, monospace; font-size: 0.875em; }
+  .printed { border-block-end: 1px solid var(--edge); }
+  .printed details { border-block-start: 1px solid var(--edge); }
+  .printed summary { padding-block: 0.75rem; cursor: pointer; font-weight: 600; }
+  .printed pre { margin: 0 0 1rem; padding: 1rem; overflow-x: auto; border-radius: 0.5rem; background: var(--sheet); line-height: 1.5; }
+
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="/">Jason Featheringham</a>
+</header>
+
+<main>
+  <div>
+    <h1>Keep a chat in step over a connection that drops</h1>
+    <p class="lead">Two people talk through one server. Cut either connection and keep writing. Reconnect within two minutes, and both logs end up the same.</p>
+  </div>
+
+  <section class="chat" aria-labelledby="chat-title">
+    <h2 id="chat-title" class="unseen">The chat</h2>
+    <div class="intro">
+      <p class="invitation">Start a private room with two people in it, each on their own connection. A room lasts 15 minutes, and nothing in it is kept.</p>
+      <button class="start" type="button" hidden>Start a room</button>
+      <noscript><p>The live part needs JavaScript, because it holds a connection open to a server. The notes below explain how it works.</p></noscript>
+    </div>
+
+    <div class="room" hidden>
+      <a target="_blank" rel="noopener">Join from another window</a>
+      <button class="copy" type="button">Copy the link</button>
+      <p class="ends"></p>
+    </div>
+
+    <div class="people" hidden>
+      <p class="server"><b>Server</b> <span class="last-number">No messages yet</span></p>
+    </div>
+  </section>
+
+  <div class="notes">
+    <section aria-labelledby="travels">
+      <h2 id="travels">How a message travels</h2>
+      <ol>
+        <li>The page gives the message an id, shows it as sending and passes it to the server.</li>
+        <li>The server checks it, gives it the next number and sends it to everyone, its writer included.</li>
+        <li>The writer's copy comes back with that number. Only then does the page say that it was sent.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="drops">
+      <h2 id="drops">When the connection drops</h2>
+      <ul>
+        <li>What you write waits in the page, in order.</li>
+        <li>The page tries again after 1 second at most, then 2, 4, 8 and 15. Each wait is cut by a random part, so that many pages do not come back at the same moment.</li>
+        <li>Once back, the page tells the server the last number it has, and the server sends the rest.</li>
+        <li>A message that goes twice keeps its id, so the server adds it once.</li>
+        <li>The room holds a place for two minutes. After that, or when the room ends, what is still waiting is never sent. The page marks it as not sent.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="readers">
+      <h2 id="readers">Who can read a room</h2>
+      <p>Only people with its link, which nobody can guess. The server keeps a message in memory for three minutes, so that someone who drops can catch up. It never writes one to a log or a disk.</p>
+    </section>
+
+    <section aria-labelledby="accessibility">
+      <h2 id="accessibility">With a keyboard or a screen reader</h2>
+      <ul>
+        <li>One quiet announcer speaks for the whole page. It says a new message once, and a rush of them as a count.</li>
+        <li>Typing and connection changes show as text and are not announced. A message that was not sent is, and so is the end of a room.</li>
+        <li>A new message never moves someone who is reading further up. A button counts the new ones and leads down to them.</li>
+        <li><code>Tab</code> reaches each log, and the arrow keys scroll it.</li>
+      </ul>
+    </section>
+
+    <section class="wide" aria-labelledby="source">
+      <h2 id="source">The script that runs this page</h2>
+      <p>It uses the browser's own <code>WebSocket</code> and no library. Socket.IO is a library that adds reconnecting, receipts and rooms. Its browser part, <code>socket.io-client</code> 4.8.4, weighs 12.9 KiB. That is its <code>io</code> export, bundled and minified with esbuild, then compressed with gzip, in December 2026.</p>
+      <div class="printed" hidden></div>
+    </section>
+
+    <section class="wide" aria-labelledby="credits">
+      <h2 id="credits">Credits</h2>
+      <ul>
+        <li><a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/">Exponential backoff and jitter</a>, by Marc Brooker, for the random part of each wait</li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSocket">WebSocket</a>, on MDN</li>
+        <li><a href="https://github.com/websockets/ws">ws</a>, which speaks the protocol on the server</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<template class="person-template">
+  <section class="person">
+    <div class="who">
+      <h3 tabindex="-1"></h3>
+      <p class="status"></p>
+    </div>
+    <div class="log-area">
+      <div class="log" role="log" aria-live="off" tabindex="0">
+        <ol class="messages"></ol>
+      </div>
+      <button class="unread" type="button" hidden></button>
+    </div>
+    <form>
+      <input name="text" maxlength="280" autocomplete="off" enterkeyhint="send">
+      <button>Send</button>
+    </form>
+    <div class="faults">
+      <button class="cut" type="button">Cut connection</button>
+      <button class="refuse" type="button" aria-pressed="false">Refuse next message</button>
+    </div>
+  </section>
+</template>
+
+<p class="unseen" role="status"></p>
+
+<script type="module" data-printed>
+  //#region The thread: one order, no gaps, no doubles
+  class Thread {
+    confirmed = [];
+    unsent = [];
+    last = 0;
+
+    write(text, refuse) {
+      const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      this.unsent.push({ id, text, refuse, state: "waiting" });
+    }
+
+    sendNext() {
+      if (this.unsent.some(({ state }) => state === "sending")) return undefined;
+      const message = this.unsent.find(({ state }) => state === "waiting");
+      if (message) message.state = "sending";
+      return message;
+    }
+
+    receive(message) {
+      if (message.from === this.name) this.unsent = this.unsent.filter(({ id }) => id !== message.id);
+      if (message.seq <= this.last) return false;
+      this.last = message.seq;
+      this.confirmed.push(message);
+      return true;
+    }
+
+    fail(id, reason) {
+      const message = this.unsent.find((unsent) => unsent.id === id);
+      Object.assign(message, { state: "failed", reason });
+      return message;
+    }
+
+    retry(id) {
+      Object.assign(this.unsent.find((unsent) => unsent.id === id), { state: "waiting", refuse: false });
+    }
+
+    putBack() {
+      for (const message of this.unsent) if (message.state === "sending") message.state = "waiting";
+    }
+
+    giveUp() {
+      const waiting = this.unsent.filter(({ state }) => state !== "failed");
+      for (const message of this.unsent) message.state = "lost";
+      return waiting;
+    }
+  }
+  //#endregion
+
+  //#region Wait longer after each failed try, and never in step with everyone else
+  const retryDelay = (failures, random = Math.random()) => Math.min(15_000, 1000 * 2 ** (failures - 1)) * (0.5 + random / 2);
+  //#endregion
+
+  //#region The connection: it joins, comes back by itself and catches up
+  const SILENCE = 35_000;
+  const ANSWER = 8_000;
+  const BREATHER = 1_100;
+  const FIRST_TRIES = 3;
+
+  class Connection extends EventTarget {
+    thread = new Thread();
+    people = [];
+    state = "connecting";
+    failures = 0;
+    isCut = false;
+    #room;
+    #seat;
+    #url;
+    #socket;
+    #timer;
+    #breather;
+
+    constructor(room) {
+      super();
+      this.#room = room;
+      this.open();
+    }
+
+    async open() {
+      this.#loseIn(ANSWER);
+      const timer = this.#timer;
+      this.#change("connecting");
+      try {
+        if (this.isCut) throw new Error("cut");
+        this.#url ??= await findServer(this.#room);
+      } catch (error) {
+        if (timer === this.#timer) this.#lose(error.cause);
+        return;
+      }
+      if (timer !== this.#timer) return;
+      const socket = (this.#socket = new WebSocket(this.#url));
+      socket.onopen = () => socket.send(JSON.stringify({ type: "join", room: this.#room, seat: this.#seat, after: this.#seat && this.thread.last }));
+      socket.onmessage = ({ data }) => this.#hear(JSON.parse(data));
+      socket.onclose = () => this.#lose();
+    }
+
+    #hear(frame) {
+      this.#loseIn(SILENCE);
+      if (frame.type === "joined") {
+        ({ room: this.#room, seat: this.#seat, name: this.name } = frame);
+        this.room = frame.room;
+        this.endsAt = Date.now() + frame.endsIn;
+        this.failures = 0;
+        this.thread.name = frame.name;
+        this.thread.last = Math.max(this.thread.last, frame.after);
+        this.#change("live");
+        for (const message of frame.messages) this.#receive(message);
+      }
+      if (frame.type === "message") this.#receive(frame);
+      if (frame.type === "refused" && frame.reason === "too-fast") this.#takeABreather();
+      else if (frame.type === "refused") this.#tell("failed", this.thread.fail(frame.id, frame.reason));
+      if (frame.type === "people") this.people = frame.people;
+      if (frame.type === "typing") this.#tell("typing", frame.from);
+      if (frame.type === "ended") return this.#end(frame.reason);
+      this.flush();
+    }
+
+    #receive(message) {
+      if (this.thread.receive(message)) this.#tell("message", message);
+    }
+
+    flush() {
+      const message = this.state === "live" && !this.#breather && this.thread.sendNext();
+      if (message) {
+        this.#socket.send(JSON.stringify({ type: "say", id: message.id, text: message.text, refuse: message.refuse }));
+        this.#loseIn(ANSWER);
+      }
+      this.#tell("change");
+    }
+
+    #takeABreather() {
+      this.thread.putBack();
+      this.#breather = setTimeout(() => {
+        this.#breather = undefined;
+        this.flush();
+      }, BREATHER);
+    }
+
+    typing() {
+      if (this.state === "live") this.#socket.send('{"type":"typing"}');
+    }
+
+    cut() {
+      this.isCut = true;
+      if (this.state === "waiting") this.#tell("change");
+      else this.#lose();
+    }
+
+    mend() {
+      this.isCut = false;
+      this.hurry();
+    }
+
+    hurry() {
+      if (this.state === "waiting") this.open();
+    }
+
+    leave() {
+      this.#socket?.close(1000);
+    }
+
+    #loseIn(within) {
+      clearTimeout(this.#timer);
+      this.#timer = setTimeout(() => this.#lose(), within);
+    }
+
+    #letGo(code) {
+      clearTimeout(this.#timer);
+      if (this.#socket) this.#socket.onopen = this.#socket.onmessage = this.#socket.onclose = null;
+      this.#socket?.close(code);
+      this.#socket = undefined;
+      this.people = [];
+      this.thread.putBack();
+    }
+
+    #lose(reason) {
+      this.#letGo(4001);
+      this.failures += 1;
+      this.#url = undefined;
+      if (reason && !(this.#seat && reason === "unavailable")) return this.#end(reason);
+      if (this.#seat ? Date.now() > this.endsAt : this.failures === FIRST_TRIES) return this.#end(this.#seat ? "over" : "unavailable");
+      const delay = retryDelay(this.failures);
+      this.retryAt = Date.now() + delay;
+      this.#timer = setTimeout(() => this.open(), delay);
+      this.#change("waiting");
+    }
+
+    #end(reason) {
+      this.#letGo(1000);
+      this.reason = reason;
+      const waiting = this.thread.giveUp();
+      this.#change("ended");
+      this.#tell("ended", waiting);
+    }
+
+    #change(state) {
+      this.state = state;
+      this.#tell("change");
+    }
+
+    #tell(type, detail) {
+      this.dispatchEvent(new CustomEvent(type, { detail }));
+    }
+  }
+
+  async function findServer(room) {
+    const slot = room ? `?slot=${room.split("-")[0]}` : "";
+    const response = await fetch(`/api/live-chat${slot}`);
+    if (!response.ok) throw new Error("No server", { cause: response.status === 410 ? "over" : "unavailable" });
+    return (await response.json()).url;
+  }
+  //#endregion
+
+  //#region Announce each new message once, and a rush of them as a count
+  const announcer = document.querySelector("[role=status]");
+  const announced = new Set();
+  const toSay = { "messages not sent": [], "new messages": [], endings: [] };
+
+  function announce(text, kind = "new messages") {
+    if (kind === "endings" && toSay[kind].includes(text)) return;
+    const isFirst = Object.values(toSay).every((texts) => !texts.length);
+    toSay[kind].push(text);
+    if (!isFirst) return;
+    setTimeout(() => {
+      announcer.textContent = Object.entries(toSay)
+        .flatMap(([kind, texts]) => (texts.length > 3 ? `${texts.length} ${kind}` : texts))
+        .join(". ");
+      for (const texts of Object.values(toSay)) texts.length = 0;
+    }, 1000);
+  }
+
+  function announceMessage({ seq, from, text }) {
+    if (announced.has(seq)) return;
+    announced.add(seq);
+    announce(`${from}: ${text}`);
+  }
+  //#endregion
+
+  //#region Draw a person, and keep the reader's place
+  const WHY_ENDED = {
+    over: "This room is over. Nothing in it was kept.",
+    full: "This room is full.",
+    busy: "Every room is taken. Try again in a few minutes.",
+    unavailable: "The live part is unavailable right now. The rest of this page still explains how it works.",
+    "away-too-long": "Away for more than two minutes, so the room gave up this seat.",
+    "too-fast": "The server closed this connection, because too much came at once.",
+  };
+  const WHY_REFUSED = { asked: "The server refused it, as you asked.", "room-full": "This room has no space for more messages." };
+  const STATES = { waiting: "Waiting to send", sending: "Sending", failed: "Not sent.", lost: "Not sent." };
+  const names = new Intl.ListFormat("en");
+  const lastNumber = document.querySelector(".last-number");
+  const template = document.querySelector(".person-template");
+
+  function drawPerson(connection) {
+    const person = template.content.firstElementChild.cloneNode(true);
+    const [heading, status, log, list, unread, form, input, cut, refuse] = ["h3", ".status", ".log", ".messages", ".unread", "form", "input", ".cut", ".refuse"].map((s) => person.querySelector(s));
+    const { thread } = connection;
+    const items = new Map();
+    const typists = new Map();
+    let toldTyping = 0;
+    let missed = 0;
+    let isFollowing = true;
+
+    const atEnd = () => log.scrollHeight - log.clientHeight - log.scrollTop < 4;
+    const goToEnd = () => (log.scrollTop = log.scrollHeight);
+
+    const canWrite = () => connection.name && connection.state !== "ended";
+
+    function itemFor({ id, from, text }) {
+      const key = `${from} ${id}`;
+      if (!items.has(key)) {
+        const item = document.createElement("li");
+        const [name, words] = [document.createElement("b"), document.createElement("bdi")];
+        name.textContent = from;
+        words.textContent = text;
+        item.append(name, " ", words);
+        items.set(key, item);
+      }
+      return items.get(key);
+    }
+
+    function drawState(item, { id, state, reason }) {
+      if (item.dataset.state === state) return;
+      item.dataset.state = state;
+      item.classList.add("is-mine");
+      item.classList.toggle("is-failed", state === "failed");
+      item.querySelector("small")?.remove();
+      item.querySelector("button")?.remove();
+      const note = document.createElement("small");
+      note.textContent = state === "failed" ? `${STATES.failed} ${WHY_REFUSED[reason]}` : (STATES[state] ?? "Sent");
+      item.append(note);
+      if (state !== "failed") return;
+      const again = document.createElement("button");
+      again.type = "button";
+      again.textContent = "Try again";
+      again.onclick = () => {
+        input.focus();
+        thread.retry(id);
+        connection.flush();
+      };
+      item.append(again);
+    }
+
+    function statusText() {
+      if (connection.state === "ended") return WHY_ENDED[connection.reason] ?? "The connection ended.";
+      if (connection.state === "connecting") return "Connecting";
+      if (connection.state === "waiting") return `Connection lost. Try ${connection.failures} in ${Math.max(1, Math.ceil((connection.retryAt - Date.now()) / 1000))} s.`;
+      const others = connection.people.filter((name) => name !== connection.name);
+      const typing = others.filter((name) => typists.has(name));
+      if (typing.length) return `${names.format(typing)} ${typing.length > 1 ? "are" : "is"} typing`;
+      return others.length ? `Connected, with ${names.format(others)}` : "Connected. Nobody else is here.";
+    }
+
+    function draw() {
+      const { state, name = "" } = connection;
+      if (thread.last) lastNumber.textContent = `Last message: ${thread.last}`;
+      heading.textContent = person.ariaLabel = name;
+      log.ariaLabel = `Messages, as ${name} sees them`;
+      input.ariaLabel = `Message from ${name}`;
+      input.placeholder = `Write as ${name}`;
+      status.textContent = statusText();
+      person.classList.toggle("is-down", state !== "live");
+      cut.textContent = connection.isCut ? "Reconnect" : "Cut connection";
+      input.readOnly = !canWrite();
+      for (const button of [form.querySelector("button"), cut, refuse]) button.ariaDisabled = !canWrite();
+
+      const mine = ({ from }) => from === name;
+      const all = [...thread.confirmed.map((message) => ({ ...message, state: "sent" })), ...thread.unsent.map((message) => ({ ...message, from: name }))];
+      all.forEach((message, i) => {
+        const item = itemFor(message);
+        if (mine(message)) drawState(item, message);
+        if (list.children[i] !== item) list.insertBefore(item, list.children[i] ?? null);
+      });
+      if (isFollowing) goToEnd();
+      unread.hidden = !missed;
+      unread.textContent = `${missed} new ${missed === 1 ? "message" : "messages"}`;
+    }
+
+    connection.addEventListener("change", draw);
+    connection.addEventListener("message", ({ detail: message }) => {
+      if (message.from === connection.name) return;
+      clearTimeout(typists.get(message.from));
+      typists.delete(message.from);
+      if (!isFollowing) missed += 1;
+      announceMessage(message);
+    });
+    const announceUnsent = ({ text }) => announce(`Not sent: ${text}`, "messages not sent");
+    connection.addEventListener("failed", ({ detail: message }) => announceUnsent(message));
+    connection.addEventListener("ended", ({ detail: waiting }) => {
+      waiting.forEach(announceUnsent);
+      announce(connection.reason === "over" ? statusText() : `${connection.name ?? "The second person"} is out of the room. ${statusText()}`, "endings");
+    });
+    connection.addEventListener("typing", ({ detail: who }) => {
+      clearTimeout(typists.get(who));
+      typists.set(who, setTimeout(() => (typists.delete(who), draw()), 3000));
+      draw();
+    });
+    setInterval(() => connection.state === "waiting" && (status.textContent = statusText()), 500);
+
+    log.addEventListener("scroll", () => {
+      isFollowing = atEnd();
+      if (missed && isFollowing) (missed = 0), draw();
+    });
+    new ResizeObserver(() => isFollowing && goToEnd()).observe(log);
+    unread.onclick = () => (log.focus({ preventScroll: true }), goToEnd());
+    cut.onclick = () => canWrite() && (connection.isCut ? connection.mend() : connection.cut());
+    refuse.onclick = () => canWrite() && (refuse.ariaPressed = refuse.ariaPressed !== "true");
+    input.oninput = () => {
+      if (!input.value.trim() || Date.now() - toldTyping < 1500) return;
+      toldTyping = Date.now();
+      connection.typing();
+    };
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      const text = input.value.replace(/\p{Cc}/gu, " ").trim();
+      if (!text || !canWrite()) return;
+      thread.write(text, refuse.ariaPressed === "true");
+      form.reset();
+      refuse.ariaPressed = "false";
+      toldTyping = 0;
+      isFollowing = true;
+      connection.flush();
+    };
+    addEventListener("online", () => connection.hurry());
+    addEventListener("pagehide", () => connection.leave());
+
+    draw();
+    return person;
+  }
+  //#endregion
+
+  //#region Start a room, or join the one in the link
+  const intro = document.querySelector(".intro");
+  const invitation = document.querySelector(".invitation");
+  const start = document.querySelector(".start");
+  const people = document.querySelector(".people");
+  const room = document.querySelector(".room");
+  const link = room.querySelector("a");
+  const copy = room.querySelector(".copy");
+
+  const joined = (connection) => new Promise((resolve, reject) => {
+    connection.addEventListener("change", () => {
+      if (connection.state === "live") resolve(connection);
+      if (connection.state === "ended") reject(new Error(connection.reason));
+    });
+  });
+
+  async function enter(roomId) {
+    if (start.ariaDisabled === "true") return;
+    start.ariaDisabled = "true";
+    start.textContent = "Connecting";
+    try {
+      const first = new Connection(roomId);
+      await joined(first);
+      const firstPerson = drawPerson(first);
+      const invited = new URL(location.href);
+      invited.hash = first.room;
+      link.href = invited.href;
+      room.querySelector(".ends").textContent = `This room ends at ${new Date(first.endsAt).toLocaleTimeString([], { timeStyle: "short" })}.`;
+      copy.hidden = !navigator.clipboard;
+      people.append(firstPerson);
+      if (!roomId) people.append(drawPerson(new Connection(first.room)));
+      const hadFocus = document.hasFocus() && document.activeElement === start;
+      intro.hidden = true;
+      people.hidden = false;
+      room.hidden = false;
+      if (roomId) document.querySelector(".chat").scrollIntoView();
+      if (hadFocus) firstPerson.querySelector("h3").focus({ preventScroll: true });
+    } catch ({ message: reason }) {
+      invitation.textContent = WHY_ENDED[reason] ?? WHY_ENDED.unavailable;
+      announce(invitation.textContent, "endings");
+      start.ariaDisabled = "false";
+      start.textContent = "Start a new room";
+    }
+  }
+
+  copy.onclick = async () => {
+    await navigator.clipboard.writeText(link.href);
+    copy.textContent = "Copied";
+  };
+  addEventListener("hashchange", () => location.reload());
+  addEventListener("pageshow", ({ persisted }) => persisted && location.reload());
+
+  if ("WebSocket" in window) {
+    start.hidden = false;
+    start.onclick = () => enter();
+    if (location.hash.length > 1) enter(location.hash.slice(1));
+  }
+  //#endregion
+
+  //#region Say so, where no connection can be held open
+  if (!("WebSocket" in window)) {
+    const support = Object.assign(document.createElement("a"), { href: "https://caniuse.com/websockets", target: "_blank", textContent: "See which browsers can" });
+    invitation.replaceChildren("This browser cannot hold a connection open, so the live part is off. ", support, ".");
+  }
+  //#endregion
+
+  //#region Print these parts on the page
+  const printed = document.querySelector(".printed");
+  for (const [, label, code] of document.querySelector("script[data-printed]").textContent.matchAll(/^ *\/\/#region (.+)\n([\s\S]*?)^ *\/\/#endregion/gm)) {
+    const [part, summary, block] = ["details", "summary", "pre"].map((name) => document.createElement(name));
+    summary.textContent = label;
+    block.textContent = code.replace(/^ {2}/gm, "");
+    block.tabIndex = 0;
+    part.append(summary, block);
+    printed.append(part);
+  }
+  printed.hidden = false;
+  //#endregion
+</script>
+</body>
+</html>

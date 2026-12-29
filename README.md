@@ -28,6 +28,7 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 | `/contact/`, and the last tile of the wall | `src/components/ContactForm.astro`, `src/scripts/contact.js` in the browser, `api/contact.ts` on the server, `src/site/contact.ts` for both |
 | `/resume/`, `/resume.pdf` | `src/content/resume.md`, `src/pages/resume.astro`, `public/resume.pdf` |
 | `/labs/knob/` and the other small things | `src/small-things/`, `src/pages/labs/` |
+| `/labs/live-chat/` | `labs/live-chat/`, `src/pages/labs/live-chat/index.astro` |
 | `/resume-lcars/` | The resume in my LCARS design: `src/content/resume-lcars.ts`, `src/pages/resume-lcars.astro`. Its measures are in `src/styles/lcars.css`, and the small LCARS panel uses the same |
 
 - `src/content/` has the words of the site. The words inside an exhibit are in its own folder. `src/site/` turns the words into pages.
@@ -64,6 +65,6 @@ After a change in `src/content/resume.md`, print the PDF again: `RESUME_EMAIL=..
 ## License
 
 - The site is not open source. All rights are reserved for its code, words and design, apart from the folders below.
-- The small things are under the [MIT license](LICENSE): `src/small-things/` and `src/styles/lcars.css`. The films, pictures and sounds in them are not. If you copy a component, bring your own.
+- The small things are under the [MIT license](LICENSE): `src/small-things/`, `labs/live-chat/` and `src/styles/lcars.css`. The films, pictures and sounds in them are not. If you copy a component, bring your own.
 - The names, logos and product designs in `src/exhibits/` and `src/assets/logos/` belong to their companies. They are here to show work I did, and no license for them is given.
 - Fonts, icons, photos and footage keep the licenses of their makers, see [THIRD-PARTY.md](THIRD-PARTY.md).

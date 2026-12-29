@@ -68,6 +68,13 @@ const PLAYS = {
     const stop = () => moves.forEach(clearTimeout);
     return { lasts: 2200, stop, back: () => { stop(); put(input, from); } };
   },
+  chat() {
+    const plug = inputOf(".chat-plug");
+    plug.click();
+    // A press on the plug itself puts it back in already.
+    const back = (pressed) => { if (pressed !== plug && plug.ariaChecked === "false") plug.click(); };
+    return { lasts: 1400, stop: back, back };
+  },
   strip() {
     const strip = inputOf(".next-strip");
     strip.classList.add("is-open");

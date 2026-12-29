@@ -38,6 +38,7 @@ export const THINGS: Thing[] = [
   },
   { slug: "lcars", name: "lcars", does: DOES.lcars, enlargingStyle: "inline-size:min(40rem,100%)", more: { text: labels.table.lcars, href: "/resume-lcars/" } },
   { slug: "button-color", name: "color", does: DOES.color, enlargingStyle: "font-size:1.5rem" },
+  { slug: "offline-chat", name: "chat", does: DOES.chat, enlargingStyle: "inline-size:100%", more: { text: labels.table.liveChat, href: "/labs/live-chat/" } },
   {
     slug: "film-player", name: "film", does: DOES.film, enlargingStyle: "inline-size:100%",
     forStage: (html) => html.replace(filmData, film).replace(coverData, cover).replace(/<b>.*?<\/b> <span>.*?<\/span>/, `<b>${labels.table.film.title}</b>`),

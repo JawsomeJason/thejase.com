@@ -1,0 +1,62 @@
+---
+import source from "../../../../labs/live-chat/page.html?raw";
+import Page from "../../../components/Page.astro";
+
+/** A part of labs/live-chat/page.html, which also runs alone. The page around the chat is the site, and the chat keeps its own look. */
+const between = (from: string, to: string) => {
+  const [, rest] = source.split(from);
+  const [part] = rest?.split(to) ?? [];
+  if (!rest || part === undefined || part === rest) throw new Error(`labs/live-chat/page.html has no part from ${from} to ${to}`);
+  return part;
+};
+const title = between("<title>", "</title>");
+const description = between('<meta name="description" content="', '">');
+const colors = between(":root {", "}").replace("color-scheme: light dark", "color-scheme: light");
+const sheet = `@layer components { .chat-lab { ${colors} ${between("/* #region The chat */", "/* #endregion */")} [hidden] { display: none } } }`;
+const chat = `<section class="chat"${between('<section class="chat"', "</section>")}</section>`;
+const notes = between('<div class="notes">', "\n  </div>\n</main>");
+const template = `<template class="person-template">${between('<template class="person-template">', "</template>")}</template>`;
+const script = between('<script type="module" data-printed>', "</script>");
+---
+
+<Page class="live-chat-page" title={title} description={description} sheet={sheet}>
+  <h1>{title}</h1>
+  <p>{description}</p>
+  <div class="chat-lab" set:html={chat} />
+  <div class="notes" set:html={notes} />
+  <Fragment set:html={template} />
+  <p class="visually-hidden" role="status"></p>
+  <script is:inline type="module" data-printed set:html={script} />
+</Page>
+
+<style is:global>
+  @layer page {
+    .live-chat-page > main {
+      inline-size: 100%;
+      max-inline-size: var(--thejase-container-wall);
+      margin-inline: auto;
+      padding: var(--thejase-spacing-2xl) var(--thejase-spacing-page) var(--thejase-spacing-chapter);
+      a { color: inherit; text-underline-offset: 0.2em }
+      > h1 { max-inline-size: 18ch; font: var(--thejase-font-weight-semibold) clamp(2.25rem, 5vw, 5rem) / var(--thejase-leading-none) var(--thejase-font-serif); letter-spacing: var(--thejase-tracking-tight); text-wrap: balance }
+      > p { max-inline-size: 46rem; margin-block-start: var(--thejase-spacing-lg); font-size: var(--thejase-text-xl); text-wrap: pretty }
+      .chat-lab { margin-block-start: var(--thejase-spacing-xl); padding: var(--thejase-spacing-md); border-radius: var(--thejase-radius-tile) }
+
+      .notes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+        gap: var(--thejase-spacing-xl);
+        margin-block-start: var(--thejase-spacing-2xl);
+
+        > section { display: grid; align-content: start; gap: var(--thejase-spacing-sm); min-inline-size: 0 }
+        > .wide { grid-column: 1 / -1 }
+        :is(p, li) { max-inline-size: 42rem }
+        h2 { font: var(--thejase-font-weight-semibold) var(--thejase-text-3xl) / 1.2 var(--thejase-font-serif) }
+        :is(ol, ul) { display: grid; gap: var(--thejase-spacing-xs); padding-inline-start: 1.25em; list-style: disc }
+        ol { list-style: decimal }
+        details { border-block-start: var(--thejase-line-thin) solid var(--thejase-color-border) }
+        summary { padding-block: var(--thejase-spacing-sm); font-weight: var(--thejase-font-weight-medium); cursor: pointer }
+        pre { overflow-x: auto; margin: 0 0 var(--thejase-spacing-md); padding: var(--thejase-spacing-md) var(--thejase-spacing-lg); border: var(--thejase-line-thin) solid var(--thejase-color-border); border-radius: var(--thejase-spacing-md); font: var(--thejase-text-sm) / 1.6 ui-monospace, monospace }
+      }
+    }
+  }
+</style>

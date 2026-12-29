@@ -13,16 +13,20 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "node scripts/check.mjs",
-    "test": "node --test scripts/check.test.mjs scripts/check-tokens.test.mjs scripts/check-names.test.mjs scripts/check-facts.test.mjs scripts/check-html.test.mjs scripts/private-page.test.mjs scripts/wall.test.mjs 'src/exhibits/**/*.test.js' scripts/resume.test.mjs scripts/contact.test.mjs scripts/resume-pdf.test.mjs scripts/check-steps.test.mjs scripts/check-fonts.test.mjs",
-    "test:browser": "astro build && node --test scripts/check-pages.test.mjs scripts/company-in-browser.test.mjs scripts/contact-in-browser.test.mjs scripts/exhibits-in-browser.test.mjs scripts/hgtv-diy-in-browser.test.mjs scripts/last-tile-in-browser.test.mjs scripts/move-in-browser.test.mjs scripts/pagerduty-in-browser.test.mjs scripts/pages-in-browser.test.mjs scripts/wall-opens-in-browser.test.mjs scripts/wall-shows-in-browser.test.mjs scripts/wall-in-browser.test.mjs scripts/resume-lcars.test.mjs scripts/lcars-measures.test.mjs scripts/lcars-list.test.mjs scripts/small-things.test.mjs scripts/scroll.test.mjs scripts/hotspots.test.mjs scripts/walk.test.mjs",
+    "test": "node --test scripts/check.test.mjs scripts/check-tokens.test.mjs scripts/check-names.test.mjs scripts/check-facts.test.mjs scripts/check-html.test.mjs scripts/private-page.test.mjs scripts/wall.test.mjs 'src/exhibits/**/*.test.js' scripts/resume.test.mjs scripts/contact.test.mjs scripts/resume-pdf.test.mjs scripts/offline-chat.test.mjs scripts/check-steps.test.mjs scripts/check-fonts.test.mjs",
+    "test:browser": "astro build && node --test scripts/check-pages.test.mjs scripts/company-in-browser.test.mjs scripts/contact-in-browser.test.mjs scripts/exhibits-in-browser.test.mjs scripts/hgtv-diy-in-browser.test.mjs scripts/last-tile-in-browser.test.mjs scripts/move-in-browser.test.mjs scripts/pagerduty-in-browser.test.mjs scripts/pages-in-browser.test.mjs scripts/wall-opens-in-browser.test.mjs scripts/wall-shows-in-browser.test.mjs scripts/wall-in-browser.test.mjs scripts/resume-lcars.test.mjs scripts/lcars-measures.test.mjs scripts/lcars-list.test.mjs scripts/small-things.test.mjs scripts/scroll.test.mjs scripts/hotspots.test.mjs scripts/offline-chat-in-browser.test.mjs scripts/walk.test.mjs",
     "resume:pdf": "astro build && node scripts/print-resume.mjs",
-    "test:print": "astro build && node --test scripts/resume-print.test.mjs"
+    "test:print": "astro build && node --test scripts/resume-print.test.mjs",
+    "lab:live-chat": "node labs/live-chat/local.mjs",
+    "test:live-chat": "node --test labs/live-chat/room.test.mjs labs/live-chat/windows.test.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
     "@lucide/astro": "^1.96.0",
+    "@vercel/sandbox": "5.4.1",
     "astro": "7.5.3",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
