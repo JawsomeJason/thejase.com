@@ -28,4 +28,6 @@ export const LAYOUT: Record<Company, CompanyLayout> = {
   "clover-health": { layout: "turned", beside: { integrity: ["changed", "Getting buy-in"] } },
   nerdwallet: { layout: "high", jobSentence: 1, beside: { grid: ["CSS Grid"] } },
   pagerduty: { layout: "low", opens: { exhibit: "invite", leads: "job" }, jobSentence: 1 },
+  "hunters-alley": { layout: "turned", opens: { exhibit: "marketplace", leads: "job" } },
+  "one-kings-lane": { layout: "high", jobSentence: 1, beside: { mobile: ["changed", "Older devices"] } },
 };

@@ -1,0 +1,99 @@
+.tile {
+  position: relative;
+  display: grid;
+  grid-template: "picture" 50% "words" 50% / 100%;
+  min-inline-size: 0;
+  overflow: clip;
+  border: solid var(--hunters-alley-color-border);
+  border-width: 0 1px 1px 0;
+  background: var(--hunters-alley-color-surface);
+
+  > .heart {
+    grid-area: picture;
+    place-self: start;
+  }
+}
+.tile-picture {
+  grid-area: picture;
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding: calc(22 * var(--hunters-alley-size-px)) calc(16 * var(--hunters-alley-size-px)) calc(10 * var(--hunters-alley-size-px));
+
+  > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: scale-down;
+  }
+}
+.tile-words {
+  grid-area: words;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding: calc(12 * var(--hunters-alley-size-px)) calc(12 * var(--hunters-alley-size-px)) calc(10 * var(--hunters-alley-size-px));
+
+  > .seller {
+    border-block-start: 1px solid var(--hunters-alley-color-border-soft);
+    padding-block-start: calc(9 * var(--hunters-alley-size-px));
+  }
+}
+.tile-name {
+  font: 400 var(--hunters-alley-text-xs) / 1.2 var(--hunters-alley-font-serif);
+
+  > button {
+    display: block;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+    &:focus-visible {
+      outline: 0;
+    }
+    &:focus-visible::after {
+      outline: 3px solid var(--hunters-alley-color-focus);
+      outline-offset: -3px;
+    }
+  }
+}
+.tile:hover .tile-name > button:not(:disabled) {
+  text-decoration: underline;
+}
+.price {
+  color: var(--hunters-alley-color-price);
+  font: 600 var(--hunters-alley-text-xs) / 1.3 var(--hunters-alley-font-sans);
+}
+.tile-story {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin-block: calc(10 * var(--hunters-alley-size-px)) auto;
+  font: 400 var(--hunters-alley-text-xl) / 1.18 var(--hunters-alley-font-serif);
+}
+.tile.beside {
+  grid-template: "picture words" 100% / 50% 50%;
+}
+.tile.turned {
+  grid-template: "words picture" 100% / 50% 50%;
+}
+.tile.large {
+  grid-template: "picture" 66.667% "words" 33.333% / 100%;
+
+  .tile-story {
+    font-size: var(--hunters-alley-text-2xl);
+  }
+}
+@container hunters-alley (width < 800px) {
+  .tile.tile {
+    grid-template: "picture" auto "words" 1fr / 100%;
+  }
+  .tile.wide {
+    grid-template: "picture words" auto / 50% 50%;
+  }
+}

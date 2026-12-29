@@ -1,0 +1,44 @@
+:host {
+  --hunters-alley-font-serif: "Hunters Alley Schola", "Century Schoolbook", Georgia, serif;
+  --hunters-alley-font-sans: "Hunters Alley Jost", "Century Gothic", Arial, sans-serif;
+  --hunters-alley-color-text: #333;
+  --hunters-alley-color-text-muted: #666;
+  --hunters-alley-color-text-inverse: white;
+  --hunters-alley-color-surface: white;
+  --hunters-alley-color-surface-inverse: #363636;
+  --hunters-alley-color-border: #333;
+  --hunters-alley-color-border-soft: #ccc;
+  --hunters-alley-color-action: #c53f10;
+  --hunters-alley-color-price: #c53f10;
+  --hunters-alley-color-heart: #999;
+  --hunters-alley-color-heart-edge: #7d1f00;
+  --hunters-alley-color-focus: #1667c7;
+  --hunters-alley-color-seller-1: #4d6b57;
+  --hunters-alley-color-seller-2: #8c4a5c;
+  --hunters-alley-color-seller-3: #a0552f;
+  --hunters-alley-color-seller-4: #3a6a88;
+  --hunters-alley-color-seller-5: #66625a;
+  --hunters-alley-color-seller-6: #5b4a7d;
+  --hunters-alley-size-target: 44px;
+
+  --hunters-alley-size-px: calc(100cqi / (960 + 2 * 7.5));
+  --hunters-alley-text-xs: calc(12 * var(--hunters-alley-size-px));
+  --hunters-alley-text-sm: calc(13 * var(--hunters-alley-size-px));
+  --hunters-alley-text-base: calc(14.5 * var(--hunters-alley-size-px));
+  --hunters-alley-text-lg: calc(19 * var(--hunters-alley-size-px));
+  --hunters-alley-text-xl: calc(24 * var(--hunters-alley-size-px));
+  --hunters-alley-text-2xl: calc(30 * var(--hunters-alley-size-px));
+  --hunters-alley-shadow-card: calc(4 * var(--hunters-alley-size-px)) calc(4 * var(--hunters-alley-size-px)) 0 var(--hunters-alley-color-border);
+}
+@container hunters-alley (width < 800px) {
+  .app {
+    --hunters-alley-size-px: clamp(0.9px, 100cqi / 390, 1.2px);
+    --hunters-alley-text-xs: 13px;
+    --hunters-alley-text-sm: 14px;
+    --hunters-alley-text-base: 14.5px;
+    --hunters-alley-text-lg: 18px;
+    --hunters-alley-text-xl: 17px;
+    --hunters-alley-text-2xl: 24px;
+    --hunters-alley-shadow-card: 4px 4px 0 var(--hunters-alley-color-border);
+  }
+}

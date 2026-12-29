@@ -1,0 +1,54 @@
+:host{display:block;width:100%;height:100%;overflow:hidden;container:site/size;color-scheme:light}
+:host(:hover){--thejase-turn:1}
+@media (prefers-reduced-motion:reduce){.film,.ok,.caps>*{--thejase-turn:0!important}}
+*{box-sizing:border-box;margin:0;padding:0}
+.page{min-height:100%;background:#fff;color:#333;font:12px/16px 'Helvetica Neue',Helvetica,Arial,sans-serif;text-size-adjust:none;-webkit-text-size-adjust:none}
+img{display:block;width:100%;height:100%;object-fit:cover}
+header{position:relative;padding:0 12px;border-bottom:1px solid #ebebeb;text-transform:uppercase}
+.top{display:flex;justify-content:space-between;align-items:center;height:28px;font-size:10px;letter-spacing:.7px;color:#888;white-space:nowrap} .top b{font-weight:400;color:#f96b42} .top i{font-style:normal;color:#333} .top u{display:none;text-decoration:none} .top svg{width:19px;height:14px;margin:0 0 -2px 4px;color:#555}
+.logo{width:140px;margin:0 auto;color:#4f4f4f} .logo svg{display:block;width:100%} .logo svg{fill:currentColor} .logo .tree{fill:#367c4b}
+.nav{display:flex;justify-content:center;gap:0 18px;height:30px;line-height:30px;overflow:hidden;flex-wrap:wrap;text-transform:none;white-space:nowrap}
+.nav,.day b,h3{font-family:Georgia,'Times New Roman',serif} .nav{font-size:14px;letter-spacing:.6px;color:#666} .nav i{display:none}
+.day{margin:12px 12px 7px;color:#555} .day b{font-weight:400;font-size:16px;line-height:20px;letter-spacing:.7px;color:#f96b42}
+.sales{display:grid;gap:38px;padding:0 12px 20px}
+.film{display:flex;width:200%;height:100%;transform:translateX(calc(var(--thejase-turn,0)*-50%));transition:transform .45s cubic-bezier(.3,.7,.2,1)} .film>*{position:relative;width:50%}
+.caps{display:grid} .caps>*{grid-area:1/1;background:#fff} .caps>*{--_t:var(--thejase-turn,0)} .caps>:first-child{opacity:calc(1 - var(--_t));transition:opacity calc(.14s*var(--_t)) calc(.6s*(1 - var(--_t)))} .next{opacity:var(--_t);transition:opacity calc(.2s*var(--_t)) calc(.6s - .46s*var(--_t))}
+figure{position:relative;min-width:0} .sale .pic{max-height:max(170px,100cqh - 215px)} .pic{position:relative;width:100%;aspect-ratio:611/415;border:1px solid #ccc;overflow:hidden}
+figcaption{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding-top:10px;color:#888} figcaption>*{grid-column:1}
+h4{font-weight:400;font-size:11px;line-height:16px;letter-spacing:.9px;text-transform:uppercase} h3{font-weight:400;font-size:16px;line-height:20px;color:#333;text-wrap:balance}
+.buy{grid-area:1/2;justify-self:end;height:21px;background:#f96b42;color:#fff;font-weight:700;font-size:10px;line-height:21px;letter-spacing:.7px;padding:0 11px;white-space:nowrap} .end{grid-area:2/2;justify-self:end;font-size:10px;line-height:20px;white-space:nowrap}
+.star{position:absolute;left:1.8%;top:3%;width:24%;aspect-ratio:1;border-radius:50%;background:#eb6f49}
+.star svg,.stamp{display:block;width:100%;height:100%;fill:#fff} .stamp{position:absolute;left:2%;top:3%;width:27%;height:auto}
+.guest{border:1px solid #ddd;text-align:center;color:#2dab9f;display:grid;align-content:start;font-family:'Bodoni 72',Didot,'Playfair Display',Georgia,serif}
+.guest p{font-size:14px;line-height:16px;letter-spacing:.5px;padding-top:7px} .guest h2{font-size:33px;line-height:35px;font-weight:700;padding-bottom:8px} .guest h5{background:#2dab9f;color:#fff;font:14px/21px 'Helvetica Neue',Arial,sans-serif;letter-spacing:.5px}
+.finds{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;height:262px} .finds img{height:122px} .finds b{position:absolute;color:#fff} .ribbon{left:0;top:16px;background:#2dab9f;font-size:15px;line-height:24px;padding:0 14px 0 8px;letter-spacing:.5px} .peek{right:10px;bottom:10px;width:68px;height:65px;background:#2a6530;font:700 16px/17px 'Helvetica Neue',Arial,sans-serif;padding-top:16px}
+@container site (max-width:299px){
+  .top b,.end{display:none} .top{justify-content:center} .logo{width:124px} header{padding:0 8px} .day{margin-inline:8px} .day span{display:block} .sales{padding-inline:8px} figcaption{display:block} .sales{gap:20px} .buy{display:block;justify-self:start;width:fit-content;margin-top:7px} .guest h2{font-size:23px;line-height:26px} .finds{height:176px} .finds img{height:79px} .ribbon{font-size:13px}
+}
+@container site (min-width:600px){
+  .page{--w:min(940px,100cqw - 28px)} header{height:101px;padding:0 calc(50% - var(--w)/2)} .top{height:48px;font-size:11px;letter-spacing:1px} .top u{display:inline} .logo{position:absolute;left:50%;top:14px;width:192px;margin-left:-96px}
+  .nav{justify-content:start;gap:0 20px;height:36px;margin-top:17px;font-size:15px;letter-spacing:.8px} .nav span:nth-of-type(3){margin-left:auto} .nav .far{display:none}
+  .day{width:var(--w);margin:33px auto 9px;padding-left:min(10px,1cqw)} .sales{grid-template-columns:1fr 1fr;gap:38px 19px;width:var(--w);margin:auto;padding:0 0 20px min(10px,1cqw)}
+  .sale{grid-column:1/-1} .guest{display:none} .nav em{margin-left:auto} .page{--p:clamp(180px,100cqh - 220px,50cqw)} .sale .pic{aspect-ratio:auto;max-height:none;height:var(--p)}
+}
+@container site (600px <= width < 760px){.top u,.nav i+span{display:none}}
+@container site (min-width:900px){
+  .nav .far{display:inline} .nav i{display:block;width:1px;height:16px;margin:10px 4px 0;background:#ddd}
+  .sales{grid-template-columns:repeat(930,1fr);gap:46px 0} .nav em{margin-left:0} .sale{grid-column:1/612} .guest{display:grid;grid-column:629/931;align-self:start} .two{grid-column:1/461} .two+.two{grid-column:480/931} .two .pic{aspect-ratio:460/314}
+  .page{--p:clamp(300px,100cqh - 220px,415px)} .guest{height:calc(var(--p) + 38px);grid-template-rows:auto auto auto 1fr} .finds{height:auto;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))} .finds img{height:100%;min-height:0}
+}
+@container site (max-height:300px){
+  .page{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden} .nav,.two,.guest,.day,.star{display:none} header{display:flex;align-items:center;height:56px;padding:0 14px;flex:none} .logo{order:-1;position:static;width:118px;margin:0} .top{margin-left:auto;height:auto;font-size:11px} .top b{display:none}
+  .sales{flex:1;min-height:0;display:block;width:100%;padding:0;margin:0} .sale{height:100%;display:grid;grid-template:100%/46% 1fr} .sale .pic{aspect-ratio:auto;height:100%;max-height:none;border:0} figcaption{display:grid;align-content:center;justify-items:start;padding:0 12px 0 16px;grid-template-columns:1fr} .buy,.end{grid-area:auto;justify-self:start} .buy{order:1;margin-top:7px} .end{line-height:15px;margin-top:3px} h3{font-size:19px;line-height:22px}
+}
+@container site (max-height:130px){
+  .page{flex-direction:row} header{height:100%;padding:0 12px;border:0} .top,.end{display:none} .logo{width:142px;margin:0} h4{display:none} h3{font-size:16px;line-height:18px} .buy{margin-top:5px;height:17px;line-height:17px;padding:0 8px} figcaption{padding:0 8px 0 12px}
+}
+@container site (max-height:130px) and (max-width:449px){.logo{width:108px} header{padding:0 8px} h3{font-size:14px;line-height:16px} figcaption{padding:0 4px 0 9px} .sale{grid-template-columns:40% 1fr}}
+@container site (max-height:130px) and (max-width:330px){header{display:none} h3{font-size:14px;line-height:16px} .sale{grid-template-columns:44% 1fr}}
+@container site (max-height:130px) and (max-width:200px){.sale{grid-template-columns:38% 1fr} h3{font-size:13px;line-height:15px}}
+@container site (max-height:55px) and (max-width:330px){.buy{display:none}}
+@container site (max-height:50px) and (max-width:200px){h3{font-size:11px;line-height:13px}}
+@container site (max-width:299px) and (131px <= height <= 230px){.top,h4,.end{display:none} header{height:44px;justify-content:center} .logo{width:96px} h3{font-size:16px;line-height:18px}}
+@container site (300px <= width < 600px) and (131px <= height <= 200px){h4,.end{display:none} header{height:46px} .logo{width:100px} h3{font-size:17px;line-height:19px}}
+@container site (max-width:239px) and (131px <= height <= 150px){.buy{display:none}}

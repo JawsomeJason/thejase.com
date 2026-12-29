@@ -17,6 +17,7 @@ Each font is under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt), an
 | Fira Sans | Digitized data copyright 2012-2016, The Mozilla Foundation and Telefonica S.A | `src/assets/fonts/brands/` |
 | Hanken Grotesk | Copyright 2021 The Hanken Grotesk Project Authors | `src/exhibits/clover-health/home-page/` |
 | Inter | Copyright 2016 The Inter Project Authors | `src/assets/fonts/brands/`, `src/exhibits/kickstarter/shared/files/`, `src/exhibits/unicycle/home-page/`, `src/exhibits/unicycle/slash/` |
+| Jost | Copyright 2020 The Jost Project Authors | `src/exhibits/hunters-alley/shared/fonts/` |
 | Inter Tight | Copyright 2022 The Inter Project Authors | `src/assets/fonts/brands/` |
 | Lora, as "Inbox Serif" | Copyright 2011 The Lora Project Authors, with Reserved Font Name "Lora" | `src/exhibits/unicycle/home-page/` |
 | Montserrat | Copyright 2011 The Montserrat Project Authors | `src/assets/fonts/brands/`, `src/exhibits/nerdwallet/home-page/` |
@@ -27,6 +28,8 @@ Each font is under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt), an
 | Outfit | Copyright 2021 The Outfit Project Authors | `src/assets/fonts/brands/` |
 | Playfair Display, as "Kings Serif" | Copyright 2017 The Playfair Display Project Authors, with Reserved Font Name "Playfair Display" | `src/assets/fonts/brands/` |
 | Rubik | Copyright 2015 The Rubik Project Authors | `src/exhibits/pagerduty/invite/`, `src/exhibits/pagerduty/schedule/` |
+
+TeX Gyre Schola, as "Hunters Alley Schola", by GUST e-foundry, is under the [GUST Font License](src/exhibits/hunters-alley/shared/fonts/GUST-FONT-LICENSE.txt). It stands in `src/exhibits/hunters-alley/shared/fonts/`.
 
 ## Icons
 
@@ -40,6 +43,7 @@ The photos in these folders are CC0 or in the public domain:
 - `src/exhibits/clover-health/home-page/`
 - `src/exhibits/kickstarter/shared/files/`, only the pictures of the chess set, the cups, the keyboard, the notebook and the yarn
 - `src/exhibits/nerdwallet/home-page/`
+- `src/exhibits/one-kings-lane/home-page/`
 - `src/exhibits/unicycle/home-page/`
 
 The files called `header.avif` are drawings, and so is `winter.avif` of Great American Country. All pictures and films that are not listed here belong to the author, apart from the names, logos and designs of the companies in them.

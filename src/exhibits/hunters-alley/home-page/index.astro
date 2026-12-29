@@ -1,0 +1,11 @@
+---
+import fonts from "../shared/fonts.css?inline";
+import { front } from "./front.js";
+import sheet from "./sheet.css?inline";
+
+export { fonts };
+
+const html = `<div class="hunters-alley-front" inert><template shadowrootmode="open"><style>${sheet}</style>${front()}</template></div>`;
+---
+
+<Fragment set:html={html} />

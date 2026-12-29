@@ -1,0 +1,29 @@
+---
+import { eventScreen } from "../shared/screens/event.js";
+import fonts from "../shared/fonts.css?inline";
+import { gridLines } from "./grid-lines.js";
+import sheet from "./style.css?inline";
+
+/** Fonts belong to the document, so the page writes these rules in its head. */
+export { fonts };
+export const height = 760;
+export const hasStory = true;
+
+const html = `<div class="hunters-alley-grid"><template shadowrootmode="open"><style>${sheet}</style><div class="app" tabindex="0" role="region" aria-label="A page of finds and its grid"><div class="drawn" data-shows="columns" inert>${eventScreen(new Set(), 0)}${gridLines()}</div></div></template></div>`;
+---
+
+<Fragment set:html={html} />
+<script>
+  const host = document.querySelector<HTMLElement>(".hunters-alley-grid")!;
+  const near = new IntersectionObserver(
+    async (seen, watch) => {
+      if (!seen.some(({ isIntersecting }) => isIntersecting)) return;
+      watch.disconnect();
+      const parts = await import("./start.js");
+      host.dataset.ready = "";
+      host.dispatchEvent(new CustomEvent("exhibit", { bubbles: true, detail: parts }));
+    },
+    { rootMargin: "100% 0px" },
+  );
+  whenShown(() => near.observe(host));
+</script>

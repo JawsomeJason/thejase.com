@@ -1,0 +1,29 @@
+---
+import { appOf } from "./screens/app.js";
+import fonts from "../shared/fonts.css?inline";
+import sheet from "./style.css?inline";
+
+/** Fonts belong to the document, so the page writes these rules in its head. */
+export { fonts };
+export const height = 760;
+export const hasStory = true;
+
+const app = appOf({ open: "", loved: new Set(), inCart: [], isCartOpen: false });
+const html = `<div class="hunters-alley-marketplace"><template shadowrootmode="open"><style>${sheet}</style>${app}</template></div>`;
+---
+
+<Fragment set:html={html} />
+<script>
+  const host = document.querySelector<HTMLElement>(".hunters-alley-marketplace")!;
+  const near = new IntersectionObserver(
+    async (seen, watch) => {
+      if (!seen.some(({ isIntersecting }) => isIntersecting)) return;
+      watch.disconnect();
+      const parts = await import("./flow/start.js");
+      host.dataset.ready = "";
+      host.dispatchEvent(new CustomEvent("exhibit", { bubbles: true, detail: parts }));
+    },
+    { rootMargin: "100% 0px" },
+  );
+  whenShown(() => near.observe(host));
+</script>

@@ -1,0 +1,60 @@
+:host {
+  all: initial !important;
+  display: block !important;
+  visibility: inherit !important;
+  inline-size: 100% !important;
+  block-size: 100% !important;
+  container: hunters-alley / size !important;
+  overflow: hidden !important;
+  color-scheme: light !important;
+}
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+button,
+textarea {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+}
+button,
+summary {
+  cursor: pointer;
+}
+ol,
+ul,
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+h2,
+h3,
+b,
+strong {
+  font-size: inherit;
+  font-weight: inherit;
+}
+img,
+svg {
+  display: block;
+}
+[hidden] {
+  display: none !important;
+}
+:focus {
+  outline: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--hunters-alley-color-focus);
+  outline-offset: -3px;
+}

@@ -1,0 +1,58 @@
+.heart {
+  position: relative;
+  z-index: 1;
+  font: 600 var(--hunters-alley-text-xs) / 1 var(--hunters-alley-font-sans);
+
+  > svg {
+    inline-size: calc(24 * var(--hunters-alley-size-px));
+    fill: none;
+    stroke: var(--hunters-alley-color-heart);
+    stroke-width: 2.4;
+  }
+  &:hover > svg {
+    stroke: var(--hunters-alley-color-action);
+  }
+  &[aria-pressed="true"] > svg {
+    fill: var(--hunters-alley-color-action);
+    stroke: var(--hunters-alley-color-heart-edge);
+  }
+}
+.heart.corner {
+  inline-size: calc(84 * var(--hunters-alley-size-px));
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, var(--hunters-alley-color-surface) 49.6%, var(--hunters-alley-color-border-soft) 49.6% 50.4%, #0000 50.4%);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+
+  > svg {
+    position: absolute;
+    inset: calc(7 * var(--hunters-alley-size-px)) auto auto calc(6 * var(--hunters-alley-size-px));
+  }
+  > span {
+    position: absolute;
+    inset: calc(24 * var(--hunters-alley-size-px)) auto auto calc(33 * var(--hunters-alley-size-px));
+  }
+  &:focus-visible {
+    outline: 0;
+
+    > svg {
+      outline: 3px solid var(--hunters-alley-color-focus);
+      outline-offset: 2px;
+    }
+  }
+}
+.heart.wide {
+  display: flex;
+  align-items: end;
+  gap: 0.35em;
+  min-block-size: var(--hunters-alley-size-target);
+  font-size: max(14px, var(--hunters-alley-text-sm));
+
+  > svg {
+    inline-size: max(28px, calc(28 * var(--hunters-alley-size-px)));
+  }
+}
+@container hunters-alley (width < 800px) {
+  .heart.corner {
+    inline-size: 92px;
+  }
+}

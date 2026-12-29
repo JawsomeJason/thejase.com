@@ -19,6 +19,8 @@ export const BRANDS: Record<Company, Brand> = {
   "clover-health": { color: "#0d6d5e", onColor: "#ffffff", font: "Figtree" },
   nerdwallet: { color: "#8dc63f", onColor: "#161616", font: "Montserrat" },
   pagerduty: { color: "#06ac38", onColor: "#0c0c0c", font: "Outfit" },
+  "hunters-alley": { color: "#333333", onColor: "#fff", font: "Libre Franklin" },
+  "one-kings-lane": { color: "#357747", onColor: "#fff", font: "Kings Serif" },
 };
 
 const ruleFor = (company: Company) => {

@@ -1,0 +1,23 @@
+.seller {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0 calc(10 * var(--hunters-alley-size-px));
+  font: 400 var(--hunters-alley-text-sm) / 1.35 var(--hunters-alley-font-sans);
+
+  > i {
+    display: grid;
+    place-items: center;
+    inline-size: calc(32 * var(--hunters-alley-size-px));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--_color);
+    color: var(--hunters-alley-color-text-inverse);
+    font-style: normal;
+    font-weight: 600;
+  }
+  b {
+    display: block;
+    font-weight: 600;
+  }
+}

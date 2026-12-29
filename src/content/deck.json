@@ -6,7 +6,9 @@
     "brightwheel",
     "clover-health",
     "nerdwallet",
-    "pagerduty"
+    "pagerduty",
+    "hunters-alley",
+    "one-kings-lane"
   ],
   "buttons": {
     "home": "Home",
@@ -290,6 +292,57 @@
       ],
       "changed": "Each session added about 240% more users.",
       "homePageDate": "January 2015"
+    },
+    "hunters-alley": {
+      "name": "Hunters Alley",
+      "shortName": "Hunters Alley",
+      "years": "2013 to 2014",
+      "role": "Lead Front-End Engineer",
+      "job": "I built all of its front end.",
+      "projects": [
+        {
+          "id": "marketplace",
+          "title": "The marketplace",
+          "text": "Hunters Alley was a peer-to-peer marketplace for vintage, antique and lovingly used things for the home. I built it with AngularJS, from the first page of finds to the cart. I named and ordered its CSS so that a part could change without breaking its neighbors.",
+          "caption": "Buying a thing on Hunters Alley, March 2014."
+        },
+        {
+          "id": "grid",
+          "title": "The grid",
+          "text": "Finds stood in tiles of four sizes, and the pattern closed even before it began again. Browsers had no CSS grid yet, so I built it on floats.",
+          "caption": "A page of finds on Hunters Alley, March 2014."
+        }
+      ],
+      "facts": [],
+      "changed": "",
+      "homePageDate": "March 2014"
+    },
+    "one-kings-lane": {
+      "name": "One Kings Lane",
+      "shortName": "One Kings Lane",
+      "years": "2011 to 2014",
+      "role": "Lead Front-End Engineer",
+      "job": "One Kings Lane sold home goods online. As lead front-end engineer, I built its mobile site and worked on the storefront's speed.",
+      "projects": [
+        {
+          "id": "mobile",
+          "title": "Mobile site",
+          "text": "I built it on my own, for small screens first, so it could grow to larger ones.",
+          "caption": "Shopping on a phone."
+        },
+        {
+          "id": "wish-list",
+          "title": "Wish List",
+          "text": "With three other engineers I built a wish list for a Hack Day. It took first place.",
+          "caption": ""
+        }
+      ],
+      "facts": [
+        "Small screens came first.",
+        "Older devices stayed usable."
+      ],
+      "changed": "On the mobile site, iOS Safari sales conversion rose about 340%.",
+      "homePageDate": "June 2013"
     }
   },
   "meta": {
@@ -332,6 +385,14 @@
     "pagerduty": {
       "title": "PagerDuty, Jason Featheringham",
       "description": "PagerDuty's invite form, roles and schedules. PagerDuty, 2014 to 2016."
+    },
+    "hunters-alley": {
+      "title": "Hunters Alley, Jason Featheringham",
+      "description": "Hunters Alley's marketplace and its grid of tiles. Hunters Alley, 2013 to 2014."
+    },
+    "one-kings-lane": {
+      "title": "One Kings Lane, Jason Featheringham",
+      "description": "One Kings Lane's mobile site. One Kings Lane, 2011 to 2014."
     }
   }
 }

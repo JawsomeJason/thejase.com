@@ -1,0 +1,115 @@
+.header {
+  position: relative;
+  display: grid;
+  grid-template: calc(80 * var(--hunters-alley-size-px)) auto / 1fr auto 1fr;
+  align-items: center;
+}
+.me {
+  display: flex;
+  align-self: start;
+  align-items: center;
+  margin-block-start: calc(10 * var(--hunters-alley-size-px));
+  line-height: 1.35;
+  gap: calc(12 * var(--hunters-alley-size-px));
+  font: 600 var(--hunters-alley-text-xs) / 1.5 var(--hunters-alley-font-sans);
+
+  a {
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+}
+.fox {
+  display: grid;
+  place-items: center;
+  inline-size: calc(48 * var(--hunters-alley-size-px));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #c4c4c4;
+  fill: var(--hunters-alley-color-text-inverse);
+
+  > svg {
+    inline-size: 70%;
+  }
+}
+.my-loves {
+  display: block;
+  font-weight: 500;
+
+  > i {
+    color: var(--hunters-alley-color-action);
+    font-style: normal;
+  }
+}
+.wordmark {
+  inline-size: calc(342 * var(--hunters-alley-size-px));
+  padding-block-start: calc(6 * var(--hunters-alley-size-px));
+  fill: var(--hunters-alley-color-text);
+}
+.menu {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  gap: calc(19 * var(--hunters-alley-size-px));
+  position: relative;
+  border-block: 3px double var(--hunters-alley-color-surface);
+  outline: 1px solid var(--hunters-alley-color-border);
+  outline-offset: -1px;
+  background: var(--hunters-alley-color-surface-inverse);
+  color: var(--hunters-alley-color-text-inverse);
+  font: 500 var(--hunters-alley-text-lg) / calc(30 * var(--hunters-alley-size-px)) var(--hunters-alley-font-sans);
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+
+  > .search {
+    position: absolute;
+    inset: 0 calc(12 * var(--hunters-alley-size-px)) 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    font-size: var(--hunters-alley-text-sm);
+    letter-spacing: 0.04em;
+    text-transform: none;
+
+    > svg {
+      inline-size: 1.25em;
+      fill: currentColor;
+    }
+  }
+  > i {
+    font-style: normal;
+  }
+  > button {
+    text-transform: inherit;
+  }
+  > button:hover {
+    color: #ff0;
+  }
+  > button:focus-visible {
+    outline-color: #ff0;
+  }
+}
+@container hunters-alley (width < 800px) {
+  .header {
+    grid-template: auto auto auto / 1fr auto;
+  }
+  .wordmark {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: center;
+    inline-size: 224px;
+    padding-block: 14px 8px;
+  }
+  .fox {
+    inline-size: 40px;
+  }
+  .me {
+    margin-block-start: 0;
+  }
+  .menu > .search {
+    display: none;
+  }
+  .menu {
+    margin-block-start: 6px;
+    font-size: 16px;
+    line-height: var(--hunters-alley-size-target);
+  }
+}
