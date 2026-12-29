@@ -1,18 +1,26 @@
 import { cities } from "../data/cities.js";
 import { here } from "./history.js";
+import { wait } from "./window.js";
 
 const FIRST = "Asia/Japan/Tokyo";
-let deck = [FIRST];
+let deck = [];
+let last;
 
 const shuffled = (list) => list.map((item) => [Math.random(), item]).sort(([a], [b]) => a - b).map(([, item]) => item);
 
-export function spin() {
+const addressOf = (path) => `${path}?globe=yes`;
+
+function draw() {
   const [current] = here().split("?");
-  deck = deck.filter((path) => path !== current);
-  if (!deck.length) deck = shuffled(Object.keys(cities).filter((path) => path !== current));
-  return `${deck.pop()}?globe=yes`;
+  const isNew = (path) => path !== last && path !== current;
+  if (!deck.some(isNew)) deck = shuffled(Object.keys(cities));
+  return deck.find(isNew);
 }
 
-export function resetGlobe() {
-  deck = [FIRST];
+export const coming = () => addressOf(draw());
+
+export function spin() {
+  last = wait.playing ? FIRST : draw();
+  deck = deck.filter((path) => path !== last);
+  return addressOf(last);
 }

@@ -10,7 +10,7 @@ function arrive(top) {
   view.scrollTop = top;
   back.disabled = at === 0;
   forward.disabled = at === entries.length - 1;
-  if (!wait.playing) main.focus({ preventScroll: true });
+  if (!wait.playing) (host.shadowRoot.querySelector(".greeting .spin") ?? main).focus({ preventScroll: true });
   host.dispatchEvent(new Event("screen"));
 }
 

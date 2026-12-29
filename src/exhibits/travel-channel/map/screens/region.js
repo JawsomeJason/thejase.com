@@ -1,6 +1,7 @@
 import { html } from "../lib/html.js";
 import { cities } from "../data/cities.js";
 import { clips } from "../components/clips.js";
+import { globe } from "../components/home.js";
 import { guides } from "../components/guides.js";
 import { hero } from "../components/hero.js";
 import { ideas, slideshows } from "../components/cards.js";
@@ -35,5 +36,8 @@ export const region = (place) => html`
   ${ideas(place.name, place.ideas)}
   ${slideshows(place.slideshows)}
   ${clips(place.clips)}
-  ${guides(place.name, place.guides)}
-  ${poll(place.poll)}`;
+  <div class="side">
+    ${globe}
+    ${guides(place.name, place.guides)}
+    ${poll(place.poll)}
+  </div>`;

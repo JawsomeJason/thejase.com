@@ -6,6 +6,7 @@
 @import "./components/masthead.css" layer(components);
 @import "./components/world.css" layer(components);
 @import "./components/globe.css" layer(components);
+@import "./components/spot.css" layer(components);
 @import "./components/greeting.css" layer(components);
 @import "./components/hero.css" layer(components);
 @import "./components/trail.css" layer(components);

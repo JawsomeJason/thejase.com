@@ -1,0 +1,33 @@
+.spot {
+  position: relative;
+  display: block;
+  aspect-ratio: 476 / 224;
+  background: url("../world.svg") 0 0 / 100% 100% no-repeat;
+
+  &::before, span {
+    position: absolute;
+    left: calc(var(--_x) / 476 * 100%);
+    top: calc(var(--_y) / 224 * 100%);
+  }
+
+  &::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    margin: -5px;
+    border: 1px solid var(--travel-channel-color-surface);
+    border-radius: 50%;
+    background: var(--travel-channel-color-brand);
+  }
+
+  span {
+    margin-top: var(--travel-channel-spacing-2);
+    padding-inline: var(--travel-channel-spacing-2);
+    translate: calc(var(--_x) / 476 * -100%);
+    background: var(--travel-channel-color-surface-label);
+    box-shadow: var(--travel-channel-shadow-label);
+    color: var(--travel-channel-color-text-heading);
+    font: 500 14px/21px var(--travel-channel-font-display);
+    white-space: nowrap;
+  }
+}

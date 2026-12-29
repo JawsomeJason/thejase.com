@@ -1,9 +1,11 @@
 import { html } from "../lib/html.js";
 import { picture } from "../lib/picture.js";
 import { clips } from "../components/clips.js";
+import { globe } from "../components/home.js";
 import { guides } from "../components/guides.js";
 import { hero } from "../components/hero.js";
 import { ideas, slideshows } from "../components/cards.js";
+import { spot } from "../components/spot.js";
 import { trail } from "../components/trail.js";
 
 const TOPICS = [
@@ -48,4 +50,8 @@ export const city = (place, steps) => html`
   ${ideas(place.name, place.ideas)}
   ${slideshows(place.slideshows)}
   ${clips(place.clips)}
-  ${guides(place.name, place.guides)}`;
+  <div class="side">
+    ${spot(place)}
+    ${globe}
+    ${guides(place.name, place.guides)}
+  </div>`;

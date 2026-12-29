@@ -3,3 +3,5 @@
   .spin { display: block; width: 155px; }
   img { width: 155px; height: 95px; }
 }
+
+.view:has(> .greeting) .globe { display: none; }

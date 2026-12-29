@@ -40,6 +40,10 @@
     &:hover { text-decoration: underline; }
   }
 
+  @container travel-channel (width >= 700px) {
+    &.long { grid-template-columns: 540px 213px 1fr; }
+  }
+
   @container travel-channel (width < 700px) {
     grid-template: auto auto / 1fr 118px;
     width: auto;
