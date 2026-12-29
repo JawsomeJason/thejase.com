@@ -12,7 +12,7 @@ const rule = (selector: string, said: Record<string, string>) => `${selector}{${
 const tile = (name: TileName) => `.tile[data-brand=${name}]`;
 /** The color of a tile, its picture, its line and the ring of the keyboard follow one edge. */
 const cutRules = (who: string, cuts: Cuts) => [
-  rule(`${who}>a::before,${who} .face::before`, { "border-radius": "0", "clip-path": solid(0, cuts) }),
+  rule(`${who}>a::before,${who} .face::before,${who} :is(.foil,.grooves)`, { "border-radius": "0", "clip-path": solid(0, cuts) }),
   rule(`${who} .inner`, { "clip-path": solid(INSET, cuts) }),
   rule(`${who} .face::after`, { "clip-path": lineShape(cuts) }),
   rule(`${who}::after`, { "clip-path": ringShape(cuts) }),
@@ -50,6 +50,7 @@ export function wallShapes(): string {
     const isOnAnother = TILE_NAMES.some((other) => standsOn(name, other));
     wide.push(rule(who, { "grid-area": areaOf(place), ...(isOnAnother && { "z-index": "var(--thejase-z-tile)" }) }));
     if (place.hasWideLogo) wide.push(rule(`${who} .face`, { "--_most": "max(560px,64cqw)" }));
+    if (place.hologram) wide.push(rule(`${who}[id]`, { "--_shine": String(place.hologram) }));
     if (place.hasJobBeside) wide.push(within("@container tile (min-width:330px) and (min-height:180px)", [rule(`${who} .face`, JOB_BESIDE), rule(`${who} .job`, { "white-space": "normal" }), rule(`${who} .job>span`, { display: "block" }), rule(`${who} .job>i`, { display: "none" })]));
     if (!bites.length) continue;
 
