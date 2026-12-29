@@ -1,0 +1,18 @@
+{
+  "$schema": "https://github.com/dyoshikawa/rulesync/releases/download/v50.0.0/config-schema.json",
+  "targets": {
+    "claudecode": ["rules", "skills"],
+    "codexcli": ["skills"],
+    "agentsmd": ["rules"]
+  },
+  // AGENTS.md and CLAUDE.md are written by hand. These two keep them, and any skill of your own, when you run generate --delete.
+  "preserveUnmanagedRuleContent": true,
+  "preserveUnownedSkills": true,
+  // Over git on purpose: the default GitHub transport asks the API once per file, and that is over the limit without a token.
+  "sources": [
+    {
+      "source": "https://github.com/pbakaus/impeccable.git", "transport": "git", "ref": "skill-v4.13.16",
+      "path": ".claude/skills", "skills": ["impeccable"]
+    }
+  ]
+}

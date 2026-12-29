@@ -71,6 +71,15 @@ The picture of a shared link, `public/share.jpg`, is drawn from the home page. A
 
 `/accessibility/` shows measured numbers. `pnpm record:accessibility` measures them again, and writes nothing when it finds a fault.
 
+## The skills for agents
+
+`.rulesync/skills/` has the skills that coding agents use here, and `rulesync.jsonc` names the ones that come from elsewhere. These two commands write them where your agent looks for them:
+
+```bash
+npx -y rulesync@50.0.0 install
+npx -y rulesync@50.0.0 generate
+```
+
 ## License
 
 - The site is not open source. All rights are reserved for its code, words and design, apart from the folders below.
