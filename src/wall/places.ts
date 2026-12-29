@@ -8,11 +8,13 @@ export interface Place {
   high: number;
   /** A tile whose logo may get wider than the others. */
   hasWideLogo?: boolean;
-  /** The width of the logo, where the common one does not suit it. */
+  /** The width of the logo on a closed tile, where the common one does not suit it. */
   logoWidth?: string;
+  /** Room for the logo and the job beside the picture, on a tile that is nearly square. */
+  hasJobBeside?: boolean;
 }
 
-const at = (row: number, column: number, wide: number, high: number, more?: Pick<Place, "hasWideLogo" | "logoWidth">): Place => ({ row, column, wide, high, ...more });
+const at = (row: number, column: number, wide: number, high: number, more?: Pick<Place, "hasWideLogo" | "logoWidth" | "hasJobBeside">): Place => ({ row, column, wide, high, ...more });
 
 /** In the order in which somebody reads them, which is also the order of the Tab key. */
 export const PLACES = {
@@ -24,12 +26,12 @@ export const PLACES = {
   "clover-health": at(6, 9, 4, 2, { hasWideLogo: true }),
   pagerduty: at(8, 1, 5, 4),
   "one-kings-lane": at(8, 6, 4, 2),
-  "hunters-alley": at(8, 10, 3, 3),
+  "hunters-alley": at(8, 10, 3, 3, { hasJobBeside: true }),
   "food-network": at(10, 6, 4, 2, { logoWidth: "72cqh" }),
   "travel-channel": at(11, 4, 2, 3, { logoWidth: "min(72cqw,64cqh*var(--thejase-aspect-logo))" }),
   hgtv: at(11, 9, 4, 2),
-  "diy-network": at(12, 1, 3, 3, { logoWidth: "min(57cqw,62cqh*var(--thejase-aspect-logo))" }),
-  "great-american-country": at(12, 6, 3, 2, { logoWidth: "min(60cqw,62cqh*var(--thejase-aspect-logo))" }),
+  "diy-network": at(12, 1, 3, 3, { logoWidth: "min(57cqw,62cqh*var(--thejase-aspect-logo))", hasJobBeside: true }),
+  "great-american-country": at(12, 6, 3, 2, { logoWidth: "min(60cqw,62cqh*var(--thejase-aspect-logo))", hasJobBeside: true }),
   "cooking-channel": at(13, 9, 4, 1),
 } satisfies Record<Company, Place>;
 

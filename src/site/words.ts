@@ -43,3 +43,5 @@ export const stressed = (words: string) => {
   const stressedWords = labels.strong.reduce((said, part) => said.replace(part, `<em>${part}</em>`), escaped(words));
   return typeset(labels.keepTogether.reduce((said, part) => said.replaceAll(part, part.replace(" ", "&nbsp;")), stressedWords));
 };
+/** A job title that never breaks at its hyphen. */
+export const unbroken = (words: string) => words.replaceAll("-", "‑");

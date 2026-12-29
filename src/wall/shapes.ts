@@ -1,6 +1,6 @@
 import { INSET, RADIUS, lineShape, ringShape, solid, type Cuts } from "./contour.ts";
 import { PHONE_ROWS, TILE_NAMES, bitesOf, placeOf, standsOn, type Corner, type Place, type TileName } from "./places.ts";
-import { WAYS } from "./ways.ts";
+import { JOB_BESIDE, WAYS } from "./ways.ts";
 
 const GAP = "var(--thejase-spacing-gutter)";
 
@@ -50,6 +50,7 @@ export function wallShapes(): string {
     const isOnAnother = TILE_NAMES.some((other) => standsOn(name, other));
     wide.push(rule(who, { "grid-area": areaOf(place), ...(isOnAnother && { "z-index": "var(--thejase-z-tile)" }) }));
     if (place.hasWideLogo) wide.push(rule(`${who} .face`, { "--_most": "max(560px,64cqw)" }));
+    if (place.hasJobBeside) wide.push(within("@container tile (min-width:330px) and (min-height:180px)", [rule(`${who} .face`, JOB_BESIDE), rule(`${who} .job`, { "white-space": "normal" }), rule(`${who} .job>span`, { display: "block" }), rule(`${who} .job>i`, { display: "none" })]));
     if (!bites.length) continue;
 
     const cuts: Cuts = Object.fromEntries(
@@ -65,7 +66,8 @@ export function wallShapes(): string {
     if (!ways) continue;
     const { columns, rows } = bites[0]![1];
     const bite = [tracks(columns, place.wide, "100cqw"), tracks(rows, place.high, "100cqh")] as const;
-    wide.push(rule(`${who} .face`, ways.closed(...bite)));
+    wide.push(rule(`${who} .face`, { ...ways.closed(...bite), ...ways.open(...bite) }));
+    if (ways.withRoom) wide.push(within("@container tile (min-width:440px)", [rule(`${who} .face`, ways.withRoom(...bite))]));
   }
   sheets.push(within(WIDE, wide));
 

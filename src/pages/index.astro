@@ -4,13 +4,15 @@ import Footer from "../components/Footer.astro";
 import Masthead from "../components/Masthead.astro";
 import SiteHead from "../components/SiteHead.astro";
 import Tile from "../components/wall/Tile.astro";
+import { fontsOf, HOME_PAGE } from "../site/exhibits.ts";
 import { HEAD_SCRIPTS } from "../site/inline.ts";
 import { COMPANIES, deck, labels, stressed } from "../site/words.ts";
 import { TILE_NAMES } from "../wall/places.ts";
 import { wallShapes } from "../wall/shapes.ts";
 
 const { home, meta } = deck;
-const sheet = `@layer page {\n${wallShapes()}\n}`;
+const fonts = await fontsOf(TILE_NAMES.map((company) => ({ company, flow: HOME_PAGE })));
+const sheet = `${fonts}\n@layer page {\n${wallShapes()}\n}`;
 ---
 
 <!doctype html>
@@ -32,6 +34,9 @@ const sheet = `@layer page {\n${wallShapes()}\n}`;
       </div>
     </main>
     <Footer />
+    <script>
+      import "../scripts/hold.js";
+    </script>
   </body>
 </html>
 
