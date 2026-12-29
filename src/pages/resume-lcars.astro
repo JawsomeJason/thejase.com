@@ -1,0 +1,330 @@
+---
+import PageMeta from "../components/PageMeta.astro";
+import narrowBold from "../assets/fonts/lcars/resume-narrow-700.woff2?url";
+import narrow from "../assets/fonts/lcars/resume-narrow-400.woff2?url";
+import text from "../assets/fonts/lcars/resume-text-400.woff2?url";
+import { logoOf } from "../site/logos.ts";
+import { addressOf } from "../site/pages.ts";
+import "../styles/lcars.css";
+import { resume } from "../site/resume.ts";
+import { contacts, education, jobs, name, page, sections, skills } from "../content/resume-lcars.ts";
+
+const datesOf = (company: string) => resume.jobs.find((job) => job.company.startsWith(company))!.dates.map(({ date }) => date.replace("Present", "present")).join("–");
+---
+
+<!doctype html>
+<html lang="en" class="lcars">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <PageMeta {...page} />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="dark" />
+    {[narrowBold, narrow, text].map((font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}
+  </head>
+  <body>
+    <main>
+      <header class="lcars-top"><h1 class="lcars-title">{name}</h1></header>
+
+      <section aria-labelledby="work">
+        <header class="bar"><h2 id="work">{sections.work.title}</h2><p class="lcars-code">{sections.work.code}</p></header>
+        <ol class="jobs">
+          {
+            jobs.map(({ company, href, role, promotionNote, work, networks }) => (
+              <li>
+                <h3 class="lcars-label">{href ? <a href={href}>{company}</a> : company}</h3>
+                <div>
+                  <p>{role}<small><b> / </b><span>{[datesOf(company), promotionNote].filter(Boolean).join(", ")}</span></small></p>
+                  {networks ? (
+                    <ul class="networks">
+                      {networks.map(({ name, page, logoPoints }) => (
+                        <li style={`--wide: ${logoPoints}; --ratio: ${logoOf(page).ratio}`}><a href={addressOf(page)}><span>{name}</span><Fragment set:html={logoOf(page).drawing} /></a></li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <ul class="lcars-lines">
+                      {work.map((line) => (
+                        <li>{typeof line === "string" ? line : <Fragment>{line[0]}<a href={line[1].href}>{line[1].text}</a>{line[2]}</Fragment>}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section aria-labelledby="skills">
+        <header class="bar"><h2 id="skills">{sections.skills.title}</h2><p class="lcars-code">{sections.skills.code}</p></header>
+        <ul class="skills">
+          {
+            skills.map(({ name, level, core }, at) => (
+              <li class:list={{ core }}>
+                <label for={`skill-${at}`}>{name}</label>
+                <meter min="0" max="10" value={level} style={`--level: ${level}`} id={`skill-${at}`} />
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="contact" aria-label={sections.contact}>
+        <dl>
+          {
+            contacts.map(({ label, text, href }) => (
+              <div><dt>{label}</dt><dd>{href ? <a href={href}>{text}</a> : text}</dd></div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section aria-labelledby="education">
+        <header class="bar"><h2 id="education">{sections.education.title}</h2><p class="lcars-code">{sections.education.code}</p></header>
+        <div class="education"><h3>{education.title}</h3><p>{education.detail}</p></div>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  @font-face { font-family: "Resume Narrow"; font-weight: 400; src: url("../assets/fonts/lcars/resume-narrow-400.woff2") format("woff2") }
+  @font-face { font-family: "Resume Narrow"; font-weight: 700; src: url("../assets/fonts/lcars/resume-narrow-700.woff2") format("woff2") }
+  @font-face { font-family: "Resume Text"; font-weight: 300; src: url("../assets/fonts/lcars/resume-text-300.woff2") format("woff2") }
+  @font-face { font-family: "Resume Text"; font-weight: 400; src: url("../assets/fonts/lcars/resume-text-400.woff2") format("woff2") }
+
+  @page { size: letter; margin: 0 }
+
+  .lcars {
+    --pt: calc(1rem / 9);
+    background: var(--night);
+    print-color-adjust: exact;
+  }
+
+  *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; font-kerning: normal !important }
+  h1, h2, h3, small, b { font: inherit; letter-spacing: inherit }
+  ol, ul { list-style: none }
+  a { color: inherit; text-decoration: none }
+  :focus-visible { outline: 2px solid var(--pale); outline-offset: 2px }
+
+  body { container-type: inline-size }
+
+  main {
+    --cap: calc(26.7 * var(--pt));
+    --edges: calc(69.85 * var(--pt));
+    display: grid;
+    grid-template-columns:
+      [pill] calc(15 * var(--pt)) [rail] var(--rail) [rail-end] calc(3.86 * var(--pt))
+      [stub] calc(8.5 * var(--pt)) [stub-end] calc(15.75 * var(--pt)) [text] minmax(0, 1fr) [end];
+    row-gap: var(--gap);
+    max-inline-size: calc(612 * var(--pt));
+    margin-inline: auto;
+    padding: calc(36.4 * var(--pt)) calc(33.22 * var(--pt)) calc(15.5 * var(--pt)) calc(21.63 * var(--pt));
+    color: var(--pale);
+  }
+
+  section { display: contents }
+
+  h2, h3, p, dt, dd, .skills label { text-box: trim-both cap alphabetic }
+
+  .lcars-top {
+    grid-column: rail / end;
+    font-size: min(42 * var(--pt), (100cqi - var(--edges) - var(--arm) - var(--cap) - 5 * var(--gap)) / 8.6);
+  }
+
+  .bar {
+    --bar: 22;
+    grid-column: rail / end;
+    display: grid;
+    grid-template-columns: subgrid;
+    text-transform: uppercase;
+
+    &::after { content: ""; grid-area: 1 / stub / auto / stub-end; background: var(--ice) }
+
+    h2 {
+      grid-area: 1 / text;
+      margin-inline-start: -0.043em;
+      color: var(--ice);
+      font-size: calc(18 * var(--pt));
+      padding-block: calc((var(--bar) * var(--pt) - 1cap) / 2);
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+
+    p {
+      grid-area: 1 / rail / auto / rail-end;
+      align-content: end;
+      padding: 0 calc(2.9 * var(--pt)) calc((var(--bar) / 2 - 7.73) * var(--pt)) 0;
+    }
+  }
+
+  .bar:has(#skills) { --bar: 20 }
+  .bar:has(#education) { --bar: 21 }
+
+  .jobs {
+    grid-column: rail / end;
+    display: grid;
+    grid-template-columns: subgrid;
+    row-gap: calc(1.765 * var(--pt));
+
+    > li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid }
+
+    h3, p { padding-block-start: calc(14.69 * var(--pt) - 1cap) }
+    h3 { grid-column: rail / rail-end }
+    p { font-size: calc(10 * var(--pt)); line-height: 1.3 }
+
+    div { grid-column: text; padding-block-end: calc(3.48 * var(--pt)) }
+    small { font-size: 0.8em; line-height: 1 }
+    span { white-space: nowrap }
+
+    .lcars-lines { margin-block-start: calc(14.27 * var(--pt) - 1cap) }
+
+    .lcars-lines a {
+      color: var(--ice);
+      text-decoration: underline calc(0.5 * var(--pt));
+      text-underline-offset: calc(1.75 * var(--pt));
+      text-decoration-skip-ink: none;
+    }
+  }
+
+  .networks {
+    display: flex;
+    justify-content: space-around;
+    margin-block: calc(3.31 * var(--pt)) calc(-3.48 * var(--pt));
+
+    a { position: relative; isolation: isolate; display: grid; align-items: center; block-size: calc(27 * var(--pt)) }
+    a:hover { color: var(--ice) }
+    svg { inline-size: calc(var(--wide) * var(--pt)); aspect-ratio: var(--ratio); fill: currentColor }
+    span { position: absolute; inset: 0; z-index: -1; align-content: center; clip-path: inset(50%); font: calc(3.5 * var(--pt)) var(--text); text-align: center; white-space: nowrap }
+
+    /* On paper the names are text behind the logos, because software that reads a resume reads no logo. */
+    @media print { span { clip-path: none; color: var(--night) } }
+  }
+
+  .jobs > li > h3, .contact dl div {
+    position: relative;
+
+    a::before { content: ""; position: absolute; inset: 0 }
+    a:focus-visible { outline: 0 }
+    &:has(:focus-visible) { outline: 2px solid var(--pale); outline-offset: 2px }
+    &:has(a:hover, a:focus-visible) { --block: var(--ice) }
+  }
+
+  .skills, .contact dl { display: grid; grid-auto-rows: calc(19.5 * var(--pt)); row-gap: var(--gap); align-items: center }
+
+  .skills {
+    grid-area: 5 / stub-end / auto / end;
+    grid-template-columns: 189fr 196fr;
+    column-gap: calc(28 * var(--pt));
+    margin: calc(-0.2 * var(--pt)) 0 0 calc(4.25 * var(--pt));
+
+    li {
+      --cap: calc(8.2 * var(--pt));
+      display: flex;
+      align-items: center;
+      color: var(--ice);
+      font-size: calc(13.5 * var(--pt));
+      letter-spacing: -0.05em;
+      white-space: nowrap;
+
+      &::before, &::after { content: ""; flex: none; inline-size: var(--cap); block-size: calc(11.1 * var(--pt)); background: currentColor }
+      &::before { margin-inline-end: calc(2.25 * var(--pt)); border-radius: calc(5.55 * var(--pt)) 0 0 calc(5.55 * var(--pt)) }
+      &::after { border-radius: 0 calc(5.55 * var(--pt)) calc(5.55 * var(--pt)) 0 }
+    }
+
+    .core { color: var(--pale) }
+  }
+
+  meter {
+    forced-color-adjust: none;
+    --step: calc((100% + 1.5 * var(--pt)) / 10);
+    appearance: none;
+    flex: 0 1 calc(66.5 * var(--pt));
+    min-inline-size: 0;
+    block-size: calc(11.1 * var(--pt));
+    margin-inline: auto calc(2.5 * var(--pt));
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(to right, var(--blue) calc(var(--level) * var(--step)), var(--pale) 0);
+    mask: repeating-linear-gradient(to right, #000 0 calc(var(--step) - 1.5 * var(--pt)), #0000 0 var(--step));
+
+    &::-webkit-meter-inner-element, &::-webkit-meter-bar { display: none }
+    &::-moz-meter-bar { background: none }
+  }
+
+  .contact dl {
+    grid-area: 5 / pill / auto / rail-end;
+    text-transform: uppercase;
+
+    div { display: grid; grid-template-columns: calc(14.5 * var(--pt)) 1fr calc(62.79 * var(--pt)); align-items: center }
+    div::before { content: ""; block-size: calc(19.5 * var(--pt)); border-radius: calc(9.75 * var(--pt)) 0 0 calc(9.75 * var(--pt)); background: var(--block) }
+
+    dt, dd { letter-spacing: -0.05em; text-align: end }
+    dt { padding-inline-end: calc(4.3 * var(--pt)); font-size: calc(23 * var(--pt)); line-height: 1 }
+
+    dd {
+      padding: calc(16.75 * var(--pt) - 1cap) calc(3.1 * var(--pt)) calc(2.75 * var(--pt)) 0;
+      background: var(--block);
+      color: #000;
+      font-size: calc(8 * var(--pt));
+      line-height: 1;
+      word-spacing: 0.04em;
+    }
+  }
+
+  .education {
+    grid-column: rail / end;
+    display: grid;
+    grid-template: auto 1fr / calc(139.84 * var(--pt)) minmax(0, 1fr);
+
+    &::before { content: ""; grid-row: 1 / 3; inline-size: var(--rail); block-size: calc(31.82 * var(--pt)); border: calc(0.5 * var(--pt)) solid var(--blue) }
+
+    h3 { padding-block-start: calc(13.19 * var(--pt) - 1cap); font-size: calc(10 * var(--pt)); line-height: 1.3 }
+    p { padding-block-start: calc(10.94 * var(--pt) - 1cap); font: 300 calc(8 * var(--pt)) / 1.3 var(--text) }
+  }
+
+  @supports not (text-box: trim-both cap alphabetic) { .jobs .lcars-lines { margin-block-start: 0 } }
+
+  @media (forced-colors: active) { .contact dl dt { font-size: calc(14 * var(--pt)) } }
+
+  @media print { .lcars { --pt: 1pt; .jobs { row-gap: 1.81pt } } }
+  @media screen and (width >= 60rem) { .lcars { --pt: min(100cqi / 612, 0.125rem) } }
+
+  @media screen and (width < 60rem) {
+    .skills { grid-template-columns: minmax(0, 1fr) }
+    .contact dl { align-self: start }
+    .networks { display: grid; grid-template-columns: repeat(3, auto); justify-items: center }
+  }
+
+  @media screen and (width < 44rem) {
+    .lcars { --rail: 5rem; --arm: 5.75rem; --tail: 3.5rem; --turn-x: 1.75rem; --turn-y: 1.75rem; --bend: 0.5rem }
+    main {
+      --cap: 1.25rem;
+      --edges: 2rem;
+      grid-template-columns: [pill rail] var(--rail) [rail-end] var(--gap) [stub] calc(8.5 * var(--pt)) [stub-end] var(--gap) [text] minmax(0, 1fr) [end];
+      padding: 1.25rem 1rem;
+    }
+
+    .bar:not(:has(#work)) { margin-block-start: calc(12 * var(--pt)) }
+    .bar h2 { font-size: calc(15 * var(--pt)) }
+
+    .jobs {
+      row-gap: calc(12 * var(--pt));
+
+      h3 { grid-column: 1 / -1; padding-block: calc(9 * var(--pt)) calc(3.25 * var(--pt)); font-size: calc(13.5 * var(--pt)) }
+      div { grid-column: 1 / -1; padding-block-end: 0 }
+      p { padding-block-start: calc(9 * var(--pt)); font-size: calc(11 * var(--pt)); text-wrap: balance }
+      small { display: block; margin-block-start: calc(3 * var(--pt)); line-height: 1.3 }
+      b { display: none }
+      .lcars-lines { margin-inline-start: calc(7.62 * var(--pt)); font-size: calc(9 * var(--pt)) }
+    }
+
+    .skills, .contact dl { grid-area: auto / 1 / auto / -1; margin-inline-start: 0 }
+    .contact dl { margin-block-start: calc(12 * var(--pt)) }
+    .contact dl div { grid-template-columns: calc(14.5 * var(--pt)) calc(48 * var(--pt)) 1fr }
+    .contact dl dd { padding-block: calc(13.5 * var(--pt) - 1cap) calc(6 * var(--pt)); font-size: calc(11 * var(--pt)) }
+
+    .networks { margin-block: calc(8 * var(--pt)) 0 }
+    .education { grid-template-columns: minmax(0, 1fr); &::before { content: none } }
+  }
+</style>

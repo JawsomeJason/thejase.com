@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync } from "node:zlib";
+import { factProblems, readFacts } from "./check-facts.mjs";
 import { htmlProblems, withoutExhibits } from "./check-html.mjs";
 import { fontProblems, readFonts } from "./check-fonts.mjs";
 import { nameProblems } from "./check-names.mjs";
@@ -213,10 +214,11 @@ export function report(problems, warnings) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL("..", import.meta.url));
   const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
-  const problems = [...repoProblems(tracked), ...tokenProblems(readSources(root)), ...nameProblems(readSources(root)).problems, ...stepProblems(readSources(root)), ...fontProblems(readFonts(root)),];
+  const facts = factProblems(await readFacts(root));
+  const problems = [...facts.problems, ...repoProblems(tracked), ...tokenProblems(readSources(root)), ...nameProblems(readSources(root)).problems, ...stepProblems(readSources(root)), ...fontProblems(readFonts(root)),];
   const astro = (...args) => spawnSync(process.execPath, ["node_modules/astro/bin/astro.mjs", ...args], { cwd: root, stdio: "inherit" }).status === 0;
   if (!astro("check", "--minimumSeverity", "error")) problems.push("types: astro check failed (the errors are above)");
-  let warnings = [];
+  let warnings = facts.warnings;
   if (!astro("build")) problems.push("build: astro build failed (run `pnpm install` if node_modules is missing)");
   else {
     const site = siteProblems(path.join(root, "dist"));

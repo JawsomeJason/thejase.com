@@ -1,0 +1,104 @@
+.lcars {
+  --night: #242626;
+  --deep: #3054a5;
+  --blue: #5173ba;
+  --ice: #97c3e1;
+  --pale: #dadada;
+  --block: var(--blue);
+  --title: var(--ice);
+  --narrow: "Resume Narrow", "Arial Narrow", sans-serif;
+  --text: "Resume Text", "Helvetica Neue", Arial, sans-serif;
+
+  /* --pt is one point of the letter page, and --type is the point of the labels and the lines. */
+  --type: var(--pt);
+  --gap: calc(3.5 * var(--pt));
+  --rail: calc(112.33 * var(--pt));
+  --arm: calc(134.17 * var(--pt));
+  --tail: calc(57.5 * var(--pt));
+  --turn-x: calc(33.45 * var(--pt));
+  --turn-y: calc(36 * var(--pt));
+  --bend: calc(11.8 * var(--pt));
+  font-family: var(--narrow);
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.lcars-top {
+  --capitals: 0.8557em;
+  display: flex;
+  font-size: calc(42 * var(--pt));
+}
+.lcars-top::before {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--arm);
+  block-size: var(--tail);
+  background: var(--deep);
+  clip-path: shape(
+    from 0 100%, vline to var(--turn-y), arc to var(--turn-x) 0 of var(--turn-x) var(--turn-y) cw, hline to 100%,
+    vline to var(--capitals), hline to calc(var(--rail) + var(--bend)), arc to var(--rail) calc(var(--capitals) + var(--bend)) of var(--bend) ccw, vline to 100%, close
+  );
+}
+.lcars-top::after {
+  content: "";
+  flex: 1;
+  min-inline-size: 0.428em;
+  block-size: var(--capitals);
+  margin-inline-start: max(0.158em, var(--gap) + 0.057em);
+  border-start-end-radius: 0.428em;
+  border-end-end-radius: 0.428em;
+  background: var(--deep);
+}
+.lcars-title {
+  margin-inline-start: max(0.101em, var(--gap));
+  color: var(--title);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.0572em;
+  text-transform: uppercase;
+  text-box: trim-both cap alphabetic;
+}
+
+.lcars-label {
+  padding-inline-end: calc(3.06 * var(--type));
+  background: var(--block);
+  color: #000;
+  font-family: var(--narrow);
+  font-size: calc(10 * var(--type));
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.032em;
+  text-align: end;
+  text-transform: uppercase;
+  text-box: trim-both cap alphabetic;
+}
+
+.lcars-code {
+  background: var(--ice);
+  color: #000;
+  font-family: var(--narrow);
+  font-size: calc(8 * var(--type));
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-align: end;
+  text-transform: uppercase;
+  text-box: trim-both cap alphabetic;
+}
+
+.lcars-lines {
+  display: grid;
+  row-gap: calc(13.5 * var(--type) - 1cap);
+  font: calc(9 * var(--type)) / calc(14 * var(--type)) var(--text);
+}
+.lcars-lines li {
+  margin-inline-start: calc(-7.62 * var(--type));
+  padding: 0 0 calc(0.5 * var(--type)) calc(7.5 * var(--type));
+  background: linear-gradient(currentColor 0 0) 0 calc(0.83 * var(--type)) / calc(4 * var(--type)) calc(6.1 * var(--type)) no-repeat;
+  text-box: trim-both cap alphabetic;
+}
+@supports not (text-box: trim-both cap alphabetic) {
+  .lcars-lines { row-gap: 0 }
+}

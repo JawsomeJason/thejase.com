@@ -8,6 +8,7 @@ Each font is under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt), an
 
 | Font | Copyright | Where |
 | --- | --- | --- |
+| Antonio, as "Resume Narrow" | Copyright (c) 2011-12, vernon adams (vern@newtypography.co.uk), with Reserved Font Names 'Antonio' | `src/assets/fonts/lcars/` |
 | Arimo | Copyright 2020 The Arimo Project Authors | `src/assets/fonts/brands/` |
 | Arvo, as "Country Slab" | Copyright (c) 2010-2013, Anton Koovit (anton@korkork.com), with Reserved Font Name 'Arvo' | `src/assets/fonts/brands/` |
 | Barlow | Copyright 2017 The Barlow Project Authors | `src/assets/fonts/brands/`, `src/exhibits/humu/home-page/`, `src/exhibits/pagerduty/home-page/` |
@@ -19,6 +20,7 @@ Each font is under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt), an
 | Inter | Copyright 2016 The Inter Project Authors | `src/assets/fonts/brands/`, `src/assets/fonts/print/`, `src/exhibits/kickstarter/shared/files/`, `src/exhibits/unicycle/home-page/`, `src/exhibits/unicycle/slash/` |
 | Jost | Copyright 2020 The Jost Project Authors | `src/exhibits/hunters-alley/shared/fonts/` |
 | Inter Tight | Copyright 2022 The Inter Project Authors | `src/assets/fonts/brands/` |
+| Lato, as "Resume Text" | Copyright (c) 2011-2015 by tyPoland Lukasz Dziedzic (http://www.typoland.com/) with Reserved Font Name "Lato" | `src/assets/fonts/lcars/` |
 | League Gothic, as "GAC Night" | Copyright 2020 The League Gothic Project Authors | `src/exhibits/great-american-country/tours/` |
 | Lora, as "Inbox Serif" | Copyright 2011 The Lora Project Authors, with Reserved Font Name "Lora" | `src/exhibits/unicycle/home-page/` |
 | Montserrat | Copyright 2011 The Montserrat Project Authors | `src/assets/fonts/brands/`, `src/exhibits/nerdwallet/home-page/` |

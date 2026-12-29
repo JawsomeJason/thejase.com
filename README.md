@@ -11,8 +11,8 @@ You need [Node.js](https://nodejs.org/en/) in the version of `.nvmrc`, and [pnpm
 ```bash
 pnpm install --frozen-lockfile
 pnpm dev            # the site with live changes
-pnpm build          # check the tokens and the names, then build into dist/
-pnpm check          # types, tokens, names, a build, and the HTML, links, margins and pictures of every built page
+pnpm build          # check the tokens, the names and the facts, then build into dist/
+pnpm check          # types, tokens, names, facts, a build, and the HTML, links, margins and pictures of every built page
 pnpm test           # the quick tests
 pnpm test:browser   # the pages in Chromium, WebKit and Firefox
 ```
@@ -27,6 +27,7 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 | `/<company>/` | `src/pages/[company].astro`, `src/components/company/`, `src/exhibits/<company>/` |
 | `/contact/`, and the last tile of the wall | `src/components/ContactForm.astro`, `src/scripts/contact.js` in the browser, `api/contact.ts` on the server, `src/site/contact.ts` for both |
 | `/resume/`, `/resume.pdf` | `src/content/resume.md`, `src/pages/resume.astro`, `public/resume.pdf` |
+| `/resume-lcars/` | The resume in my LCARS design: `src/content/resume-lcars.ts`, `src/pages/resume-lcars.astro`. Its measures are in `src/styles/lcars.css`, and the small LCARS panel uses the same |
 
 - `src/content/` has the words of the site. The words inside an exhibit are in its own folder. `src/site/` turns the words into pages.
 - `src/site/inline.ts` lists the scripts that each page carries in its head.
@@ -48,6 +49,8 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 `api/contact.ts` mails the form through [Resend](https://resend.com/). It needs `RESEND_API_KEY`, `CONTACT_TO` and `CONTACT_FROM` in Vercel. Without them the form says that the message was not sent.
 
 ## The resume
+
+`src/content/resume.md` says which dates and which role are right for a job. `pnpm check` stops when a company page or the LCARS resume says something else, and it warns about another figure.
 
 After a change in `src/content/resume.md`, print the PDF again: `RESUME_EMAIL=... pnpm resume:pdf`. A test fails when the words changed and the PDF did not.
 

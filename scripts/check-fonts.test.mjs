@@ -9,9 +9,9 @@ const LIST = `| Font | Copyright | Where |
 const check = (names, licenseTexts = []) => fontProblems({ namesByFile: { "a.woff2": names }, licenseTexts, list: LIST }).join("\n");
 
 test("reads the names of a real file", () => {
-  const names = fontNames(readFileSync(new URL("../src/assets/fonts/brands/kings-serif-700.woff2", import.meta.url)));
-  assert.equal(names[1], "Kings Serif");
-  assert.deepEqual(reservedNames(names[0]), ["Playfair Display"]);
+  const names = fontNames(readFileSync(new URL("../src/assets/fonts/lcars/resume-narrow-400.woff2", import.meta.url)));
+  assert.equal(names[1], "Resume Narrow");
+  assert.deepEqual(reservedNames(names[0]), ["Antonio"]);
 });
 
 for (const [name, names, licenses, reason] of [
