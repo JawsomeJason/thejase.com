@@ -153,6 +153,19 @@ for (const engine of ENGINES) {
         await page.waitForTimeout(600);
         assert.deepEqual([await page.evaluate(() => location.pathname), await index()], ["/", wall]);
       });
+      await t.test("Escape three times while the browser says that the way back failed", async () => {
+        await fromWall(brands[2]);
+        await page.evaluate(() => {
+          window.asked = 0;
+          navigation.traverseTo = () => {
+            window.asked++;
+            const failed = Promise.reject(new DOMException("", "AbortError"));
+            return { committed: failed, finished: failed };
+          };
+        });
+        for (let press = 0; press < 3; press++) await page.keyboard.press("Escape");
+        assert.equal(await page.evaluate(() => window.asked), 1);
+      });
       await t.test("Escape while the next page is slow", async () => {
         await fromWall(brands[0]);
         const wall = await index() - 1;

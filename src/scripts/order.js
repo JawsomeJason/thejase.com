@@ -13,16 +13,16 @@ globalThis._pages = (() => {
     }
     return null;
   };
-  /* WebKit drops the way back when it is asked for a second time before it has arrived. */
-  let isGoingBack = false;
-  const stay = () => { isGoingBack = false; };
-  addEventListener("pageshow", stay);
+  /* WebKit drops the way back when it is asked for a second time before it has arrived, and it can report an AbortError for a way back that still arrives. */
+  const ASK_AGAIN_MS = 3000;
+  let askedAt = -Infinity;
+  addEventListener("pageshow", ({ persisted }) => { if (persisted) askedAt = -Infinity; });
   const go = (at) => {
     const wall = at === 0 && wallBehind();
     if (!wall) return location.assign(order[at]);
-    if (isGoingBack) return;
-    isGoingBack = true;
-    for (const step of Object.values(navigation.traverseTo(wall.key))) step.catch(stay);
+    if (performance.now() - askedAt < ASK_AGAIN_MS) return;
+    askedAt = performance.now();
+    for (const step of Object.values(navigation.traverseTo(wall.key))) step.catch(() => {});
   };
   const mark = () => document.documentElement.toggleAttribute("data-from-wall", Boolean(wallBehind()));
   mark();
