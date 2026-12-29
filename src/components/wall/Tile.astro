@@ -14,12 +14,12 @@ type Props = HTMLAttributes<"li"> & {
 
 const { company, id = company, class: className, ...native } = Astro.props;
 const { name, role, years } = wordsOf(company);
-const { keepsGround } = placeOf(company);
+const { keepsGround, hasJobUnderLogo } = placeOf(company);
 const logo = logoOf(company).drawing;
 const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
 ---
 
-<li {...native} class:list={["tile", className, { "keeps-ground": keepsGround }]} id={id} data-brand={company}>
+<li {...native} class:list={["tile", className, { "keeps-ground": keepsGround, "job-under-logo": hasJobUnderLogo }]} id={id} data-brand={company}>
   <a href={addressOf(company)}>
     <span class="visually-hidden">{`${name}, ${role}, ${years}`}</span>
     <div class="face" aria-hidden="true">
@@ -65,7 +65,7 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
       container: tile / size;
       border-radius: var(--thejase-radius-tile);
 
-      /* The link is a flat copy of the shape, so the pointer stays on it while the parts move. */
+      /* The link is a flat copy of the shape, so a leaning edge cannot slip away from under the pointer. */
       > a {
         position: absolute;
         inset: 0;
@@ -85,6 +85,7 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
         --_pl: 0px;
         --_sx: 0;
         --_sy: 1;
+        --_sides: bottom left right top;
         --_x0: 50cqw;
         --_y0: 50cqh;
         --_x: 50cqw;
@@ -123,6 +124,7 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
           1 - (1 - min(1, var(--_l) / clamp(0.05, tan(atan2(var(--_free), var(--_far))), 1))) *
             (1 - min(1, var(--_l) / clamp(0.05, tan(atan2(var(--_free), var(--_far))), 1)))
         );
+        --_float: min(9px, 5cqh);
         --_air: 20px;
         --_from-tile: calc(var(--_air) + 14px);
         --_from-page: calc(var(--_air) + 6px);
@@ -233,7 +235,7 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
 
     @media (width > 760px) {
       @container tile (min-width: 190px) and (150px <= height <= 300px) {
-        .tile .face { --_told: 1; --_pb: 30px; --_ty: calc(100cqh - var(--_inset) - 24px); --_role-l: var(--_inset); --_role-w: calc(100cqw - 2 * var(--_inset)) }
+        .tile .face { --_told: 1; --_pb: 30px; --_ty: calc(100cqh - var(--_inset) - 24px); --_float: 4px; --_role-l: var(--_inset); --_role-w: calc(100cqw - 2 * var(--_inset)) }
         .tile .job { padding-inline: 0; white-space: nowrap; > :is(i, span) { display: inline } }
       }
       @container tile (190px <= width <= 280px) and (150px <= height <= 300px) {
@@ -241,9 +243,10 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
         .tile .job { > i { display: none } > span { display: block } }
       }
     }
-    @container tile (min-aspect-ratio: 17/10) { .tile .face { --_sx: 1; --_sy: 0; --_x: -50cqw; --_y: var(--_y0) } }
+    @container tile (min-aspect-ratio: 17/10) { .tile .face { --_sides: right left top bottom; --_sx: 1; --_sy: 0; --_x: -50cqw; --_y: var(--_y0) } }
     @container tile (min-aspect-ratio: 17/10) and (min-width: 390px) and (min-height: 140px) {
       .tile .face {
+        --_sides: right left;
         --_pb: 0px;
         --_pl: calc(37cqw - var(--_inset));
         --_panel: 100cqh;
@@ -252,6 +255,7 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
         --_w1: min(37cqw - 60px, 34cqh * var(--thejase-aspect-logo), 230px);
         --_told: 1;
         --_ty: calc(var(--_y) + var(--_h1) / 2 + 12px);
+        --_float: min(9px, 5cqh);
         --_role-l: var(--_from-tile);
         --_role-w: calc(37cqw - var(--_from-tile) - var(--_from-page));
       }
@@ -259,7 +263,9 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
     }
     @container tile (max-aspect-ratio: 11/10) and (min-width: 190px) and (min-height: 260px) {
       .tile .face {
+        --_sides: bottom top;
         --_told: 1;
+        --_float: min(9px, 5cqh);
         --_tall: clamp(36px, 13cqh, 110px);
         --_head: calc(var(--_from-tile) + var(--_tall) + 46px + var(--_from-page) - var(--_inset));
         --_pt: var(--_head);
@@ -275,8 +281,29 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
     @container tile (max-height: 139px) { .tile .face { --_inset: 6px; --_w0: min(100cqw - 48px, (100cqh - 32px) * var(--thejase-aspect-logo), 260px) } }
     @container tile (min-width: 230px) and (min-height: 240px) { .tile .face { --_w0: min(100cqw - 84px, (100cqh - 100px) * var(--thejase-aspect-logo), var(--_most)) } }
 
+    .tile[data-from] .face { --_sx: 0; --_sy: 1; --_x: var(--_x0); --_y: -50cqh }
+    .tile[data-from="top"] .face { --_sy: -1; --_y: 150cqh }
+    .tile:is([data-from="left"], [data-from="right"]) .face { --_sy: 0; --_y: var(--_y0) }
+    .tile[data-from="right"] .face { --_sx: 1; --_x: -50cqw }
+    .tile[data-from="left"] .face {
+      --_sx: -1;
+      --_x: 150cqw;
+      --_reach: calc(100cqw - var(--_inset) - var(--_pl) - var(--_pr));
+      --_room: calc(var(--_x0) - var(--_w0) / 2 - var(--_pl));
+      --_way: calc(var(--_x) - var(--_x0) + (var(--_w0) - var(--_w1)) / 2);
+    }
+    @container tile (min-aspect-ratio: 17/10) and (min-width: 390px) and (min-height: 140px) {
+      .tile[data-from="left"] {
+        .face { --_pl: 0px; --_pr: calc(37cqw - var(--_inset)); --_x: calc(81.5cqw - 4px); --_y: calc(var(--_panel) / 2 - 30px); --_role-l: calc(63cqw + var(--_from-page)); --_role-w: calc(37cqw - var(--_from-tile) - var(--_from-page)) }
+      }
+    }
+    @container tile (max-aspect-ratio: 11/10) and (min-width: 190px) and (min-height: 260px) {
+      .tile[data-from="top"] .face { --_pt: 0px; --_pb: var(--_head); --_y: calc(100cqh - var(--_from-tile) - 46px - var(--_tall) / 2); --_ty: calc(100cqh - var(--_from-tile) - 38px) }
+    }
+
     @container tile (min-width: 460px) and (max-height: 139px) {
       .tile .face {
+        --_sides: right left;
         --_told: 1;
         --_words: 146px;
         --_pl: calc(15cqw + var(--_words) + 72px - var(--_inset));
@@ -288,12 +315,13 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
         --_role-w: var(--_words);
       }
       .tile .job { padding-inline: 0; translate: 0 -50% }
+      .tile[data-from="left"] .face { --_pl: 0px; --_pr: calc(15cqw + var(--_words) + 72px - var(--_inset)); --_x: calc(100cqw - var(--_words) - 12px - 7.5cqw - var(--_from-tile)); --_role-l: calc(100cqw - var(--_words) - var(--_from-tile)) }
     }
   }
 </style>
 
 <style is:global>
-  /* Where the pointer is, from -1 to 1. Only the parts that shine get these numbers from tilt.js, so they do not inherit. */
+  /* Where the pointer is, from -1 to 1. Only the parts that turn or shine get these numbers from tilt.js, so they do not inherit. */
   @property --_lean-x { syntax: "<number>"; inherits: false; initial-value: 0 }
   @property --_lean-y { syntax: "<number>"; inherits: false; initial-value: 0 }
   /* How much light there is on a tile. */
@@ -338,7 +366,7 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
           linear-gradient(rgb(119 119 119 / calc(0.9 * (1 - var(--_shine)))) 0 0),
           linear-gradient(calc(115deg + var(--_lean-x) * 14deg), #c13a46, #bf4306, #b55100, #a46100, #8a7000, #667e00, #2d8810, #008d4d, #008f75, #008c98, #0084b5, #0079c9, #2f6dd3, #6260d1, #8254c4, #9b49ae, #ae4090, #bb3a6d, #c13a46) calc(50% - var(--_lean-x) * 50%) calc(50% - var(--_lean-y) * 50%) / 220% 220%;
       }
-      /* Black takes less from a dark ground than from a bright one, so a dark ground gets more of it. The lines are soft. */
+      /* Black takes less from a dark ground than from a bright one, so a dark ground gets more of it. The lines are soft, because hard ones make moire when the tile turns. */
       .grooves {
         --_cut: oklch(from var(--thejase-color-brand) 0 0 0 / calc(0.14 / l));
         opacity: calc(var(--_lit) * var(--_fine));
@@ -374,6 +402,188 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
 
     }
     .wall:has(.tile:hover) .tile:not(:hover) { transition: --_lit var(--thejase-duration-slow) }
+  }
+</style>
+
+<style is:global>
+  @property --_hand { syntax: "<number>"; inherits: true; initial-value: 1 }
+  @property --_flat { syntax: "<number>"; inherits: true; initial-value: 0 }
+
+  @layer components {
+    .tile { --_eye: 1200px }
+    .lift, .under, .bevel, .quiet, .has-black-logo.has-black-logo .stamp { display: none }
+
+    /* The hologram stays 1px inside the ground: color-dodge shows its own black where the smoothed edge of the ground lets it through. */
+    .tile.leans :is(.foil, .grooves, .under) { clip-path: inset(1px round calc(var(--thejase-radius-tile) - 1px)) }
+    .bevel { border-radius: inherit; clip-path: inset(0 round var(--thejase-radius-tile)) }
+    .round { position: absolute; inset: 0; border-radius: var(--thejase-radius-tile); box-shadow: 0 0 0 40px }
+
+    @media (hover: hover) and (pointer: fine) {
+      .tile {
+        --_more: var(--thejase-depth);
+        --_lamp: 315deg;
+        --_shade: oklch(from var(--thejase-color-brand) calc(l * 0.42) calc(c * 0.8) h);
+        transition-property: --_lit, --_hand, --_flat;
+        &:is(.down, .closing) { --_hand: 0; --_flat: 1; transition-duration: var(--thejase-duration-fast) }
+        &:has(> a:focus-visible):not(:hover) { --_hand: 0 }
+
+        .face::after { --_line-foil: #0000 }
+        .rim { display: none }
+
+        .under {
+          display: block;
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          overflow: clip;
+
+          > i {
+            --_fall: calc(7px * var(--_more));
+            position: absolute;
+            inset: calc(var(--_inset) + var(--_pt)) calc(var(--_inset) + var(--_pr)) calc(var(--_inset) + var(--_pb)) calc(var(--_inset) + var(--_pl));
+            border-radius: calc(var(--thejase-radius-tile) - var(--_inset));
+            background: var(--_shade);
+            filter: blur(calc(7px * var(--_more)));
+            opacity: calc(0.6 * var(--_lit) * (1 - var(--_flat)));
+            translate:
+              calc(sin(var(--_lamp)) * -1 * var(--_fall) + var(--_sx) * (1 - var(--_shown)) * (100% + var(--_inset)))
+              calc(cos(var(--_lamp)) * var(--_fall) + var(--_sy) * (1 - var(--_shown)) * (100% + var(--_inset)));
+          }
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .tile.leans {
+          z-index: 1;
+
+          .face, .face::before, .face::after, :is(.foil, .grooves, .under, .lift, .bevel, .bevel > i, .inner, .stamp, .screen, .face svg) {
+            --_height: 0px;
+            --_hold: calc(var(--_lit) * var(--_hand));
+            --_shift: translate(calc(var(--_lean-x) * var(--_hold) * var(--_height) * var(--_more)), calc(var(--_lean-y) * var(--_hold) * var(--_height) * var(--_more)));
+            --_larger: scale(calc(1 + var(--_hold) * var(--_rise, 0)));
+            --_pose:
+              var(--_shift)
+              perspective(var(--_eye))
+              rotateX(calc(-1 * var(--_lean-y) * var(--_hold) * var(--_tip, 0deg)))
+              rotateY(calc(var(--_lean-x) * var(--_hold) * var(--_tip, 0deg)))
+              var(--_larger);
+          }
+
+          .bevel {
+            display: block;
+            position: absolute;
+            inset: 0;
+            opacity: var(--_hold);
+            > i {
+              --_facing: calc((-1 * var(--_lean-x) - var(--_lean-y)) / 2);
+              position: absolute;
+              inset: 0;
+              filter: blur(var(--_soft));
+              translate: calc(sin(var(--_lamp)) * -1 * var(--_in)) calc(cos(var(--_lamp)) * var(--_in));
+              &.broad { --_soft: 3px; --_in: 2.6px }
+              &.near { --_soft: 0.8px; --_in: 1px }
+              &.light { color: oklch(from var(--thejase-color-brand) calc(l + (1 - l) * 0.72) calc(c * 0.6) h); opacity: calc(0.62 + 0.3 * var(--_facing)) }
+              &.dark { color: oklch(from var(--thejase-color-brand) calc(l * 0.5) c h); opacity: calc(0.6 - 0.25 * var(--_facing)); &.broad { --_in: -2.6px } &.near { --_in: -1px } }
+            }
+          }
+
+          &[data-brand] {
+            .face { isolation: isolate }
+            .face::before { --_lean-x: inherit; --_lean-y: inherit }
+            .face::before, .face::after, :is(.foil, .grooves, .under, .lift, .bevel) { transform: var(--_pose) }
+            .foil { opacity: var(--_lit) }
+            .grooves { opacity: calc(var(--_lit) * var(--_fine)) }
+
+            :is(.grooves, .quiet) {
+              --_mid-x: calc(var(--_x0) + (var(--_x) - var(--_x0)) * var(--_lx));
+              --_mid-y: calc(var(--_y0) + (var(--_y) - var(--_y0)) * var(--_ly));
+              --_wide-now: calc(var(--_w0) + (var(--_w1) - var(--_w0)) * min(1, var(--_lw)));
+              --_round-logo: ellipse calc(var(--_wide-now) * 0.78) calc(var(--_wide-now) / var(--thejase-aspect-logo) * 0.8 + 14px) at var(--_mid-x) var(--_mid-y);
+              --_round-role: ellipse max(130px, 22cqw) 84px at calc(var(--_role-l) + var(--_role-w) / 2) calc(var(--_ty, 0px) + 26px);
+            }
+            .quiet {
+              display: block;
+              position: absolute;
+              inset: 0;
+              background:
+                radial-gradient(var(--_round-logo), rgb(0 0 0 / var(--_plain)) 45%, rgb(0 0 0 / calc(0.5 * var(--_plain))) 74%, #0000),
+                radial-gradient(var(--_round-role), rgb(0 0 0 / calc(var(--_plain) * var(--_told, 0))) 62%, rgb(0 0 0 / calc(0.5 * var(--_plain) * var(--_told, 0))) 82%, #0000);
+            }
+            .grooves {
+              mask:
+                radial-gradient(var(--_round-logo), rgb(0 0 0 / 0.15) 40%, #000),
+                radial-gradient(var(--_round-role), rgb(0 0 0 / calc(1 - var(--_told, 0))) 72%, #000),
+                radial-gradient(var(--_at-pointer), #000, rgb(0 0 0 / var(--_shine)) 55%);
+              mask-composite: intersect;
+            }
+            .face { --_plain: 0.3 }
+            &.keeps-ground { .face { --_plain: 1; --_pale: 0.945 } .job::before { display: none } svg { filter: none } }
+            &.job-under-logo .job { z-index: -1; &::before { display: block; inset: -20px 0; opacity: 1; filter: none; background: radial-gradient(closest-side, oklch(from var(--thejase-color-brand) calc(l * 0.95) c h) 40%, #0000) } }
+
+            .lift {
+              display: block;
+              position: absolute;
+              z-index: -1;
+              inset: 0;
+              border-radius: inherit;
+              filter: blur(calc(9px * var(--_more)));
+              translate: 0 calc(9px * var(--_more));
+              opacity: calc(0.42 * var(--_hold));
+              > i { position: absolute; inset: 0; border-radius: inherit; background: var(--_shade) }
+            }
+            .screen {
+              --_height: min(5px, 0.3 * var(--_inset) + 2 * max(0px, var(--_inset) - 9px));
+              --_pad: calc(min(8px, var(--_inset)) + var(--_height) * var(--_more) - var(--_inset));
+              --_off-x: calc((var(--_pl) - var(--_pr)) / 2);
+              --_off-y: calc((var(--_pt) - var(--_pb)) / 2);
+              z-index: 1;
+              transform-origin: calc(50cqw - var(--_inset) - var(--_pl)) calc(50cqh - var(--_inset) - var(--_pt));
+              --_stands: var(--_pose);
+              /* Firefox draws what is turned in perspective at 1x, and this layer is text. */
+              @supports (-moz-appearance: none) { --_stands: var(--_shift) var(--_larger); --_pad: calc(min(8px, var(--_inset)) + var(--_height) * var(--_more) - var(--_inset) + 3px) }
+              transform:
+                var(--_stands)
+                translate(var(--_off-x), var(--_off-y))
+                scale(
+                  calc(1 - 2 * var(--_hold) * tan(atan2(var(--_pad), 100cqw - 2 * var(--_inset) - var(--_pl) - var(--_pr)))),
+                  calc(1 - 2 * var(--_hold) * tan(atan2(var(--_pad), 100cqh - 2 * var(--_inset) - var(--_pt) - var(--_pb))))
+                )
+                translate(calc(-1 * var(--_off-x)), calc(-1 * var(--_off-y)));
+            }
+            /* Upright, because Chromium draws an element with a clip-path at 1x when it is turned in perspective. */
+            .inner { --_height: var(--_float); z-index: 2; transform: var(--_shift) var(--_larger) }
+          }
+        }
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+      .tile:not(.has-black-logo):is(.leans, :has(> a:focus-visible)) {
+        :is(.stamp, .face svg) { --_foil: calc(var(--_lit) * (1 - var(--_flat))) }
+        /* The browser lays the foil on whole pixels and the drawing between them. So only one of the two is seen, or the logo gets a second edge. */
+        .face svg { opacity: calc(1 - clamp(0, 2 * var(--_foil) - 1, 1)) }
+      }
+      .tile:is(.leans, :has(> a:focus-visible)) .stamp {
+        --_tone: oklch(from var(--_ink) var(--_pale, 0.915) 0.085 20);
+        --_glint: oklch(1 0.02 90);
+        --_run-by: calc(50% - var(--_lean-x) * 50%) calc(50% - var(--_lean-y) * 50%);
+        opacity: min(1, 2 * var(--_foil));
+        background:
+          linear-gradient(112deg, #0000 43%, var(--_glint) 47.6% 50.4%, #0000 55%) var(--_run-by) / 260% 260%,
+          radial-gradient(var(--_at-pointer), var(--_glint), #0000 26%),
+          linear-gradient(calc(105deg + var(--_lean-x) * 25deg) in oklch longer hue, var(--_tone), var(--_tone)) var(--_run-by) / 190% 190%;
+      }
+      @media (prefers-contrast: no-preference) {
+        .tile.has-black-logo.has-black-logo:is(.leans, :has(> a:focus-visible)) .stamp {
+          --_run-by: calc(50% - var(--_lean-x) * 20%) calc(50% - var(--_lean-y) * 20%);
+          --_glint: oklch(0.98 0 0);
+          --_reflection: oklch(0.5 0 0);
+          display: block;
+          opacity: calc(var(--_lit) * (1 - var(--_flat)));
+          background: linear-gradient(112deg, #0000 48.35%, var(--_glint) 48.45% 48.85%, rgb(from var(--_glint) r g b / 0.3) 49.7%, #0000 50.7% 51.3%, var(--_reflection) 51.5% 51.7%, #0000 52.1%) var(--_run-by) / 300% 300%;
+        }
+      }
+    }
   }
 </style>
 

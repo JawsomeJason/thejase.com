@@ -1,4 +1,4 @@
-import { INSET, RADIUS, lineShape, ringShape, solid, type Cuts } from "./contour.ts";
+import { INSET, RADIUS, aroundShape, lineShape, ringShape, solid, type Cuts } from "./contour.ts";
 import { PHONE_ROWS, TILE_NAMES, bitesOf, placeOf, standsOn, type Corner, type Place, type TileName } from "./places.ts";
 import { JOB_BESIDE, WAYS } from "./ways.ts";
 
@@ -12,7 +12,9 @@ const rule = (selector: string, said: Record<string, string>) => `${selector}{${
 const tile = (name: TileName) => `.tile[data-brand=${name}]`;
 /** The color of a tile, its picture, its line and the ring of the keyboard follow one edge. */
 const cutRules = (who: string, cuts: Cuts) => [
-  rule(`${who}>a::before,${who} .face::before,${who} :is(.foil,.grooves)`, { "border-radius": "0", "clip-path": solid(0, cuts) }),
+  rule(`${who}>a::before,${who} .face::before,${who} :is(.foil,.grooves,.under,.lift>i,.bevel)`, { "border-radius": "0", "clip-path": solid(0, cuts) }),
+  rule(`${who}.leans :is(.foil,.grooves,.under)`, { "clip-path": solid(1, cuts) }),
+  rule(`${who} .round`, { "clip-path": aroundShape(cuts) }),
   rule(`${who} .inner`, { "clip-path": solid(INSET, cuts) }),
   rule(`${who} .face::after`, { "clip-path": lineShape(cuts) }),
   rule(`${who}::after`, { "clip-path": ringShape(cuts) }),
@@ -69,6 +71,7 @@ export function wallShapes(): string {
     const bite = [tracks(columns, place.wide, "100cqw"), tracks(rows, place.high, "100cqh")] as const;
     wide.push(rule(`${who} .face`, { ...ways.closed(...bite), ...ways.open(...bite) }));
     if (ways.withRoom) wide.push(within("@container tile (min-width:440px)", [rule(`${who} .face`, ways.withRoom(...bite))]));
+    if (ways.fromTop) wide.push(rule(`${who}[data-from=top] .face`, ways.fromTop(...bite)));
   }
   sheets.push(within(WIDE, wide));
 

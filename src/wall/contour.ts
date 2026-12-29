@@ -69,5 +69,6 @@ const between = (outer: string, inner: string) => `shape(evenodd ${outer}, move 
 export const solid = (inset: number | string, cuts?: Cuts) => `shape(${contour(inset, cuts)})`;
 /** The thin line inside a tile. */
 export const lineShape = (cuts?: Cuts) => between(contour(INSET, cuts), contour(`(${INSET} + 1.5px)`, cuts));
+export const aroundShape = (cuts?: Cuts) => between("from -40px -40px, line to calc(100% + 40px) -40px, line to calc(100% + 40px) calc(100% + 40px), line to -40px calc(100% + 40px), close", contour(0, cuts));
 /** The ring of the keyboard: 2px thick, 2px outside the tile. */
 export const ringShape = (cuts?: Cuts) => `${between(contour(-4, cuts), contour(-2, cuts))} padding-box`;

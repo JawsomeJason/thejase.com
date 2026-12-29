@@ -9,10 +9,14 @@ export interface Ways {
   open: Way;
   /** Where the tile is at least 440px wide. */
   withRoom?: Way;
+  /** When the picture comes from the top. */
+  fromTop?: Way;
 }
+
 
 const ACROSS = { "--_lx": "var(--_aside)", "--_ly": "var(--_l)", "--_lw": "var(--_aside)" };
 export const JOB_BESIDE = {
+  "--_sides": "right",
   "--_sx": "1",
   "--_sy": "0",
   "--_x0": "50cqw",
@@ -40,6 +44,18 @@ const BEFORE_BITE: Way = (w) => ({
   "--_role-w": "var(--_words)",
   "--_reach": "calc(100cqw - var(--_inset) - var(--_pr))",
 });
+const FROM_TOP: Way = (w, h) => ({
+  "--_words": "200px",
+  "--_pl": "0px",
+  "--_pb": h,
+  "--_x": `calc(${w} + var(--_from-tile) + var(--_w1)/2)`,
+  "--_y": `calc(100cqh - (${h} + var(--_inset))/2)`,
+  "--_w1": `min(100cqw - ${w} - 2*var(--_from-tile) - var(--_words) - 24px,(${h} + var(--_inset) - var(--_from-tile) - var(--_from-page))*var(--thejase-aspect-logo))`,
+  "--_ty": "calc(var(--_y) - 1.3*var(--thejase-text-sm))",
+  "--_role-l": "calc(var(--_x) + var(--_w1)/2 + 24px)",
+  "--_role-w": "var(--_words)",
+});
+
 export const WAYS: Partial<Record<TileName, Ways>> = {
   kickstarter: {
     closed: (w) => ({
@@ -47,8 +63,11 @@ export const WAYS: Partial<Record<TileName, Ways>> = {
       "--_w0": `min(100cqw - ${w} - 84px,(100cqh - 100px)*var(--thejase-aspect-logo),var(--_most))`,
     }),
     open: (w, h) => ({
+      "--_pale": "0.945",
+      "--_sides": "right top",
       "--_panel": `calc(100cqh - ${h})`,
     }),
+    fromTop: FROM_TOP,
   },
   "food-network": {
     closed: (w) => ({
@@ -57,6 +76,7 @@ export const WAYS: Partial<Record<TileName, Ways>> = {
     }),
     /* In a small tile the logo goes over the bite. */
     open: (w, h) => ({
+      "--_sides": "left",
       "--_told": "0",
       "--_sx": "-1",
       "--_sy": "0",
@@ -77,6 +97,7 @@ export const WAYS: Partial<Record<TileName, Ways>> = {
       "--_w0": `min(100cqw - 84px,(100cqh - ${h} - 90px)*var(--thejase-aspect-logo),var(--_most))`,
     }),
     open: (w, h) => ({
+      "--_sides": "top",
       ...ACROSS,
       "--_told": "1",
       "--_pl": "0px",
