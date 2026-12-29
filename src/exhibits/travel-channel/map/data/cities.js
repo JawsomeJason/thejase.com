@@ -1,6 +1,7 @@
 export const cities = {
   "Europe/France/Paris": {
     name: "Paris",
+    spot: [232, 81],
     greeting: "Bienvenue! The City of Lights is for lovers, mon ami.",
     overview: "Lovers flock from all over the world for Paris' legendary romance. Wander the banks of the Seine, admire the paintings in the Louvre and enjoy what Paris is famous for: the Eiffel Tower, the Arc de Triomphe, Notre Dame and the haute couture.",
     videos: [
@@ -39,6 +40,7 @@ export const cities = {
   },
   "Europe/United_Kingdom/London": {
     name: "London",
+    spot: [229, 78],
     greeting: "London calling! Have a spot of tea, old chap.",
     overview: "World-class fashion and theatre, unrivalled music and clubbing, and a stunning, eclectic array of bars and restaurants are all wrapped up in a city built on historical grandeur. London is chic, royal, cutting-edge, ever-changing and always fascinating.",
     videos: [
@@ -79,6 +81,7 @@ export const cities = {
   },
   "North_America/United_States/New_York/New_York": {
     name: "New York",
+    spot: [131, 90],
     greeting: "You lookin' at me? Welcome to NYC, tough guy.",
     overview: "New York City, the Big Apple, the City That Never Sleeps! Home to treasures like the Statue of Liberty, the Empire State Building, Central Park, Broadway and Rockefeller Center, New York has something for anyone, no matter where they come from.",
     videos: [
@@ -119,6 +122,7 @@ export const cities = {
   },
   "Asia/Japan/Tokyo": {
     name: "Tokyo",
+    spot: [414, 95],
     greeting: "Konnichiwa! Welcome to the Land of the Rising Sun.",
     videos: [],
     picture: "tokyo",
@@ -150,6 +154,7 @@ export const cities = {
   },
   "Europe/Czech_Republic/Prague": {
     name: "Prague",
+    spot: [247, 80],
     greeting: "Prague is known as Mother of Cities ... so no back talk!",
     overview: "The beautiful and historic city of Prague lies in the heart of Europe and is home to Charles Bridge, Wenceslas Square and the river Vltava. It has a rich artistic and cultural heritage which is reflected in its splendid art nouveau architecture.",
     videos: [
@@ -176,6 +181,7 @@ export const cities = {
   },
   "South_America/Brazil/Rio_De_Janeiro": {
     name: "Rio de Janeiro",
+    spot: [169, 165],
     greeting: "Boa vinda! Get ready to samba in the land of Carnival.",
     overview: "Welcome to Rio, this wonderful Brazilian city! Come and meet the Girl from Ipanema, see the beautiful beaches and lush rain forest from the awesome Sugar Loaf and enjoy the glitzy nightlife of the Carnival city!",
     videos: [
@@ -213,6 +219,7 @@ export const cities = {
   },
   "Oceania/Australia/Sydney": {
     name: "Sydney",
+    spot: [431, 182],
     greeting: "G'day, mate! Get to know the world Down Under.",
     overview: "From world famous icons such as the Opera House and Harbour Bridge, to the golden sands of Bondi Beach, Sydney is a melting pot of cultural diversity and irrepressible energy. Lively and colourful, this is a city for the young and young at heart.",
     videos: [
@@ -240,6 +247,7 @@ export const cities = {
   },
   "Europe/Italy/Rome": {
     name: "Rome",
+    spot: [244, 91],
     greeting: "Ciao, mi amore! You'll never tire of the Eternal City.",
     overview: "Capital of Faith and Culture, Rome is the birthplace of western civilization, where past and present join together in perfect harmony. The “Eternal City” provides the most spectacular backdrop for history and passion in the entire world.",
     videos: [
@@ -269,6 +277,7 @@ export const cities = {
   },
   "Europe/United_Kingdom/Edinburgh": {
     name: "Edinburgh",
+    spot: [225, 71],
     greeting: "Welcome to Edinburgh, the capital of bonny Scotland!",
     overview: "The Scottish capital's long and rich history is brought to life by its majestic cliff-top castle. Home to the Scottish Parliament, the city explodes with festivity during Hogmanay in the winter and the legendary Edinburgh Festival in the summer.",
     videos: [],
@@ -296,6 +305,7 @@ export const cities = {
   },
   "South_America/Argentina/Buenos_Aires": {
     name: "Buenos Aires",
+    spot: [150, 180],
     greeting: "Dance the tango in the Paris of South America!",
     overview: "Incredible nightlife and fascinating architecture; stunning women and sultry tangos; huge steaks and first class football; Maradona and Evita....Life is a celebration in glamorous B.A.!",
     videos: [
@@ -326,6 +336,7 @@ export const cities = {
   },
   "North_America/Canada/British_Columbia/Vancouver": {
     name: "Vancouver",
+    spot: [71, 72],
     greeting: "If you're oot and aboot in BC, you must see Vancouver.",
     overview: "Lotusland: where mountains, ocean, rainforest and modern city life converge. With international shopping and culinary delights, this cosmopolitan paradise is a hip destination with one of the most seductive urban settings in the world.",
     videos: [
@@ -357,5 +368,137 @@ export const cities = {
     guides: [
       { by: "Samantha Brown's Guide to", place: "Vancouver Travel Guide", picture: "vancouver-towers" }
     ]
+  },
+  "Europe/Ireland/Dublin": {
+    name: "Dublin",
+    spot: [221, 75],
+    greeting: "What good luck ... you've landed in Dublin!",
+    overview: "With its magnificent Georgian architecture, a rich literary heritage and thriving economy, Dublin has become a fashionable and cosmopolitan destination, yet remains one of Europe's more intimate capital cities.",
+    videos: [],
+    picture: "dublin",
+    ideas: [],
+    slideshows: [],
+    clips: {},
+    guides: []
+  },
+  "Europe/Italy/Florence": {
+    name: "Florence",
+    spot: [243, 88],
+    greeting: "Buon giorno! Welcome to the heart of Tuscany.",
+    overview: "This is the city of \"rebirth\" and \"humanism\", the \"Flourishing city\". Florence's ideas of beauty through architecture have had a worldwide impact and the city has an impressive artistic legacy.",
+    videos: [],
+    picture: "florence",
+    ideas: [],
+    slideshows: [],
+    clips: {},
+    guides: []
+  },
+  "North_America/Canada/Ontario/Toronto": {
+    name: "Toronto",
+    spot: [125, 86],
+    greeting: "Welcome to the Great White North. It's cold, but clean.",
+    overview: "Multi-ethnic, multi-cultural, multi-national, multi-fun: once the \"Meeting Place\" for Amerindians, now Canada's largest metropolis, the country's business and cultural engine, and a great place to visit--welcome to Toronto!",
+    videos: [],
+    picture: "toronto",
+    ideas: [],
+    slideshows: [],
+    clips: {},
+    guides: []
+  },
+  "North_America/Canada/Quebec/Montreal": {
+    name: "Montreal",
+    spot: [133, 83],
+    greeting: "Bonjour! Remember any of that high-school French?",
+    overview: "Montreal, one of North America's most beautiful cities, is a glorious collision of cultures. Few cities in the world can lay claim to being as authentically multi-cultural as Montreal, the second largest French speaking city on the planet.",
+    videos: [],
+    picture: "montreal",
+    ideas: [],
+    slideshows: [],
+    clips: {},
+    guides: []
+  },
+  "North_America/United_States/Arizona/Sedona": {
+    name: "Sedona",
+    spot: [78, 96],
+    greeting: "Welcome to Sedona! Explore the land of Red Rocks.",
+    overview: "Dramatic upheavals and natural forces created incomparable rock formations in memorable fiery hues. Mesmerizing artists and visitors alike, this region has evolved from a rural town to a tourist haven.",
+    videos: [],
+    picture: "sedona",
+    ideas: [],
+    slideshows: [],
+    clips: {},
+    guides: []
+  },
+  "North_America/United_States/California/Los_Angeles": {
+    name: "Los Angeles",
+    spot: [69, 97],
+    greeting: "The City of Angels is where the stars come out to shine.",
+    overview: "La-La Land... Every nickname for LA describes a place where fantasy becomes reality. Schmooze with celebrities, shop Rodeo Drive or simply catch the sun at the beach. There's never a shortage of places to go or wishes to be granted in the City of Angels.",
+    videos: [],
+    picture: "los-angeles",
+    ideas: [],
+    slideshows: [],
+    clips: {},
+    guides: []
+  },
+  "North_America/United_States/District_Of_Columbia/Washington_Dc": {
+    name: "Washington DC",
+    spot: [126, 93],
+    greeting: "I do solemnly swear that you'll love DC!",
+    overview: "Welcome to the center of American democracy: a place of politics, scandals, and historic demonstrations. The city is designed to impress, and does, with the Smithsonian, the Pentagon, the monuments on the Mall, and even the cathedral-like Metro stations.",
+    videos: [],
+    picture: "washington",
+    ideas: [],
+    slideshows: [],
+    clips: {},
+    guides: []
+  },
+  "North_America/United_States/Florida/Orlando": {
+    name: "Orlando",
+    spot: [118, 106],
+    greeting: "From theme parks to the Everglades, you'll love Orlando.",
+    overview: "Welcome to Orlando, a topsy-turvy, Mad Hatter world, where ducks quack jokes, whales kiss, mice are nice, and elephants fly! Here life is carefree, ceaseless childhood, a journey out of reality and into your imagination....a magic kingdom indeed.",
+    videos: [],
+    picture: "orlando",
+    ideas: [],
+    slideshows: [],
+    clips: {},
+    guides: []
+  },
+  "North_America/United_States/Georgia/Atlanta": {
+    name: "Atlanta",
+    spot: [115, 99],
+    greeting: "Welcome to Hotlanta, Georgia's hoppin' capital city.",
+    overview: "The capital of the New South, birthplace of the Civil Rights movement, Coca-Cola and CNN. Set in the rolling foothills of North Georgia, Atlanta's dramatic skyline and tree-lined neighborhoods are a far cry from the days of Scarlett and Rhett.",
+    videos: [],
+    picture: "atlanta",
+    ideas: [],
+    slideshows: [],
+    clips: {},
+    guides: []
+  },
+  "North_America/United_States/Nevada/Las_Vegas": {
+    name: "Las Vegas",
+    spot: [74, 94],
+    greeting: "Welcome to Sin City, where a wild time is a safe bet.",
+    overview: "Las Vegas--the city of dreams--a 24-hour town, open 7 days a week. Come, sample the finest of dining choices, indoor and outdoor recreation, non-stop gambling and shows befitting the name, \"entertainment capital of the world.\"",
+    videos: [],
+    picture: "las-vegas",
+    ideas: [],
+    slideshows: [],
+    clips: {},
+    guides: []
+  },
+  "South_America/Peru/Cusco": {
+    name: "Cusco",
+    spot: [128, 155],
+    greeting: "Bienvenido! Cusco is an enchanting city in the clouds.",
+    overview: "Cusco, ancient capital of the Incas, takes you back to the past. Its cultural richness continues to charm visitors, making it one of the most popular tourist destinations in the world.",
+    videos: [],
+    picture: "cusco",
+    ideas: [],
+    slideshows: [],
+    clips: {},
+    guides: []
   }
 }
