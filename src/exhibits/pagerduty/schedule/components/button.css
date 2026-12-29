@@ -1,0 +1,79 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-block-size: 28px;
+  padding-inline: 13px;
+  border: 1px solid var(--pagerduty-color-border-button);
+  border-radius: var(--pagerduty-radius-sm);
+  background: linear-gradient(#fff, #ececec);
+  white-space: nowrap;
+
+  &:hover {
+    background: #ececec;
+  }
+  &:active {
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.2);
+  }
+  &.primary {
+    border-color: var(--pagerduty-color-action-border);
+    background: linear-gradient(var(--pagerduty-color-action-from), var(--pagerduty-color-action-to));
+    color: var(--pagerduty-color-text-inverse);
+    font-weight: 500;
+    text-shadow: 0 -1px rgb(0 0 0 / 0.2);
+  }
+  &.primary:hover {
+    background: var(--pagerduty-color-action-hover);
+  }
+}
+.link {
+  color: var(--pagerduty-color-link);
+}
+button.link:hover {
+  text-decoration: underline;
+}
+
+.choices {
+  display: flex;
+  align-items: center;
+
+  legend {
+    float: left;
+    margin-inline-end: 5px;
+  }
+  label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-block-size: 28px;
+    padding-inline: 11px;
+    border: 1px solid var(--pagerduty-color-border-button);
+    background: linear-gradient(#fff, #ececec);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  label + label {
+    margin-inline-start: -1px;
+  }
+  legend + label {
+    border-radius: var(--pagerduty-radius-sm) 0 0 var(--pagerduty-radius-sm);
+  }
+  label:last-child {
+    border-radius: 0 var(--pagerduty-radius-sm) var(--pagerduty-radius-sm) 0;
+  }
+  label:has(:checked) {
+    background: #e2e2e2;
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.12);
+  }
+  label:has(:focus-visible) {
+    outline: 2px solid var(--pagerduty-color-focus);
+    z-index: 1;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}

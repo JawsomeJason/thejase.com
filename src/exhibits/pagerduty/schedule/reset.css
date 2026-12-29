@@ -1,0 +1,62 @@
+:host {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  container: pagerduty-schedule / size;
+  overflow: hidden;
+  color-scheme: light;
+}
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+button,
+input,
+select,
+fieldset {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+ol,
+ul {
+  list-style: none;
+}
+h1,
+h2,
+h3,
+b,
+strong,
+dt {
+  font-weight: 600;
+}
+h1,
+h2,
+h3 {
+  font-size: inherit;
+}
+em {
+  font-style: normal;
+}
+[hidden] {
+  display: none !important;
+}
+:focus {
+  outline: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--pagerduty-color-focus);
+  outline-offset: 1px;
+}

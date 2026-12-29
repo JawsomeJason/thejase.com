@@ -2,7 +2,7 @@
 
 The source of [thejase.com](https://thejase.com/), a static site built with [Astro](https://astro.build/). Each company has a page with working parts of the products I worked on there.
 
-[docs/adr/](docs/adr/) has the reasons for the larger decisions.
+To read the code, start with one exhibit, such as `src/exhibits/pagerduty/schedule/`. [docs/adr/](docs/adr/) has the reasons for the larger decisions.
 
 ## Run it
 

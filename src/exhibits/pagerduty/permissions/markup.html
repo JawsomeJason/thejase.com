@@ -1,0 +1,20 @@
+<div class="role-rules" style="--tall: 940px"><template shadowrootmode="open">
+<div class="pd rules" data-rules>
+<form class="rulebook">
+<fieldset class="roles"><legend class="unseen">Role</legend>
+<label><input type="radio" name="role" value="manager" checked autocomplete="off"><span>Manager</span></label><label><input type="radio" name="role" value="responder" autocomplete="off"><span>Responder</span></label><label><input type="radio" name="role" value="observer" autocomplete="off"><span>Observer</span></label></fieldset>
+<ul class="lines">
+<li><span aria-hidden="true">A <span data-role-word>manager</span></span> <button type="button" role="switch" aria-checked="true" data-rule="acknowledge" aria-label="Manager can acknowledge incidents"><span class="flip" aria-hidden="true"><span>can</span><span>can’t</span></span></button> <span aria-hidden="true">acknowledge incidents</span></li>
+<li><span aria-hidden="true">A <span data-role-word>manager</span></span> <button type="button" role="switch" aria-checked="true" data-rule="schedules" aria-label="Manager can edit schedules"><span class="flip" aria-hidden="true"><span>can</span><span>can’t</span></span></button> <span aria-hidden="true">edit schedules</span></li>
+<li><span aria-hidden="true">A <span data-role-word>manager</span></span> <button type="button" role="switch" aria-checked="true" data-rule="users" aria-label="Manager can add users"><span class="flip" aria-hidden="true"><span>can</span><span>can’t</span></span></button> <span aria-hidden="true">add users</span></li>
+</ul>
+</form>
+<svg class="wires" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 150C50 150 50 50 100 50"/><path pathLength="1" d="M0 150H100"/><path pathLength="1" d="M0 150C50 150 50 250 100 250"/></svg>
+<div class="readers">
+<section class="reader"><h3>Web app</h3><div class="web-app"><p class="incident"><b>Checkout is slow</b><span data-state-word>Triggered</span></p><div class="acts"><button type="button" class="pd-button small" data-do="acknowledge">Acknowledge</button><button type="button" class="pd-button small plain" data-do="schedules">Edit schedule</button><button type="button" class="pd-button small plain" data-do="users">Add user</button></div></div></section>
+<section class="reader"><h3>Mobile apps</h3><div class="phone-app"><p class="incident"><b>Checkout is slow</b><span data-state-word>Triggered</span></p><div class="acts"><button type="button" data-do="acknowledge">Acknowledge</button><button type="button" data-do="schedules">Edit schedule</button><button type="button" data-do="users">Add user</button></div><p class="none">Read only</p></div></section>
+<section class="reader"><h3>API</h3><ul class="api-app"><li data-line="acknowledge"><code>PUT /incidents</code> <b>200 OK</b></li><li data-line="schedules"><code>PUT /schedules</code> <b>200 OK</b></li><li data-line="users"><code>POST /users</code> <b>201 Created</b></li></ul></section>
+</div>
+<p class="unseen" role="status" data-rules-said></p>
+</div>
+</template></div>

@@ -1,0 +1,9 @@
+.icon {
+  flex: none;
+  display: inline-block;
+  inline-size: 14px;
+  block-size: 14px;
+  fill: currentColor;
+  vertical-align: -2px;
+  pointer-events: none;
+}

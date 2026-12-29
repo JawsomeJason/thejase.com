@@ -1,0 +1,88 @@
+[data-person] {
+  background: linear-gradient(
+    color-mix(in srgb, var(--_color), white 12%),
+    var(--_color) 55%,
+    color-mix(in srgb, var(--_color), black 18%)
+  );
+  color: var(--pagerduty-color-text-inverse);
+}
+[data-person="magenta"] {
+  --_color: var(--pagerduty-color-person-magenta);
+}
+[data-person="navy"] {
+  --_color: var(--pagerduty-color-person-navy);
+}
+[data-person="orange"] {
+  --_color: var(--pagerduty-color-person-orange);
+}
+[data-person="teal"] {
+  --_color: var(--pagerduty-color-person-teal);
+}
+[data-person="brown"] {
+  --_color: var(--pagerduty-color-person-brown);
+}
+[data-person="purple"] {
+  --_color: var(--pagerduty-color-person-purple);
+}
+[data-person="blue"] {
+  --_color: var(--pagerduty-color-person-blue);
+}
+[data-person="green"] {
+  --_color: var(--pagerduty-color-person-green);
+}
+[data-person="plum"] {
+  --_color: var(--pagerduty-color-person-plum);
+}
+
+.shift {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  border-inline-end: 1px solid rgb(255 255 255 / 0.7);
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.team {
+  li {
+    display: flex;
+    align-items: center;
+    block-size: 26px;
+    margin-block-end: 5px;
+    border-radius: var(--pagerduty-radius-sm);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25);
+  }
+  .grip {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    block-size: 100%;
+    padding-inline: 7px 0;
+    cursor: grab;
+    font-weight: 500;
+    touch-action: none;
+  }
+  .grip b {
+    flex: 1;
+    font-weight: inherit;
+    text-align: center;
+  }
+  .remove {
+    inline-size: 27px;
+    block-size: 100%;
+    display: grid;
+    place-items: center;
+  }
+  .icon {
+    inline-size: 11px;
+    block-size: 13px;
+  }
+  .held {
+    opacity: 0.75;
+  }
+  .held .grip {
+    cursor: grabbing;
+  }
+}

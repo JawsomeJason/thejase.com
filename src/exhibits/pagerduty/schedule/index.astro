@@ -1,0 +1,31 @@
+---
+import markup from "./markup.html?raw";
+import sheet from "./style.css?inline";
+import fonts from "./fonts.css?inline";
+
+/** Fonts belong to the document, so the page writes these rules in its head. */
+export { fonts };
+export const height = 1000;
+export const hasStory = true;
+export const hasBrands = false;
+const media = import.meta.glob<string>("./**/*.{avif,webp,png,jpg,svg,woff2,mp4,webm,vtt}", { eager: true, query: "?url", import: "default" });
+const html = markup
+  .replace(/\.\/[\w./-]+\.\w+/g, (file) => media[file] ?? file)
+  .replace(/<template shadowrootmode="open"[^>]*>/, (root) => `${root}<style>${sheet}</style>`);
+---
+
+<Fragment set:html={html} />
+<script>
+  const host = document.querySelector<HTMLElement>(".pagerduty-schedule")!;
+  const near = new IntersectionObserver(
+    async (seen, watch) => {
+      if (!seen.some(({ isIntersecting }) => isIntersecting)) return;
+      watch.disconnect();
+      const parts = await import("./flow/start.js");
+      host.dataset.ready = "";
+      host.dispatchEvent(new CustomEvent("exhibit", { bubbles: true, detail: parts }));
+    },
+    { rootMargin: "100% 0px" },
+  );
+  whenShown(() => near.observe(host));
+</script>

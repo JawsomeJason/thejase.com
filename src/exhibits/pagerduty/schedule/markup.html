@@ -1,0 +1,98 @@
+<div class="pagerduty-schedule" style="--tall: 1000px"><template shadowrootmode="open">
+<svg hidden>
+      <symbol id="look" viewBox="0 0 14 14"><path fill="none" stroke="currentColor" stroke-width="2" d="M9.3 9.3 13 13M10.3 5.7a4.6 4.6 0 1 1-9.2 0 4.6 4.6 0 0 1 9.2 0z"/></symbol>
+      <symbol id="ask" viewBox="0 0 14 14"><path fill-rule="evenodd" d="M7 .8a6.2 6.2 0 1 1 0 12.4A6.2 6.2 0 0 1 7 .8zm-1 9v1.7h1.8V9.8zM4.2 5l1.5.7c.4-.8.8-1 1.3-1 .7 0 1.1.3 1.1.8 0 1-2.1 1.1-2.1 3.2h1.7c0-1.1 2.2-1.4 2.2-3.3 0-1.4-1.2-2.3-2.8-2.3-1.3 0-2.3.6-2.9 1.9z"/></symbol>
+      <symbol id="plus" viewBox="0 0 14 14"><path d="M5.3 1.5h3.4v3.8h3.8v3.4H8.7v3.8H5.3V8.7H1.5V5.3h3.8z"/></symbol>
+      <symbol id="pen" viewBox="0 0 16 14"><path fill="none" stroke="currentColor" stroke-width="1.4" d="M12 8.5v2.3c0 1-.7 1.7-1.7 1.7H2.7c-1 0-1.7-.7-1.7-1.7V3.7C1 2.7 1.7 2 2.7 2h6"/><path d="M12.5.7 15 3.2 8.7 9.5H6.2V7z"/></symbol>
+      <symbol id="face" viewBox="0 0 30 30"><path d="M15 5.5c3.7 0 6 2.9 6 6.4s-2.3 7.1-6 7.1-6-3.6-6-7.1 2.3-6.4 6-6.4zM10.5 18.5c2.6 2 6.4 2 9 0 5 .8 7 4.5 7 11.5h-23c0-7 2-10.7 7-11.5z"/></symbol>
+      <symbol id="move" viewBox="0 0 8 14"><path d="M4 0 7.5 3.8H5v6.4h2.5L4 14 .5 10.2H3V3.8H.5z"/></symbol>
+      <symbol id="cross" viewBox="0 0 12 12"><path fill="none" stroke="currentColor" stroke-width="3" d="m2 2 8 8m0-8-8 8"/></symbol>
+      <symbol id="globe" viewBox="0 0 14 14"><path fill-rule="evenodd" d="M7 .8a6.2 6.2 0 1 1 0 12.4A6.2 6.2 0 0 1 7 .8zM3 3.6C4.5 3 6 3.8 5.4 5S3.6 6 4.2 7.2s2 .6 2 1.8-1 1.2-1 2.4C3 10.6 1.9 9 1.9 7c0-1.3.4-2.5 1.1-3.4zM8.2 2c1.8.4 3.2 1.7 3.7 3.3-1.2-.4-1.7.5-2.9.1S7.3 3 8.2 2z"/></symbol>
+      <symbol id="calendar" viewBox="0 0 14 14"><path fill-rule="evenodd" d="M3 0h1.8v2h4.4V0H11v2h2.5v12H.5V2H3zM1.7 5v2.2h2.5V5zm3.7 0v2.2h3.2V5zm4.4 0v2.2h2.5V5zM1.7 8.3v1.9h2.5V8.3zm3.7 0v1.9h3.2V8.3zm4.4 0v1.9h2.5V8.3zM1.7 11.3v1.5h2.5v-1.5zm3.7 0v1.5h3.2v-1.5zm4.4 0v1.5h2.5v-1.5z"/></symbol>
+      <symbol id="gear" viewBox="0 0 14 14"><g fill="none" stroke="currentColor"><circle cx="7" cy="7" r="3.4" stroke-width="2.8"/><path stroke-width="2.6" d="M7 0v2.5m0 9V14M0 7h2.5m9 0H14M2 2l1.8 1.8m6.4 6.4L12 12m0-10-1.8 1.8M3.8 10.2 2 12"/></g></symbol>
+      <symbol id="eye" viewBox="0 0 14 14"><path fill-rule="evenodd" d="M7 2.5c3 0 5.5 1.8 7 4.5-1.5 2.7-4 4.5-7 4.5S1.5 9.7 0 7c1.5-2.7 4-4.5 7-4.5zM7 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></symbol>
+      <symbol id="warning" viewBox="0 0 14 14"><path fill-rule="evenodd" d="M7 .8 13.8 13H.2zM6.2 5v4h1.6V5zm0 5v1.5h1.6V10z"/></symbol>
+      <symbol id="back" viewBox="0 0 14 14"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M7 2 2 7l5 5M2.5 7H13"/></symbol>
+      <symbol id="on" viewBox="0 0 14 14"><path fill="none" stroke="currentColor" stroke-width="2.4" d="m7 2 5 5-5 5M11.5 7H1"/></symbol>
+      <symbol id="less" viewBox="0 0 8 14"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M7 1 1.5 7 7 13"/></symbol>
+      <symbol id="more" viewBox="0 0 8 14"><path fill="none" stroke="currentColor" stroke-width="1.8" d="m1 1 5.5 6L1 13"/></symbol>
+</svg>
+<div class="app">
+  <header class="top">
+    <svg viewBox="0 154 900 173" role="img" aria-label="PagerDuty"><path fill="currentColor" fill-rule="evenodd" d="M0 327V218C0 202 12 190 28 190H66C82 190 94 202 94 218V263C94 279 82 291 66 291H22V327ZM28 211H66A6 6 0 0 1 72 217V264A6 6 0 0 1 66 270H28A6 6 0 0 1 22 264V217A6 6 0 0 1 28 211Z"/><path fill="currentColor" fill-rule="evenodd" d="M113 190H169C185 190 196 202 196 218V291H131C116 291 105 280 105 265V256C105 241 116 229 131 229H175V218C175 214 172 211 168 211H113ZM132 250H169A6 6 0 0 1 175 256V264A6 6 0 0 1 169 270H132A6 6 0 0 1 126 264V256A6 6 0 0 1 132 250Z"/><path fill="currentColor" fill-rule="evenodd" d="M236 190H272C288 190 300 202 300 218V299C300 315 288 327 272 327H219V306H272C276 306 279 302 279 298V291H236C220 291 208 279 208 263V218C208 202 220 190 236 190ZM235 211H273A6 6 0 0 1 279 217V264A6 6 0 0 1 273 270H235A6 6 0 0 1 229 264V217A6 6 0 0 1 235 211Z"/><path fill="currentColor" fill-rule="evenodd" d="M339 190H375C391 190 403 202 403 218V222C403 238 391 250 375 250H333V263C333 267 337 270 341 270H401V291H339C323 291 311 279 311 263V218C311 202 323 190 339 190ZM339 211C336 211 333 214 333 217V229H373C379 229 382 225 382 220C382 215 379 211 373 211Z"/><path fill="currentColor" fill-rule="evenodd" d="M413 291V218C413 202 425 190 441 190H484V211H440C437 211 434 214 434 218V291Z"/><path fill="currentColor" fill-rule="evenodd" d="M564 154H585V263C585 279 573 291 557 291H520C504 291 492 279 492 263V218C492 202 504 190 520 190H564ZM520 211H558A6 6 0 0 1 564 217V264A6 6 0 0 1 558 270H520A6 6 0 0 1 514 264V217A6 6 0 0 1 520 211Z"/><path fill="currentColor" fill-rule="evenodd" d="M597 190H618V263C618 267 621 270 625 270H668V190H690V291H625C609 291 597 279 597 263Z"/><path fill="currentColor" fill-rule="evenodd" d="M737 163H758V190H795V211H758V291H737V211H701V190H737Z"/><path fill="currentColor" fill-rule="evenodd" d="M806 190H827V263C827 267 830 270 834 270H878V190H900V299C900 315 888 327 872 327H818V306H872C875 306 878 302 878 298V291H834C818 291 806 279 806 263Z"/></svg>
+    <nav aria-label="Main">
+      <ul>
+        <li>Dashboard</li>
+        <li>Incidents</li>
+        <li>
+          <details class="menu">
+            <summary>Configuration</summary>
+            <ul>
+            <li><button type="button" data-act="list" aria-current="page">Schedules</button></li>
+            <li><button type="button" disabled inert>Services</button></li>
+            <li><button type="button" disabled inert>Escalation Policies</button></li>
+            <li><a href="/pagerduty/#invite/users" data-to="pagerduty">Users</a></li>
+            <li><button type="button" disabled inert>Teams</button></li>
+            <li><button type="button" disabled inert>API Access</button></li>
+            <li><button type="button" disabled inert>Account Settings</button></li>
+            </ul>
+          </details>
+        </li>
+        <li>Analytics</li>
+      </ul>
+    </nav>
+    <p>All Teams</p>
+    <p class="account"><svg role="img" aria-label="Farid Haddad"><use href="#face"/></svg></p>
+  </header>
+  <div class="page">
+<form class="editor" novalidate="">
+  <h1><input class="field" type="text" data-field="name" data-key="name" aria-label="Schedule name" placeholder="Schedule name" value="Primary" autocomplete="off"></h1>
+  
+  <p class="zone"><label><svg class="icon" aria-hidden="true"><use href="#globe"></use></svg> Time zone <select class="field" data-field="zone" data-key="zone"><option value="pacific" selected="">(UTC-08:00) Pacific Time (US &amp; Canada)</option><option value="mountain">(UTC-07:00) Mountain Time (US &amp; Canada)</option><option value="central">(UTC-06:00) Central Time (US &amp; Canada)</option><option value="eastern">(UTC-05:00) Eastern Time (US &amp; Canada)</option><option value="london">(UTC+00:00) London</option><option value="berlin">(UTC+01:00) Berlin</option></select></label></p>
+  
+<section class="layer" aria-labelledby="layer-1">
+  <header><h2 id="layer-1"><svg class="icon" aria-hidden="true"><use href="#move"></use></svg> Layer 1</h2><em>*NEW*</em><button type="button" class="link" data-act="remove-layer" data-layer="1" data-key="remove-layer-1" aria-label="Remove Layer 1"><svg class="icon" aria-hidden="true"><use href="#cross"></use></svg></button></header>
+  <section>
+    <h3><b>Step 1</b> : Add users</h3>
+    <ol class="team" aria-label="Users in the order of the rotation"></ol>
+    <div class="person-field"><input class="field" type="text" role="combobox" data-key="person-1" data-layer="1" data-field="person" aria-label="Select a User" placeholder="Select a User" value="" aria-expanded="false" aria-autocomplete="list" autocomplete="off" spellcheck="false"></div>
+  </section>
+  <section>
+    <h3><b>Step 2</b> : Set up an on-call rotation</h3>
+    <p><label>Rotation type <select class="field" data-layer="1" data-field="type" data-key="type-1"><option value="daily">daily</option><option value="weekly" selected="">weekly</option><option value="custom">custom</option></select></label></p>
+    
+    <p><label>Handoff time <select class="field" data-layer="1" data-field="weekday" data-key="weekday-1"><option value="0">Sun</option><option value="1">Mon</option><option value="2">Tue</option><option value="3" selected="">Wed</option><option value="4">Thu</option><option value="5">Fri</option><option value="6">Sat</option></select></label> <input class="field time" type="text" aria-label="Handoff hour" data-layer="1" data-field="time" data-key="time-1" value="00:00"></p>
+    
+    <p class="limit"><label inert><input type="checkbox" disabled=""> Restrict on-call shifts to specific times</label> <svg class="icon" aria-hidden="true"><use href="#ask"></use></svg></p>
+  </section>
+  <section>
+    <h3><b>Step 3</b> : Start time for this layer</h3>
+    <input class="field date" type="text" data-layer="1" data-field="start" data-key="start-1" aria-label="Start date" value="2015/7/1">
+    
+  </section>
+</section>
+  <p class="after"><button type="button" class="button primary" data-act="add-layer" data-key="add-layer"><svg class="icon" aria-hidden="true"><use href="#plus"></use></svg>Add Another Layer</button><button type="submit" class="button primary" data-key="save">Create Schedule</button></p>
+  <section class="calendar" aria-label="Calendar">
+    <header>
+      <button type="button" class="button" data-act="today" data-key="today">Today</button><button type="button" class="button" data-act="back" data-key="back" aria-label="Earlier"><svg class="icon" aria-hidden="true"><use href="#back"></use></svg></button><button type="button" class="button" data-act="on" data-key="on" aria-label="Later"><svg class="icon" aria-hidden="true"><use href="#on"></use></svg></button>
+      <output>Jun 28 – Jul 11</output>
+      <fieldset class="choices"><legend>View:</legend><label><input type="radio" name="view" value="4 Days" data-field="view" data-key="view-4 Days">4 Days</label><label><input type="radio" name="view" value="1 Week" data-field="view" data-key="view-1 Week">1 Week</label><label><input type="radio" name="view" value="2 Weeks" data-field="view" data-key="view-2 Weeks" checked="">2 Weeks</label><label><input type="radio" name="view" value="1 Month" data-field="view" data-key="view-1 Month">1 Month</label></fieldset>
+    </header>
+    
+<section class="timeline">
+  <h2>Configuration Layers</h2>
+  <ol class="days" aria-hidden="true" style="--_days:14"><li class="past sunday"><time datetime="2015-06-28"><span>S 6/</span>28</time></li><li class="past"><time datetime="2015-06-29"><span>M 6/</span>29</time></li><li class="past"><time datetime="2015-06-30"><span>T 6/</span>30</time></li><li class="today" data-month="July"><time datetime="2015-07-01"><span>W 7/</span>1</time></li><li><time datetime="2015-07-02"><span>T 7/</span>2</time></li><li><time datetime="2015-07-03"><span>F 7/</span>3</time></li><li><time datetime="2015-07-04"><span>S 7/</span>4</time></li><li class="sunday"><time datetime="2015-07-05"><span>S 7/</span>5</time></li><li><time datetime="2015-07-06"><span>M 7/</span>6</time></li><li><time datetime="2015-07-07"><span>T 7/</span>7</time></li><li><time datetime="2015-07-08"><span>W 7/</span>8</time></li><li><time datetime="2015-07-09"><span>T 7/</span>9</time></li><li><time datetime="2015-07-10"><span>F 7/</span>10</time></li><li><time datetime="2015-07-11"><span>S 7/</span>11</time></li></ol>
+  <section><h3>Layer 1</h3><ol class="shifts" aria-label="Layer 1"></ol></section>
+</section>
+    
+<section class="timeline">
+  <h2>Final Schedule</h2>
+  <ol class="days" aria-hidden="true" style="--_days:14"><li class="past sunday"><time datetime="2015-06-28"><span>S 6/</span>28</time></li><li class="past"><time datetime="2015-06-29"><span>M 6/</span>29</time></li><li class="past"><time datetime="2015-06-30"><span>T 6/</span>30</time></li><li class="today" data-month="July"><time datetime="2015-07-01"><span>W 7/</span>1</time></li><li><time datetime="2015-07-02"><span>T 7/</span>2</time></li><li><time datetime="2015-07-03"><span>F 7/</span>3</time></li><li><time datetime="2015-07-04"><span>S 7/</span>4</time></li><li class="sunday"><time datetime="2015-07-05"><span>S 7/</span>5</time></li><li><time datetime="2015-07-06"><span>M 7/</span>6</time></li><li><time datetime="2015-07-07"><span>T 7/</span>7</time></li><li><time datetime="2015-07-08"><span>W 7/</span>8</time></li><li><time datetime="2015-07-09"><span>T 7/</span>9</time></li><li><time datetime="2015-07-10"><span>F 7/</span>10</time></li><li><time datetime="2015-07-11"><span>S 7/</span>11</time></li></ol>
+  <section><ol class="shifts" aria-label="Final Schedule"></ol></section>
+</section>
+  </section>
+</form></div>
+  <p class="spoken" role="status"></p>
+  <p id="order-help" hidden>Arrow Up and Arrow Down change the order.</p>
+</div>
+</template></div>

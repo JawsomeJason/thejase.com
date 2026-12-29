@@ -1,0 +1,167 @@
+/* Every length is a multiple of --pagerduty-spacing, which grows with the box. */
+:host { display: block; inline-size: 100%; block-size: 100%; overflow: hidden; container: pd / size; color-scheme: light }
+*, ::before, ::after { box-sizing: border-box }
+h2, h3, p, ul, ol, fieldset, legend { margin: 0; padding: 0 }
+fieldset { border: 0; min-inline-size: 0 }
+[hidden] { display: none !important }
+.unseen { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.pd {
+  --pagerduty-spacing: clamp(16px, min(100cqw / 59.6, 100cqh / 42), 32px);
+  --pagerduty-font-sans: "Inter", system-ui, sans-serif;
+  --pagerduty-ease-land: linear(0, 0.088, 0.284, 0.509, 0.715, 0.876, 0.987, 1.051, 1.079, 1.082, 1.071, 1.053, 1.034, 1.018, 1.006, 0.999, 0.995, 0.993, 0.993, 0.995, 0.996, 0.998, 1);
+  --pagerduty-ease-glide: linear(0, 0.078, 0.234, 0.4, 0.547, 0.667, 0.76, 0.83, 0.881, 0.917, 0.943, 0.961, 0.973, 0.982, 0.988, 0.992, 0.995, 0.996, 1);
+  --pagerduty-color-accent: #1f5eea;
+  --pagerduty-color-text: #283235;
+  --pagerduty-color-border-strong: #75818a;
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  background: #fff;
+  color: var(--pagerduty-color-text);
+  font: 400 calc(1.0625 * var(--pagerduty-spacing))/calc(1.5 * var(--pagerduty-spacing)) "Inter", system-ui, sans-serif;
+
+  :focus-visible { outline: calc(0.1875 * var(--pagerduty-spacing)) solid var(--pagerduty-color-accent); outline-offset: calc(0.125 * var(--pagerduty-spacing)) }
+}
+.pd-button {
+  flex: none;
+  min-block-size: calc(3 * var(--pagerduty-spacing));
+  padding: 0 calc(1.375 * var(--pagerduty-spacing));
+  border: 1px solid transparent;
+  border-radius: calc(0.25 * var(--pagerduty-spacing));
+  background: var(--pagerduty-color-accent);
+  color: #fff;
+  font: 600 calc(1.0625 * var(--pagerduty-spacing))/calc(1.5 * var(--pagerduty-spacing)) var(--pagerduty-font-sans);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background 200ms, color 200ms, scale 420ms var(--pagerduty-ease-land);
+
+  &:hover { background: #184bbd }
+  &:active { scale: 0.96; transition-duration: 120ms, 120ms, 70ms }
+  &.plain { border-color: var(--pagerduty-color-border-strong); background: #fff; color: var(--pagerduty-color-text); &:hover { background: #eef1f4 } }
+  &.small { min-block-size: calc(2.5 * var(--pagerduty-spacing)); padding-inline: calc(0.875 * var(--pagerduty-spacing)); font-size: calc(0.9375 * var(--pagerduty-spacing)) }
+}
+
+.pd.rules { display: grid; grid-template-columns: minmax(0, 1fr) calc(4 * var(--pagerduty-spacing)) minmax(0, 1fr); padding: calc(2 * var(--pagerduty-spacing)); background: #eceff2 }
+.rulebook { display: flex; flex-direction: column; gap: calc(1.75 * var(--pagerduty-spacing)); padding: calc(1.75 * var(--pagerduty-spacing)); border-radius: calc(0.375 * var(--pagerduty-spacing)); background: #fff }
+.roles {
+  display: flex;
+  flex: none;
+  padding: calc(0.25 * var(--pagerduty-spacing));
+  border-radius: calc(0.375 * var(--pagerduty-spacing));
+  background: #e4e9ed;
+
+  > label { position: relative; flex: 1; text-align: center; cursor: pointer; > span { display: block; padding: calc(0.5 * var(--pagerduty-spacing)) calc(0.25 * var(--pagerduty-spacing)); border-radius: calc(0.25 * var(--pagerduty-spacing)); font: 600 calc(0.9375 * var(--pagerduty-spacing))/calc(1.5 * var(--pagerduty-spacing)) var(--pagerduty-font-sans); letter-spacing: -0.01em } }
+  input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: inherit }
+  :checked + span { background: #fff; box-shadow: 0 1px calc(0.1875 * var(--pagerduty-spacing)) rgb(0 0 0 / 0.22) }
+  :focus-visible + span { outline: calc(0.1875 * var(--pagerduty-spacing)) solid var(--pagerduty-color-accent); outline-offset: 1px }
+}
+.lines {
+  display: grid;
+  flex: 1;
+  align-content: space-evenly;
+  gap: calc(1.125 * var(--pagerduty-spacing));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font: 500 calc(2 * var(--pagerduty-spacing))/1.35 var(--thejase-font-brand), var(--pagerduty-font-sans);
+  letter-spacing: -0.02em;
+
+  li > :last-child { display: block }
+  button { position: relative; display: inline-block; min-block-size: calc(2.5 * var(--pagerduty-spacing)); padding: 0 0.42em; border: 0; border-radius: calc(0.375 * var(--pagerduty-spacing)); background: #06ac38; color: #0c0c0c; font: inherit; letter-spacing: inherit; vertical-align: baseline; cursor: pointer; transition: background 200ms, color 200ms, scale 420ms var(--pagerduty-ease-land) }
+  button:hover { box-shadow: 0 0 0 calc(0.1875 * var(--pagerduty-spacing)) #0c0c0c }
+  button:active { scale: 0.94; transition-duration: 200ms, 200ms, 70ms }
+  button[aria-checked="false"] { background: #c2261c; color: #fff }
+}
+.flip {
+  display: grid;
+  justify-items: center;
+  block-size: 1.35em;
+  overflow: clip;
+
+  > span { grid-area: 1 / 1; transition: translate 460ms var(--pagerduty-ease-land) }
+  > :last-child { translate: 0 110% }
+  [aria-checked="false"] > & { > :first-child { translate: 0 -110% } > :last-child { translate: 0 0 } }
+}
+.wires {
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  stroke: #8b979e;
+  stroke-width: 2;
+
+  > path { vector-effect: non-scaling-stroke }
+}
+.readers { display: grid; grid-template-rows: repeat(3, 1fr); gap: calc(1 * var(--pagerduty-spacing)); min-inline-size: 0 }
+.reader {
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.5 * var(--pagerduty-spacing));
+  justify-content: center;
+
+  > h3 { font: 600 calc(0.9375 * var(--pagerduty-spacing))/calc(1.25 * var(--pagerduty-spacing)) var(--pagerduty-font-sans); letter-spacing: -0.01em }
+}
+.web-app, .phone-app, .api-app { padding: calc(1 * var(--pagerduty-spacing)) calc(1.125 * var(--pagerduty-spacing)); border-radius: calc(0.375 * var(--pagerduty-spacing)); background: #fff }
+.incident { display: flex; flex-wrap: wrap; gap: 0 calc(0.75 * var(--pagerduty-spacing)); justify-content: space-between; > b { font-weight: 600 } > span { font-size: calc(0.9375 * var(--pagerduty-spacing)); color: #a3260f; font-weight: 500; &.done { color: #0b5a22 } } }
+.acts { display: flex; flex-wrap: wrap; gap: calc(0.5 * var(--pagerduty-spacing)); margin-block-start: calc(0.75 * var(--pagerduty-spacing)) }
+.web-app .pd-button[disabled] { border-color: transparent; background: #e4e9ed; color: #56626a; cursor: not-allowed; text-decoration: line-through }
+.phone-app {
+  align-self: start;
+  inline-size: min(100%, calc(18.125 * var(--pagerduty-spacing)));
+  border: calc(0.1875 * var(--pagerduty-spacing)) solid var(--pagerduty-color-text);
+  border-radius: calc(1.125 * var(--pagerduty-spacing));
+
+  > .acts { flex-flow: column nowrap; gap: 0; margin-block-start: calc(0.5 * var(--pagerduty-spacing)) }
+  > .acts > button { min-block-size: 0; max-block-size: calc(2.5 * var(--pagerduty-spacing)); padding: calc(0.4375 * var(--pagerduty-spacing)) 0; border: 0; border-block-start: 1px solid #d9dfe3; background: none; color: #1a51cc; font: 500 calc(1 * var(--pagerduty-spacing))/calc(1.5 * var(--pagerduty-spacing)) var(--pagerduty-font-sans); text-align: start; cursor: pointer; overflow: hidden; transition: max-block-size 420ms var(--pagerduty-ease-glide), padding 420ms var(--pagerduty-ease-glide), opacity 200ms, visibility 0s }
+  > .acts > button:hover { text-decoration: underline }
+  > .acts > button:focus-visible { outline-offset: calc(-0.1875 * var(--pagerduty-spacing)) }
+  > .acts > button[disabled] { max-block-size: 0; padding-block: 0; border-width: 0; opacity: 0; visibility: hidden; transition-delay: 0s, 0s, 0s, 420ms }
+  > .none { display: none; padding-block-start: calc(0.375 * var(--pagerduty-spacing)); font-size: calc(0.9375 * var(--pagerduty-spacing)) }
+  &:not(:has(button:enabled)) > .none { display: block }
+}
+.api-app {
+  display: grid;
+  margin: 0;
+  list-style: none;
+  background: var(--pagerduty-color-text);
+  color: #fff;
+
+  > li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 calc(1 * var(--pagerduty-spacing)); margin-inline: calc(-0.5 * var(--pagerduty-spacing)); padding: calc(0.25 * var(--pagerduty-spacing)) calc(0.5 * var(--pagerduty-spacing)); border-radius: calc(0.25 * var(--pagerduty-spacing)); transition: background 500ms }
+  code { font: 400 calc(0.9375 * var(--pagerduty-spacing))/calc(1.5 * var(--pagerduty-spacing)) ui-monospace, "SF Mono", Menlo, monospace }
+  b { font: 600 calc(0.9375 * var(--pagerduty-spacing))/calc(1.5 * var(--pagerduty-spacing)) ui-monospace, "SF Mono", Menlo, monospace; color: #7fe08f; &.no { color: #ffb4a8 } }
+  > .hit { background: #4b5a60; transition-duration: 0s }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wires.run > path { stroke: #0a7d2c; stroke-width: 4; animation: runs 420ms ease-out both; &:nth-child(2) { animation-delay: 60ms } &:nth-child(3) { animation-delay: 120ms } }
+  .wires.run.stop > path { stroke: #c2261c }
+}
+@media (prefers-reduced-motion: reduce) { .pd * { transition: none !important } }
+@keyframes runs { from { stroke-dasharray: 0 1 } to { stroke-dasharray: 1 0 } }
+@media (scripting: none) { .lines button, .reader button { pointer-events: none } }
+
+@container pd (width < 900px) and (width >= 620px) {
+  .pd.rules { grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1.1fr); padding: 16px }
+  .rulebook { padding: 14px }
+  .roles > label > span { padding-inline: 0; font-size: 14px; letter-spacing: -0.03em }
+  .lines { font-size: 21px }
+  .api-app { padding-inline: 14px; > li { display: block } }
+}
+@container pd (height < 700px) and (width >= 620px) {
+  .pd.rules { padding: 16px }
+  .rulebook { gap: 12px; padding: 16px }
+  .lines { font-size: 25px }
+  .readers { grid-template-rows: repeat(3, auto); align-content: space-between; gap: 8px }
+  .reader { gap: 4px }
+  .phone-app > .acts > button { padding-block: 4px }
+}
+@container pd (width < 620px) {
+  .pd.rules { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 16px; padding: 12px; overflow-y: auto }
+  :host(:not(.used)) .pd.rules { overflow-y: hidden }
+  .rulebook { padding: 14px 14px 18px }
+  .roles > label > span { padding-block: 10px }
+  .wires { display: none }
+  .readers { grid-template-rows: none; gap: 14px; align-content: space-between }
+  .lines { font-size: 23px; button { min-block-size: 44px } }
+  .acts .pd-button.small { min-block-size: 44px }
+}
+/* A wide, low box has no room for three rows of one height. */
+@container pd (aspect-ratio > 1.6) { .readers { grid-template-rows: repeat(3, auto); align-content: space-between } }
