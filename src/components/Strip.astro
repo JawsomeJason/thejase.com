@@ -1,0 +1,29 @@
+---
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+
+type Props = {
+  /** The side of the page its arrow points to. */
+  to: "prev" | "next";
+};
+
+const Arrow = Astro.props.to === "prev" ? ArrowLeft : ArrowRight;
+---
+
+<span class="strip"><Arrow />{/* A name, a logo, or nothing. */}<slot /></span>
+
+<style is:global>
+  @layer components {
+    /* A strip in the color of a company, inside the link to its page. The link says how it opens. */
+    .strip {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      background: var(--thejase-color-brand);
+      color: var(--thejase-color-on-brand);
+      transition: translate var(--thejase-duration-normal) var(--thejase-ease-glide), inline-size var(--thejase-duration-normal) var(--thejase-ease-glide), border-radius var(--thejase-duration-normal);
+      @media (forced-colors: active) { border: var(--thejase-line-thin) solid }
+      @media print { display: none }
+    }
+  }
+</style>

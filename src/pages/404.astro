@@ -1,0 +1,13 @@
+---
+import Page from "../components/Page.astro";
+import { HOME } from "../site/pages.ts";
+import { deck } from "../site/words.ts";
+
+const { notFound, meta } = deck;
+---
+
+<Page {...meta.notFound} class="text-page" isHidden>
+  <h1>{notFound.title}</h1>
+  <p>{notFound.body}</p>
+  <p><a href={HOME}>{notFound.button}</a></p>
+</Page>

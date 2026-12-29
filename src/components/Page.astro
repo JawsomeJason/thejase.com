@@ -1,0 +1,72 @@
+---
+import "../styles/page.css";
+import type { HTMLAttributes } from "astro/types";
+import Footer from "./Footer.astro";
+import Masthead from "./Masthead.astro";
+import SiteHead from "./SiteHead.astro";
+
+type Props = Omit<HTMLAttributes<"body">, "title"> & {
+  /** The title in the browser tab and in search results. */
+  title: string;
+  /** The description in search results. */
+  description: string;
+  /** Set it to keep the page out of search results. */
+  isHidden?: boolean;
+  /** More CSS for the head, for example styles that a script writes from data. */
+  sheet?: string;
+  /** The `id` of the element that the first paint waits for. */
+  waitsFor?: string;
+  /** Scripts that run before the first paint. */
+  scripts?: string[];
+};
+
+const { title, description, isHidden, sheet, waitsFor, scripts, ...native } = Astro.props;
+const body = await Astro.slots.render("default");
+const header = Astro.slots.has("header") ? await Astro.slots.render("header") : "";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SiteHead title={title} description={description} waitsFor={waitsFor} scripts={scripts} sheet={sheet} />
+    {isHidden && <meta name="robots" content="noindex" />}
+  </head>
+  <body {...native}>
+    {/* The header of the page, for example a `Breadcrumb`. A page without this slot, or with nothing in it, gets the masthead. */}
+    {Astro.slots.has("header") && header.trim() ? <Fragment set:html={header} /> : <Masthead />}
+    <main>
+      {/* The content of the page. Begin it with an `<h1>`. */}
+      {Astro.slots.has("default") && <Fragment set:html={body} />}
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style is:global>
+  @layer components {
+    /* A main part that stands in the middle still fills its width in the column of the body. */
+    body > .masthead + main { inline-size: 100% }
+
+    /* A page of words: a large title, then text. */
+    .text-page > main {
+      padding: var(--thejase-spacing-2xl) var(--thejase-spacing-page) var(--thejase-spacing-chapter);
+      a:where(:not(.tile > a, .button)) { color: inherit; text-underline-offset: 0.2em }
+      > :where(* + *) { margin-block-start: var(--thejase-spacing-lg) }
+      :where(h3) { font: var(--thejase-font-label) }
+      > h1 { font: var(--thejase-font-page-title); letter-spacing: var(--thejase-tracking-tight); text-wrap: balance }
+      > p { max-inline-size: 46rem; font-size: var(--thejase-text-xl); text-wrap: pretty }
+    }
+
+    .text-page > main > section {
+      max-inline-size: 46rem;
+      margin-block-start: var(--thejase-spacing-2xl);
+      > h2 { font: var(--thejase-font-heading); letter-spacing: var(--thejase-tracking-tight) }
+      > :where(* + *) { margin-block-start: var(--thejase-spacing-md) }
+      > ul:not(:has(> .tile)) { display: grid; gap: var(--thejase-spacing-xs); padding-inline-start: var(--thejase-spacing-lg); list-style: disc }
+      > table { inline-size: 100%; margin-block-start: var(--thejase-spacing-lg); table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums }
+      caption { padding-block-end: var(--thejase-spacing-xs); text-align: start; font-weight: var(--thejase-font-weight-medium) }
+      :is(th, td) { padding: var(--thejase-spacing-xs) var(--thejase-spacing-md) var(--thejase-spacing-xs) 0; border-block-end: var(--thejase-line-thin) solid var(--thejase-color-border); text-align: start; vertical-align: top; font-weight: var(--thejase-font-weight-normal); overflow-wrap: anywhere }
+      thead th { color: var(--thejase-color-text-muted) }
+    }
+  }
+</style>

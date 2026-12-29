@@ -1,23 +1,16 @@
 ---
-import "../styles/page.css";
-import SiteHead from "../components/SiteHead.astro";
+import Page from "../components/Page.astro";
 import { deck, stressed } from "../site/words.ts";
 
 const { home, meta } = deck;
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <SiteHead {...meta.home} />
-  </head>
-  <body>
-    <main class="opening">
-      <h1 set:html={stressed(home.opening.line)} />
-      <p set:html={stressed(home.opening.under)} />
-    </main>
-  </body>
-</html>
+<Page {...meta.home} class="home">
+  <div class="opening">
+    <h1 set:html={stressed(home.opening.line)} />
+    <p set:html={stressed(home.opening.under)} />
+  </div>
+</Page>
 
 <style is:global>
   @layer page {

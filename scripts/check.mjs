@@ -70,7 +70,7 @@ function inRange(face, chars) {
 const FRAME_WITHOUT_H1 = /^design-system\/frames\//;
 
 /** The pages that went live with the wall. Older pages keep the HTML they have. */
-const NEW_PAGES = ["index"];
+const NEW_PAGES = ["index", "404"];
 const isNewPage = (file) => NEW_PAGES.includes(file.replace(/\.html$/, ""));
 
 export async function newPageProblems(dist) {

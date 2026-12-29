@@ -71,3 +71,4 @@ Use these words in records:
 | [0014](0014-one-order-of-cascade-layers.md) | The site uses one order of cascade layers | accepted | 2026-12-27 |
 | [0015](0015-styles-in-the-file-they-belong-to.md) | A style stands in the file that it styles | accepted | 2026-12-27 |
 | [0018](0018-names-of-custom-properties.md) | A custom property says who owns it, and each value stands once | accepted | 2026-12-27 |
+| [0019](0019-lucide-icons.md) | Our own icons come from Lucide | accepted | 2026-12-27 |

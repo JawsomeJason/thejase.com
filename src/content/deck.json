@@ -1,4 +1,9 @@
 {
+  "notFound": {
+    "title": "Page not found",
+    "body": "No page has this address. All the work is on the home page.",
+    "button": "Go to the home page"
+  },
   "home": {
     "opening": {
       "line": "I make websites people want to use.",
@@ -13,6 +18,10 @@
     "resume": {
       "title": "Jason Featheringham, jobs and dates",
       "description": "Every job with its dates, and a PDF to download."
+    },
+    "notFound": {
+      "title": "Page not found, Jason Featheringham",
+      "description": "All the work is on the home page."
     }
   }
 }

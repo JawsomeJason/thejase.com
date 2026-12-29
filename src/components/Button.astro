@@ -1,0 +1,102 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import type LucideIcon from "@lucide/astro/icons/play";
+
+type Look = {
+  /** How much the button stands out. */
+  variant?: "plain" | "outline" | "solid";
+  /** A Lucide icon in front of the label. Without a label the button is round. */
+  icon?: typeof LucideIcon;
+  /** The accessible name. A button without a label needs it. */
+  "aria-label"?: string;
+  color?: "The company sets the color. Put the button inside an element with data-brand";
+};
+type AsLink = Omit<HTMLAttributes<"a">, "href" | "type"> & {
+  /** The address. With it, the component renders a link. */
+  href: string | URL;
+  type?: undefined;
+  disabled?: "A link cannot be disabled. Leave it out, or say in words why it is not there";
+};
+type AsButton = Omit<HTMLAttributes<"button">, "type"> & {
+  href?: undefined;
+  /** The type of the button in a form. */
+  type?: "button" | "submit";
+  disabled?: "The site has no disabled buttons. Say in text what is missing, and let the reader press";
+};
+type Props = Look & (AsLink | AsButton);
+
+const { variant = "plain", icon: Icon, type = "button", class: name, ...native } = Astro.props;
+const isRound = !Astro.slots.has("default");
+if (isRound && !Icon) throw new Error("Button: it is empty. Put words inside, or give it an icon and an aria-label.");
+if (isRound && !native["aria-label"]) throw new Error('Button: it has an icon and no words, so nobody can hear what it does. Add aria-label="Close", or put the words inside.');
+const Tag = native.href === undefined ? "button" : "a";
+---
+
+<Tag {...native} type={Tag === "button" ? type : undefined} class:list={["button", { "icon-only": isRound }, name]} data-variant={variant}>{Icon && <Icon />}{/* The label. It names the action. */}<slot /></Tag>
+
+<style is:global>
+  @layer components {
+    .button {
+      --_ink: var(--thejase-color-on-brand);
+      --_ground: var(--thejase-color-brand);
+      --_shape: max(var(--thejase-size-control), 2.2857em);
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--thejase-spacing-xs);
+      box-sizing: border-box;
+      min-inline-size: var(--thejase-size-target);
+      min-block-size: var(--thejase-size-target);
+      margin: 0;
+      padding: calc((var(--thejase-size-target) - var(--_shape)) / 2 + var(--thejase-spacing-2xs)) var(--thejase-spacing-sm);
+      border: 0;
+      background: none;
+      color: var(--_ink);
+      font: var(--thejase-font-control);
+      font-variant-numeric: tabular-nums;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+
+      &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: calc((var(--thejase-size-target) - var(--_shape)) / 2) 0;
+        border-radius: var(--thejase-radius-full);
+        transition: background-color var(--thejase-duration-fast);
+      }
+      &:focus-visible { outline: 0 }
+      &:focus-visible::before { color: var(--_ink); outline: var(--thejase-focus-ring); outline-offset: var(--thejase-focus-outside) }
+      > svg { flex: none; inline-size: var(--thejase-size-icon); block-size: var(--thejase-size-icon) }
+
+      &[data-variant="plain"] {
+        @media (hover: hover) { &:hover::before { background: color-mix(in srgb, var(--_ink) 12%, transparent) } }
+        &:active::before { background: color-mix(in srgb, var(--_ink) 20%, transparent) }
+      }
+      &[data-variant="outline"] {
+        /* A browser draws a border of 1.5px as 1px, except where the screen has half pixels. */
+        padding-inline: calc(var(--thejase-spacing-md) + 1px);   /* no-token: the width of the border */
+        @media (resolution >= 2x) { padding-inline: calc(var(--thejase-spacing-md) + var(--thejase-line-outline)) }   /* no-token: the width of the border */
+        transition: color var(--thejase-duration-fast);
+        &::before { border: var(--thejase-line-outline) solid var(--_ink) }
+        @media (hover: hover) { &:hover { color: var(--_ground) } &:hover::before { background: var(--_ink) } }
+        &:active { color: var(--_ground) }
+        &:active::before { background: color-mix(in srgb, var(--_ink) 80%, var(--_ground)) }
+      }
+      &[data-variant="solid"] {
+        padding-inline: var(--thejase-spacing-md);
+        color: var(--_ground);
+        &::before { background: var(--_ink) }
+        @media (hover: hover) { &:hover::before { background: color-mix(in srgb, var(--_ink) 88%, var(--_ground)) } }
+        &:active::before { background: color-mix(in srgb, var(--_ink) 80%, var(--_ground)) }
+      }
+      &.icon-only { inline-size: var(--thejase-size-target); padding: 0; &::before { inset-inline: calc((var(--thejase-size-target) - var(--_shape)) / 2) } }
+
+      /* Without this, the system lays a plate behind the words, in the color of the words on a solid button. */
+      @media (forced-colors: active) { --_ink: ButtonText; --_ground: ButtonFace; forced-color-adjust: none }
+    }
+  }
+</style>

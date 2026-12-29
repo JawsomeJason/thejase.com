@@ -1,0 +1,44 @@
+---
+import { HOME } from "../site/pages.ts";
+import { labels } from "../site/words.ts";
+
+const { pathname } = Astro.url;
+const Name = pathname === HOME ? "p" : "a";
+---
+
+<header class="masthead">
+  <Name href={pathname === HOME ? undefined : HOME}>{labels.name} <span>{labels.jobTitle}</span></Name>
+</header>
+
+<style is:global>
+  @layer components {
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-sizing: border-box;
+      inline-size: 100%;
+      block-size: var(--thejase-spacing-header);
+      max-inline-size: var(--thejase-container-wall);
+      margin-inline: auto;
+      padding-inline: var(--thejase-spacing-page);
+      font-family: var(--thejase-font-sans);
+      font-size: medium;   /* not 1rem: a company page enlarges its rem in a large window */
+      @media (width <= 27rem) { font-size: max(0.8125rem, 3.7vw) }   /* no-token: 14 px has no room on a phone of 360 px */
+
+      white-space: nowrap;
+
+      > :first-child {
+        font-size: 1.125em;   /* no-token: the name and the links grow with the header */
+        font-weight: var(--thejase-font-weight-medium);
+        color: inherit;
+        text-decoration: none;
+        > span { margin-inline-start: 0.6em; font-size: calc(1em / 1.125); font-weight: var(--thejase-font-weight-normal); color: var(--thejase-color-text-muted) }   /* no-token: the name and the links grow with the header */
+        @media (width <= 760px) { > span { display: none } }
+        @media (width <= 350px) { white-space: normal; line-height: var(--thejase-leading-tight) }
+      }
+      @media (scripting: none) { block-size: auto; min-block-size: var(--thejase-spacing-header); flex-wrap: wrap }
+      @media print { display: none }
+    }
+  }
+</style>
