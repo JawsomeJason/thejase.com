@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "fluid": true,
+  "git": { "deploymentEnabled": { "**": false, "master": true } },
+  "redirects": [
+    { "source": "/social.jpg", "destination": "/share.jpg", "permanent": true },
+    { "source": "/jason-featheringham-resume.pdf", "destination": "/resume.pdf", "permanent": false },
+    { "source": "/contact-form.txt", "destination": "/", "permanent": true },
+    { "source": "/resume-lcars/design/", "destination": "/resume-lcars/", "permanent": true },
+    { "source": "/labs/(accordion|anchored-menu|chat-log|dialog|form-errors|growing-textarea|local-time|long-list|page-morph|readable-text|scroll-reveal|theme-switch)(.*)", "destination": "/labs/", "permanent": false }
+  ]
+}
