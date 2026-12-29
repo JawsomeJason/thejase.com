@@ -1,14 +1,25 @@
 ---
+import X from "@lucide/astro/icons/x";
 import Button from "./Button.astro";
 import { HONEYPOT_FIELD, LONGEST, MAIL } from "../site/contact.ts";
+import { CONTACT } from "../site/pages.ts";
 import { deck, labels, typeset } from "../site/words.ts";
 
-const { form, buttons } = deck;
+type Props = {
+  /** Makes the form the last tile of the wall. It is blank until the reader points at it, and it opens over the page. */
+  isTile?: boolean;
+};
+
+const { isTile = false } = Astro.props;
+const { form, buttons, home } = deck;
+const Title = isTile ? "h2" : "h1";
 ---
 
-<form class="ask" id="ask" action="/api/contact" method="post" data-open>
-  <div class="fields">
-    <h1><label for="idea">{typeset(form.message)}</label></h1>
+<form class:list={["ask", isTile && "tile yours"]} id="ask" action="/api/contact" method="post" data-open={!isTile || undefined}>
+  {isTile && <p class="blank">{typeset(home.ending)}</p>}
+  {isTile && <i class="bite" />}
+  <div class="fields" tabindex={isTile ? -1 : undefined}>
+    <Title><label for="idea">{typeset(form.message)}</label></Title>
     <textarea id="idea" name="message" rows="1" required maxlength={LONGEST.message} placeholder={form.placeholder}></textarea>
     <label>{form.name}<input name="name" autocomplete="name" required maxlength={LONGEST.name} /></label>
     <label>{form.email}<input name="email" type="email" autocomplete="email" required maxlength={LONGEST.email} /></label>
@@ -17,6 +28,16 @@ const { form, buttons } = deck;
   </div>
   <p role="status" data-sent={typeset(form.sent)}></p>
   <template>{typeset(form.notSent)} {labels.notSent.orMail} <a href={MAIL.href}>{MAIL.label}</a></template>
+  {
+    isTile && (
+      <>
+        <Button class="close" icon={X} aria-label={labels.close} />
+        <noscript>
+          <a href={CONTACT}>{typeset(form.title)}</a>
+        </noscript>
+      </>
+    )
+  }
 </form>
 
 <style is:global>
@@ -44,6 +65,8 @@ const { form, buttons } = deck;
       [hidden] { display: none }
     }
 
+    .ask:not([data-open]) :is(label:has(> input), .fields > button, .close) { display: none }
+
     .ask[data-open] {
       .fields {
         display: grid;
@@ -63,5 +86,84 @@ const { form, buttons } = deck;
       input { min-block-size: 48px }
       [role="status"] { max-inline-size: min(var(--thejase-container-form), 100%); margin-inline: auto }
     }
+
+    /* The blank tile. */
+    .yours {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr);
+      place-items: center;
+      --_ink: #8a8a8a;
+      border: var(--thejase-line-outline) dashed var(--_ink);
+      cursor: text;
+      outline: 0;
+
+      > :is(.blank, .fields) { grid-area: 1 / 1; transition: opacity var(--thejase-duration-normal) }
+      .blank { pointer-events: none; max-inline-size: 100%; padding-inline: var(--thejase-spacing-lg); font: var(--thejase-font-weight-semibold) clamp(var(--thejase-text-2xl), 4.5cqi, var(--thejase-text-6xl)) / var(--thejase-leading-tight) var(--thejase-font-serif); letter-spacing: var(--thejase-tracking-tight); text-align: center; text-wrap: balance }
+      &:not([data-open]) {
+        --_title: max(var(--thejase-text-base), 2.2cqi);
+        .fields { inline-size: 100%; max-inline-size: 75cqi; block-size: 100%; outline: 0; justify-content: center; padding: var(--thejase-spacing-md) var(--thejase-spacing-lg); opacity: 0 }
+        textarea { block-size: max(2.85rem, 1.4em + 24px); overflow: hidden; font-size: max(var(--thejase-text-base), 2.2cqi); line-height: var(--thejase-leading-snug); &::placeholder { white-space: nowrap } }
+        @media not (scripting: none) { &:is(:hover, .pointed, :focus-within, :has(textarea:not(:placeholder-shown))) { .fields { opacity: 1 } .blank { opacity: 0 } } }
+        @media (scripting: none) {
+          align-content: center;
+          .blank { opacity: 1 }
+          .fields { grid-area: 2 / 1; block-size: auto; padding-block: 0; text-align: center; opacity: 1 }
+          textarea { display: none }
+        }
+        @container (max-width: 480px) { .fields { max-inline-size: none } }
+      }
+      /* DIY Network stands in its corner. Two pseudo-elements and the edge itself go round it, inside the clip that shapes.ts puts on the tile. */
+      .bite { display: none }
+      &:not([data-open]) {
+        @media (width > 760px) {
+          padding-inline-start: var(--_bite-w);
+          .bite { display: contents }
+          &::before, .bite::before, .bite::after { content: ""; position: absolute; box-sizing: border-box; border: 0 dashed var(--_ink); pointer-events: none }
+          &::before { inset: calc(var(--_bite-h) - var(--thejase-line-outline)) auto auto calc(-1 * var(--thejase-line-outline)); inline-size: calc(var(--_bite-w) - var(--_bite-r)); block-size: var(--thejase-radius-tile); border-width: var(--thejase-line-outline) 0 0 var(--thejase-line-outline); border-start-start-radius: var(--thejase-radius-tile) }
+          .bite::before { inset: calc(-1 * var(--thejase-line-outline)) auto auto calc(var(--_bite-w) - var(--thejase-line-outline)); inline-size: var(--thejase-radius-tile); block-size: calc(var(--_bite-h) - var(--_bite-r)); border-width: var(--thejase-line-outline) 0 0 var(--thejase-line-outline); border-start-start-radius: var(--thejase-radius-tile) }
+          .bite::after { inset: calc(var(--_bite-h) - var(--_bite-r) - var(--thejase-line-outline)) auto auto calc(var(--_bite-w) - var(--_bite-r) - var(--thejase-line-outline)); inline-size: calc(var(--_bite-r) + var(--thejase-line-outline)); block-size: calc(var(--_bite-r) + var(--thejase-line-outline)); border-width: 0 var(--thejase-line-outline) var(--thejase-line-outline) 0; border-end-end-radius: calc(var(--_bite-r) + var(--thejase-line-outline)) }
+        }
+      }
+      &[data-open] {
+        position: fixed;
+        inset: 16px;
+        z-index: var(--thejase-z-open);
+        grid-area: auto;
+        grid-template-rows: 1fr auto;
+        overflow: auto;
+        box-shadow: 0 0 0 16px var(--thejase-color-background);
+        .blank { display: none }
+        .fields { inline-size: 100%; padding: var(--thejase-spacing-chapter) clamp(var(--thejase-spacing-lg), 5vw, var(--thejase-spacing-2xl)) var(--thejase-spacing-xl) }
+        [role="status"]:not(:empty) { margin-block: 0 var(--thejase-spacing-xl); padding-inline: var(--thejase-spacing-lg) }
+      }
+      .close {
+        position: absolute;
+        inset: 16px 16px auto auto;
+      }
+      noscript > a { position: absolute; inset: 0; border-radius: inherit; color: transparent; outline-color: var(--thejase-color-text) }
+      &.sent { .fields { display: none } [role="status"] { font: var(--thejase-font-heading) } }
+    }
+    :root:has(.yours[data-open]) { overflow: hidden }
+  }
+
+  /* In the layer of turn.css, or its rules for every move win over these. */
+  @layer page {
+    /* The blank tile grows into the page, and shrinks back. wall.js sets the classes and where it grows from. */
+    :root:is(.going-in, .going-out) {
+      [data-thing] > div { view-transition-name: none }   /* the small things go away with the wall, and not over the form */
+      .yours { view-transition-name: yours }
+      .yours h2 { view-transition-name: words }
+      .yours textarea { view-transition-name: field }
+      &::view-transition-group(*) { animation-duration: var(--thejase-duration-slow); animation-timing-function: var(--thejase-ease-glide) }
+      &::view-transition-old(root), &::view-transition-new(root) { animation-duration: var(--thejase-duration-slow); animation-timing-function: var(--thejase-ease-glide); mix-blend-mode: normal; transform-origin: var(--_from-x, 50%) var(--_from-y, 50%) }
+      &::view-transition-old(yours), &::view-transition-new(yours) { inline-size: 100%; block-size: 100%; object-fit: fill }
+      &::view-transition-old(words), &::view-transition-new(words) { inline-size: auto; block-size: 100% }
+      &::view-transition-old(yours), &::view-transition-old(words), &::view-transition-old(field) { animation: move-out calc(0.2 * var(--thejase-duration-slow)) both }
+      &::view-transition-new(words), &::view-transition-new(field) { animation-delay: calc(0.15 * var(--thejase-duration-slow)); animation-duration: calc(0.5 * var(--thejase-duration-slow)); animation-fill-mode: both }
+    }
+    :root.going-in { &::view-transition-old(root) { animation-name: ask-near } &::view-transition-new(root) { animation-name: none; opacity: 0 } }
+    :root.going-out { &::view-transition-new(root) { animation-name: ask-far } &::view-transition-old(root) { animation-name: none; opacity: 0 } }
+    @keyframes ask-near { to { transform: scale(2.6); opacity: 0 } }
+    @keyframes ask-far { from { transform: scale(2.6); opacity: 0 } }
   }
 </style>

@@ -8,6 +8,7 @@ import { entryPoint, nearestSide } from "../src/scripts/sides.js";
 
 test("a tile gives up the corner that a smaller neighbor stands in", () => {
   assert.deepEqual(bitesOf("kickstarter"), { bl: { columns: 1, rows: 1 } });
+  assert.deepEqual(bitesOf("yours"), { tl: { columns: 3, rows: 1 } });
   assert.deepEqual(bitesOf("nerdwallet"), {});
 });
 
@@ -43,7 +44,7 @@ test("two tiles share a place only at a corner of the larger one", () => {
 test("every tile gets its place, on a wide window and on a phone", () => {
   const [wide, phone] = wallShapes().split("@media (max-width:760px)");
   for (const name of TILE_NAMES) {
-    const who = `.tile[data-brand=${name}]{`;
+    const who = name === "yours" ? ".tile.yours{" : `.tile[data-brand=${name}]{`;
     assert.ok(wide.includes(`${who}grid-area:${PLACES[name].row}/${PLACES[name].column}/`), name);
     assert.ok(phone.includes(`${who}grid-area:`), name);
   }
@@ -66,5 +67,5 @@ test("the picture comes from the side where the pointer crossed the edge, or fro
 
 test("no part of the wall has a rule for one company", () => {
   const parts = ["src/components/wall/Tile.astro", "src/wall/shapes.ts", "src/wall/contour.ts"].map((file) => [file, readFileSync(new URL(`../${file}`, import.meta.url), "utf8")]);
-  for (const [file, code] of parts) for (const name of TILE_NAMES) assert.ok(!code.includes(name), `${file} names ${name}. Give its place a property in src/wall/places.ts`);
+  for (const [file, code] of parts) for (const name of TILE_NAMES.filter((name) => name !== "yours")) assert.ok(!code.includes(name), `${file} names ${name}. Give its place a property in src/wall/places.ts`);
 });

@@ -1,17 +1,19 @@
 ---
 import "../styles/wall.css";
+import ContactForm from "../components/ContactForm.astro";
 import Footer from "../components/Footer.astro";
 import Masthead from "../components/Masthead.astro";
 import SiteHead from "../components/SiteHead.astro";
 import Tile from "../components/wall/Tile.astro";
 import { fontsOf, HOME_PAGE } from "../site/exhibits.ts";
 import { HEAD_SCRIPTS } from "../site/inline.ts";
-import { COMPANIES, deck, labels, stressed } from "../site/words.ts";
+import { COMPANIES, deck, labels, stressed, type Company } from "../site/words.ts";
 import { TILE_NAMES } from "../wall/places.ts";
 import { wallShapes } from "../wall/shapes.ts";
 
 const { home, meta } = deck;
-const fonts = await fontsOf(TILE_NAMES.map((company) => ({ company, flow: HOME_PAGE })));
+const tiles = TILE_NAMES.filter((name): name is Company => name !== "yours");
+const fonts = await fontsOf(tiles.map((company) => ({ company, flow: HOME_PAGE })));
 const sheet = `${fonts}\n@layer page {\n${wallShapes()}\n}`;
 ---
 
@@ -29,8 +31,9 @@ const sheet = `${fonts}\n@layer page {\n${wallShapes()}\n}`;
           <p set:html={stressed(home.opening.under)} />
         </hgroup>
         <ul aria-label={labels.companies}>
-          {TILE_NAMES.map((company) => <Tile company={company} />)}
+          {tiles.map((company) => <Tile company={company} />)}
         </ul>
+        <ContactForm isTile />
       </div>
     </main>
     <Footer />

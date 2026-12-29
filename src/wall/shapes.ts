@@ -9,7 +9,7 @@ const tracks = (n: number, of: number, full: string) => `((${full} - ${of - 1}*$
 
 const rule = (selector: string, said: Record<string, string>) => `${selector}{${Object.entries(said).map(([name, value]) => `${name}:${value}`).join(";")}}`;
 
-const tile = (name: TileName) => `.tile[data-brand=${name}]`;
+const tile = (name: TileName) => (name === "yours" ? ".tile.yours" : `.tile[data-brand=${name}]`);
 /** The color of a tile, its picture, its line and the ring of the keyboard follow one edge. */
 const cutRules = (who: string, cuts: Cuts) => [
   rule(`${who}>a::before,${who} .face::before,${who} :is(.foil,.grooves,.under,.lift>i,.bevel)`, { "border-radius": "0", "clip-path": solid(0, cuts) }),
@@ -18,6 +18,17 @@ const cutRules = (who: string, cuts: Cuts) => [
   rule(`${who} .inner`, { "clip-path": solid(INSET, cuts) }),
   rule(`${who} .face::after`, { "clip-path": lineShape(cuts) }),
   rule(`${who}::after`, { "clip-path": ringShape(cuts) }),
+];
+
+/** The blank tile has a dashed edge, which a shape cannot draw. ContactForm.astro lays it round the bite from these three measures. */
+const BORDER = "3px";
+const blankRules = (who: string, cuts: Cuts, { columns, rows }: { columns: number; rows: number }, { wide, high }: Place) => [
+  rule(`${who}:not([data-open])`, {
+    "clip-path": solid(0, cuts),
+    "--_bite-w": `calc(${tracks(columns, wide, `(100% + ${BORDER})`)})`,
+    "--_bite-h": `calc(${tracks(rows, high, `(100% + ${BORDER})`)})`,
+    "--_bite-r": `calc(${RADIUS} + ${GAP})`,
+  }),
 ];
 
 const WIDE = "@media (min-width:761px)";
@@ -62,6 +73,11 @@ export function wallShapes(): string {
         { width: tracks(columns, place.wide, "100%"), height: tracks(rows, place.high, "100%"), inner: `${RADIUS} + ${GAP}` },
       ]),
     );
+    if (name === "yours") {
+      wide.push(...blankRules(who, cuts, bites[0]![1], place));
+      continue;
+    }
+
     // The tile itself takes no pointer, so a press on the bite reaches the neighbor that stands in it.
     wide.push(rule(`${who},${who}>a`, { "pointer-events": "none" }), rule(`${who}>a::before`, { "pointer-events": "auto" }));
     wide.push(...cutRules(who, cuts));

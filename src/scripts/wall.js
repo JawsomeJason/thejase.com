@@ -1,7 +1,7 @@
 (() => {
   /* Firefox does not scroll to what already peeks in. */
   addEventListener("keyup", ({ key }) => {
-    if (key === "Tab") document.activeElement.closest(".tile")?.scrollIntoView({ block: "nearest" });
+    if (key === "Tab") document.activeElement.closest(".tile:not([data-open])")?.scrollIntoView({ block: "nearest" });
   });
 
   /* Tiles beside each other share the height that they take together, so each one gets its turn while they pass the middle. */

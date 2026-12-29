@@ -39,7 +39,8 @@ export const PLACES = {
   "diy-network": at(12, 1, 3, 3, { logoWidth: "min(57cqw,62cqh*var(--thejase-aspect-logo))", hasJobBeside: true }),
   "great-american-country": at(12, 6, 3, 2, { logoWidth: "min(60cqw,62cqh*var(--thejase-aspect-logo))", hasJobBeside: true }),
   "cooking-channel": at(13, 9, 4, 1),
-} satisfies Record<Company, Place>;
+  yours: at(14, 1, 12, 2),
+} satisfies Record<Company | "yours", Place>;
 
 export type TileName = keyof typeof PLACES;
 export const TILE_NAMES = Object.keys(PLACES) as TileName[];
@@ -59,6 +60,7 @@ export const PHONE_ROWS: [high: number, tiles: TileName[]][] = [
   [103, ["hgtv", "diy-network"]],
   [84, ["cooking-channel"]],
   [110, ["great-american-country"]],
+  [194, ["yours"]],
 ];
 
 export type Corner = "tl" | "tr" | "br" | "bl";

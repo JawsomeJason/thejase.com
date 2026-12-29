@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import playwright from "playwright";
+import { home, inBrowser } from "./in-browser.mjs";
+
+test("without a script the blank tile asks its question and leads to the form, and the knob is no slider", async () => {
+  const browser = await playwright.chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1512, height: 900 }, javaScriptEnabled: false });
+    await page.goto(home);
+    assert.equal(await page.locator(".yours .fields").evaluate((fields) => getComputedStyle(fields).opacity), "1");
+    assert.ok(await page.locator(".yours h2").isVisible());
+    assert.equal(await page.locator(".knob input").isVisible(), false);
+    await page.locator(".yours a").click();
+    assert.equal(new URL(page.url()).pathname, "/contact/");
+  } finally {
+    await browser.close();
+  }
+});
+
+for (const engine of ["chromium", "webkit", "firefox"])
+  test(`${engine}: the wall comes nearer while the blank tile opens into the form, and goes back when it shuts`, async () => {
+    const [moves] = await inBrowser(engine, ["/"], async (page) => {
+      await page.addInitScript(() => {
+        const start = document.startViewTransition.bind(document);
+        document.startViewTransition = (change) => {
+          const move = start(change);
+          move.ready.then(() => {
+            const parts = document.getAnimations().filter(({ effect }) => effect.pseudoElement?.startsWith("::view-transition"));
+            const wallOf = (which) => getComputedStyle(document.documentElement, `::view-transition-${which}(root)`);
+            const sizeOf = (which) => new DOMMatrix(wallOf(which).transform).a;
+            for (const part of parts) { part.pause(); part.currentTime = 100; }
+            const way = document.documentElement.className.match(/going-(in|out)/)?.[1];
+            (window.zooms ??= []).push({ way, isNear: sizeOf(way === "in" ? "old" : "new") > 1.1 });
+            move.skipTransition();
+          });
+          return move;
+        };
+      });
+      await page.goto(home);
+      await page.locator(".yours textarea").click();
+      await page.waitForFunction(() => window.zooms?.length === 1 && !document.documentElement.matches(".going-in"));
+      await page.keyboard.press("Escape");
+      return page.waitForFunction(() => window.zooms?.length === 2 && window.zooms).then((zooms) => zooms.jsonValue());
+    });
+    assert.deepEqual(moves, [{ way: "in", isNear: true }, { way: "out", isNear: true }]);
+  });

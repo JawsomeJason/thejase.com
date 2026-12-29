@@ -26,7 +26,7 @@ test("on a phone every tile opens once while somebody scrolls down the wall", as
 });
 
 for (const [engine, tab] of [["chromium", "Tab"], ["firefox", "Tab"], ["webkit", "Alt+Tab"]])
-  test(`${engine}: Tab brings each tile of the wall whole into view`, async () => {
+  test(`${engine}: Tab brings each tile of the wall whole into view, and reaches the box on the blank one`, async () => {
     const browser = await playwright[engine].launch();
     try {
       for (const width of [1512, 412]) {
@@ -45,9 +45,9 @@ for (const [engine, tab] of [["chromium", "Tab"], ["firefox", "Tab"], ["webkit",
           if (!at) continue;
           assert.ok(at.isWhole, `${width}: ${at.id} is cut off`);
           assert.notEqual(at.kind, "video", `${width}: the film takes the focus`);
-          reached.add(at.id);
+          reached.add(at.kind === "textarea" ? "box" : at.id);
         }
-        assert.deepEqual([...reached].sort(), brands.toSorted(), `${width}`);
+        assert.deepEqual([...reached].sort(), ["box", ...brands].sort(), `${width}`);
         await page.close();
       }
     } finally {

@@ -25,7 +25,7 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 | --- | --- |
 | `/` | `src/pages/index.astro`, `src/wall/`, `src/components/wall/` |
 | `/<company>/` | `src/pages/[company].astro`, `src/components/company/`, `src/exhibits/<company>/` |
-| `/contact/` | `src/components/ContactForm.astro`, `src/scripts/contact.js` in the browser, `api/contact.ts` on the server, `src/site/contact.ts` for both |
+| `/contact/`, and the last tile of the wall | `src/components/ContactForm.astro`, `src/scripts/contact.js` in the browser, `api/contact.ts` on the server, `src/site/contact.ts` for both |
 
 - `src/content/` has the words of the site. The words inside an exhibit are in its own folder. `src/site/` turns the words into pages.
 - `src/site/inline.ts` lists the scripts that each page carries in its head.
