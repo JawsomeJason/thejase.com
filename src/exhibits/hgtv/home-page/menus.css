@@ -1,0 +1,33 @@
+/* The menus of the home page: what opens them, and how they come. It goes into the shadow root of the exhibit. */
+.has-menu { position: relative }
+.opens { all: unset; box-sizing: border-box; cursor: pointer }
+.opens::before { content: ""; position: absolute; inset: 0 }
+.opens:focus-visible { outline: 2px solid; outline-offset: 2px }
+.sub .comes { animation: sub-comes 160ms ease-out both }
+@keyframes sub-comes { from { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .sub .comes { animation: none } }
+
+.fly { position: absolute; z-index: 5; box-sizing: border-box; width: 341px; padding: 14px; background: #fff; color: #176684; font: 13px/20px Arial, Helvetica, sans-serif; text-align: left; text-transform: none; text-shadow: none; white-space: normal; letter-spacing: 0; box-shadow: 0 4px 14px #0006 }
+.fly[hidden] { display: none }
+.fly h3 { margin: 0 0 6px; color: #333; font: 700 14px/20px Arial, Helvetica, sans-serif }
+.fly ul { font: inherit; margin: 0 0 12px; padding: 0; list-style: none }
+.fly ul:last-child { margin-bottom: 0 }
+.fly ul.split { columns: 2; column-gap: 14px }
+.fly li { font: inherit; break-inside: avoid; cursor: pointer }
+.fly li:hover { text-decoration: underline }
+
+.fly.food-network { padding: 0 0 10px; border: 1px solid #8e0e0a; background: #faf5ef }
+.fly.food-network h3 { margin: 0 0 6px; padding: 4px 14px; background: #f0e5cb }
+.fly.food-network ul { padding: 0 14px }
+nav > .has-menu.open { background: #ac1616 }
+
+.fly.diy-network { border: 1px solid #cdcdcd; border-top: 0; background: #f3f3f3 }
+.fly.diy-network li:hover { color: #ba0707 }
+.cats > .open { background: #f3f3f3; color: #ba0707 }
+
+.fly.cooking-channel { border-top: 3px solid #96cf32 }
+.fly.cooking-channel h3 { text-transform: lowercase }
+.fly.cooking-channel li:hover { color: #cc005c }
+.nav > .open { background: #fff !important; color: #000 }
+
+.fly.travel-channel { width: 300px; border-top: 3px solid #f63f13; color: #0f287c }

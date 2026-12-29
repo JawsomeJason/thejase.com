@@ -1,0 +1,48 @@
+:host {
+  --diy-network-color-canvas: #dcdcdc;
+  --diy-network-color-surface: #fff;
+  --diy-network-color-surface-muted: #f3f3f3;
+  --diy-network-color-surface-strong: #4d5254;
+  --diy-network-color-surface-brand: #241f19;
+  --diy-network-color-surface-brand-soft: #3e322a;
+  --diy-network-color-surface-brand-dim: #2d2821;
+  --diy-network-color-surface-brand-strong: #14110d;
+  --diy-network-color-surface-nav: #e7e7e7;
+  --diy-network-color-surface-inverse: #111;
+  --diy-network-color-surface-plumbing: #384bc4;
+  --diy-network-color-surface-home-improvement: #73500c;
+  --diy-network-color-surface-remodeling: #975a48;
+  --diy-network-color-surface-outdoors: #404830;
+  --diy-network-color-control-from: #f6f6f6;
+  --diy-network-color-control-to: #ddd;
+  --diy-network-color-control-selected-from: #bd2c2c;
+  --diy-network-color-control-selected-to: #971a17;
+  --diy-network-color-text: #333;
+  --diy-network-color-text-muted: #707070;
+  --diy-network-color-text-placeholder: #999;
+  --diy-network-color-text-warm: #d8c5a5;
+  --diy-network-color-text-inverse: #fff;
+  --diy-network-color-text-control: #712014;
+  --diy-network-color-link: #176684;
+  --diy-network-color-link-hover: #f33;
+  --diy-network-color-accent: #a61818;
+  --diy-network-color-accent-strong: #671104;
+  --diy-network-color-accent-bright: #b60505;
+  --diy-network-color-accent-gold: #e6cb74;
+  --diy-network-color-border: #ddd;
+  --diy-network-color-border-muted: #ccc;
+  --diy-network-color-border-strong: #333;
+  --diy-network-color-border-accent: #90909a;
+  --diy-network-color-border-plumbing: #79a0e3;
+  --diy-network-color-border-home-improvement: #cbb01b;
+  --diy-network-color-border-remodeling: #d7bf9b;
+  --diy-network-color-border-outdoors: #8b9e66;
+  --diy-network-color-border-heavy: #2f2a25;
+
+  --diy-network-font-sans: Arial, Helvetica, sans-serif;
+  --diy-network-text-xs: 11px;
+  --diy-network-text-sm: 13px;
+  --diy-network-text-base: 14px;
+  --diy-network-text-lg: 16px;
+  --diy-network-radius-sm: 2px;
+}

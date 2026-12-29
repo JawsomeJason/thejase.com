@@ -1,0 +1,23 @@
+.topics {
+  padding: 7px 13px;
+  border: 1px solid var(--diy-network-color-border);
+  background: var(--diy-network-color-surface);
+
+  ul { display: flex; flex-wrap: wrap; gap: 4px; }
+  a {
+    display: block;
+    padding: 0 12px;
+    border-radius: var(--diy-network-radius-sm);
+    background: linear-gradient(var(--diy-network-color-control-from), var(--diy-network-color-control-to));
+    box-shadow: inset 0 0 0 1px var(--diy-network-color-border);
+    color: var(--diy-network-color-text-control);
+    font: 700 var(--diy-network-text-sm)/30px var(--diy-network-font-sans);
+    white-space: nowrap;
+  }
+  @media (hover: hover) { a:any-link:hover:not([aria-current]) { color: var(--diy-network-color-link-hover); text-decoration: none; } }
+  a[aria-current] {
+    background: linear-gradient(var(--diy-network-color-control-selected-from), var(--diy-network-color-control-selected-to));
+    box-shadow: inset 0 0 0 1px var(--diy-network-color-accent-strong);
+    color: var(--diy-network-color-text-inverse);
+  }
+}

@@ -9,7 +9,9 @@
     "pagerduty",
     "hunters-alley",
     "one-kings-lane",
-    "food-network"
+    "food-network",
+    "hgtv",
+    "diy-network"
   ],
   "buttons": {
     "home": "Home",
@@ -376,6 +378,68 @@
       ],
       "changed": "Food Network could use one video API with any provider.",
       "homePageDate": "December 2010"
+    },
+    "hgtv": {
+      "name": "HGTV",
+      "shortName": "HGTV",
+      "years": "2009 to 2011",
+      "role": "Front-End Engineer",
+      "job": "HGTV covered decorating, gardens, kitchens and bathrooms. I worked on its show pages and on Maximum Value Projects.",
+      "projects": [
+        {
+          "id": "front",
+          "title": "Show pages",
+          "text": "Show pages for House Hunters, Design Star and Curb Appeal were mine to look after.",
+          "caption": "HGTV's home page, October 2010."
+        },
+        {
+          "id": "mvp",
+          "title": "Maximum Value Projects",
+          "text": "I built one template for a twelve-month series. Readers and search engines could read its ratings even without CSS or JavaScript.",
+          "caption": "HGTV's FrontDoor, 2010."
+        },
+        {
+          "id": "video",
+          "title": "Video",
+          "text": "On HGTV's video pages, my API handled playback, viewer counts and ads.",
+          "caption": "HGTV's video library, October 2010."
+        }
+      ],
+      "facts": [
+        "I ran the HGTV Dream Home Giveaway each year."
+      ],
+      "changed": "HGTV could run video with viewer counts and ads.",
+      "homePageDate": "October 2010"
+    },
+    "diy-network": {
+      "name": "DIY Network",
+      "shortName": "DIY Network",
+      "years": "2009 to 2011",
+      "role": "Front-End Engineer",
+      "job": "I built DIY Network's side of Maximum Value Projects.",
+      "projects": [
+        {
+          "id": "mvp",
+          "title": "Maximum Value Projects",
+          "text": "DIY Network had the how-to side of the series. Each topic led to FrontDoor for what a project gives back when the house is sold.",
+          "caption": "DIY Network, 2010."
+        },
+        {
+          "id": "front",
+          "title": "The site",
+          "text": "The home page offered home improvement projects and how-tos.",
+          "caption": "DIY Network's home page, October 2010."
+        }
+      ],
+      "facts": [
+        "Every brand used the video interface I built."
+      ],
+      "changed": "",
+      "link": {
+        "company": "food-network",
+        "project": "video"
+      },
+      "homePageDate": "October 2010"
     }
   },
   "meta": {
@@ -430,6 +494,14 @@
     "food-network": {
       "title": "Food Network, Jason Featheringham",
       "description": "Food Network's front end and video. Food Network, 2009 to 2011."
+    },
+    "hgtv": {
+      "title": "HGTV, Jason Featheringham",
+      "description": "HGTV's front end and video. HGTV, 2009 to 2011."
+    },
+    "diy-network": {
+      "title": "DIY Network, Jason Featheringham",
+      "description": "DIY Network's front end. DIY Network, 2009 to 2011."
     }
   }
 }

@@ -1,0 +1,90 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  block-size: 100%;
+  container: window / size;
+  overflow: hidden;
+  color-scheme: light;
+  text-align: start;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.browser, .view > * {
+  --_page: 994px;
+  zoom: tan(atan2(min(100cqw, 155cqh), var(--_page)));
+}
+
+.browser {
+  --_line: #8c8c8c;
+  --_ink: #333;
+  display: flex;
+  flex: none;
+  align-items: center;
+  block-size: 30px;
+  padding-inline: 8px;
+  border-block-end: 1px solid var(--_line);
+  background: linear-gradient(#e6e6e6, #c4c4c4);
+  color: var(--_ink);
+  font: 12px/19px "Lucida Grande", Tahoma, Arial, sans-serif;
+
+  button {
+    position: relative;
+    inline-size: 30px;
+    block-size: 21px;
+    padding: 0;
+    border: 1px solid var(--_line);
+    border-radius: 4px 0 0 4px;
+    background: linear-gradient(#fff, #d6d6d6);
+
+    &::before { content: ""; position: absolute; inset: 4px 9px; background: var(--_ink); clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+    &::after { content: ""; position: absolute; inset: -5px 0; }
+    &:enabled { cursor: pointer; }
+    &:enabled:active { background: linear-gradient(#b5b5b5, #d0d0d0); }
+    &:disabled::before { background: #a9a9a9; }
+    &:focus-visible { z-index: 1; outline: 2px solid #3b7ddd; outline-offset: 1px; }
+    + button { margin-inline-start: -1px; border-radius: 0 4px 4px 0; }
+    + button::before { scale: -1 1; }
+  }
+
+  output {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: 21px;
+    margin-inline-start: 9px;
+    padding-inline: 9px;
+    border: 1px solid var(--_line);
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: inset 0 1px 2px #0003;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  min-block-size: 0;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
+
+  > article { inline-size: var(--_page); margin-inline: auto; }
+  article:focus { outline: 0; }
+  &:focus-visible { outline: auto; outline-offset: -3px; }
+}
+:host(:not(.used)) .view { overflow: hidden; }
+
+@container window (inline-size < 700px) {
+  .browser, .view > * { zoom: 1; }
+  .browser {
+    block-size: 40px;
+    button { inline-size: 40px; block-size: 28px; }
+    button::before { inset: 7px 14px; }
+    output { block-size: 28px; font-size: 13px; line-height: 26px; }
+  }
+  .view > article { inline-size: 100%; }
+}

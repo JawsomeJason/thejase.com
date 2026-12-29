@@ -1,0 +1,17 @@
+.about {
+  padding: 11px 13px;
+  border: 1px solid var(--diy-network-color-border);
+  background: var(--diy-network-color-surface-muted);
+  font: var(--diy-network-text-sm)/22px var(--diy-network-font-sans);
+
+  h3 { margin-block-end: 4px; font: 700 var(--diy-network-text-base)/18px var(--diy-network-font-sans); text-transform: uppercase; }
+  li + li { border-block-start: 1px solid var(--diy-network-color-border); }
+}
+.shop {
+  display: flow-root;
+  font: var(--diy-network-text-sm)/18px var(--diy-network-font-sans);
+
+  h3 { margin-block-end: 4px; color: var(--diy-network-color-accent-strong); font: 700 var(--diy-network-text-lg)/20px var(--diy-network-font-sans); }
+  img { float: inline-start; margin-inline-end: 24px; border: 2px solid var(--diy-network-color-border-strong); }
+  ul { display: flow-root; }
+}

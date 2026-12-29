@@ -1,0 +1,303 @@
+{
+  "diy-network": {
+    "kind": "flyout",
+    "menus": {
+      "Painting": [
+        [
+          "Inside Painting",
+          [
+            "Painting Techniques",
+            "Faux Painting",
+            "Staining",
+            "Paint Color",
+            "Rate My Space",
+            "Interior Painting",
+            "Exterior Painting"
+          ]
+        ],
+        [
+          "Shows",
+          [
+            "Fresh Coat",
+            "Sweat Equity"
+          ]
+        ],
+        [
+          "Product & Tools",
+          [
+            "Painting Tools",
+            "Paint"
+          ]
+        ]
+      ],
+      "Windows, Walls & Doors": [
+        [
+          "Inside Windows, Walls & Doors",
+          [
+            "Trim & Molding",
+            "Wallpaper",
+            "Wainscoting",
+            "Windows",
+            "Rate My Space",
+            "Doors",
+            "Ceilings"
+          ]
+        ],
+        [
+          "Shows",
+          [
+            "Man Caves",
+            "Sweat Equity"
+          ]
+        ],
+        [
+          "Product & Tools",
+          [
+            "Cool Tools",
+            "Door Hardware",
+            "Blinds",
+            "Molding"
+          ]
+        ]
+      ],
+      "Floors": [
+        [
+          "Inside Floors",
+          [
+            "Carpet",
+            "Tile Floors",
+            "Radiant Floors",
+            "Concrete Floors",
+            "Rate My Space",
+            "Hardwood Floors",
+            "Laminate Flooring"
+          ]
+        ],
+        [
+          "Shows",
+          [
+            "Bathroom Renovations",
+            "10 Grand in Your Hand"
+          ]
+        ],
+        [
+          "Product & Tools",
+          [
+            "Cool Tools",
+            "Carpet",
+            "Hardwood",
+            "Tile"
+          ]
+        ]
+      ],
+      "Decorating": [
+        [
+          "Inside Decorating",
+          [
+            "Bathrooms",
+            "Kitchens",
+            "Window Treatments",
+            "Headboards",
+            "Rate My Space",
+            "Furniture",
+            "Crafting"
+          ]
+        ],
+        [
+          "Shows",
+          [
+            "Bathroom Renovations",
+            "10 Grand in Your Hand"
+          ]
+        ],
+        [
+          "Product & Tools",
+          [
+            "Decorating Products",
+            "Furniture",
+            "Wall Décor",
+            "Rugs and Floor Coverings"
+          ]
+        ]
+      ],
+      "Remodeling": [
+        [
+          "Inside Remodeling",
+          [
+            "Basements",
+            "Kitchens",
+            "Siding",
+            "Additions",
+            "Rate My Space",
+            "Baths",
+            "Home Improvement"
+          ]
+        ],
+        [
+          "Shows",
+          [
+            "Renovation Realities",
+            "Garage Mahal"
+          ]
+        ],
+        [
+          "Product & Tools",
+          [
+            "Cool Tools",
+            "Power Tools",
+            "Trim & Molding",
+            "Garages"
+          ]
+        ]
+      ],
+      "Electrical": [
+        [
+          "Inside Electrical",
+          [
+            "Lighting",
+            "Heating & Cooling",
+            "Electrical Safety",
+            "Ceiling Fans",
+            "Home Theaters"
+          ]
+        ],
+        [
+          "Shows",
+          [
+            "Man Caves",
+            "Sweat Equity"
+          ]
+        ],
+        [
+          "Product & Tools",
+          [
+            "Outdoor Lighting",
+            "Indoor Lighting",
+            "Ceiling Fans",
+            "Heating & Cooling"
+          ]
+        ]
+      ],
+      "Plumbing": [
+        [
+          "Inside Plumbing",
+          [
+            "Bathtubs",
+            "Faucets",
+            "Sinks",
+            "Showers",
+            "Toilets",
+            "Water Heaters"
+          ]
+        ],
+        [
+          "Shows",
+          [
+            "Kitchen Renovations",
+            "Bathroom Renovations"
+          ]
+        ],
+        [
+          "Product & Tools",
+          [
+            "Faucets",
+            "Sinks",
+            "Toilets",
+            "Garbage Disposal"
+          ]
+        ]
+      ],
+      "Bathroom": [
+        [
+          "Inside Bathrooms",
+          [
+            "Showers",
+            "Bathroom Faucets",
+            "Bathroom Remodeling",
+            "Bathroom Lighting",
+            "Rate My Space",
+            "Toilets",
+            "Bathroom Design"
+          ]
+        ],
+        [
+          "Shows",
+          [
+            "BATHtastic!",
+            "Bathroom Renovations"
+          ]
+        ],
+        [
+          "Product & Tools",
+          [
+            "Cool Tools",
+            "Bathtubs",
+            "Vanities",
+            "Faucets"
+          ]
+        ]
+      ],
+      "Kitchen": [
+        [
+          "Inside Kitchens",
+          [
+            "Kitchen Cabinets",
+            "Kitchen Lighting",
+            "Kitchen Remodeling",
+            "Kitchen Countertops",
+            "Rate My Space",
+            "Tile Backsplash",
+            "Kitchen Design"
+          ]
+        ],
+        [
+          "Shows",
+          [
+            "Kitchen Impossible",
+            "Kitchen Renovations"
+          ]
+        ],
+        [
+          "Product & Tools",
+          [
+            "Appliances",
+            "Kitchen Storage",
+            "Kitchen Décor",
+            "Kitchen Faucets"
+          ]
+        ]
+      ],
+      "Outdoors": [
+        [
+          "Inside This Space",
+          [
+            "Outdoor Kitchens",
+            "Landscaping",
+            "Lawns",
+            "Gardening",
+            "Rate My Space",
+            "Outdoor Structures",
+            "Decks",
+            "Patios"
+          ]
+        ],
+        [
+          "Shows",
+          [
+            "Yard Crashers",
+            "Desperate Landscapes"
+          ]
+        ],
+        [
+          "Product & Tools",
+          [
+            "Cool Tools",
+            "Landscaping",
+            "Outdoor Furniture",
+            "Lawn & Garden"
+          ]
+        ]
+      ]
+    }
+  }
+}

@@ -46,7 +46,11 @@ The photos in these folders are CC0 or in the public domain:
 
 - `src/exhibits/brightwheel/home-page/`
 - `src/exhibits/clover-health/home-page/`
+- `src/exhibits/diy-network/home-page/`
+- `src/exhibits/diy-network/mvp/`
 - `src/exhibits/food-network/watch/`, apart from the pictures of the cooking film
+- `src/exhibits/hgtv/home-page/`
+- `src/exhibits/hgtv/mvp/`
 - `src/exhibits/kickstarter/shared/files/`, only the pictures of the chess set, the cups, the keyboard, the notebook and the yarn
 - `src/exhibits/nerdwallet/home-page/`
 - `src/exhibits/one-kings-lane/home-page/`

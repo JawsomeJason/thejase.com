@@ -1,0 +1,18 @@
+.story {
+  font: var(--diy-network-text-sm)/18px var(--diy-network-font-sans);
+
+  h3, h4 { margin-block-end: 5px; color: var(--diy-network-color-accent-strong); font: 700 var(--diy-network-text-xs)/12px var(--diy-network-font-sans); text-transform: uppercase; }
+  img { border: 2px solid var(--diy-network-color-border-strong); object-fit: cover; }
+
+  p a { font-weight: 700; }
+  p a:last-child { display: block; font-weight: 400; }
+
+  &.feature img { inline-size: 100%; block-size: auto; border: 0; margin-block-end: 8px; }
+  &.brief img { float: inline-start; margin: 0 14px 0 0; }
+  &.panel img { margin: 0 auto 8px; border: 0; }
+  &.guide {
+    h3 { margin-block-end: 6px; color: var(--diy-network-color-link); font-size: var(--diy-network-text-base); line-height: 18px; text-transform: none; }
+    img { float: inline-end; margin-inline-start: 14px; }
+    p { line-height: 22px; }
+  }
+}

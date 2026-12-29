@@ -1,0 +1,15 @@
+blockquote {
+  position: relative;
+  padding: 10px 38px 1px 19px;
+  color: var(--hgtv-color-text);
+  font: var(--hgtv-text-base)/17px var(--hgtv-font-sans);
+
+  p { position: relative; z-index: 1; margin-inline-end: -19px; }
+  &::before, &::after {
+    position: absolute;
+    color: var(--hgtv-color-text-faint);
+    font: 700 104px/1 Georgia, serif;
+  }
+  &::before { content: "“"; inset: -11px auto auto -4px; }
+  &::after { content: "”"; inset: auto -2px -72px auto; }
+}

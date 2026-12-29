@@ -1,0 +1,90 @@
+.front-door {
+  display: grid;
+  grid-template: 90px 50px / 239px 1fr auto;
+  align-items: end;
+  background:
+    linear-gradient(var(--hgtv-color-bar-from), var(--hgtv-color-bar-to)) 0 100% / 100% 50px no-repeat,
+    linear-gradient(var(--hgtv-color-bar-edge) 3px, var(--hgtv-color-surface) 0) 0 86px / 100% 4px no-repeat,
+    url(../media/sky.svg) 0 0 / 100% 86px no-repeat;
+  color: var(--hgtv-color-text-strong);
+  font: var(--hgtv-text-sm)/18px var(--hgtv-font-sans);
+
+  .logo {
+    align-self: start;
+    block-size: 65px;
+    margin: 13px 0 0 27px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -4.600 73 24'%3E%3Cg fill='none' stroke='%23a3a6a8' stroke-width='1.100'%3E%3Cpath d='M.5 7.500V4L4.500 1.200 8.500 4v3.500M22 7.500V4l4-2.800L30 4v3.500M32 7.500V4l4-2.800L40 4v3.500M42 7.500V4l4-2.800L50 4v3.500M52 7.500V4l4-2.800L60 4v3.500M62 7.500V4l4-2.800L70 4v3.500'/%3E%3C/g%3E%3Cpath fill='%23861518' d='M10 9V3l5-3.500 5 3.500v6h-1.500V5.500h-3V9z'/%3E%3Cg font-family='Arial,Helvetica,sans-serif' fill='%234b4b4d'%3E%3Ctext x='52' y='-.5' textLength='18.500' lengthAdjust='spacingAndGlyphs' font-size='4.400' font-weight='700'%3EHGTV%E2%80%99s%3C/text%3E%3Ctext y='18.300' textLength='71' lengthAdjust='spacingAndGlyphs' font-size='9.600'%3E%3Ctspan font-weight='700'%3EFRONT%3C/tspan%3EDOOR%3C/text%3E%3C/g%3E%3C/svg%3E") 0 / contain no-repeat;
+    overflow: hidden;
+    text-indent: -99em;
+  }
+  > ul { display: flex; gap: 2px; margin-block-end: 4px; padding-inline-start: 1px; }
+  > ul a {
+    display: block;
+    padding: 0 8px;
+    border: 1px solid var(--hgtv-color-border-control);
+    border-block-end: 0;
+    border-radius: var(--hgtv-radius-sm) var(--hgtv-radius-sm) 0 0;
+    background: linear-gradient(var(--hgtv-color-surface-muted), var(--hgtv-color-control-to) 50%);
+    color: var(--hgtv-color-text-control);
+    font-size: 15px;
+    line-height: 29px;
+  }
+  > p:last-of-type { margin: 0 14px 10px; }
+  form {
+    display: grid;
+    grid: 34px / 326px 440px 88px;
+    grid-column: 1 / -1;
+    align-self: center;
+    align-items: center;
+    font-size: 15px;
+  }
+  form::before { content: ""; grid-area: 1 / 2 / auto / span 2; block-size: 100%; border-radius: 5px; background: var(--hgtv-color-surface); box-shadow: inset 0 1px 3px var(--hgtv-color-border-control); }
+  label { display: grid; grid: subgrid / subgrid; grid-area: 1 / 1 / auto / span 2; align-items: center; padding-inline-start: 124px; white-space: nowrap; }
+  input { grid-column: 2; block-size: 30px; margin: 0; padding-inline: 8px; border: 0; background: none; font: inherit; font-size: 16px; }
+  input::placeholder { color: var(--hgtv-color-text-article); opacity: 1; }
+  form > a {
+    grid-area: 1 / 2;
+    justify-self: end;
+    inline-size: 119px;
+    padding-inline: 12px 6px;
+    border: 1px solid var(--hgtv-color-border-control);
+    border-radius: var(--hgtv-radius-sm);
+    background: linear-gradient(var(--hgtv-color-surface-muted), var(--hgtv-color-control-to));
+    font-size: 11px;
+    line-height: 16px;
+
+    &::after { content: "◆"; float: inline-end; font-size: 9px; }
+  }
+  button {
+    grid-area: 1 / -2;
+    block-size: 28px;
+    margin: 0 5px;
+    padding: 0;
+    border: 1px solid var(--hgtv-color-search-edge);
+    border-radius: var(--hgtv-radius-sm);
+    background: linear-gradient(var(--hgtv-color-search-from), var(--hgtv-color-search-to));
+    color: var(--hgtv-color-text-inverse);
+    font: inherit;
+    font-size: 16px;
+  }
+}
+
+@container window (inline-size < 700px) {
+  .front-door {
+    grid-template: 66px 38px 56px / 1fr;
+    background:
+      linear-gradient(var(--hgtv-color-bar-from), var(--hgtv-color-bar-to)) 0 100% / 100% 52px no-repeat,
+      linear-gradient(var(--hgtv-color-bar-edge) 3px, var(--hgtv-color-surface) 0) 0 104px / 100% 4px no-repeat,
+      url(../media/sky.svg) 0 0 / auto 104px no-repeat;
+
+    .logo { grid-area: 1 / 1; block-size: 50px; margin: 10px 14px 0; }
+    > ul { grid-row: 2; margin: 0; padding-inline: 10px; }
+    > ul a { padding-inline: 6px; font-size: min(14px, 3.5cqi); white-space: nowrap; line-height: 34px; }
+    > p:last-of-type { grid-area: 1 / 1; place-self: center end; margin: 0 14px 0 0; }
+    form { grid-template: 38px / 1fr 84px; place-self: end stretch; margin: 0 10px 7px; }
+    form::before { grid-column: 1 / -1; }
+    label { grid-area: 1 / 1; display: block; padding: 0; font-size: 0; }
+    input { inline-size: 100%; }
+    form > a { display: none; }
+  }
+}

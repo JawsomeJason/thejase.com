@@ -1,0 +1,19 @@
+.tips {
+  padding: 3px 3px 8px;
+  border: 1px solid var(--hgtv-color-border);
+  border-radius: var(--hgtv-radius-lg);
+  font: var(--hgtv-text-sm)/14px var(--hgtv-font-sans);
+
+  h3 {
+    padding: 8px 10px 9px;
+    border-radius: 4px;
+    background: linear-gradient(var(--hgtv-color-surface-strong-from), var(--hgtv-color-surface-strong-to));
+    color: var(--hgtv-color-text-inverse);
+    font: 700 14px/14px var(--hgtv-font-display);
+  }
+  ul { margin-block-start: 3px; padding: 14px 14px 10px 24px; background: linear-gradient(var(--hgtv-color-surface-muted), var(--hgtv-color-surface)); }
+  li { position: relative; margin-block-end: 7px; }
+  li::before { content: ""; position: absolute; inset: 5px auto auto -10px; inline-size: 5px; block-size: 5px; background: var(--hgtv-color-accent-warm); }
+  a { color: var(--hgtv-color-link); text-decoration: underline; }
+  @media (hover: hover) { a:any-link:hover { color: var(--hgtv-color-link-hover); } }
+}

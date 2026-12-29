@@ -1,0 +1,54 @@
+:host {
+  --hgtv-color-canvas: #737069;
+  --hgtv-color-surface: #fff;
+  --hgtv-color-surface-raised: #fbfaf7;
+  --hgtv-color-surface-muted: #f6f6f4;
+  --hgtv-color-surface-strong-from: #7f7f7f;
+  --hgtv-color-surface-strong-to: #545454;
+  --hgtv-color-surface-empty: #ccc;
+  --hgtv-color-text: #575744;
+  --hgtv-color-text-strong: #1e1e17;
+  --hgtv-color-text-article: #000;
+  --hgtv-color-text-muted: #767676;
+  --hgtv-color-text-control: #454535;
+  --hgtv-color-text-faint: #ecece9;
+  --hgtv-color-text-inverse: #fff;
+  --hgtv-color-link: #4a8dbb;
+  --hgtv-color-link-hover: #222;
+  --hgtv-color-border: #deded7;
+  --hgtv-color-border-photo: #eaeaea;
+  --hgtv-color-border-dotted: #b9b9b0;
+  --hgtv-color-border-control: #868788;
+  --hgtv-color-border-control-pressed: #666768;
+  --hgtv-color-accent: #a41d21;
+  --hgtv-color-accent-strong: #600;
+  --hgtv-color-accent-warm: #f28d1e;
+  --hgtv-color-accent-gold: #e6cb74;
+  --hgtv-color-bar-from: #d2d2d2;
+  --hgtv-color-bar-to: #a0a0a0;
+  --hgtv-color-bar-edge: #555;
+  --hgtv-color-search-from: #fc7326;
+  --hgtv-color-search-to: #b5521b;
+  --hgtv-color-search-edge: #a64b16;
+  --hgtv-color-control-from: #fff;
+  --hgtv-color-control-via: #efefef;
+  --hgtv-color-control-fold: #e2e2e2;
+  --hgtv-color-control-to: #cfcfcf;
+  --hgtv-color-control-pressed-from: #989898;
+  --hgtv-color-control-pressed-via: #c4c4c4;
+  --hgtv-color-control-pressed-to: #d3d3d3;
+
+  --hgtv-font-sans: Arial, Helvetica, Verdana, sans-serif;
+  --hgtv-font-display: "Trebuchet MS", "Fira Sans", sans-serif;
+
+  --hgtv-text-xs: 10px;
+  --hgtv-text-sm: 12px;
+  --hgtv-text-base: 13px;
+  --hgtv-text-lg: 15px;
+  --hgtv-text-xl: 16px;
+
+  --hgtv-radius-sm: 3px;
+  --hgtv-radius-lg: 8px;
+  --hgtv-spacing-gutter: 14px;
+  --hgtv-ease-in: cubic-bezier(.11, 0, .5, 0);
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 994 86" preserveAspectRatio="xMinYMin slice">
+  <linearGradient id="air"><stop stop-color="#ecf2ea"/><stop offset=".35" stop-color="#c5deef"/><stop offset="1" stop-color="#a6cef2"/></linearGradient>
+  <linearGradient id="bar"><stop stop-color="#a3bac6"/><stop offset="1" stop-color="#6d92b2"/></linearGradient>
+  <path fill="url(#air)" d="M0 0h994v86H0z"/>
+  <g fill="#fff" opacity=".22"><circle cx="350" cy="122" r="90"/><circle cx="470" cy="84" r="80"/><circle cx="590" cy="76" r="66"/><circle cx="690" cy="104" r="76"/></g>
+  <rect fill="url(#bar)" x="254" y="55" width="760" height="40" rx="3"/>
+</svg>

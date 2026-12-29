@@ -1,0 +1,73 @@
+.view { background: var(--hgtv-color-canvas); }
+
+.month {
+  display: grid;
+  grid-template: auto auto auto auto auto 1fr / 630px 322px;
+  column-gap: var(--hgtv-spacing-gutter);
+  padding-inline: 14px;
+  background: var(--hgtv-color-surface);
+  color: var(--hgtv-color-text);
+
+  > .front-door { grid-column: 1 / -1; margin-inline: -14px; }
+  > .banner a { display: block; inline-size: 65%; block-size: 100px; }
+  > .banner a:focus-visible { outline-offset: -4px; }
+  > .banner {
+    grid-column: 1 / -1;
+    block-size: 100px;
+    margin-inline: -14px;
+    background: url(../header.avif) 0 / auto 100% no-repeat var(--hgtv-color-accent-gold);
+    overflow: hidden;
+    text-indent: -999em;
+  }
+  > nav { grid-column: 1 / -1; margin: 22px 30px 8px; }
+  > h3, > aside > h3 { color: var(--hgtv-color-accent); font: 700 var(--hgtv-text-xl)/19px var(--hgtv-font-display); }
+  > h3 { margin-block: 14px 10px; }
+  > aside > h3 { margin-block-end: 5px; }
+  > p {
+    justify-self: start;
+    inline-size: 532px;
+    padding-inline-end: 20px;
+    border-inline-end: 1px dotted var(--hgtv-color-border-dotted);
+    color: var(--hgtv-color-text-strong);
+    font: var(--hgtv-text-lg)/17px var(--hgtv-font-display);
+  }
+  > .projects, > .topics { margin-block-start: 28px; }
+  > aside { grid-area: 4 / 2 / span 3; padding-block-start: 49px; }
+  blockquote + .tips { margin-block-start: 34px; }
+}
+
+@container window (inline-size < 700px) {
+  .month {
+    display: block;
+    padding: 0 12px 24px;
+    background: var(--hgtv-color-surface);
+
+    > .front-door { margin-inline: -12px; }
+    > .banner { block-size: 60px; margin-inline: -12px; }
+    > nav { margin: 10px -12px 0; overflow: auto hidden; scrollbar-width: none; }
+    .months ul { flex-wrap: nowrap; inline-size: max-content; padding-inline: 12px; font-size: 16px; line-height: 40px; }
+    .months a[data-month]::before { inset-block-start: 7px; }
+    > h3 { margin-block: 12px 6px; }
+    > h3, aside h3 { font-size: 18px; }
+    > p { inline-size: auto; padding: 0; border: 0; font-size: 16px; line-height: 20px; }
+    > .projects, > .topics { margin-block-start: 16px; }
+    > aside { padding-block-start: 12px; }
+    blockquote { font-size: 15px; line-height: 20px; }
+    .tips { font-size: 16px; line-height: 20px; }
+    .tips li { margin-block-end: 12px; }
+    .tips li::before { inset-block-start: 8px; }
+  }
+  .projects > li {
+    grid-template-columns: 92px 1fr;
+    padding: 14px;
+    font-size: 15px;
+    line-height: 20px;
+
+    h4 { margin-block-end: 4px; font-size: 18px; line-height: 20px; }
+    img { grid-row: 1 / span 3; }
+    .ratings { grid-area: 3 / 2; margin-block-start: 10px; font-size: 12px; }
+    .ratings.ready span { inset-inline-start: 58px; }
+    .more { margin-block-start: 14px; font-size: 14px; line-height: 32px; }
+    .more a { background-position: 5px 7px, 0 0; padding-inline-start: 29px; }
+  }
+}

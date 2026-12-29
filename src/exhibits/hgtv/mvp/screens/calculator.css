@@ -1,0 +1,31 @@
+.calculator {
+  fieldset { margin: 14px 0; padding: 8px 12px 12px; border: 1px solid var(--hgtv-color-border-control); }
+  legend { padding-inline: 4px; color: var(--hgtv-color-text); font-weight: 700; }
+  .loan p { margin-block-start: 6px; }
+  .loan label { display: grid; grid-template-columns: 1fr 150px; align-items: center; gap: 12px; }
+  .loan :is(input, select) { inline-size: 100%; margin: 0; padding: 3px 6px; border: 1px solid var(--hgtv-color-border-control); background: var(--hgtv-color-surface); color: var(--hgtv-color-text-article); font: inherit; font-size: 14px; }
+  .loan :is(input, select, button):focus-visible { outline: 2px solid var(--hgtv-color-accent); outline-offset: 2px; }
+  .loan button { padding: 5px 16px; border: 1px solid var(--hgtv-color-search-edge); border-radius: var(--hgtv-radius-sm); background: var(--hgtv-color-search-edge); color: var(--hgtv-color-text-inverse); font: 700 14px/20px var(--hgtv-font-sans); cursor: pointer; }
+
+  .result { margin-block: 18px; }
+  .result h3 { color: var(--hgtv-color-accent); font: 700 17px/22px var(--hgtv-font-display); }
+  dl { margin-block: 8px 14px; }
+  dl div { display: flex; justify-content: space-between; padding-block: 5px; border-block-end: 1px dotted var(--hgtv-color-border-dotted); }
+  .schedule { max-block-size: 260px; overflow: auto; border: 1px solid var(--hgtv-color-border); }
+  .schedule:focus-visible { outline: 2px solid var(--hgtv-color-accent); outline-offset: 2px; }
+  table { inline-size: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  caption { padding: 6px; font-weight: 700; text-align: start; }
+  thead th { position: sticky; inset-block-start: 0; background: var(--hgtv-color-surface-muted); }
+  :is(th, td) { padding: 3px 8px; text-align: end; }
+
+  .tools-list h3 { color: var(--hgtv-color-accent); font: 700 17px/22px var(--hgtv-font-display); }
+  .tools-list li { padding-block: 8px; border-block-end: 1px dotted var(--hgtv-color-border); }
+}
+
+@container window (inline-size < 700px) {
+  .calculator {
+    .loan label { grid-template-columns: 1fr 130px; }
+    :is(.loan input, .loan select) { padding-block: 8px; font-size: 16px; }
+    .loan button { padding-block: 11px; }
+  }
+}

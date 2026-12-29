@@ -1,0 +1,40 @@
+.pod {
+  display: flow-root;
+  margin-block-end: 7px;
+  padding: 6px 0 9px;
+  border: 1px solid var(--diy-network-color-border-muted);
+  background: var(--diy-network-color-surface);
+  font: var(--diy-network-text-sm)/18px var(--diy-network-font-sans);
+
+  h3 {
+    margin: 0 6px 11px 0;
+    padding: 8px 7px;
+    border-inline-start: 6px solid var(--diy-network-color-border-accent);
+    background: var(--diy-network-color-surface-strong);
+    color: var(--diy-network-color-text-inverse);
+    font: 700 var(--diy-network-text-lg)/16px var(--diy-network-font-sans);
+    letter-spacing: -.04em;
+    text-transform: uppercase;
+  }
+  p, ul { margin-inline: 13px; }
+  ul { padding-inline-start: 10px; }
+  p a { display: block; }
+  img { float: inline-start; margin: 0 24px 0 13px; border: 2px solid var(--diy-network-color-border-strong); }
+
+  &.space img { float: inline-end; margin: 0 13px 0 7px; }
+  &.payback p::before {
+    content: "FRONTDOOR";
+    display: block;
+    inline-size: max-content;
+    margin-block-end: 8px;
+    padding-block-start: 11px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 11'%3E%3Cg fill='none' stroke='%23aaa'%3E%3Cpath d='M1 11V5l4-3 4 3v6M21 11V5l4-3 4 3v6M31 11V5l4-3 4 3v6M41 11V5l4-3 4 3v6M51 11V5l4-3 4 3v6M61 11V5l4-3 4 3v6'/%3E%3C/g%3E%3Cpath fill='%23b5121b' d='M10 11V5l5-4 5 4v6z'/%3E%3C/svg%3E") 0 0 / 72px 11px no-repeat;
+    color: var(--diy-network-color-text);
+    font: 12px/11px var(--diy-network-font-sans);
+    letter-spacing: -.02em;
+  }
+}
+
+[data-section="Home Improvement"] .pod h3 { border-color: var(--diy-network-color-border-home-improvement); background: var(--diy-network-color-surface-home-improvement); }
+[data-section="Remodeling"] .pod h3 { border-color: var(--diy-network-color-border-remodeling); background: var(--diy-network-color-surface-remodeling); }
+[data-section="Outdoors"] .pod h3 { border-color: var(--diy-network-color-border-outdoors); background: var(--diy-network-color-surface-outdoors); }

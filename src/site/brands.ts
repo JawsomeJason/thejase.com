@@ -21,7 +21,9 @@ export const BRANDS: Record<Company, Brand> = {
   pagerduty: { color: "#06ac38", onColor: "#0c0c0c", font: "Outfit" },
   "hunters-alley": { color: "#333333", onColor: "#fff", font: "Libre Franklin" },
   "one-kings-lane": { color: "#357747", onColor: "#fff", font: "Kings Serif" },
+  hgtv: { color: "#1a817f", onColor: "#fff", font: "Fira Sans" },
   "food-network": { color: "#a8011b", onColor: "#fff", font: "Fira Sans" },
+  "diy-network": { color: "#b60505", onColor: "#fff", font: "Arimo" },
 };
 
 const ruleFor = (company: Company) => {

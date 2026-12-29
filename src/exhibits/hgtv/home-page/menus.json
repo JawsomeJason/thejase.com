@@ -1,0 +1,107 @@
+{
+  "hgtv": {
+    "kind": "bar",
+    "menus": {
+      "Rooms": [
+        "Kitchens",
+        "Bathrooms",
+        "Bedrooms",
+        "Kids' Rooms",
+        "Living Rooms",
+        "Dining Rooms",
+        "Specialty Rooms",
+        "All Rooms"
+      ],
+      "Decorating": [
+        "Basics",
+        "Color",
+        "Painting",
+        "Accessories",
+        "Window Treatments",
+        "Homekeeping",
+        "Handmade",
+        "Entertaining",
+        "All Decorating"
+      ],
+      "Outdoors": [
+        "Gardening",
+        "Landscaping",
+        "Outdoor Rooms",
+        "Decks, Patios, Porches & Pools",
+        "Outdoor Living",
+        "All Outdoors"
+      ],
+      "Blog": [
+        "Design Happens Main",
+        "Featured Authors",
+        "Freebie Fridays",
+        "Color of the Month",
+        "Designers & Shops",
+        "Handmade"
+      ],
+      "Holidays": [
+        "Halloween",
+        "Thanksgiving",
+        "Hanukkah",
+        "Christmas"
+      ],
+      "Dream Home": [
+        "Main",
+        "Tour",
+        "Sweepstakes",
+        "Videos",
+        "Photos",
+        "Blog",
+        "Products",
+        "Green Home"
+      ],
+      "Urban Oasis": [
+        "Main",
+        "Tour",
+        "Sweepstakes",
+        "Videos",
+        "Photos",
+        "Blog",
+        "Shop"
+      ],
+      "Fall": [
+        "Main",
+        "Winterization",
+        "Decoration & Design",
+        "Buying & Selling",
+        "Weekend Projects",
+        "Game On"
+      ],
+      "On TV": [
+        "Program Guide",
+        "All Shows",
+        "All Hosts",
+        "Full Episodes",
+        "Be On HGTV",
+        "Design Star",
+        "Shop Shows"
+      ],
+      "Shop": [
+        "HGTV Shows",
+        "Home Decor",
+        "Bedroom",
+        "Halloween",
+        "Fall Decor",
+        "House Wars",
+        "Editors' Picks",
+        "Target",
+        "All Categories"
+      ],
+      "Services": [
+        "Cleaning",
+        "Handyman Services",
+        "Designers & Decorators",
+        "Landscaping & Decks",
+        "Painting",
+        "Remodeling",
+        "Windows & Doors",
+        "All Services"
+      ]
+    }
+  }
+}
