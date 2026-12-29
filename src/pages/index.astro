@@ -1,6 +1,7 @@
 ---
 import Page from "../components/Page.astro";
-import { deck, stressed } from "../site/words.ts";
+import { addressOf } from "../site/pages.ts";
+import { COMPANIES, deck, labels, stressed, wordsOf } from "../site/words.ts";
 
 const { home, meta } = deck;
 ---
@@ -9,6 +10,9 @@ const { home, meta } = deck;
   <div class="opening">
     <h1 set:html={stressed(home.opening.line)} />
     <p set:html={stressed(home.opening.under)} />
+    <ul aria-label={labels.companies}>
+      {COMPANIES.map((company) => <li id={company}><a href={addressOf(company)}>{wordsOf(company).name}</a></li>)}
+    </ul>
   </div>
 </Page>
 
@@ -21,6 +25,8 @@ const { home, meta } = deck;
 
       > h1 { font: var(--thejase-font-page-title); letter-spacing: var(--thejase-tracking-tight); text-wrap: balance }
       > p { max-inline-size: 40em; margin-block: var(--thejase-spacing-lg) var(--thejase-spacing-xl); font: var(--thejase-font-lead) }
+      li { display: inline-block; margin-inline-end: var(--thejase-spacing-lg) }
+      a { display: block; min-block-size: var(--thejase-size-target); font-size: var(--thejase-text-lg); color: inherit }
     }
   }
 </style>

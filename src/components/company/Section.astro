@@ -1,0 +1,331 @@
+---
+import { logoOf } from "../../site/logos.ts";
+import { addressOf } from "../../site/pages.ts";
+import type { Section } from "../../site/sections.ts";
+import { labels, sentences, typeset, wordsOf, type Company } from "../../site/words.ts";
+
+type Props = {
+  /** The company of the page. */
+  company: Company;
+  /** The title, the words and the exhibit. `sectionsOf(company)` returns the sections of a company in order. */
+  section: Section;
+  /** Shows the logo of the company as the title, with the role and the years. */
+  isFirst?: boolean;
+};
+
+const { company, section, isFirst = false } = Astro.props;
+const { id, lead, facts, told } = section;
+const { name, role, years, link } = wordsOf(company);
+const logo = logoOf(company);
+const title = typeset(section.title || `${labels.moreAt} ${name}`);
+const linked = isFirst && link && { href: `${addressOf(link.company)}#${link.project}`, title: wordsOf(link.company).projects.find((project) => project.id === link.project)!.title };
+
+const one = told?.length === 1 ? told[0] : undefined;
+const LONG = 190;
+const said = one && (one.text.length > LONG ? sentences(one.text) : [one.text]);
+const size = said && (said[0]!.length > LONG ? "long" : said[0]!.length > 110 ? "mid" : undefined);
+const firstRow = told && ({ 2: 2, 3: 3, 4: 2, 5: 2, 6: 3 }[told.length] ?? 3);
+const cells =
+  !one &&
+  told?.map((project, at) => {
+    const isBelow = at >= firstRow!;
+    const columns = isBelow ? told.length - firstRow! : firstRow;
+    return { project, kinds: [columns === 3 && "third", at !== 0 && at !== firstRow && "not-first", isBelow && "below"] };
+  });
+---
+
+<section class:list={["part", { first: isFirst, told, "long-title": !isFirst && title.length > 15 }]} id={id}>
+  <div class="rail">
+    {
+      isFirst ? (
+        <header class="tab mast">
+          <div class="cap" id="top">
+            <h1 class="logo" data-logo>
+              <span class="visually-hidden">{name}</span>
+              <Fragment set:html={logo.drawing} />
+            </h1>
+          </div>
+        </header>
+      ) : (
+        <div class="tab">
+          <div class="cap">
+            <h2 class="title">{title}</h2>
+          </div>
+        </div>
+      )
+    }
+    <div class="lead">
+      {lead && <p class="did">{typeset(lead)}</p>}
+      {isFirst && <p class="role">{role}<span>{years.split(" to ").map((year, at) => (<Fragment>{at > 0 && " to "}<time>{year}</time></Fragment>))}</span></p>}
+      {
+        (facts.length > 0 || linked) && (
+          <ul class="facts">
+            {facts.map((fact) => (
+              <li>{typeset(fact)}</li>
+            ))}
+            {linked && (
+              <li>
+                <a href={linked.href}>{typeset(linked.title)}</a>
+              </li>
+            )}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+  <div class="ground" aria-hidden="true"></div>
+  <div class="frame" data-cover={isFirst ? "" : undefined}><div class="edge"></div>{
+      said && (
+        <div class:list={["words", size]}>
+          <p>{typeset(said[0]!)}</p>
+          {said.length > 1 && <p class="more">{typeset(said.slice(1).join(" "))}</p>}
+          <div class="line" />
+        </div>
+      )
+    }{
+      cells && (
+        <div class={`words several of-${cells.length}`}>
+          {cells.map(({ project, kinds }) => (
+            <section id={project.id} class:list={kinds}>
+              <h3>{typeset(project.title)}</h3>
+              <p>{typeset(project.text)}</p>
+            </section>
+          ))}
+          <div class="line" />
+        </div>
+      )
+    }</div>
+</section>
+
+<style is:global>
+  @layer page {
+    .part :is(a, button, input) { scroll-margin-block: calc(var(--thejase-spacing-topbar) + var(--thejase-spacing-md)) var(--thejase-spacing-md) }
+
+    /* a section: the tab, the words under it, the frame beside them */
+    .part {
+      --_cap-height: 6.5rem;
+      --_cap: round(var(--_cap-height), 1px);               /* the height of the tab */
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template: "rail frame" minmax(0, 1fr) "under frame" auto / var(--_split) minmax(0, 1fr);
+      min-block-size: max(100svh - var(--_rest) - var(--_low), 38.75rem);
+      view-timeline-name: --_part;
+      view-timeline-inset: 0px;                      /* by itself it would start under the scroll padding. In Safari the short form drops it */
+
+      .turned > & { grid-template: "frame rail" minmax(0, 1fr) "frame under" auto / minmax(0, 1fr) var(--_split) }
+      &.long-title { --_cap-height: 8rem }
+      &.told { min-block-size: 0 }
+      &:only-of-type { min-block-size: max(118svh, 38.75rem) }   /* a page of one section is a little longer, so that its window has a way to go. One that plays stays inside the screen. */
+    }
+    .first {
+      .low > & { --_cap-height: 8.5rem }
+      .high > & { --_cap-height: clamp(10.5rem, 25svh, 15rem) }
+      .turned > & { --_cap-height: clamp(9.5rem, 22svh, 12rem) }
+    }
+    .tab, .frame { --_painted: color-mix(in srgb, var(--thejase-color-brand) calc(var(--_paint) * 100%), #0000) }
+    /* The rail is as high as the frame. The tab may go all the way down in it, and the words stop above the caption. What the tab draws over and under itself ends with the rail. */
+    .rail { grid-area: rail-start / rail-start / under-end / rail-end; display: grid; grid-template: subgrid / minmax(0, 1fr); min-inline-size: 0; overflow-y: clip }
+
+    /* The tab stays whole and in view while its section is there. The words scroll on and go away under it. */
+    .tab {
+      grid-area: 1 / 1 / -1;
+      align-self: start;
+      position: sticky;
+      z-index: 2;
+      inset-block-start: var(--_rest);
+      min-block-size: var(--_cap);
+      display: grid;
+
+      &::before { --_soft: 1.5rem; content: ""; position: absolute; inset: calc(-1 * var(--_rest)) 0 calc(-1 * var(--_soft)); background: linear-gradient(var(--thejase-color-background) calc(100% - var(--_soft)), #fff0) }   /* the soft edge, and nothing is seen in the tab's corners or in the margin above */
+    }
+    .lead { grid-area: 1 / 1; padding: calc(var(--_cap) + var(--thejase-spacing-lg)) var(--thejase-spacing-lg) var(--thejase-spacing-xl) var(--_pad) }
+    /* The words stay under the tab too, where the longest of them fit between the header and the lower end of the screen. The type grows with the window, so a very wide and low one has no room. */
+    @media (width >= 900px) and (height >= 50rem) and (max-aspect-ratio: 3), (width >= 1100px) and (height >= 44.5rem) and (max-aspect-ratio: 3) {
+      .lead { align-self: start; position: sticky; inset-block-start: var(--_rest) }
+    }
+
+    .cap {
+      position: relative;
+      display: grid;
+      align-items: center;
+      padding: calc(var(--_inset) + var(--thejase-spacing-xs)) var(--_pad);
+      border-radius: var(--thejase-radius-tile);
+      background: var(--_painted);
+      color: var(--thejase-color-on-brand);
+
+      /* The line, as every tile of the wall has it. */
+      &::before { content: ""; position: absolute; inset: var(--_inset); border: var(--_line-width) solid color-mix(in srgb, var(--_line-faint) calc(var(--_paint) * 100%), #0000); border-radius: var(--_r); pointer-events: none }
+    }
+    /* What the move from the wall measures: the frame's place, without its window. */
+    .ground { grid-area: frame; border-radius: var(--thejase-radius-tile) }
+
+    /* the frame: an edge that stands still with the tab, the window that scrolls away under it, and a foot */
+    .part { --_left: var(--thejase-radius-tile); --_right: var(--thejase-radius-tile) }   /* the frame's corners. Beside a tab there is none. */
+    .frame {
+      --_bar: var(--_inset);                              /* how much color there is above the window */
+      --_page: calc(var(--thejase-spacing-frame) + 2px);              /* how far the page's color goes above the edge: to a little under the header */
+      --_past-left: min(var(--_left), 2px);
+      --_past-right: min(var(--_right), 2px);
+      --_below: 0px;                                 /* how much of the lower end of the screen a foot covers */
+      --_least: round(var(--_cap) + 2 * var(--thejase-radius-tile), 1px);/* a frame that comes up from below brings its foot when it is this high, so there is room for the hollow under the tab */
+      grid-area: frame;
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      min-inline-size: 0;
+      padding-inline: var(--_inset);
+      border-radius: 0 0 var(--thejase-radius-tile) var(--thejase-radius-tile);          /* the edge makes the corners at the top */
+      background: var(--_painted);
+
+      /* The edge is as high as the tab, so that both let go at the same moment. The window lies under all of it but the color. */
+      > .words { flex: 1; margin-block: calc(var(--_bar) - var(--_cap)) var(--_inset) }
+    }
+
+    /* The edge: its own box is the outer shape with the color at its top, and its shadow is the page around it. What a round box leaves of its corner, its shadow fills.
+       Where the frame ends and no tab stands beside it, the page goes on for 2px, so no trace of the frame is left there. */
+    .edge {
+      position: sticky;
+      z-index: 2;
+      inset-block-start: var(--_rest);
+      flex: none;
+      block-size: var(--_cap);
+      margin-inline: calc(-1 * var(--_inset));
+      border-radius: var(--_left) var(--_right) 0 0;
+      background: linear-gradient(var(--_painted) 0 0) 0 0 / 100% var(--_bar) no-repeat;
+      box-shadow: 0 0 0 var(--thejase-radius-tile) var(--thejase-color-background);
+      clip-path: inset(calc(-1 * var(--_page)) calc(-1 * var(--_past-right)) 1px calc(-1 * var(--_past-left)));
+      pointer-events: none;
+
+      &::before { content: ""; position: absolute; inset: var(--_bar) var(--_inset) auto; block-size: calc(var(--_r) + 4px); border-radius: var(--_r) var(--_r) 0 0; box-shadow: 0 0 0 var(--_inset) var(--_painted); clip-path: inset(calc(-1 * var(--_inset)) calc(-1 * var(--_inset)) 2px) }
+      &::after { content: ""; position: absolute; inset: calc(-1 * var(--_page)) -2px auto; block-size: calc(var(--_page) + var(--_bar)); border-block-end: var(--_bar) solid #0000; background: var(--thejase-color-background) padding-box; pointer-events: auto }   /* the page between the header and the edge. What is hidden there cannot be pressed */
+    }
+
+    /* The line inside a window or round words. Its sides scroll, its ends stand still with the edge and the foot. */
+    .line {
+      --_ink: var(--_line-strong);
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-inline: var(--_line-width) solid var(--_ink);
+      pointer-events: none;
+
+      .words > & { --_ink: var(--_line-faint) }
+      &::before, &::after { content: ""; flex: none; block-size: var(--_r); margin-inline: calc(-1 * var(--_line-width)); border: var(--_line-width) solid var(--_ink) }
+      &::before { position: sticky; inset-block-start: calc(var(--_rest) + var(--_bar)); margin-block-end: calc(var(--_cap) - var(--_bar) - var(--_r) - var(--_under, var(--_inset))); border-block-end: 0; border-radius: var(--_r) var(--_r) 0 0 }
+      &::after { border-block-start: 0; border-radius: 0 0 var(--_r) var(--_r) }
+    }
+
+    /* tab and frame are one shape, with a hollow corner under the tab */
+    @media (width >= 900px) {
+      .part { --_lap: 2px; --_left: 0px }
+      /* The tab lies a little under the frame, and goes on behind it where the frame's lower corner is round. */
+      .cap { margin-inline: 0 calc(-1 * var(--_lap)); border-radius: var(--thejase-radius-tile) 0 0 var(--thejase-radius-tile); box-shadow: var(--thejase-radius-tile) 0 var(--_painted); &::before { inset-inline-end: var(--_lap) } }
+      .cap::after {
+        --_round: calc(var(--thejase-radius-tile) + var(--_inset));
+        --_end: calc(-1 * var(--_lap));
+        content: "";
+        position: absolute;
+        inset-block-start: 100%;
+        inset-inline-end: var(--_lap);
+        inline-size: var(--_round);
+        aspect-ratio: 1;
+        border-start-end-radius: var(--_round);
+        box-shadow: 0 0 0 var(--_round) var(--_painted);
+        clip-path: inset(var(--_end) var(--_end) var(--_lap) var(--_lap));
+        pointer-events: none;
+      }
+      .turned {
+        > .part { --_left: var(--thejase-radius-tile); --_right: 0px }
+        .cap { margin-inline: calc(-1 * var(--_lap)) 0; border-radius: 0 var(--thejase-radius-tile) var(--thejase-radius-tile) 0; box-shadow: calc(-1 * var(--thejase-radius-tile)) 0 var(--_painted); &::before { inset-inline: var(--_lap) var(--_inset) } }
+        .cap::after { inset-inline: var(--_lap) auto; border-radius: var(--_round) 0 0; clip-path: inset(var(--_end) var(--_lap) var(--_lap) var(--_end)) }
+      }
+
+      /* At the end the lower edges of tab and frame come into one line. The hollow and the frame's corner beside it close on the way there. */
+      @supports (animation-timeline: view()) {
+        .part { --_line: calc(100% - var(--_rest) - var(--_cap)) }
+        .cap::after, .frame { animation: corner-closes linear both; animation-timeline: --_part; animation-range: exit-crossing calc(var(--_line) - 2 * var(--thejase-radius-tile) - var(--_inset)) exit-crossing var(--_line) }
+        .cap::after { animation-name: hollow-closes }
+      }
+    }
+    @keyframes hollow-closes { to { inline-size: 0 } }
+    @keyframes corner-closes { to { border-end-start-radius: var(--_left); border-end-end-radius: var(--_right) } }
+
+    .logo { inline-size: min(100%, (var(--_cap) - 4rem) * var(--thejase-aspect-logo), 23.75rem); aspect-ratio: var(--thejase-aspect-logo); margin: 0; > svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible } }
+    .title { font: var(--_face); font-size: clamp(var(--thejase-text-3xl), 2.8vw, var(--thejase-text-5xl)); line-height: var(--thejase-leading-none); letter-spacing: var(--thejase-tracking-tight); text-wrap: balance; .long-title & { font-size: clamp(var(--thejase-text-3xl), 2.2vw, var(--thejase-text-4xl)); line-height: var(--thejase-leading-tight) } }
+
+    /* the words */
+    .did { font: var(--_face); font-size: clamp(var(--thejase-text-2xl), 1.95vw, var(--thejase-text-3xl)); letter-spacing: var(--thejase-tracking-tight); text-wrap: pretty }
+    .role { margin-block-start: var(--thejase-spacing-md); font: var(--thejase-font-label); > span { display: block; font-weight: var(--thejase-font-weight-normal) } }
+    .facts {
+      display: grid;
+      gap: var(--thejase-spacing-sm);
+      list-style: none;
+      .lead > * + & { margin-block-start: var(--thejase-spacing-lg) }
+
+      > li { font: var(--thejase-font-weight-normal) var(--thejase-text-lg)/ var(--thejase-leading-snug) var(--thejase-font-sans); text-wrap: pretty }
+      a { color: inherit; font-weight: var(--thejase-font-weight-medium); text-underline-offset: 0.25rem; text-decoration-thickness: 1px; &:hover { text-decoration-thickness: 2px } }
+    }
+
+    .words {
+      position: relative;
+      display: grid;
+      align-content: center;
+      min-block-size: 23rem;
+      padding: var(--thejase-spacing-xl) var(--thejase-spacing-2xl);
+      border-radius: 0 0 var(--_r) var(--_r);
+      overflow: clip;
+      color: var(--thejase-color-on-brand);
+
+      > p { max-inline-size: 23em; font: var(--_face); font-size: var(--thejase-text-5xl); letter-spacing: var(--thejase-tracking-tight); text-wrap: pretty }
+      &.mid > p { font-size: var(--thejase-text-4xl) }
+      &.long > p { font-size: var(--thejase-text-4xl); line-height: var(--thejase-leading-tight) }
+      > p.more { max-inline-size: 42em; margin-block-start: var(--thejase-spacing-lg); font: var(--thejase-font-lead); letter-spacing: 0 }
+    }
+    /* Several short ones share a frame. Hairlines part them, as they part the tiles of a table. */
+    .words.several {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      align-content: stretch;
+      gap: 0;
+      padding: 0;
+
+      > section { grid-column: span 3; padding: var(--thejase-spacing-xl) var(--thejase-spacing-xl) var(--thejase-spacing-xl); border: 0 solid var(--_line-faint); > h3 { font: var(--_face); font-size: var(--thejase-text-3xl); letter-spacing: var(--thejase-tracking-tight); text-wrap: balance } > p { margin-block-start: var(--thejase-spacing-md); font: var(--thejase-font-lead); text-wrap: pretty } }
+      &.of-2 > section { padding: var(--thejase-spacing-xl) var(--thejase-spacing-xl) var(--thejase-spacing-xl); > h3 { font-size: var(--thejase-text-4xl) } > p { font-size: var(--thejase-text-3xl); line-height: var(--thejase-leading-snug); letter-spacing: 0 } }
+      &.of-3 > section > p { font-size: var(--thejase-text-2xl) }
+      > .third { grid-column: span 2 }
+      > .not-first { border-inline-start-width: var(--_line-width) }
+      > .below { border-block-start-width: var(--_line-width) }
+    }
+
+    /* Too narrow for columns: the short ones stand under each other. */
+    @media (width < 1240px) { .words.several.several { display: block; min-block-size: 0; > section { padding: var(--thejase-spacing-lg) var(--thejase-spacing-xl) var(--thejase-spacing-xl); border-width: 0; + section { border-block-start-width: var(--_line-width) } > h3 { font-size: var(--thejase-text-3xl) } > p { font-size: var(--thejase-text-xl) } } } }
+
+    /* a narrow window: one thing under the other, and only the frame's edge and foot stand still */
+    @media (width < 900px) {
+      :root { --_inset: round(0.5rem, 1px); --_foot-height: round(3rem, 1px) }
+      .sheet { --_pad: 1.25rem; --_gap: 3.5rem }
+      .part, .turned > .part { display: flex; flex-direction: column; min-block-size: 0; border-radius: var(--thejase-radius-tile) }
+      .rail, .lead { display: contents }
+      .tab { position: static; min-block-size: 0; &::before { display: none } .first & { inline-size: min(100%, 21.25rem) } }   /* the logo takes its size from the tab, so the tab has one of its own */
+      .first { .low > &, .high > &, .turned > & { --_cap-height: 6.75rem } }
+      .cap { min-block-size: var(--_cap); .part:not(.first) & { min-block-size: 4.5rem } }
+      .logo { inline-size: min(100%, (var(--_cap) - 3rem) * var(--thejase-aspect-logo), 15rem) }
+      .title, .long-title .title { font-size: var(--thejase-text-3xl); line-height: var(--thejase-leading-tight) }
+      .lead > :is(.did, .role) { padding-inline: var(--thejase-spacing-xs) }
+      .lead > .did { margin-block-start: var(--thejase-spacing-md); font-size: var(--thejase-text-2xl) }
+      .lead > .role { margin-block-start: var(--thejase-spacing-xs); line-height: var(--thejase-leading-normal) }
+      .ground { display: none }
+      .frame { order: 1; margin-block-start: var(--thejase-spacing-md) }
+      .lead > .facts { position: relative; z-index: 4 }   /* over the room under the foot */
+      .lead > .facts { order: 3; margin: var(--thejase-spacing-sm) 0 0; padding-inline: var(--thejase-spacing-xs); gap: var(--thejase-spacing-xs); > li { font-size: var(--thejase-text-lg) } }
+      .words { min-block-size: 0; padding: var(--thejase-spacing-xl) var(--thejase-spacing-lg); > p { font-size: var(--thejase-text-3xl) } &.mid > p { font-size: var(--thejase-text-2xl) } &.long > p { font-size: var(--thejase-text-xl) } }
+      .words > p.more { margin-block-start: var(--thejase-spacing-md); font-size: var(--thejase-text-lg) }
+      .words.several.several { padding: 0; > section { padding: var(--thejase-spacing-lg) var(--thejase-spacing-lg); > h3 { font-size: var(--thejase-text-2xl) } > p { margin-block-start: var(--thejase-spacing-xs); font-size: var(--thejase-text-lg) } } }
+    }
+
+    @media print, (forced-colors: active) { .tab, .edge, .line::before, .line::after { position: relative; inset: auto } }
+  }
+</style>

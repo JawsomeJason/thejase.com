@@ -1,6 +1,6 @@
 # Jason Featheringham's website
 
-The source of [thejase.com](https://thejase.com/), a static site built with [Astro](https://astro.build/). 
+The source of [thejase.com](https://thejase.com/), a static site built with [Astro](https://astro.build/). Each company has a page with its logo, the role and the years, and the work in words.
 
 [docs/adr/](docs/adr/) has the reasons for the larger decisions.
 
@@ -12,7 +12,7 @@ You need [Node.js](https://nodejs.org/en/) in the version of `.nvmrc`, and [pnpm
 pnpm install --frozen-lockfile
 pnpm dev            # the site with live changes
 pnpm build          # check the tokens and the names, then build into dist/
-pnpm check          # types, tokens, names, a build, and the HTML, and links of every built page
+pnpm check          # types, tokens, names, a build, and the HTML, links, margins and pictures of every built page
 pnpm test           # the quick tests
 pnpm test:browser   # the pages in Chromium, WebKit and Firefox
 ```
@@ -24,12 +24,21 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 | Address | Source |
 | --- | --- |
 | `/` | `src/pages/index.astro` |
+| `/<company>/` | `src/pages/[company].astro`, `src/components/company/` |
 | `/contact/` | `src/components/ContactForm.astro`, `src/scripts/contact.js` in the browser, `api/contact.ts` on the server, `src/site/contact.ts` for both |
 
 - `src/content/` has the words of the site. `src/site/` turns the words into pages.
 - `src/site/inline.ts` lists the scripts that each page carries in its head.
-- `src/styles/thejase/tokens.css` has the values of the design. A component keeps its styles in its own file.
+- `src/styles/thejase/tokens.css` has the values of the design, and `src/site/brands.ts` the color and typeface of each company. A component keeps its styles in its own file.
 - [CONTEXT.md](CONTEXT.md) defines the words this project uses. [docs/adr/](docs/adr/) says why things are the way they are.
+
+## Add a company
+
+1. Add its words to `src/content/deck.json`: under `companies`, `meta` and, for its place in the order, `brands`.
+2. Add its color and typeface to `src/site/brands.ts`, and its logo to `src/assets/logos/<company>.svg`.
+3. Give its page a layout in `src/site/layout.ts`.
+
+`pnpm check` stops when a company has no page.
 
 ## The contact form
 

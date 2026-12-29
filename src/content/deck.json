@@ -1,4 +1,7 @@
 {
+  "brands": [
+    "pagerduty"
+  ],
   "buttons": {
     "home": "Home",
     "send": "Send"
@@ -26,6 +29,41 @@
       "under": "For over 15 years I've built experiences for Kickstarter, NerdWallet, PagerDuty, Food Network and many more. I'm damn good at it."
     }
   },
+  "companies": {
+    "pagerduty": {
+      "name": "PagerDuty",
+      "shortName": "PagerDuty",
+      "years": "2014 to 2016",
+      "role": "UX Engineer",
+      "job": "I was a UX engineer on the web app. I reworked its invite form and helped move it to Ember.js. I also owned its Sass, reviewed changes to it and taught the hard parts over lunch.",
+      "projects": [
+        {
+          "id": "invite",
+          "title": "The invite form",
+          "text": "With the keyboard alone, people could invite a team row by row with Tab and Enter, or paste a list. I then used the same pattern across the app. Within about six months, about 240% more users were added in each session.",
+          "caption": "Inviting a team by keyboard."
+        },
+        {
+          "id": "permissions",
+          "title": "Permissions",
+          "text": "I built one rulebook of user roles and a parser for it, so every platform reads the same definitions.",
+          "caption": "Setting user roles."
+        },
+        {
+          "id": "schedule",
+          "title": "On-call schedules",
+          "text": "Behind the login, I led accessibility on the pages for scheduling who is on call and for managing users.",
+          "caption": "Planning who is on call in PagerDuty, July 2015."
+        }
+      ],
+      "facts": [
+        "Inviting several people had meant reaching for the mouse for each one.",
+        "I was on the core team that moved Backbone to Ember."
+      ],
+      "changed": "Each session added about 240% more users.",
+      "homePageDate": "January 2015"
+    }
+  },
   "meta": {
     "home": {
       "title": "Jason Featheringham, design engineer",
@@ -38,6 +76,10 @@
     "notFound": {
       "title": "Page not found, Jason Featheringham",
       "description": "All the work is on the home page."
+    },
+    "pagerduty": {
+      "title": "PagerDuty, Jason Featheringham",
+      "description": "PagerDuty's invite form, roles and schedules. PagerDuty, 2014 to 2016."
     }
   }
 }

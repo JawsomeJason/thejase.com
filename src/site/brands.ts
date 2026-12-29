@@ -1,0 +1,38 @@
+import layerOrder from "../styles/layers.css?raw";
+import { logoOf } from "./logos.ts";
+import type { Company } from "./words.ts";
+
+interface Brand {
+  color: string;
+  /** Text and lines on that color, where the browser cannot work it out by itself. */
+  onColor: string;
+  logoColor?: string;
+  font: string;
+}
+
+/** What a company changes on our pages. Its places on the wall are in wall/places.ts. */
+export const BRANDS: Record<Company, Brand> = {
+  pagerduty: { color: "#06ac38", onColor: "#0c0c0c", font: "Outfit" },
+};
+
+const ruleFor = (company: Company) => {
+  const { color, onColor, logoColor, font } = BRANDS[company];
+  return `[data-brand="${company}"] {
+    --thejase-color-brand: ${color};
+    --thejase-color-on-brand: ${onColor};
+    --thejase-color-logo: ${logoColor ?? "var(--thejase-color-on-brand)"};
+    --thejase-font-brand: "${font}", var(--thejase-font-sans);
+    --thejase-aspect-logo: ${logoOf(company).ratio};
+  }`;
+};
+
+/** Layer brand. It stands first in the head, so it also says the order of all layers. */
+export const brandSheet = (companies: Company[]) => `${layerOrder.trim()}
+@layer brand {
+  ${companies.map(ruleFor).join("\n  ")}
+  @supports (color: contrast-color(red)) {
+    [data-brand] {
+      --thejase-color-on-brand: contrast-color(var(--thejase-color-brand));
+    }
+  }
+}`;

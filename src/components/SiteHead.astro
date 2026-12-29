@@ -1,25 +1,31 @@
 ---
 import interUrl from "../assets/fonts/brands/inter.woff2?url";
 import PageMeta from "./PageMeta.astro";
-import { typeset } from "../site/words.ts";
+import whenShown from "../scripts/when-shown.js?raw";
+import { brandSheet } from "../site/brands.ts";
+import { typeset, type Company } from "../site/words.ts";
 
 interface Props {
   title: string;
   description: string;
   /** The element the first paint waits for, so that a move between pages has something to move to. */
   waitsFor?: string;
+  /** The companies whose colors, type and logo this page shows. */
+  brands?: Company[];
   /** Styles that are worked out from data. */
   sheet?: string;
   /** Scripts that must run before the first paint. */
   scripts?: string[];
 }
 
-const { title, description, waitsFor, sheet, scripts = [] } = Astro.props;
+const { title, description, waitsFor, brands = [], sheet, scripts = [] } = Astro.props;
 ---
 
 <meta charset="utf-8" />
+<script is:inline set:html={whenShown} />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <PageMeta title={typeset(title)} description={typeset(description)} />
+<style is:inline set:html={brandSheet(brands)}></style>
 {sheet && <style is:inline set:html={sheet} />}
 <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
 {waitsFor && <link rel="expect" href={`#${waitsFor}`} blocking="render" />}

@@ -4,3 +4,4 @@ The words this project uses, each with one meaning. For how to run it and where 
 
 | Word | Meaning |
 | --- | --- |
+| **Company page** | The page of one company |

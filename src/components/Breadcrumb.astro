@@ -1,0 +1,114 @@
+---
+import Button from "./Button.astro";
+import SiteMenu from "./SiteMenu.astro";
+import { logoOf } from "../site/logos.ts";
+import { HOME } from "../site/pages.ts";
+import { labels, wordsOf, type Company } from "../site/words.ts";
+
+type Props =
+  | {
+      /** The company of the page. Its logo takes the place of its name when the large logo has left the window. */
+      company: Company;
+      title?: "The name of the company is the title. Leave out title.";
+      within?: "A company page stands right under Work. Leave out within.";
+    }
+  | {
+      company?: undefined;
+      /** The name of the page. */
+      title: string;
+      /** The page above this one. Without it, that is the wall. */
+      within?: { name: string; address: string };
+    };
+
+const { company, title, within } = Astro.props;
+---
+
+<header class="top" data-still="top">
+  {typeof within !== "object" && <a class="who" href={HOME}>{labels.name} <span>{labels.jobTitle}</span></a>}
+  <nav class="path" aria-label={labels.breadcrumb}>
+    <ol>
+      {typeof within === "object" ? <li><Button href={within.address}>{within.name}</Button></li> : <li><Button href={company ? `${HOME}#${company}` : HOME} data-wall>{labels.work}</Button></li>}
+      <li aria-current="page" data-brand={company}><span>{company ? wordsOf(company).name : title}</span>{company && <Fragment set:html={logoOf(company).copy} />}</li>
+    </ol>
+  </nav>
+  <SiteMenu />
+</header>
+
+<style is:global>
+  @layer components {
+    :root { timeline-scope: --_big-logo }
+    html:has(> body > .top) { scroll-padding-block: calc(var(--thejase-spacing-topbar) + clamp(1em, 2.2vw, 2.5em)) 1em !important }
+
+    .top {
+      --thejase-color-brand: var(--thejase-color-background);
+      --thejase-color-on-brand: var(--thejase-color-text);
+      position: fixed;
+      z-index: var(--thejase-z-header);
+      inset: 0 0 auto;
+      block-size: var(--thejase-spacing-topbar);
+      background: var(--thejase-color-background);
+      gap: var(--thejase-spacing-sm);
+      box-sizing: border-box;
+      --_page: round(clamp(16px, 2.2vw, 40px), 1px);
+      padding-inline: max(var(--_page), (100% - var(--thejase-container-wall)) / 2 + var(--_page));
+      font: var(--thejase-font-control);
+      font-size: medium;   /* not 1rem: a company page enlarges its rem in a large window */
+      @media (width <= 27rem) { font-size: max(0.8125rem, 3.7vw) }   /* no-token: 14 px has no room on a phone of 360 px */
+      white-space: nowrap;
+
+      display: flex;
+      justify-content: space-between;
+      > .who {
+        display: none;
+        align-self: center;
+        color: inherit;
+        font-size: 1.125em;   /* no-token: the name and the links grow with the header */
+        text-decoration: none;
+        > span { margin-inline-start: 0.6em; font-size: calc(1em / 1.125); font-weight: var(--thejase-font-weight-normal); color: var(--thejase-color-text-muted); @media (width <= 760px) { display: none } }   /* no-token: the name and the links grow with the header */
+      }
+      > .path { block-size: 100%; min-inline-size: 0 }
+      > .path ol { display: flex; align-items: center; block-size: 100% }
+      > .path li { display: flex; align-items: center; block-size: 100% }
+      > .path .button { margin-inline-start: -0.75em; padding-inline: 0.75em; font-size: inherit }   /* no-token: the name and the links grow with the header */
+      > .path li:has(~ li) { flex: none }
+      > .path li + li:not([aria-current])::before { content: "/"; content: "/" / ""; margin-inline: 0.125rem var(--thejase-spacing-sm) }   /* no-token: a longer path has no room on a phone of 360 px */
+
+      /* The name of the company rolls away when its large logo has left, and the small logo comes. */
+      > .path [aria-current] {
+        &:not(:has(> svg)) { min-inline-size: 0; > span { overflow: hidden; text-overflow: ellipsis } }
+        --_name-moves: var(--thejase-spacing-topbar);
+        position: relative;
+        min-inline-size: 9.75rem;
+        overflow: clip;
+        white-space: nowrap;
+        &::before { content: "/"; content: "/" / ""; margin-inline: 0.125rem var(--thejase-spacing-sm) }   /* no-token: a longer path has no room on a phone of 360 px */
+        > svg {
+          --_logo-width: calc(min(1.625rem, 7rem / var(--thejase-aspect-logo)) * var(--thejase-aspect-logo));
+          position: absolute;
+          inset-block-start: 50%;
+          inset-inline-start: 1.125rem;
+          box-sizing: content-box;
+          inline-size: var(--_logo-width);
+          max-inline-size: none;
+          aspect-ratio: var(--thejase-aspect-logo);
+          padding: var(--thejase-spacing-2xs) var(--thejase-spacing-sm);
+          border-radius: var(--thejase-radius-md);
+          background: var(--thejase-color-brand);
+          color: var(--thejase-color-on-brand);
+          translate: 0 -50%;
+        }
+        @media (prefers-reduced-motion: reduce) { --_name-moves: 0px }
+      }
+      @media print { display: none }
+    }
+
+    @supports not (animation-timeline: view()) { html:not(.logo-gone) .top > .path [aria-current] > svg, .logo-gone .top > .path [aria-current] > span { visibility: hidden } }
+    @supports (animation-timeline: view()) {
+      h1[data-logo] { view-timeline: --_big-logo block; view-timeline-inset: var(--thejase-spacing-topbar) 0px }
+      .top > .path [aria-current]:has(> svg) > :is(span, svg) { animation: name-leaves linear both; animation-timeline: --_big-logo; animation-range: exit 100% exit calc(100% + 2rem) }
+      .top > .path [aria-current] > svg { animation-name: logo-comes !important }
+    }
+    @keyframes name-leaves { to { transform: translateY(calc(-1 * var(--_name-moves))); visibility: hidden } }
+    @keyframes logo-comes { from { transform: translateY(var(--_name-moves)); visibility: hidden } }
+  }
+</style>

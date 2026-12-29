@@ -7,6 +7,7 @@ import { htmlProblems, withoutExhibits } from "./check-html.mjs";
 import { fontProblems, readFonts } from "./check-fonts.mjs";
 import { nameProblems } from "./check-names.mjs";
 import { stepProblems } from "./check-steps.mjs";
+import { lookAtPages } from "./check-pages.mjs";
 import { readSources, tokenProblems } from "./check-tokens.mjs";
 
 export const WEIGHT_GOALS_KIB = { html: 15, css: 20, js: 15, fonts: 70, images: 40, total: 150 };
@@ -71,15 +72,15 @@ const FRAME_WITHOUT_H1 = /^design-system\/frames\//;
 
 /** The pages that went live with the wall. Older pages keep the HTML they have. */
 const NEW_PAGES = ["index", "404", "contact/index", "contact/sent/index", "contact/not-sent/index"];
-const isNewPage = (file) => NEW_PAGES.includes(file.replace(/\.html$/, ""));
+const isNewPage = (file, companies) => [...NEW_PAGES, ...companies.map((company) => `${company}/index`)].includes(file.replace(/\.html$/, ""));
 
-export async function newPageProblems(dist) {
-  const files = readdirSync(dist, { recursive: true }).map((file) => file.split(path.sep).join("/")).filter((file) => isNewPage(file));
+export async function newPageProblems(dist, companies) {
+  const files = readdirSync(dist, { recursive: true }).map((file) => file.split(path.sep).join("/")).filter((file) => isNewPage(file, companies));
   const found = await Promise.all(files.map(async (file) => {
     const html = readFileSync(path.join(dist, file), "utf8");
     return [...(await htmlProblems(html))].map((problem) => `/${file.replace(/\/?index\.html$/, "")}: ${problem}`);
   }));
-  const missing = ["index.html"].filter((file) => !files.includes(file));
+  const missing = ["index.html", ...companies.map((company) => `${company}/index.html`)].filter((file) => !files.includes(file));
   return [...missing.map((file) => `/${file}: was not built`), ...found.flat()];
 }
 
@@ -219,8 +220,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!astro("build")) problems.push("build: astro build failed (run `pnpm install` if node_modules is missing)");
   else {
     const site = siteProblems(path.join(root, "dist"));
-    problems.push(...(await newPageProblems(path.join(root, "dist"))), ...site.problems);
-    warnings = [...warnings, ...site.warnings];
+    const seen = lookAtPages(path.join(root, "dist"));
+    const { brands } = JSON.parse(readFileSync(path.join(root, "src/content/deck.json"), "utf8"));
+    problems.push(...(await newPageProblems(path.join(root, "dist"), brands)), ...site.problems, ...seen.problems);
+    warnings = [...warnings, ...seen.warnings, ...site.warnings];
   }
 
   process.exitCode = report(problems, warnings);

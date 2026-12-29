@@ -9,6 +9,7 @@
     "Food Network"
   ],
   "site": "Site",
+  "companies": "Companies",
   "write": "Send me a note",
   "notSent": {
     "description": "Your message was not sent.",
@@ -16,5 +17,7 @@
     "orMail": "Or send it by mail:"
   },
   "work": "Work",
-  "menu": "Menu"
+  "menu": "Menu",
+  "moreAt": "More at",
+  "breadcrumb": "Breadcrumb"
 }
