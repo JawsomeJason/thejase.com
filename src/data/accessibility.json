@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "browser": "Chromium 161",
   "axe": "4.14.1",
   "hashes": {
-    "/": "692033af3afaa7e4fe7c3965ddbf37e8ffa7ea07a75368ea0041f6a4efc94de9",
-    "/accessibility/": "256544aa6ebbae5b895599fa3aee1473516b7d50a616de38395820e1e0002661",
-    "/resume/": "c7cb473d9b4ffd8612a21b05b08002d145d269c62e182617b60ef6f7aef5ae16"
+    "/": "52adfaad1937285c615b18c7383c8f07efefb7296a77ad7fbd5c09ae8a902c7a",
+    "/accessibility/": "64e7a5dd7f7444975261b8257b2d0cf90674163a3148c01fe996ec7f43ed88fe",
+    "/resume/": "c86015617bd1f120bb4751d6bae85f96a62a23b9573669d43efaef3ec25769fc"
   },
   "pages": [
     "Home page",
@@ -86,7 +86,7 @@
       ]
     }
   ],
-  "lowestContrast": 4.51,
+  "lowestContrast": 4.64,
   "hiddenWithoutScript": 1,
   "stops": [
     {
