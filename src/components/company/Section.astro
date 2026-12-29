@@ -1,4 +1,5 @@
 ---
+import Play from "./Play.astro";
 import { exhibitOf, HOME_PAGE } from "../../site/exhibits.ts";
 import { logoOf } from "../../site/logos.ts";
 import { addressOf } from "../../site/pages.ts";
@@ -81,7 +82,7 @@ const cells =
   </div>
   <div class="ground" aria-hidden="true"></div>
   <Figure>
-  <div class="frame" data-cover={isFirst ? "" : undefined}><div class="edge"></div>{
+  <div class:list={["frame", { plays: exhibit?.hasStory }]} data-cover={isFirst ? "" : undefined}><div class="edge"></div>{
       window && Exhibit && (
         <div
           class="window"
@@ -113,7 +114,7 @@ const cells =
           <div class="line" />
         </div>
       )
-    }</div>
+    }{exhibit?.hasStory && <Play />}</div>
   {window && <figcaption id={isFirst ? "seen" : undefined}>{typeset(window.caption)}</figcaption>}
   </Figure>
 </section>
@@ -138,7 +139,7 @@ const cells =
       .turned > & { grid-template: "frame rail" minmax(0, 1fr) "frame under" auto / minmax(0, 1fr) var(--_split) }
       &.long-title { --_cap-height: 8rem }
       &.told { min-block-size: 0 }
-      &:only-of-type { min-block-size: max(118svh, 38.75rem) }   /* a page of one section is a little longer, so that its window has a way to go. One that plays stays inside the screen. */
+      &:only-of-type:not(:has(> figure > .plays)) { min-block-size: max(118svh, 38.75rem) }   /* a page of one section is a little longer, so that its window has a way to go. One that plays stays inside the screen. */
     }
     .first {
       .low > & { --_cap-height: 8.5rem }
@@ -241,6 +242,34 @@ const cells =
       &::after { border-block-start: 0; border-radius: 0 0 var(--_r) var(--_r) }
     }
 
+    @media (scripting: enabled) {
+      .frame.plays {
+        --_under: var(--_foot-height);
+        border-radius: 0;
+
+        > .window { margin-block-end: calc(-1 * var(--_least)); border-radius: 0 }
+        > .play {
+          --_beside: calc(var(--_inset) + 2px);
+          flex: none;
+          block-size: calc(var(--_foot-height) + var(--_low));
+          margin: var(--_least) calc(-1 * var(--_beside)) calc(-1 * var(--_low));
+          padding-inline: var(--_beside);
+          border-block-end: var(--_low) solid var(--thejase-color-background);    /* the page under the foot */
+          color: var(--thejase-color-on-brand);
+
+          &::before { content: ""; position: absolute; z-index: -1; inset: 0 2px; border-radius: 0 0 var(--thejase-radius-tile) var(--thejase-radius-tile); background: var(--_painted); box-shadow: 0 var(--thejase-radius-tile) 0 2px var(--thejase-color-background); clip-path: inset(0 calc(-1 * var(--_past-right)) -2px calc(-1 * var(--_past-left))) }
+          &::after { content: ""; position: absolute; z-index: -1; inset: auto var(--_beside) 100%; block-size: calc(var(--_r) + 4px); border-radius: 0 0 var(--_r) var(--_r); box-shadow: 0 0 0 var(--_inset) var(--_painted); clip-path: inset(2px calc(-1 * var(--_inset)) calc(-1 * var(--_inset))); pointer-events: none }
+          * { --_up: calc(var(--_foot-height) + 1rem); scroll-margin-block: var(--_up) calc(-1 * var(--_up)) }   /* a control that has the focus is in view here, and the page stays */
+        }
+        @media (height >= 600px) {
+          --_below: calc(var(--_low) + var(--_foot-height));
+
+          > .play { position: sticky; inset-block-end: 0 }
+          .line::after { position: sticky; inset-block-end: var(--_below); margin-block-start: calc(var(--_least) - var(--_bar) - var(--_r)) }
+        }
+      }
+    }
+
     /* tab and frame are one shape, with a hollow corner under the tab */
     @media (width >= 900px) {
       .part { --_lap: 2px; --_left: 0px }
@@ -269,7 +298,7 @@ const cells =
       /* At the end the lower edges of tab and frame come into one line. The hollow and the frame's corner beside it close on the way there. */
       @supports (animation-timeline: view()) {
         .part { --_line: calc(100% - var(--_rest) - var(--_cap)) }
-        .cap::after, .frame { animation: corner-closes linear both; animation-timeline: --_part; animation-range: exit-crossing calc(var(--_line) - 2 * var(--thejase-radius-tile) - var(--_inset)) exit-crossing var(--_line) }
+        .cap::after, .frame:not(.plays), .frame.plays > .play::before { animation: corner-closes linear both; animation-timeline: --_part; animation-range: exit-crossing calc(var(--_line) - 2 * var(--thejase-radius-tile) - var(--_inset)) exit-crossing var(--_line) }
         .cap::after { animation-name: hollow-closes }
       }
     }
@@ -292,6 +321,28 @@ const cells =
       a { color: inherit; font-weight: var(--thejase-font-weight-medium); text-underline-offset: 0.25rem; text-decoration-thickness: 1px; &:hover { text-decoration-thickness: 2px } }
     }
     figcaption { grid-area: under; position: relative; z-index: 1; padding: var(--thejase-spacing-xs) var(--thejase-spacing-lg) 0 var(--_pad); background: var(--thejase-color-background); font: var(--thejase-font-note); color: var(--thejase-color-text-muted); text-wrap: pretty }
+
+    .hotspots {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      pointer-events: none;
+      animation: hotspots var(--thejase-duration-hint) both;
+
+      > i {
+        position: absolute;
+        inset: 0 auto auto 0;
+        box-sizing: border-box;
+        border: var(--thejase-line-thick) solid var(--thejase-color-hint);
+        border-radius: calc(var(--_round) + var(--thejase-line-thick));
+        background: color-mix(in srgb, var(--thejase-color-hint) 14%, transparent);
+        box-shadow: 0 0 0 1px var(--thejase-color-hint-edge), inset 0 0 0 1px var(--thejase-color-hint-edge);
+      }
+      @media (prefers-reduced-motion: reduce) { animation-name: hotspots-stand }
+      @media (forced-colors: active) { > i { border-color: Highlight } }
+    }
+    @keyframes hotspots { from, to { opacity: 0 } 12%, 70% { opacity: 1 } }
+    @keyframes hotspots-stand { from, to { opacity: 1 } }
 
     /* the window */
     .window {
@@ -393,6 +444,6 @@ const cells =
       .words.several.several { padding: 0; > section { padding: var(--thejase-spacing-lg) var(--thejase-spacing-lg); > h3 { font-size: var(--thejase-text-2xl) } > p { margin-block-start: var(--thejase-spacing-xs); font-size: var(--thejase-text-lg) } } }
     }
 
-    @media print, (forced-colors: active) { .tab, .edge, .line::before, .line::after { position: relative; inset: auto } .shade { display: none } }
+    @media print, (forced-colors: active) { .tab, .edge, .line::before, .line::after, .frame.plays > .play { position: relative; inset: auto } .shade { display: none } }
   }
 </style>

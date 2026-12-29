@@ -27,7 +27,7 @@
     }, true);
   };
 
-  /* What Tab brings the focus to comes out from under the header. The browser does not know that it lies over the window. */
+  /* What Tab brings the focus to comes out from under the header and the foot of its frame. The browser does not know that they lie over the window. */
   const GAP = 8;
   const bringOut = () => {
     let target = document.activeElement;
@@ -37,7 +37,7 @@
     target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
     const box = target.getBoundingClientRect();
     const top = document.querySelector("body > .top").getBoundingClientRect().bottom + GAP;
-    const bottom = innerHeight - GAP;
+    const bottom = Math.min(frame.querySelector(".play")?.getBoundingClientRect().top ?? innerHeight, innerHeight) - GAP;
     const over = box.bottom - bottom;
     scrollBy({ top: over > 0 ? Math.min(over, box.top - top) : Math.min(0, box.top - top), behavior: "instant" });
   };

@@ -16,5 +16,5 @@ interface CompanyLayout {
 }
 
 export const LAYOUT: Record<Company, CompanyLayout> = {
-  pagerduty: { layout: "low", jobSentence: 1 },
+  pagerduty: { layout: "low", opens: { exhibit: "invite", leads: "job" }, jobSentence: 1 },
 };

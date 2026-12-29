@@ -1,0 +1,66 @@
+---
+import MousePointer from "@lucide/astro/icons/mouse-pointer-2";
+import Pause from "@lucide/astro/icons/pause";
+import Play from "@lucide/astro/icons/play";
+import Again from "@lucide/astro/icons/rotate-ccw";
+import Button from "../Button.astro";
+import { labels } from "../../site/words.ts";
+---
+
+<div class="play" data-words={JSON.stringify(labels.player)}>
+  <Button data-icon="play">
+    <Play fill="currentColor" /><Pause fill="currentColor" /><Again /><span class="word">{labels.player.watch}</span>
+  </Button>
+  <div class="play-pointer" aria-hidden="true"><MousePointer /></div>
+</div>
+
+<style is:global>
+  @layer page {
+    .play {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 8.25rem minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: var(--thejase-spacing-sm);
+      block-size: var(--thejase-size-target);
+
+      white-space: nowrap;
+
+      > [data-icon] { justify-self: start; > svg { display: none } }
+      > [data-icon="play"] > .lucide-play, > [data-icon="pause"] > .lucide-pause, > [data-icon="again"] > .lucide-rotate-ccw { display: block }
+      > :not([data-icon], .play-pointer) { transition: opacity var(--thejase-duration-fast), visibility var(--thejase-duration-fast) }
+      &:has(> .control-range) { grid-template-columns: 8.25rem minmax(0, 1fr) auto }
+      &[data-state="yours"]:has(> .control-steps) > :not([data-icon], .play-pointer) { opacity: 0; visibility: hidden }
+
+      @media (scripting: none) { display: none }
+      @media (width < 900px) {
+        grid-template-columns: auto minmax(4rem, 1fr) auto;
+        gap: var(--thejase-spacing-xs);
+        > [data-icon] > .word { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%) }
+        &:has(> .control-range) { grid-template-columns: auto minmax(4rem, 1fr) auto }
+        &:has(> .control-steps) > .control-value { display: none }
+      }
+      /* On the narrowest phones the words of the button take two lines, so that each step keeps its place for a finger. */
+      @media (width < 400px) {
+        &:has(> .control-steps) { grid-template-columns: auto minmax(min-content, 1fr) minmax(0, auto) }
+        .control-step { min-inline-size: 20px }
+      }
+    }
+
+    .play-pointer {
+      position: absolute;
+      inset: 0 auto auto 0;
+      inline-size: 1.75rem;
+      opacity: 0;
+      transition: opacity var(--thejase-duration-normal);
+      pointer-events: none;
+
+      &.on { opacity: 1 }
+      &::before { content: ""; position: absolute; inset: -0.625rem auto auto -0.625rem; inline-size: 1.75rem; block-size: 1.75rem; border-radius: 50%; background: #1616164d; opacity: 0 }
+      &.down::before { animation: play-press var(--thejase-duration-slow) var(--thejase-ease-glide) }
+      > svg { position: relative; display: block; inline-size: 100%; fill: var(--thejase-color-text); stroke: var(--thejase-color-background); stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 2px #0006) }
+    }
+    @keyframes play-press { from { scale: 0 } 30% { scale: 1; opacity: 1 } to { scale: 1.6; opacity: 0 } }
+  }
+</style>

@@ -19,5 +19,12 @@
   "work": "Work",
   "menu": "Menu",
   "moreAt": "More at",
-  "breadcrumb": "Breadcrumb"
+  "breadcrumb": "Breadcrumb",
+  "player": {
+    "watch": "Watch",
+    "pause": "Pause",
+    "play": "Play",
+    "again": "Watch again",
+    "steps": "Steps"
+  }
 }

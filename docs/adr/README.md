@@ -67,6 +67,7 @@ Use these words in records:
 | --- | --- | --- | --- |
 | [0001](0001-new-features-with-a-fallback.md) | A feature may ship when Chrome has it, if the page works without it | accepted | 2026-05-15 |
 | [0002](0002-accessible-controls.md) | Controls follow WCAG 2.2 AA and the ARIA patterns, native HTML first | accepted | 2026-05-16 |
+| [0004](0004-show-working-flows-not-only-pictures.md) | Show working flows, not only pictures | accepted | 2026-12-27 |
 | [0005](0005-company-look-on-company-pages.md) | Each company page uses the colors, logo and headline face of its company | proposed | 2026-12-27 |
 | [0007](0007-ink-from-contrast-color.md) | The text color comes from `contrast-color()`, with a fallback | proposed | 2026-12-27 |
 | [0008](0008-container-queries-inside-tiles.md) | The size of its box decides how an exhibit opens, not the size of the window | proposed | 2026-12-27 |

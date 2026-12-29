@@ -9,6 +9,8 @@ interface Exhibit {
   firstPicture?: string;
   /** The height it asks for on a phone, in px. */
   height?: number;
+  /** It plays by itself, so its window gets controls. */
+  hasStory?: boolean;
 }
 
 const doors = import.meta.glob<Exhibit>("../exhibits/*/*/index.astro");

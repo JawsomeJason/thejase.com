@@ -23,6 +23,7 @@ Each font is under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt), an
 | Newsreader | Copyright 2020 The Newsreader Project Authors | `src/assets/fonts/brands/` |
 | Outfit | Copyright 2021 The Outfit Project Authors | `src/assets/fonts/brands/` |
 | Playfair Display, as "Kings Serif" | Copyright 2017 The Playfair Display Project Authors, with Reserved Font Name "Playfair Display" | `src/assets/fonts/brands/` |
+| Rubik | Copyright 2015 The Rubik Project Authors | `src/exhibits/pagerduty/invite/` |
 
 ## Icons
 
