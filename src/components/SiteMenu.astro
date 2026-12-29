@@ -1,0 +1,124 @@
+---
+import Button from "./Button.astro";
+import { MENU, currentOf } from "../site/menu.ts";
+import { labels } from "../site/words.ts";
+
+const { pathname } = Astro.url;
+---
+
+<nav class="site-menu" aria-label={labels.site}>
+  <Button class="opener" popovertarget="menu">{labels.menu}</Button>
+  <ul id="menu" popover>{MENU.map((section) => <li><a href={section.href} aria-current={currentOf(section, pathname)}>{section.name}</a></li>)}</ul>
+</nav>
+
+<script>
+  // The browser opens and closes the menu. A link to a part of this page leaves it open, and so does the way back to a page that was kept.
+  const menu = document.querySelector<HTMLElement>("#menu")!;
+  const close = () => { if (menu.matches(":popover-open")) menu.hidePopover(); };
+  menu.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest("a");
+    if (link && (event.defaultPrevented || link.pathname === location.pathname)) close();
+  });
+  addEventListener("pagehide", close);
+</script>
+
+<style is:global>
+  @layer components {
+    .site-menu {
+      display: flex;
+      align-items: center;
+      gap: 1.5em;   /* no-token: the name and the links grow with the header */
+      font: var(--thejase-font-control);
+      font-size: inherit;
+      white-space: nowrap;
+
+      ul { margin: 0; padding: 0; list-style: none }
+      a { color: inherit; text-decoration: none; text-underline-offset: 0.35em }
+      a:hover { text-decoration: underline var(--thejase-line-thin) }
+      a[aria-current] { text-decoration: underline var(--thejase-line-thick) }
+      .opener { padding-inline: 0.75em; font-size: inherit; &::before { border: var(--thejase-line-thin) solid var(--thejase-color-border-strong) } }   /* no-token: the name and the links grow with the header */
+      .opener:is([aria-expanded="true"], :has(+ :popover-open))::before { background: color-mix(in srgb, currentcolor 12%, transparent) }
+    }
+
+    .site-menu > #menu {
+      &:popover-open {
+        opacity: 1;
+        translate: 0 0;
+        @starting-style { opacity: 0; translate: 0 -0.5rem }
+      }
+      position: fixed;
+      inset: auto var(--thejase-spacing-page) auto auto;
+      inset-block-start: calc(var(--thejase-spacing-topbar) + 0.25rem);
+      position-anchor: auto;
+      inset-block-start: calc(anchor(bottom, var(--thejase-spacing-topbar)) + 0.25rem);
+      box-sizing: border-box;
+      inline-size: max-content;
+      min-inline-size: 17rem;
+      max-block-size: calc(100dvh - 5rem);
+      overflow: auto;
+      padding: var(--thejase-spacing-sm);
+      border: var(--thejase-line-thin) solid var(--thejase-color-border-strong);
+      border-radius: var(--thejase-radius-tile);
+      background: var(--thejase-color-background);
+      color: var(--thejase-color-text);
+      font-size: var(--thejase-text-2xl);
+      opacity: 0;
+      translate: 0 -0.5rem;
+      transition: opacity var(--thejase-duration-normal), translate var(--thejase-duration-normal), display var(--thejase-duration-normal), overlay var(--thejase-duration-normal);
+      transition-behavior: allow-discrete;
+      a { display: block; padding: var(--thejase-spacing-sm); border-radius: calc(var(--thejase-radius-tile) - var(--thejase-spacing-sm)); line-height: var(--thejase-leading-tight); &:hover { background: color-mix(in srgb, currentcolor 8%, transparent); text-decoration-color: transparent } &[aria-current]:hover { text-decoration-color: currentcolor } &:focus-visible { outline: var(--thejase-focus-ring); outline-offset: var(--thejase-focus-inside) } }
+    }
+
+    .site-menu:not(#_) {
+      @media (width > 60em) {
+        > .opener { display: none }
+        > #menu {
+          position: static;
+          display: flex;
+          gap: clamp(20px, 2.2vw, 36px);   /* no-token: the names stand closer in a narrower window */
+          inline-size: auto;
+          min-inline-size: 0;
+          block-size: auto;
+          max-block-size: none;
+          padding: 0;
+          border: 0;
+          opacity: 1;
+          translate: none;
+          transition: none;
+          font-size: inherit;
+          background: none;
+          color: inherit;
+          overflow: visible;
+          a { display: block; padding: var(--thejase-spacing-sm) 0; border-radius: 0; &:hover { background: none; text-decoration-color: currentcolor } &:focus-visible { outline-offset: var(--thejase-focus-outside) } }
+        }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) { .site-menu > #menu { transition-duration: 0s !important; transition-delay: 0s !important; translate: none !important } }
+
+    /* Without a script a link to a part of the same page would leave the menu open, so there the names stand in the page. */
+    @media (scripting: none) {
+      .site-menu { flex-wrap: wrap; > .opener { display: none } }
+      .site-menu > #menu {
+        all: revert-layer;
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 var(--thejase-spacing-md);
+        inline-size: auto;
+        block-size: auto;
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        opacity: 1;
+        translate: none;
+        background: none;
+        color: inherit;
+        font: inherit;
+        letter-spacing: 0;
+        a { display: block; padding: var(--thejase-spacing-xs) 0; font: var(--thejase-font-text) }
+      }
+    }
+  }
+</style>

@@ -1,0 +1,110 @@
+@layer components {
+  :root { --_filled-line: 4px }
+
+  .control-step, .control-slider, .control-tabs, .control-value {
+    --_ink: var(--thejase-color-on-brand);
+    --_point: color-mix(in srgb, var(--_ink) 12%, transparent);
+    --_press: color-mix(in srgb, var(--_ink) 20%, transparent);
+    --_rest: color-mix(in srgb, var(--_ink) 70%, transparent);
+    box-sizing: border-box;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: var(--_ink);
+    font: var(--thejase-font-control);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  :is(.control-step, .control-slider, .control-tab) { cursor: pointer; touch-action: manipulation }
+  :is(.control-step, .control-slider, .control-tab):focus-visible { outline: 0 }
+
+  .control-steps { display: flex; gap: var(--thejase-spacing-2xs); min-inline-size: 0 }
+  .control-step {
+    position: relative;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    block-size: var(--thejase-size-target);
+    padding: 0;
+
+    &::before, &::after { content: ""; position: absolute; inset: calc(50% - var(--thejase-line-thick) / 2) 0 auto; block-size: var(--thejase-line-thick); background: var(--_rest) }
+    &::after { inset-block-start: calc(50% - var(--_filled-line) / 2); block-size: var(--_filled-line); background: var(--_ink); transform-origin: 0 50%; scale: var(--_filled, 0) 1 }
+    &:focus-visible::before { outline: var(--thejase-focus-ring); outline-offset: var(--thejase-focus-outside) }
+    @media (hover: hover) { &:hover::before { background: var(--_ink) } }
+  }
+
+  .control-range {
+    --_thumb: 16px;
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-inline-size: 0;
+    > * { grid-area: 1 / 1 }
+  }
+  .control-marks {
+    position: relative;
+    block-size: 8px;
+    margin-inline: calc(var(--_thumb) / 2);
+    pointer-events: none;
+    > i { position: absolute; inset: 0 auto 0 calc(var(--_at) * 100%); inline-size: 2px; margin-inline-start: -1px; background: var(--thejase-color-on-brand, currentcolor) }
+  }
+  .control-slider {
+    appearance: none;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: var(--thejase-size-target);
+    padding: 0;
+
+    &::-webkit-slider-runnable-track {
+      block-size: var(--_filled-line);
+      background:
+        linear-gradient(var(--_ink) 0 0) 0 / calc(var(--_filled, 0) * 100%) 100% no-repeat,
+        linear-gradient(var(--_rest) 0 0) 50% / 100% var(--thejase-line-thick) no-repeat;
+    }
+    &::-webkit-slider-thumb { appearance: none; inline-size: var(--_thumb, 16px); block-size: var(--_thumb, 16px); margin-block-start: calc((var(--_filled-line) - var(--_thumb, var(--thejase-spacing-md))) / 2); border-radius: 50%; background: var(--_ink) }
+    &:active::-webkit-slider-thumb { scale: 1.25 }
+    &:focus-visible::-webkit-slider-thumb { outline: var(--thejase-focus-ring); outline-offset: var(--thejase-focus-outside) }
+    &::-moz-range-track { block-size: var(--thejase-line-thick); background: var(--_rest) }
+    &::-moz-range-progress { block-size: var(--_filled-line); background: var(--_ink) }
+    &::-moz-range-thumb { inline-size: var(--_thumb, 16px); block-size: var(--_thumb, 16px); border: 0; border-radius: 50%; background: var(--_ink) }
+    &:active::-moz-range-thumb { scale: 1.25 }
+    &:focus-visible::-moz-range-thumb { outline: var(--thejase-focus-ring); outline-offset: var(--thejase-focus-outside) }
+  }
+
+  .control-tabs { display: flex; align-items: end; gap: var(--thejase-spacing-2xs); min-inline-size: 0; overflow-x: auto; scrollbar-width: none }
+  .control-tab {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--thejase-size-target);
+    block-size: var(--thejase-size-target);
+    padding: 0 var(--thejase-spacing-md);
+    border: 0;
+    border-radius: var(--thejase-radius-lg) var(--thejase-radius-lg) 0 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    transition: background-color var(--thejase-duration-fast);
+
+    > :is(img, svg) { display: block; max-inline-size: 7rem; max-block-size: 1.5rem }
+    @media (hover: hover) { &:hover { background: var(--_point) } }
+    &:active { background: var(--_press) }
+    &:focus-visible { outline: var(--thejase-focus-ring); outline-offset: var(--thejase-focus-inside) }
+    &:is([aria-selected="true"], [aria-current]) { background: var(--thejase-color-background); color: var(--thejase-color-text) }
+  }
+
+  .control-value {
+    text-align: end;
+    &:has(> span) { display: grid; align-items: center }
+    > span { grid-area: 1 / 1; visibility: hidden; &.on { visibility: visible } }
+    @media (width < 900px) { max-inline-size: 7.5rem; white-space: normal; text-wrap: balance }
+  }
+
+
+  @media (forced-colors: active) {
+    :is(.control-step, .control-slider, .control-tabs, .control-value) { --_ink: ButtonText; --_rest: GrayText }
+    .control-step::before, .control-step::after, .control-slider, .control-marks > i { forced-color-adjust: none }
+    .control-tab:is([aria-selected="true"], [aria-current]) { outline: var(--thejase-line-thick) solid Highlight; outline-offset: -var(--thejase-line-thick) }
+  }
+}

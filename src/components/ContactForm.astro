@@ -1,0 +1,67 @@
+---
+import Button from "./Button.astro";
+import { HONEYPOT_FIELD, LONGEST, MAIL } from "../site/contact.ts";
+import { deck, labels, typeset } from "../site/words.ts";
+
+const { form, buttons } = deck;
+---
+
+<form class="ask" id="ask" action="/api/contact" method="post" data-open>
+  <div class="fields">
+    <h1><label for="idea">{typeset(form.message)}</label></h1>
+    <textarea id="idea" name="message" rows="1" required maxlength={LONGEST.message} placeholder={form.placeholder}></textarea>
+    <label>{form.name}<input name="name" autocomplete="name" required maxlength={LONGEST.name} /></label>
+    <label>{form.email}<input name="email" type="email" autocomplete="email" required maxlength={LONGEST.email} /></label>
+    <input name={HONEYPOT_FIELD} hidden />
+    <Button variant="solid" type="submit">{buttons.send}</Button>
+  </div>
+  <p role="status" data-sent={typeset(form.sent)}></p>
+  <template>{typeset(form.notSent)} {labels.notSent.orMail} <a href={MAIL.href}>{MAIL.label}</a></template>
+</form>
+
+<style is:global>
+  @layer components {
+    .ask {
+      --_title: max(var(--thejase-text-base), 2.85cqi);
+      container-type: inline-size;
+      background: var(--thejase-color-background);
+      color: var(--thejase-color-text);
+
+      .fields { display: flex; flex-direction: column; gap: var(--thejase-spacing-sm) }
+      :is(h1, h2) { font-size: var(--_title); font-weight: var(--thejase-font-weight-medium); line-height: inherit }
+      :is(textarea, input) {
+        display: block;
+        inline-size: 100%;
+        padding: var(--thejase-spacing-sm) var(--thejase-spacing-sm);
+        border: var(--thejase-line-thin) solid var(--thejase-color-border-strong);
+        border-radius: var(--thejase-radius-md);
+        background: var(--thejase-color-background);
+        resize: none;
+      }
+      ::placeholder { color: var(--thejase-color-text-muted); opacity: 1 }
+      [role="status"]:not(:empty) { margin-block-start: var(--thejase-spacing-lg); font-weight: var(--thejase-font-weight-medium) }
+      [role="status"] a { color: inherit }
+      [hidden] { display: none }
+    }
+
+    .ask[data-open] {
+      .fields {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+        gap: var(--thejase-spacing-lg) var(--thejase-spacing-md);
+        align-items: end;
+        max-inline-size: min(var(--thejase-container-form), 100%);
+        margin: auto;
+        font-size: var(--thejase-text-lg);
+        > :is(h1, h2, textarea) { grid-column: 1 / -1 }
+        > label { display: grid; gap: var(--thejase-spacing-xs); font-weight: var(--thejase-font-weight-medium) }
+        > .button { justify-self: start; font-size: var(--thejase-text-lg) }
+        @media (width <= 760px) { grid-template-columns: minmax(0, 1fr) }
+      }
+      :is(h1, h2) { font: var(--thejase-font-page-title); letter-spacing: var(--thejase-tracking-tight) }
+      textarea { min-block-size: 5.2em; max-block-size: 40vh; padding: var(--thejase-spacing-md) var(--thejase-spacing-md); field-sizing: content; font-size: clamp(var(--thejase-text-xl), 2vw, var(--thejase-text-3xl)); line-height: var(--thejase-leading-snug) }
+      input { min-block-size: 48px }
+      [role="status"] { max-inline-size: min(var(--thejase-container-form), 100%); margin-inline: auto }
+    }
+  }
+</style>

@@ -1,10 +1,14 @@
 import { defineConfig, sharpImageService } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import { privatePage } from "./scripts/private-page.mjs";
+
+const UNLISTED = ["/contact/sent/", "/contact/not-sent/", "/resume-lcars"];
 
 export default defineConfig({
   site: "https://thejase.com/",
   integrations: [
-    sitemap(),
+    sitemap({ filter: (page) => !UNLISTED.some((path) => new URL(page).pathname.startsWith(path)) }),
+    privatePage,
   ],
   vite: {
     build: { cssMinify: false },

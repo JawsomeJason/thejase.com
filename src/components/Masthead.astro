@@ -1,4 +1,5 @@
 ---
+import SiteMenu from "./SiteMenu.astro";
 import { HOME } from "../site/pages.ts";
 import { labels } from "../site/words.ts";
 
@@ -8,6 +9,7 @@ const Name = pathname === HOME ? "p" : "a";
 
 <header class="masthead">
   <Name href={pathname === HOME ? undefined : HOME}>{labels.name} <span>{labels.jobTitle}</span></Name>
+  <SiteMenu />
 </header>
 
 <style is:global>

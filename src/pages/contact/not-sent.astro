@@ -1,0 +1,13 @@
+---
+import Page from "../../components/Page.astro";
+import { MAIL } from "../../site/contact.ts";
+import { deck, labels, typeset } from "../../site/words.ts";
+
+const { form } = deck;
+---
+
+<Page title={`${form.notSentTitle}, ${labels.name}`} description={labels.notSent.description} class="text-page" isHidden>
+  <h1>{form.notSentTitle}</h1>
+  <p>{typeset(labels.notSent.again)}</p>
+  <p>{labels.notSent.orMail} <a href={MAIL.href}>{MAIL.label}</a></p>
+</Page>

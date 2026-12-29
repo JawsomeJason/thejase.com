@@ -1,0 +1,13 @@
+---
+import Page from "../../components/Page.astro";
+import { HOME } from "../../site/pages.ts";
+import { deck, labels, typeset } from "../../site/words.ts";
+
+const { form, buttons } = deck;
+---
+
+<Page title={`${form.sentTitle}, ${labels.name}`} description={form.sentBody} class="text-page" isHidden>
+  <h1>{form.sentTitle}</h1>
+  <p>{typeset(form.sentBody)}</p>
+  <p><a href={HOME}>{buttons.home}</a></p>
+</Page>

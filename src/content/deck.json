@@ -1,4 +1,20 @@
 {
+  "buttons": {
+    "home": "Home",
+    "send": "Send"
+  },
+  "form": {
+    "title": "What's your idea?",
+    "name": "Your name",
+    "email": "Your email",
+    "message": "What's your idea?",
+    "placeholder": "Tell me how we can work together",
+    "sent": "Thanks. I'll write back.",
+    "notSent": "The message wasn't sent. Nothing is lost. Please try again.",
+    "sentTitle": "Message sent",
+    "sentBody": "Thanks. I'll write back.",
+    "notSentTitle": "Message not sent"
+  },
   "notFound": {
     "title": "Page not found",
     "body": "No page has this address. All the work is on the home page.",

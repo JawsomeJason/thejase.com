@@ -7,5 +7,14 @@
   ],
   "keepTogether": [
     "Food Network"
-  ]
+  ],
+  "site": "Site",
+  "write": "Send me a note",
+  "notSent": {
+    "description": "Your message was not sent.",
+    "again": "Go back in your browser to try again. Check that the address is whole, like sam@example.com, and that there is a message.",
+    "orMail": "Or send it by mail:"
+  },
+  "work": "Work",
+  "menu": "Menu"
 }
