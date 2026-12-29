@@ -2,6 +2,28 @@
 
 What stands in this repository and belongs to others, apart from the names, logos and product designs that [README.md](README.md#license) names.
 
+## Fonts
+
+Each font is under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt), and most are cut down to the characters the site needs. The text of the license is the same for all of them. Only the copyright line differs.
+
+| Font | Copyright | Where |
+| --- | --- | --- |
+| Arimo | Copyright 2020 The Arimo Project Authors | `src/assets/fonts/brands/` |
+| Arvo, as "Country Slab" | Copyright (c) 2010-2013, Anton Koovit (anton@korkork.com), with Reserved Font Name 'Arvo' | `src/assets/fonts/brands/` |
+| Barlow | Copyright 2017 The Barlow Project Authors | `src/assets/fonts/brands/` |
+| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors | `src/assets/fonts/brands/` |
+| Besley | Copyright 2020 The Besley Project Authors | `src/assets/fonts/brands/` |
+| Figtree | Copyright 2022 The Figtree Project Authors | `src/assets/fonts/brands/` |
+| Fira Sans | Digitized data copyright 2012-2016, The Mozilla Foundation and Telefonica S.A | `src/assets/fonts/brands/` |
+| Inter | Copyright 2016 The Inter Project Authors | `src/assets/fonts/brands/` |
+| Inter Tight | Copyright 2022 The Inter Project Authors | `src/assets/fonts/brands/` |
+| Montserrat | Copyright 2011 The Montserrat Project Authors | `src/assets/fonts/brands/` |
+| Libre Franklin | Copyright (c) 2015, Impallari Type | `src/assets/fonts/brands/` |
+| Mulish | Copyright 2016 The Mulish Project Authors | `src/assets/fonts/brands/` |
+| Newsreader | Copyright 2020 The Newsreader Project Authors | `src/assets/fonts/brands/` |
+| Outfit | Copyright 2021 The Outfit Project Authors | `src/assets/fonts/brands/` |
+| Playfair Display, as "Kings Serif" | Copyright 2017 The Playfair Display Project Authors, with Reserved Font Name "Playfair Display" | `src/assets/fonts/brands/` |
+
 ## Icons
 
 The icons of the site are from [Lucide](https://lucide.dev/) through `@lucide/astro`, Copyright (c) 2026 Lucide Icons and Contributors, under the [ISC license](https://github.com/lucide-icons/lucide/blob/main/LICENSE). Icons inside an exhibit belong to the design of that product.

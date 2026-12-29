@@ -13,7 +13,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "node scripts/check.mjs",
-    "test": "node --test scripts/check.test.mjs scripts/check-tokens.test.mjs scripts/check-names.test.mjs scripts/check-html.test.mjs 'src/exhibits/**/*.test.js' scripts/check-steps.test.mjs"
+    "test": "node --test scripts/check.test.mjs scripts/check-tokens.test.mjs scripts/check-names.test.mjs scripts/check-html.test.mjs 'src/exhibits/**/*.test.js' scripts/check-steps.test.mjs scripts/check-fonts.test.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",

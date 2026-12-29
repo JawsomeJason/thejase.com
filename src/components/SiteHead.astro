@@ -1,4 +1,5 @@
 ---
+import interUrl from "../assets/fonts/brands/inter.woff2?url";
 import PageMeta from "./PageMeta.astro";
 import { typeset } from "../site/words.ts";
 
@@ -20,5 +21,6 @@ const { title, description, waitsFor, sheet, scripts = [] } = Astro.props;
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <PageMeta title={typeset(title)} description={typeset(description)} />
 {sheet && <style is:inline set:html={sheet} />}
+<link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
 {waitsFor && <link rel="expect" href={`#${waitsFor}`} blocking="render" />}
 {scripts.map((script) => <script is:inline set:html={script} />)}

@@ -1,0 +1,18 @@
+@font-face { font-family: "Voice"; src: url("../../assets/fonts/brands/besley.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Voice"; src: url("../../assets/fonts/brands/besley-italic-600.woff2") format("woff2"); font-weight: 600; font-style: italic; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../../assets/fonts/brands/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../../assets/fonts/brands/inter-italic-400.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("../../assets/fonts/brands/inter-tight-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("../../assets/fonts/brands/barlow-600.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Mulish"; src: url("../../assets/fonts/brands/mulish-700.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("../../assets/fonts/brands/newsreader-normal.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("../../assets/fonts/brands/newsreader-italic.woff2") format("woff2"); font-weight: 400 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("../../assets/fonts/brands/figtree-600.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Montserrat"; src: url("../../assets/fonts/brands/montserrat-800.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Outfit"; src: url("../../assets/fonts/brands/outfit-700.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Libre Franklin"; src: url("../../assets/fonts/brands/libre-franklin-700.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Kings Serif"; src: url("../../assets/fonts/brands/kings-serif-700.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Fira Sans"; src: url("../../assets/fonts/brands/fira-sans-700.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("../../assets/fonts/brands/barlow-semi-condensed-700.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Arimo"; src: url("../../assets/fonts/brands/arimo-700.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Country Slab"; src: url("../../assets/fonts/brands/country-slab-700.woff2") format("woff2"); font-weight: 500; font-display: swap; }
