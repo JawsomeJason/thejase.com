@@ -14,7 +14,6 @@
     grid-area: 3 / 1 / span 9;
     padding: 11px var(--travel-channel-spacing-2);
     border-top: 6px solid var(--travel-channel-color-highlight);
-    color: var(--travel-channel-color-accent);
     font-size: var(--travel-channel-text-xs);
 
     li { margin-bottom: 9px; line-height: 14px; }

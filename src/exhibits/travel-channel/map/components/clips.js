@@ -27,7 +27,6 @@ export function clips(orders) {
   return html`
     <section class="clips">
       <h2>Related Clips</h2>
-      <p class="all more">View all</p>
       ${names.length > 1 && choices(names)}
       ${Object.values(orders).map(list)}
     </section>`;

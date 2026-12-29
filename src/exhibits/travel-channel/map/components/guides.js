@@ -8,7 +8,7 @@ export const guides = (name, items) => items.length > 0 && html`
       ${items.map(({ by, place, picture: file }) => html`
         <li>
           <img src="${picture(`${file}.avif`)}" alt="">
-          <p>${by} <strong class="more">${place}</strong></p>
+          <p>${by} <strong>${place}</strong></p>
         </li>`)}
     </ul>
   </aside>`;

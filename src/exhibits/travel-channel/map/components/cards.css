@@ -1,6 +1,5 @@
 .cards {
   h2 { margin-bottom: 10px; }
-  .all { margin-top: -32px; }
   ul { display: grid; grid-template-columns: 1fr 1fr; gap: var(--travel-channel-spacing-3) 25px; }
   img { float: left; width: 84px; height: 69px; margin-right: 10px; object-fit: cover; }
   h3 { font-size: var(--travel-channel-text-lg); }

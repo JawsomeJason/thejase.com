@@ -28,7 +28,7 @@ export const region = (place) => html`
     <h2>All:</h2>
     <dl>
       ${Object.entries(place.countries).map(([country, names]) => html`
-        <dt class="more">${country}</dt>
+        <dt>${country}</dt>
         ${names.map(entry(place.guidebooks))}`)}
     </dl>
     <p>Video guidebook available</p>

@@ -1,6 +1,4 @@
 .poll {
-  legend { padding: 10px 0; font-size: var(--travel-channel-text-lg); font-weight: 700; }
-  label { display: flex; align-items: center; gap: 6px; padding: 7px 0; }
-  input { width: 13px; height: 13px; accent-color: var(--travel-channel-color-surface-strong); }
-  button { margin: 10px 0 0 90px; color: var(--travel-channel-color-brand); font-size: var(--travel-channel-text-xs); font-weight: 700; text-transform: uppercase; }
+  h3 { padding: 10px 0; font-size: var(--travel-channel-text-lg); }
+  li { padding: 7px 0; }
 }

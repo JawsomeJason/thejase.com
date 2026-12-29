@@ -7,7 +7,7 @@ export const ideas = (name, items) => items.length > 0 && html`
     <ul>
       ${items.map(({ title, text }) => html`
         <li>
-          <h3 class="more">${title}</h3>
+          <h3>${title}</h3>
           <p class="text">${text}</p>
         </li>`)}
     </ul>
@@ -16,13 +16,12 @@ export const ideas = (name, items) => items.length > 0 && html`
 export const slideshows = (items) => items.length > 0 && html`
   <section class="cards">
     <h2>Related Slideshows</h2>
-    <p class="all more">View all</p>
     <ul>
       ${items.map(({ kind, title, photos, picture: file }) => html`
         <li>
           <img src="${picture(`${file}.avif`)}" alt="">
           <p class="kind">${kind}</p>
-          <h3 class="more">${title}</h3>
+          <h3>${title}</h3>
           <p>${photos && `(${photos})`}</p>
         </li>`)}
     </ul>

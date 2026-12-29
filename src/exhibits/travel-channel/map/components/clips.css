@@ -1,6 +1,5 @@
 .clips {
   h2 { border: 0; }
-  .all { margin-top: -21px; }
 
   fieldset { display: flex; border-block: 1px solid var(--travel-channel-color-border-soft); background: var(--travel-channel-color-surface-tabs); font-size: var(--travel-channel-text-xs); line-height: 26px; }
   legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
