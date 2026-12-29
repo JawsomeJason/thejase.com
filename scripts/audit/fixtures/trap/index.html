@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Trap</title>
+</head>
+<body>
+<main>
+  <h1>Trap</h1>
+  <p><a href="/a">Before</a></p>
+  <p><label>Editor <textarea id="editor"></textarea></label></p>
+  <p><a href="/b">After</a></p>
+</main>
+<script>
+  document.getElementById("editor").addEventListener("keydown", (e) => { if (e.key === "Tab") e.preventDefault(); });
+</script>
+</body>
+</html>

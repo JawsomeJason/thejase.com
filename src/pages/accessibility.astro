@@ -1,0 +1,63 @@
+---
+import Page from "../components/Page.astro";
+import results from "../data/accessibility.json";
+
+const { browser, axe, pages, setups, lowestContrast, hiddenWithoutScript, stops } = results;
+const date = new Date(results.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const setupName = (setup: string) => setup.replace(/^(\w)(.*?) (\d+)/, (_, first, rest, width) => `${first.toUpperCase()}${rest}, ${width} px`);
+---
+
+<Page title="Accessibility results, Jason Featheringham" description="What axe, a contrast check and a keyboard walk found on three pages of this site." class="text-page">
+    <h1>Accessibility results</h1>
+    <p>Measured on the home page, the resume and this page on {date}, in {browser}. No axe violations, no text under its contrast minimum, and Tab reaches every control.</p>
+
+    <section aria-labelledby="axe-title">
+      <h2 id="axe-title">axe found no violations</h2>
+      <p>axe-core {axe}, default rules and its touch target rule, on each page in each setup below.</p>
+      <table>
+        <caption>Violations by setup</caption>
+        <thead><tr><th scope="col">Setup</th>{pages.map((page) => <th scope="col">{page}</th>)}</tr></thead>
+        <tbody>
+          {setups.map(({ setup, violations }) => (
+            <tr><th scope="row">{setupName(setup)}</th>{violations.map((count) => <td>{count}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+      <p>axe could not judge some of the home page’s text, because it lies over a picture. The contrast check below covers that text.</p>
+    </section>
+
+    <section aria-labelledby="contrast-title">
+      <h2 id="contrast-title">Text contrast passes AA in light and dark</h2>
+      <p>axe compared each piece of text with the color behind it. Where layers overlap, the text was compared with the pixels painted behind it. The lowest result is {lowestContrast}:1. AA asks for 4.5:1, or 3:1 for large text.</p>
+    </section>
+
+    <section aria-labelledby="keys-title">
+      <h2 id="keys-title">The keyboard reaches everything, in reading order</h2>
+      <p>Tab stops {stops.length} times on the home page and never gets stuck. Every stop scrolls into view and shows a focus mark. No two controls share a name, except links that open the same page.</p>
+      <table>
+        <caption>Tab stops on the home page</caption>
+        <thead><tr><th scope="col">Stop</th><th scope="col">Name</th><th scope="col">Kind</th></tr></thead>
+        <tbody>
+          {stops.map(({ name, kind }, i) => <tr><td>{i + 1}</td><th scope="row">{name}</th><td>{kind}</td></tr>)}
+        </tbody>
+      </table>
+      <p>The home page and the company pages have their own test in Chromium, Firefox and WebKit. It looks for errors, and for a page that scrolls by itself.</p>
+    </section>
+
+    <section aria-labelledby="also-title">
+      <h2 id="also-title">Also checked</h2>
+      <ul>
+        <li>On the three pages, every control, and every link outside a sentence, is at least 24 px in both directions.</li>
+        <li>axe also ran on every other page of the site, in Chromium, WebKit and Firefox, at 1512, 412 and 320 px wide. It has one finding left. On the Food Network page, some links stand less than 24 px apart when you use a mouse, because the real page had them so close. For a finger, they stand 24 px apart.</li>
+        <li>Nothing scrolls sideways at 320 px wide or at 200% zoom.</li>
+        <li>On the company pages, the parts that stay in place never hide the control in focus. A test follows Tab to the end of each page in Chromium, in three window sizes and at 400% zoom.</li>
+        <li>With reduced motion on, a tile shows its picture without the slide and does not lean.</li>
+        <li>With JavaScript off, the contact form still works: the browser checks the address, and a page says whether the message was sent. On the table of small things, the lamp, the foil and the tag stand still, and the list on the blue panel does not count or keep its lines.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="gaps-title">
+      <h2 id="gaps-title">Still to check</h2>
+      <p>These are automated results. Nobody has tested the site with a screen reader, on a phone or in Safari yet. The company pages show parts of real products, and the headings of a product stand among the headings of the page. Without JavaScript, {hiddenWithoutScript}% of the home page’s main text is hidden.</p>
+    </section>
+</Page>

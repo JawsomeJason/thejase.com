@@ -13,3 +13,4 @@ The words this project uses, each with one meaning. For how to run it and where 
 | **Window** | The frame around an exhibit, with a caption |
 | **Story** | The steps an exhibit goes through when it plays by itself. The controls stand under its window |
 | **Table** | The small things that lie under the wall on the home page |
+| **Audit** | A recorded run of the page audit. The accessibility page shows its numbers and its date |

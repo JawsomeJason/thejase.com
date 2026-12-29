@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Broken on purpose</title>
+<style>
+  body { margin: 0; font: 16px/1.5 sans-serif; color: #222; background: #fff; }
+  .decoration { height: 300px; font-size: 90px; line-height: 1; }
+  .pale { color: #bbb; }
+  .picture { color: #fff; font-size: 20px; background: linear-gradient(90deg, #000, #fff); }
+  .lost-picture { color: #eee; background: linear-gradient(90deg, #fff, #eee); }
+  .tiny { display: inline-block; width: 12px; height: 12px; font-size: 8px; line-height: 12px; overflow: visible; }
+  .no-ring:focus { outline: none; }
+  .away { position: absolute; left: -9999px; }
+  .under { position: relative; }
+  .under i { position: absolute; inset: 0; background: #fff; }
+  .wide { width: 700px; }
+  .cut { width: 120px; height: 24px; overflow: hidden; white-space: nowrap; }
+  .cut-beside-scroll { width: 120px; height: 60px; overflow: hidden auto; white-space: nowrap; }
+  .late { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) { .late { opacity: 1; } }
+  .spin { width: 40px; height: 40px; background: #222; animation: spin 2s linear infinite; }
+  @keyframes spin { to { rotate: 1turn; } }
+  @media (forced-colors: active) { .opt-out { forced-color-adjust: none; color: #ccc; background: #fff; } }
+</style>
+<script src="/heavy.js"></script>
+</head>
+<body>
+<div class="decoration" aria-hidden="true">Big empty decoration</div>
+<main>
+  <h1>Broken</h1>
+  <p id="moves">This paragraph is pushed down after the page has loaded.</p>
+  <p class="pale">Pale text</p>
+  <p class="picture">Text that starts on black and runs all the way over to the white end of the picture, where it is lost to every reader</p>
+  <p class="lost-picture">Text nobody can read</p>
+  <p class="opt-out">Text that opts out of forced colors</p>
+  <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="10" height="10">
+  <button type="button"></button>
+  <a class="tiny" href="/a" aria-label="Tiny a">a</a><a class="tiny" href="/b" aria-label="Tiny b">b</a>
+  <details><summary>What I did</summary>One</details>
+  <details><summary>What I did</summary>Two</details>
+  <button type="button" id="theme">Theme</button>
+  <a class="no-ring" href="/c">No focus ring</a>
+  <a class="away" href="/d">Off the screen</a>
+  <span class="under"><a href="/e">Covered link</a><i></i></span>
+  <div role="button" tabindex="-1">Unreachable by key</div>
+  <button type="button" id="stolen">Stolen focus</button>
+  <a href="/f">After the stolen focus</a>
+  <div class="wide">Too wide for a phone</div>
+  <p class="cut">This sentence is cut off by its box</p>
+  <p class="cut-beside-scroll">This one scrolls down, never sideways</p>
+  <p class="late">Only shown with motion on</p>
+  <div class="spin"></div>
+  <div id="app"></div>
+</main>
+<script>
+  document.getElementById("app").innerHTML = "<h2>Written by JavaScript</h2>";
+  document.getElementById("stolen").addEventListener("focus", (e) => e.target.blur());
+  setTimeout(() => { document.getElementById("moves").style.marginTop = "80px"; }, 900);
+</script>
+</body>
+</html>

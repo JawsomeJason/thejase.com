@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Frame</title>
+<style>
+  iframe { display: block; }
+  #ring { margin-bottom: 100px; transform: scale(1.25); transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Frame</h1>
+  <p><a href="/a">Before</a></p>
+  <iframe id="ring" title="Focus rings show" src="ring.html" width="280" height="400"></iframe>
+  <iframe id="no-ring" title="One focus ring is missing" src="no-ring.html"></iframe>
+  <iframe id="reloads" title="Reloads after the walk" src="ring.html" height="400"></iframe>
+  <p><a id="after" href="/b">After</a></p>
+</main>
+<script>
+  document.getElementById("after").addEventListener("focus", () => { document.getElementById("reloads").src = "no-ring.html"; }, { once: true });
+</script>
+</body>
+</html>

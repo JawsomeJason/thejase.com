@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Controls that hide after use</title>
+<style>
+  :focus-visible { outline: 3px solid; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Controls that hide after use</h1>
+  <p><a href="#end" onblur="this.hidden = true">Seen while focused</a></p>
+  <p><button type="button" style="width: 3rem; height: 2rem" onblur="this.hidden = true"></button></p>
+  <p id="end"><a href="#end">After both</a></p>
+</main>
+</body>
+</html>

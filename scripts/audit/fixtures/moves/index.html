@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Moves by itself</title>
+<style>
+  body { margin: 0; font: 16px/1.5 sans-serif; color: #222; background: #fff; }
+  .no-ring:focus { outline: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>A page that moves by itself</h1>
+  <a class="no-ring" href="/a">No focus ring</a>
+  <a href="/b">A focus ring</a>
+  <a class="restless" href="/c">Restless</a>
+</main>
+<script>
+  const BLUR_WHILE_THE_AUDIT_LOOKS = 2;
+  let blurs = 0;
+  document.querySelector(".no-ring").addEventListener("blur", () => {
+    if (++blurs === BLUR_WHILE_THE_AUDIT_LOOKS) document.querySelector("h1").style.marginTop = "80px";
+  });
+  const restless = document.querySelector(".restless");
+  restless.addEventListener("blur", () => { restless.textContent += "!"; });
+</script>
+</body>
+</html>

@@ -31,4 +31,5 @@ names:
   - The header, the content, and the footer are landmarks.
 places:
   - { says: The resume, href: /resume/ }
+  - { says: The accessibility page, href: /accessibility/ }
   - { says: The contact page, href: /contact/ }

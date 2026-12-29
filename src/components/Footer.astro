@@ -1,10 +1,14 @@
 ---
-import { labels } from "../site/words.ts";
+import { deck, labels } from "../site/words.ts";
 
+const pages = [{ href: "/accessibility/", name: deck.links.accessibility }];
 const [first, last] = labels.name.split(" ");
 ---
 
 <footer class="foot">
+  <nav aria-label={labels.footer}>
+    {pages.map(({ href, name }) => <a href={href}>{name}</a>)}
+  </nav>
   <p>{first} <span>{last}</span></p>
 </footer>
 
@@ -21,10 +25,20 @@ const [first, last] = labels.name.split(" ");
       background: var(--thejase-color-text);
       color: var(--thejase-color-background);
       font-family: var(--thejase-font-sans);
+
+      > nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--thejase-spacing-2xs) var(--thejase-spacing-lg);
+        font-size: max(var(--thejase-text-base), var(--thejase-spacing-row) * 0.141);
+        > a { padding-block: var(--thejase-spacing-2xs); color: rgb(255 255 255 / 0.7); &:hover { color: inherit } }
+        @media (width >= 2200px) { font-size: max(var(--thejase-text-base), var(--thejase-spacing-row) * 0.16) }
+      }
       > p { margin-block-start: calc(var(--thejase-spacing-row) * 0.85); font: var(--thejase-font-weight-semibold) calc(100cqi / 10.77) / var(--thejase-leading-none) var(--thejase-font-serif); letter-spacing: var(--thejase-tracking-tight); white-space: nowrap }
 
       @media (width <= 760px) {
         padding-block: var(--thejase-spacing-xl) var(--thejase-spacing-lg);
+        > nav { gap: var(--thejase-spacing-2xs) var(--thejase-spacing-md); font-size: var(--thejase-text-base) }
         > p { margin-block-start: var(--thejase-spacing-2xl); font-size: calc(100cqi / 7.6); > span { display: block } }
       }
       @media print { display: none }

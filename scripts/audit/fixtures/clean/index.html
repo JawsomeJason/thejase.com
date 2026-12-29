@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Clean</title>
+<style>
+  body { margin: 0; padding: 16px; font: 16px/1.5 sans-serif; color: #222; background: #fff; }
+  @media (prefers-color-scheme: dark) { body { color: #eee; background: #111; } a { color: #9cf; } }
+  .skip { position: absolute; clip-path: inset(50%); }
+  .skip:focus { clip-path: none; background: #fff; color: #222; }
+  .picture { padding: 16px; color: #fff; background: linear-gradient(90deg, #000, #333); }
+  .icon { position: relative; display: inline-block; width: 16px; height: 16px; margin: 16px; padding: 0; border: 0; }
+  .icon::before { content: ""; position: absolute; inset: -8px; }
+  summary, nav a, button, input { min-height: 24px; }
+  nav a { display: inline-block; padding: 8px; }
+  .card { position: relative; padding: 24px; animation: hold 0.4s; }
+  @keyframes hold { }
+  .card a::after { content: ""; position: absolute; inset: 0; }
+  .card a:focus-visible { outline: 0; }
+  .card a:focus-visible::after { outline: 3px solid; }
+  [type=range] { appearance: none; width: 240px; margin: 0; background: #ccc; }
+  [type=range]::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; background: #222; }
+  [type=range]:focus-visible { outline: 0; }
+  [type=range]:focus-visible::-webkit-slider-thumb { outline: 3px solid; outline-offset: 2px; }
+  .strip { max-width: 200px; overflow: auto hidden; white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    .slide { animation: slide 0.4s; }
+    @keyframes slide { from { translate: 0 20px; opacity: 0; } }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Primary"><a href="/">Home</a> <a href="/about">About</a></nav></header>
+<main id="main">
+  <h1>Clean</h1>
+  <p class="slide">This page reads the same with motion, without it, and with JavaScript off. It has <a href="/inline">a link in a sentence</a>.</p>
+  <p class="picture">White text over a dark picture</p>
+  <p class="strip" tabindex="0" role="region" aria-label="Wide example">A long line that scrolls sideways inside its own box</p>
+  <p class="card"><a href="/card">A card link</a></p>
+  <details><summary>What I did at the first job</summary>One</details>
+  <details><summary>What I did at the second job</summary>Two</details>
+  <button type="button" popovertarget="more">More</button>
+  <div popover id="more">Opens with no JavaScript</div>
+  <button type="button" class="icon" aria-label="Help" popovertarget="help"></button>
+  <div popover id="help">Its hit area is larger than it looks</div>
+  <form action="/search"><input type="range" name="volume" aria-label="Volume"> <label>Search <input name="q"></label> <button>Go</button></form>
+</main>
+<footer><nav aria-label="Footer"><a href="/">Home</a> <a href="#main">Back to top</a></nav></footer>
+</body>
+</html>

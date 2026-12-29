@@ -30,6 +30,7 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 | `/labs/`, `/labs/knob/` and the other small things | `src/small-things/`, `src/components/table/`, `src/pages/labs/` |
 | `/labs/live-chat/`, which `/labs/` does not show | `labs/live-chat/`, `src/pages/labs/live-chat/index.astro` |
 | `/design-system/` | `src/pages/design-system/`, `src/design-system/`, `src/content/design-system/`, `src/components/design-system/` |
+| `/accessibility/` | `src/pages/accessibility.astro` |
 | `/resume-lcars/` | The resume in my LCARS design: `src/content/resume-lcars.ts`, `src/pages/resume-lcars.astro`. Its measures are in `src/styles/lcars.css`, and the small LCARS panel uses the same |
 
 - `src/content/` has the words of the site. The words inside an exhibit are in its own folder. `src/site/` turns the words into pages.
@@ -63,6 +64,10 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 `src/content/resume.md` says which dates and which role are right for a job. `pnpm check` stops when a company page or the LCARS resume says something else, and it warns about another figure.
 
 After a change in `src/content/resume.md`, print the PDF again: `RESUME_EMAIL=... pnpm resume:pdf`. A test fails when the words changed and the PDF did not.
+
+## The accessibility page
+
+`/accessibility/` shows measured numbers. `pnpm record:accessibility` measures them again, and writes nothing when it finds a fault.
 
 ## License
 
