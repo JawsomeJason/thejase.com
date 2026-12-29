@@ -115,7 +115,12 @@ test("a finger over an exhibit moves the page", async () => {
   assert.deepEqual(await eachExhibit("chromium", { ...PHONE, reducedMotion: "reduce" }, async (page, { x, y }, context) => {
     const was = await page.evaluate(() => window.scrollOffsets());
     const session = await context.newCDPSession(page);
-    await session.send("Input.synthesizeScrollGesture", { x, y, yDistance: -300, gestureSourceType: "touch", speed: 1200 });
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let moved = 20; moved <= 320; moved += 20) {
+      await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - moved }] });
+      await page.waitForTimeout(16);
+    }
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await page.waitForTimeout(300);
     const is = await page.evaluate(() => window.scrollOffsets());
     return is.page - was.page < 200 ? `the page moved ${Math.round(is.page - was.page)}px` : "";

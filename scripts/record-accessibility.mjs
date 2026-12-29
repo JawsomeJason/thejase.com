@@ -32,7 +32,7 @@ export function recordOf(pages, about) {
   const setups = [...new Set(pages.flatMap(({ measures }) => Object.keys(measures.axe)))];
   const colored = setups.filter((setup) => !setup.startsWith("forced"));
   const unproven = pages.flatMap(({ name, findings, measures }) => [
-    ...findings.filter((f) => !isAccepted(f)).map((f) => `${name}: ${f.topic}: ${f.message}`),
+    ...findings.filter((f) => !isAccepted(f)).map((f) => [name, f.topic, f.message, ...f.targets].join(": ")),
     ...setups.filter((setup) => measures.axe[setup] !== 0).map((setup) => `${name}: axe: ${measures.axe[setup] ?? "no"} violations counted at ${setup}`),
     ...colored.filter((setup) => typeof measures.contrast[setup]?.lowest !== "number").map((setup) => `${name}: contrast: no text measured at ${setup}`),
   ]);

@@ -53,7 +53,8 @@ const wordsOf = (page) => page.evaluate((scale) => {
 
 for (const engine of ["chromium", "webkit", "firefox"]) {
   test(`the LCARS resume in ${engine}`, async (t) => {
-    const browser = await playwright[engine].launch();
+    // Linux moves letters to whole pixels without this switch.
+    const browser = await playwright[engine].launch({ args: engine === "chromium" ? ["--font-render-hinting=none"] : [] });
     t.after(() => browser.close());
 
     await t.test("every word stands where it stands in the PDF", async () => {

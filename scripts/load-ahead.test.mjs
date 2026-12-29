@@ -76,7 +76,7 @@ test("a company page loads ahead while somebody points at its tile, and does not
   const site = await serve(fileURLToPath(new URL("../dist/", import.meta.url)));
   // Over a pipe the browser also stops by itself when this process is killed.
   // On a busy machine, Chromium starves or drops a page loaded ahead. The two switches after "headless" stop that.
-  const browser = spawn(chromium.executablePath(), ["--headless=new", "--disable-renderer-backgrounding", "--disable-features=Prerender2MemoryControls", "--remote-debugging-pipe", `--user-data-dir=${folder}`, "--window-size=1512,900", "--no-first-run", "--no-startup-window"], { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] });
+  const browser = spawn(chromium.executablePath(), ["--headless=new", ...(process.platform === "linux" ? ["--no-sandbox"] : []), "--disable-renderer-backgrounding", "--disable-features=Prerender2MemoryControls", "--remote-debugging-pipe", `--user-data-dir=${folder}`, "--window-size=1512,900", "--no-first-run", "--no-startup-window"], { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] });
   const gone = once(browser, "exit").catch(() => {});
   t.after(async () => {
     browser.kill("SIGKILL");

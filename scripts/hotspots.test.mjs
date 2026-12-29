@@ -146,15 +146,16 @@ async function pressAll(page, name, again, press) {
     isUsed = false;
     const place = await page.evaluate(([spot, index]) => (spot ? window.eyes.ground(spot) : window.eyes.place(index)), [ground, at]);
     if (!place) continue;
-    await page.waitForTimeout(80);
+    /* The scroll event comes with the next frame, and it takes the outlines away. */
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     await page.evaluate(() => document.querySelector(".hotspots")?.remove());
     const was = await page.evaluate(() => window.eyes.state());
     await press(place);
     await page.waitForTimeout(60);
     let is = await page.evaluate(() => window.eyes.state());
     const hasChanged = () => is.html !== was.html || is.look !== was.look || (is.field >= 0 && is.field !== was.field);
-    if (!hasChanged() && !is.lines) {
-      await page.waitForTimeout(300);
+    for (let tries = 0; tries < 20 && !hasChanged() && !is.lines; tries++) {
+      await page.waitForTimeout(150);
       is = await page.evaluate(() => window.eyes.state());
     }
     const changed = hasChanged(), lit = is.lines > 0;

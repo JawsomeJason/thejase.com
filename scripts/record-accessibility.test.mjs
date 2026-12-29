@@ -37,7 +37,7 @@ test("nothing is recorded when the page would claim more than the audit shows", 
   assert.throws(() => recordOf([page("Home page", { setups: { "dark 390": 0 } }), page("Resume")], {}), /\n {2}Resume: axe: no violations counted at dark 390/);
   refuses(review("reduced motion", "slide still animates ()", "div.sheet"), /slide still animates/);
   refuses(review("hit areas", "under 24 px, allowed only if the space around it is clear"), /under 24 px/);
-  refuses(review("contrast", "text over an image, gradient or overlap: too low against what is behind it"), /too low/);
+  refuses(review("contrast", "text over an image, gradient or overlap: too low against what is behind it", "h1 (4.40 to 4.60:1)"), /too low against what is behind it: h1 \(4\.40 to 4\.60:1\)$/);
   refuses(review("no JavaScript", "2 controls that may do nothing", "label:nth-child(1) > input", "button"), /may do nothing/);
   refuses(review("keyboard", "the focus mark is small or under 3:1", "nav > a"), /focus mark/);
   assert.equal(recordOf([page("Home page", review("no JavaScript", "1 control shown that can do nothing: Foil", "button.foil-card"))], {}).lowestContrast, 7);

@@ -17,12 +17,13 @@
   .card { position: relative; padding: 24px; animation: hold 0.4s; }
   @keyframes hold { }
   .card a::after { content: ""; position: absolute; inset: 0; }
+  :focus-visible { outline: 3px solid; }
   .card a:focus-visible { outline: 0; }
   .card a:focus-visible::after { outline: 3px solid; }
   [type=range] { appearance: none; width: 240px; margin: 0; background: #ccc; }
   [type=range]::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; background: #222; }
   [type=range]:focus-visible { outline: 0; }
-  [type=range]:focus-visible::-webkit-slider-thumb { outline: 3px solid; outline-offset: 2px; }
+  [type=range]:focus-visible::-webkit-slider-thumb { outline: 6px solid #222; outline-offset: 2px; }
   .strip { max-width: 200px; overflow: auto hidden; white-space: nowrap; }
   @media (prefers-reduced-motion: no-preference) {
     .slide { animation: slide 0.4s; }
