@@ -3,6 +3,8 @@
     "kickstarter",
     "humu",
     "unicycle",
+    "brightwheel",
+    "clover-health",
     "nerdwallet",
     "pagerduty"
   ],
@@ -160,6 +162,64 @@
       "changed": "",
       "homePageDate": "February 2022"
     },
+    "brightwheel": {
+      "name": "Brightwheel",
+      "shortName": "Brightwheel",
+      "years": "2019 to 2021",
+      "role": "Lead Front-End Engineer",
+      "job": "I was lead engineer for the component library in Brightwheel's web app.",
+      "projects": [
+        {
+          "id": "tokens",
+          "title": "Color and type toolset",
+          "text": "I annotated the brand's color and type values with JSDoc and built a VS Code extension for them, so they completed as developers typed. Nobody had to leave the code to look one up.",
+          "caption": "Completing color names in the editor."
+        },
+        {
+          "id": "library",
+          "title": "Component library",
+          "text": "I led the library, wrote coding standards and design documents, and coached colleagues on layout and accessibility.",
+          "caption": "Building screens from the component library."
+        }
+      ],
+      "facts": [
+        "I tested the components with VoiceOver periodically."
+      ],
+      "changed": "About 20 engineers used the toolset.",
+      "homePageDate": "July 2021"
+    },
+    "clover-health": {
+      "name": "Clover Health",
+      "shortName": "Clover Health",
+      "years": "2018 to 2019",
+      "role": "Senior Front-End Engineer",
+      "job": "I worked across Clover Health's internal tools and member sites.",
+      "projects": [
+        {
+          "id": "integrity",
+          "title": "Payment Integrity",
+          "text": "I defined the interface requirements. The payment team loaded each day's claims from the warehouse, found payments with a wrong code and offices that used a code too often, and then knew how to talk to each office.",
+          "caption": "Reviewing a billing error."
+        },
+        {
+          "id": "enrollment",
+          "title": "cloverhealth.com",
+          "text": "For public enrollment I planned the front end, scoped it and led it.",
+          "caption": "Clover Health's home page, November 2018."
+        },
+        {
+          "id": "system",
+          "title": "Design system",
+          "text": "I helped split the interface into components that several Clover products could use.",
+          "caption": "Reusing components across products."
+        }
+      ],
+      "facts": [
+        "Getting buy-in was part of the job."
+      ],
+      "changed": "Recovered payments rose more than 300% year over year.",
+      "homePageDate": "November 2018"
+    },
     "nerdwallet": {
       "name": "NerdWallet",
       "shortName": "NerdWallet",
@@ -256,6 +316,14 @@
     "unicycle": {
       "title": "Unicycle, Jason Featheringham",
       "description": "Technical lead at Unicycle. Unicycle, 2021 to 2022."
+    },
+    "brightwheel": {
+      "title": "Brightwheel, Jason Featheringham",
+      "description": "Brightwheel's component library. Brightwheel, 2019 to 2021."
+    },
+    "clover-health": {
+      "title": "Clover Health, Jason Featheringham",
+      "description": "Payment recovery and enrollment. Clover Health, 2018 to 2019."
     },
     "nerdwallet": {
       "title": "NerdWallet, Jason Featheringham",

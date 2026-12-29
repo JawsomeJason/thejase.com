@@ -1,0 +1,51 @@
+:host{display:block;width:100%;height:100%;overflow:hidden;container:site/size;color-scheme:light}
+:host(:hover){--thejase-turn:1}
+@media (prefers-reduced-motion:reduce){.film{--thejase-turn:0!important}}
+*{box-sizing:border-box;margin:0;padding:0}
+img,svg{display:block} li{list-style:none}
+.page{min-height:100%;background:#fff;color:#444;font:400 17px/28px "Old Clover",Calibre,sans-serif;text-align:left;text-size-adjust:none;-webkit-text-size-adjust:none}
+header{display:flex;align-items:center;height:60px;padding:0 13px;color:#111} .logo{width:92px;flex:none}
+nav,.phone{display:none} .phone,.call{border-radius:4px;background:#0d6d5f;color:#fff;text-align:center;white-space:nowrap}
+.lang{display:flex;align-items:center;gap:4px;margin-left:auto;font-size:15px;font-weight:600;line-height:20px} .lang svg{width:16px} 
+.burger{width:44px;height:42px;margin-left:16px;border:1px solid #ddd;border-radius:4px;display:grid;place-items:center} .burger svg{width:16px}
+.event{padding:9px 14px;background:#ffce82;font-size:14px;line-height:19px;text-align:center;text-wrap:balance} .event u{font-weight:700}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px 18px 40px;text-align:center}
+.photo{width:100%;height:auto;aspect-ratio:772/512;object-fit:cover;object-position:30% 60%}
+.say{display:grid;overflow:hidden;color:#173c33} .say>*{display:grid;align-content:center;grid-area:1/1;transform:translateY(calc(var(--thejase-turn,0)*-100%));transition:transform .45s cubic-bezier(.3,.7,.2,1)} .say>div{transform:translateY(calc((1 - var(--thejase-turn,0))*100%))}
+.say>*{font-size:29px;line-height:1.26;font-weight:600;letter-spacing:.3px;text-wrap:balance}
+.words p{margin:36px 0 18px;font-size:18px;line-height:24px;font-weight:500;text-wrap:pretty} .call{display:block;font-size:17px;line-height:44px}
+.cards{display:grid;gap:20px;padding:0 18px 40px} .cards li{padding:28px 32px;border:1px solid #c9c9c9;border-radius:4px} .cards svg{height:50px;margin-bottom:34px;fill:#86d3b2} .cards h2{font-size:27px;line-height:36px;font-weight:600;color:#0d6d5f;margin-bottom:12px} .cards p{line-height:30px;color:#333}
+.also-in{display:flex;align-items:center;gap:32px;padding:0 18px;color:#6e4e80;font-size:14px;font-weight:600;white-space:nowrap} .also-in::before,.also-in::after{content:"";flex:1;height:1px;background:#c9c9c9}
+.plan{display:grid;gap:34px 32px;padding:46px 18px} .plan li{display:grid;grid-template-columns:102px 1fr;gap:0 16px;align-items:center} .plan svg{width:102px} .plan h3{grid-column:2;font-size:21px;line-height:28px;font-weight:500} .plan p{line-height:30px;margin-top:8px}
+@container site (max-width:299px){
+  header{padding:0 10px} .lang{display:none} .burger{margin-left:auto;width:36px;height:34px} .event{display:none} .main{padding:0 0 30px} .photo{aspect-ratio:1.2} .words{padding:0 12px} .say>*{font-size:22px} .words p{margin-top:16px;font-size:16px;line-height:21px} .call{font-size:15px;line-height:20px;padding:10px 4px;white-space:normal;text-wrap:balance} .cards{padding:0 12px 30px} .cards li{padding:20px 16px} .cards h2{font-size:22px;line-height:28px} .plan li{grid-template-columns:1fr} .plan h3{grid-column:1;order:0} .plan svg{width:80px;order:-1}
+}
+@container site (min-width:600px){
+  .main{grid-template-columns:1fr 1.1fr;align-items:center;gap:28px;padding:36px 24px;text-align:left} .photo{order:2} .say>*{font-size:34px}
+  .cards{grid-template-columns:repeat(3,1fr);padding:0 24px 60px} .cards li{padding:24px 20px} .cards h2{font-size:23px;line-height:30px} .plan{grid-template-columns:1fr 1fr;padding-inline:24px} .also-in{padding-inline:24px}
+}
+@container site (min-width:900px){
+  .page{--g:max(24px,min(47px,50cqw - 640px))} header{height:82px} .logo{width:108px} nav{display:flex;align-items:center;gap:22px;margin-left:28px;font-size:16px;font-weight:600;white-space:nowrap} nav i{width:1px;height:56px;background:#bbb} .burger{display:none} .phone{display:block;margin-left:16px;width:120px;font-size:16px;font-weight:600;line-height:56px} .lang{font-size:16px} .lang svg{width:17px}
+  .event{padding:28px;font-size:18px;line-height:41px}
+  .main{grid-template-columns:505fr 772fr;gap:5cqw;padding:40px var(--g)} .say>*{font-size:36px} .words p{font-size:20px;line-height:27px;margin:14px 0 20px} .call{max-width:374px;font-size:18px}
+  .cards{gap:32px;padding:0 var(--g) 94px} .cards li{padding:32px 32px 30px;min-height:328px} .cards h2{font-size:28px;line-height:38px} .cards p{font-size:18px} .cards svg{height:52px;margin-bottom:40px}
+  .plan{grid-template-columns:repeat(3,1fr);padding:60px var(--g)} .also-in{padding-inline:var(--g)}
+}
+@container site (900px <= width < 1040px){nav i,nav i~b{display:none}}
+@container site (min-width:1240px){nav{gap:34px;margin-left:34px} .main{padding-block:96px 64px} .say>*{font-size:42px} .words p{font-size:21px;line-height:27.5px}}
+@container site (max-height:300px){
+  .page{height:100%;position:relative;overflow:hidden} nav,.phone,.burger,.event,.words p,.cards,.also-in,.plan{display:none} .words{display:contents}
+  header{position:absolute;inset:0 auto auto 0;z-index:1;width:56%;height:auto;padding:7cqh 0 0 3.5cqw} .logo{width:clamp(74px,18cqw,120px)} .lang{margin-right:3cqw}
+  .main{height:100%;grid-template:1fr auto/56% 44%;gap:0;padding:0;text-align:left} .photo{grid-area:1/2/3;order:0;height:100%;min-height:0;aspect-ratio:auto}
+  .say{grid-area:1/1;align-self:end;margin:0 2cqw 0 3.5cqw} .say>*{font-size:min(4.7cqw,14cqh);letter-spacing:0;line-height:1.2}
+  .call{grid-area:2/1;width:fit-content;margin:6cqh 3cqw max(8cqh,var(--cut-h,0px) + 8px) 3.5cqw;padding:0 18px;font-size:clamp(13px,3cqw,17px);line-height:clamp(30px,17cqh,44px)}
+}
+@container site (max-height:160px){.call{display:none} .main{grid-template-rows:1fr} .say{margin-bottom:9cqh} .say>*{font-size:min(5.8cqw,17cqh)}}
+@container site (max-height:160px) and (min-width:600px){header{height:100%;width:auto;padding:0 0 0 3cqw} .lang{display:none} .logo{width:min(16cqw,150px)} .main{grid-template-columns:1fr 36%} .say{align-self:center;margin:0 2cqw 0 calc(5cqw + min(16cqw,150px))} .say>*{font-size:min(3.3cqw,26cqh)}}
+@container site (max-height:110px) and (max-width:599px){
+  .lang{display:none} header{width:auto;height:100%;padding:0 0 0 14px} .logo{width:19cqw} .main{grid-template-columns:1fr 34%} .say{align-self:center;margin:0 6px 0 calc(19cqw + 28px)} .say>*{font-size:clamp(15px,3.4cqw,19px)}
+}
+@container site (max-height:110px) and (max-width:430px){
+  header{padding:8px 0 0 10px;height:auto} .logo{width:52px} .main{grid-template-columns:1fr 30%} .say{align-self:end;margin:0 4px 7px 10px} .say>*{font-size:min(6.3cqw,22cqh,18px)}
+}
+@container site (max-height:64px){.logo{display:none} .say{align-self:center;margin-bottom:0}}

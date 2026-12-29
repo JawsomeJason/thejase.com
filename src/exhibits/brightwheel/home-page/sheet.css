@@ -1,0 +1,63 @@
+:host{display:block;width:100%;height:100%;overflow:hidden;container:site/size;color-scheme:light}
+:host(:hover){--thejase-turn:1}
+@media (prefers-reduced-motion:reduce){.film{--thejase-turn:0!important}}
+*{box-sizing:border-box;margin:0;padding:0}
+img,svg{display:block} li{list-style:none}
+.page{min-height:100%;background:#fff;color:#6e6e73;font:300 17px/29px "Old Brightwheel","Avenir Next",Avenir,sans-serif;text-align:left;text-size-adjust:none;-webkit-text-size-adjust:none}
+h2,h3{color:#4a58b0;font-weight:700} a{color:#4a58b0;font-weight:700;text-decoration:underline}
+.btn{display:block;width:fit-content;padding:0 23px;border:3px solid #0000;border-radius:5px;background:#00b9bb border-box;color:#fff;font-size:17px;font-weight:700;line-height:44px;white-space:nowrap} .indigo{background-color:#4a58b0} .line{border-color:#fff;background:none}
+.note{display:flex;align-items:center;justify-content:center;height:60px;padding:0 44px 0 24px;position:relative;background:#00b9bb;color:#fff;font-size:13px;font-weight:700;line-height:15px;text-align:center;text-decoration:underline;text-wrap:balance}
+.note svg{position:absolute;right:16px;width:17px;height:17px}
+.hero{position:relative;height:390px;padding:22px 28px 0;overflow:hidden;background:linear-gradient(100deg,#38230f,#5b4630);color:#fff}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:88% 50%}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,#5a351499,#5a351433 70%),#0003}
+.hero>:not(.photo,.shade,.card){position:relative}
+.logo svg{height:38px} nav{display:none}
+.burger{position:absolute!important;right:28px;top:40px;width:30px;height:16px;border:solid;border-width:2px 0;background:linear-gradient(#fff,#fff) 0 5px/100% 2px no-repeat}
+h1{margin:46px 0 32px;font-size:36px;line-height:42px;font-weight:700;letter-spacing:-.3px;text-align:center;text-wrap:balance}
+.go{display:flex;justify-content:center;gap:20px} .go .line{display:none}
+.card{position:absolute;right:16px;bottom:10px;display:flex;align-items:center;gap:12px;padding:7px 14px 7px 9px;border-radius:8px;background:#fff;color:#6e6e73;font-size:15px;font-weight:500;line-height:19px;white-space:nowrap;box-shadow:0 6px 20px #0005;transform:translateX(calc((1 - var(--thejase-turn,0))*(100% + 40px)));transition:transform .4s cubic-bezier(.2,.8,.3,1)}
+.card i{flex:none;width:42px;height:42px;border-radius:50%;background:#ff9f43;color:#26242e;font:700 19px/42px "Old Brightwheel",sans-serif;text-align:center} .card b{display:block;color:#4a58b0;font-size:17px} .card svg{width:26px;height:26px;margin-left:6px}
+.about{padding:54px 20px 50px;text-align:center} .about h2{font-size:22px;line-height:31px;text-wrap:balance} .about p{max-width:560px;margin:12px auto 26px;text-wrap:balance}
+.watch{display:flex;justify-content:center;align-items:center;gap:7px;margin-bottom:34px;color:#4a58b0;font-size:18px;font-weight:700} .watch svg{width:30px;height:30px} .about .btn{margin:auto}
+.why{padding:70px 28px 90px;background:#f1f1f1;clip-path:polygon(0 24px,100% 0,100% calc(100% - 24px),0 100%)}
+.why ul{display:grid;gap:34px} .why li{display:grid;grid-template-columns:55px 1fr;gap:0 15px} .why svg{width:55px;height:55px;grid-row:1/4} .why h3{font-size:20px;line-height:26px} .why p{margin:6px 0;font-size:16px}
+.why .btn{margin:34px auto 0}
+.more{display:grid;gap:34px;padding:44px 28px} .more h3{font-size:24px;line-height:32px;margin-bottom:10px}
+@container site (max-width:299px){
+  .note{display:none} .hero{padding:18px 14px 0} .logo svg{height:22px} .burger{right:14px;top:22px;width:22px;height:14px} h1{margin-top:34px;font-size:26px;line-height:31px} .btn{padding:0 14px;font-size:15px;line-height:36px}
+  .why li{display:block} .why h3{margin-top:10px} .why,.more{padding-inline:18px} .about h2{font-size:20px;line-height:27px} .card{right:10px;gap:9px;padding:9px;font-size:13px} .card svg{margin:0;width:20px}
+}
+@container site (min-width:600px){
+  .hero{height:460px;padding:44px max(20px,50cqw - 530px) 0} .logo svg{height:44px} .burger{display:none}
+  nav{display:flex;align-items:center;gap:20px;position:absolute!important;top:45px;right:max(20px,50cqw - 530px);font-size:17px;font-weight:700;color:#fff} nav b{display:none}
+  h1{margin:44px 0 26px;font-size:54px;line-height:65px;letter-spacing:-.6px;text-align:left;text-wrap:wrap;max-width:530px} .go{justify-content:flex-start} .go .line{display:block}
+  .card{right:max(20px,50cqw - 530px);bottom:34px;gap:16px;padding:18px 24px 18px 18px;font-size:18px;line-height:24px;transform:translateX(calc((1 - var(--thejase-turn,0))*(100% + 40px + max(20px,50cqw - 530px))))} .card i{width:56px;height:56px;font-size:25px;line-height:56px} .card b{font-size:21px} .card svg{width:32px;height:32px;margin-left:14px}
+  .about{padding:76px 20px 60px} .about h2{font-size:36px;line-height:50px;max-width:680px;margin:auto} .about p{font-size:18px;line-height:33px}
+  .why{padding:127px max(20px,50cqw - 558px) 140px;clip-path:polygon(0 86px,100% 0,100% calc(100% - 86px),0 100%)} .why ul{grid-template-columns:repeat(3,1fr);gap:0;text-align:center} .why li{display:block;padding:25px 30px 0} .why li+li{border-left:1px solid #8a8a8a} .why svg{width:70px;height:70px;margin:0 auto 14px} .why h3{font-size:31px;line-height:42px;text-wrap:balance} .why p{font-size:18px;line-height:32px}
+  .more{padding:10px max(20px,50cqw - 460px) 60px;max-width:none} .more p{max-width:450px;font-size:18px;line-height:32px} .more h3{font-size:37px;line-height:50px}
+}
+@container site (min-width:900px){.note{font-size:16px} nav b{display:block;margin-right:20px} .photo{object-position:50% 50%} .note{padding:0 50px} .note svg{right:28px}}
+@container site (900px <= width < 1240px){.about{padding-top:44px}}
+@container site (max-height:300px){
+  .page{height:100%;overflow:hidden} .note,.about,.why,.more,nav b,.burger{display:none}
+  .hero{height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:7cqh 4cqw max(8cqh,var(--cut-h,0px) + 8px)} .shade{background:linear-gradient(90deg,#38230f 20%,#5a351433 75%)}
+  .photo{left:auto;right:0;width:max(62%,190px);object-position:92% 50%;mask:linear-gradient(90deg,#0000,#000 35%)}
+  .logo svg{height:clamp(24px,15cqh,40px)} nav{top:7cqh;right:4cqw}
+  h1{margin:0;font-size:min(6.2cqw,14cqh);line-height:1.15;text-align:left;text-wrap:balance;max-width:12em} .btn{padding:0 16px;font-size:15px;line-height:30px} .go .line{display:none}
+  .card{right:4cqw;bottom:8cqh;transform:translateX(calc((1 - var(--thejase-turn,0))*(100% + 6cqw)))}
+}
+@container site (max-height:300px) and (max-width:599px){nav{display:none} .card{gap:9px;padding:8px 10px 8px 8px;font-size:13px;line-height:16px} .card i{width:32px;height:32px;font-size:15px;line-height:32px} .card b{font-size:14px} .card svg{width:18px;height:18px;margin:0}}
+@container site (161px <= height <= 300px) and (600px <= width < 760px){.card{gap:9px;padding:8px 10px 8px 8px;font-size:13px;line-height:16px} .card i{width:32px;height:32px;font-size:15px;line-height:32px} .card b{font-size:14px} .card svg{width:18px;height:18px;margin:0}}
+@container site (max-height:160px){.go,nav{display:none} .hero{justify-content:center;gap:8cqh} h1{font-size:clamp(17px,5.4cqw,24px)}}
+@container site (max-height:160px) and (300px <= width < 600px){.card svg{display:none}}
+@container site (max-height:160px) and (max-width:299px){.card{gap:4px;padding:5px} .card i{width:24px;height:24px;font-size:12px;line-height:24px} .card span{display:none}}
+@container site (max-height:160px) and (min-width:600px){.card{gap:9px;padding:8px 12px 8px 8px;font-size:14px;line-height:17px} .card i{width:36px;height:36px;font-size:16px;line-height:36px} .card b{font-size:15px} .card svg{display:none} .hero{flex-direction:row;align-items:center;justify-content:flex-start;gap:3cqw} .logo svg{height:40px} h1{font-size:min(3.1cqw,26cqh)}}
+@container site (max-height:110px){
+  .hero{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:0 14px} .logo{flex:none} .logo svg{height:min(4.9cqw,28px)} h1{font-size:clamp(15px,3.3cqw,20px);line-height:1.2;max-width:none;width:min-content;min-width:9.6em}
+  .card{inset:50% 10px auto auto;translate:0 -50%}
+}
+@container site (max-height:110px) and (max-width:430px){.hero{gap:9px;padding:0 10px} .logo{width:32px;overflow:hidden} .logo svg{height:36px;width:205px} h1{font-size:15px}}
+@container site (max-height:110px) and (max-width:299px){.card{right:6px;padding:4px;gap:3px} .card i{width:20px;height:20px;font-size:11px;line-height:20px} .card svg{width:15px;height:15px}}
+@container site (max-height:110px) and (max-width:215px){.card{display:none} .logo{width:27px} .logo svg{height:30px;width:171px} h1{min-width:0;font-size:14px}}
+@container site (161px <= height <= 300px) and (max-width:349px){.card{gap:4px;padding:5px} .card i{width:24px;height:24px;font-size:12px;line-height:24px} .card span{display:none}}

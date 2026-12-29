@@ -15,6 +15,8 @@ export const BRANDS: Record<Company, Brand> = {
   kickstarter: { color: "#05ce78", onColor: "#000000", logoColor: "#ffffff", font: "Inter Tight" },
   humu: { color: "#fb5607", onColor: "#050530", font: "Barlow" },
   unicycle: { color: "#054ada", onColor: "#ffffff", font: "Newsreader" },
+  brightwheel: { color: "#4a58b0", onColor: "#ffffff", font: "Mulish" },
+  "clover-health": { color: "#0d6d5e", onColor: "#ffffff", font: "Figtree" },
   nerdwallet: { color: "#8dc63f", onColor: "#161616", font: "Montserrat" },
   pagerduty: { color: "#06ac38", onColor: "#0c0c0c", font: "Outfit" },
 };
