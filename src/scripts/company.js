@@ -22,8 +22,8 @@
     document.addEventListener("exhibit", look);
     const PASSING_KEYS = ["Tab", "Shift", "Control", "Alt", "Meta"];
     /* Until somebody uses a piece, the wheel and the finger move the page. */
-    for (const kind of ["pointerup", "click", "keydown"]) document.addEventListener(kind, ({ target, key }) => {
-      if (!PASSING_KEYS.includes(key)) target.closest?.("[data-slot]")?.firstElementChild.classList.add("used");
+    for (const kind of ["pointerup", "click", "keydown"]) document.addEventListener(kind, ({ target, key, isTrusted }) => {
+      if (isTrusted && !PASSING_KEYS.includes(key)) target.closest?.("[data-slot]")?.firstElementChild.classList.add("used");
     }, true);
   };
 

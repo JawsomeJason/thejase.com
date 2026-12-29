@@ -63,6 +63,14 @@ async function eachExhibit(engine, options, visit) {
   }
 }
 
+/* A press that ends over an exhibit uses it and presses nothing in it. */
+const letGoOver = async (page, x, y) => {
+  await page.mouse.move(2, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y);
+  await page.mouse.up();
+};
+
 const turnTheWheel = async (page, times) => {
   for (let turn = 0; turn < times; turn++) {
     await page.mouse.wheel(0, NOTCH);
@@ -83,6 +91,26 @@ for (const engine of ENGINES)
       }), []);
     });
 
+for (const engine of ENGINES)
+  test(`${engine}: the wheel still moves the page after the story pressed a key`, async () => {
+    const browser = await playwright[engine].launch();
+    try {
+      const page = await browser.newPage(LAPTOP);
+      await page.addInitScript(helpers);
+      await page.goto(`${server.origin}/food-network/`);
+      const at = await page.evaluate(() => [...document.querySelectorAll(".frame")].findIndex((frame) => frame.querySelector(".fn-real")));
+      await page.evaluate((index) => window.scrollToExhibit(index), at);
+      await page.waitForFunction(() => window.exhibit.screens.now().startsWith("search/"));
+      const { x, y } = await page.evaluate((index) => window.scrollToExhibit(index), at);
+      const was = await page.evaluate(() => scrollY);
+      await page.mouse.move(x, y);
+      await page.mouse.wheel(0, NOTCH);
+      await page.waitForFunction((top) => scrollY > top, was, { timeout: 10_000 });
+    } finally {
+      await browser.close();
+    }
+  });
+
 test("a finger over an exhibit moves the page", async () => {
   assert.deepEqual(await eachExhibit("chromium", { ...PHONE, reducedMotion: "reduce" }, async (page, { x, y }, context) => {
     const was = await page.evaluate(() => window.scrollOffsets());
@@ -97,8 +125,8 @@ test("a finger over an exhibit moves the page", async () => {
 for (const engine of ENGINES)
   test(`${engine}: who has pressed something reads inside, and at the end the page moves on`, async () => {
     assert.deepEqual(await eachExhibit(engine, { ...LAPTOP, reducedMotion: "reduce" }, async (page, { x, y }) => {
-      await page.evaluate(() => window.exhibit.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true })));
-      await page.mouse.move(x, y);
+      await letGoOver(page, x, y);
+      if (!await page.evaluate(() => window.exhibit.classList.contains("used"))) return "the visitor did not count";
       const area = await page.evaluate(([left, top]) => {
         let part = window.exhibit.shadowRoot.elementFromPoint(left, top);
         while (part && !(/auto|scroll/.test(getComputedStyle(part).overflowY) && part.scrollHeight - part.clientHeight > 40)) part = part.parentElement;
@@ -122,10 +150,13 @@ test("a page that the browser kept comes back with an exhibit that nobody has us
   const browser = await playwright.chromium.launch({ channel: "chromium", ignoreDefaultArgs: ["--disable-back-forward-cache"] });
   try {
     const page = await browser.newPage(LAPTOP);
+    await page.addInitScript(helpers);
     const used = () => page.locator("[data-slot] > .used").count();
     await page.goto(`${server.origin}/hgtv/`);
     await page.locator("[data-slot] > [data-ready]").first().waitFor({ state: "attached" });
-    await page.evaluate(() => { window.isKept = true; document.querySelector("[data-slot]").firstElementChild.click(); });
+    await page.evaluate(() => { window.isKept = true; });
+    const { x, y } = await page.evaluate(() => window.scrollToExhibit(0));
+    await letGoOver(page, x, y);
     assert.equal(await used(), 1);
     await page.goto(`${server.origin}/resume/`);
     await page.goBack({ waitUntil: "commit" });
