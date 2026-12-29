@@ -8,7 +8,8 @@
     "nerdwallet",
     "pagerduty",
     "hunters-alley",
-    "one-kings-lane"
+    "one-kings-lane",
+    "food-network"
   ],
   "buttons": {
     "home": "Home",
@@ -343,6 +344,38 @@
       ],
       "changed": "On the mobile site, iOS Safari sales conversion rose about 340%.",
       "homePageDate": "June 2013"
+    },
+    "food-network": {
+      "name": "Food Network",
+      "shortName": "Food Network",
+      "years": "2009 to 2011",
+      "role": "Front-End Engineer",
+      "job": "I built Food Network's video player.",
+      "projects": [
+        {
+          "id": "watch",
+          "title": "The player",
+          "text": "A search found the recipe, and the shared player showed the video.",
+          "caption": "Finding and watching a recipe on Food Network, 2010."
+        },
+        {
+          "id": "video",
+          "title": "One video API for six brands",
+          "text": "I built the first shared video API and led version 2.0. It kept ads in step with the video, counted viewers and worked with any provider. An editor could put in an episode with one line of JavaScript.",
+          "caption": "Food Network's video page, September 2010."
+        },
+        {
+          "id": "front",
+          "title": "The site",
+          "text": "The home page led with recipes, healthy eating and videos from chefs.",
+          "caption": "Food Network's home page, December 2010."
+        }
+      ],
+      "facts": [
+        "Internet Explorer had no video tag until March 2011."
+      ],
+      "changed": "Food Network could use one video API with any provider.",
+      "homePageDate": "December 2010"
     }
   },
   "meta": {
@@ -393,6 +426,10 @@
     "one-kings-lane": {
       "title": "One Kings Lane, Jason Featheringham",
       "description": "One Kings Lane's mobile site. One Kings Lane, 2011 to 2014."
+    },
+    "food-network": {
+      "title": "Food Network, Jason Featheringham",
+      "description": "Food Network's front end and video. Food Network, 2009 to 2011."
     }
   }
 }

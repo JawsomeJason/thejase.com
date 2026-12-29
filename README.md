@@ -34,7 +34,7 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 
 ## Add a company
 
-1. Add its words to `src/content/deck.json`: under `companies`, `meta` and, for its place in the order, `brands`.
+1. Add its words to `src/content/deck.json`: under `companies`, `meta` and, for its place in the order, `brands`. It goes before `food-network`, because the TV networks are all that stand from there on.
 2. Add its color and typeface to `src/site/brands.ts`, and its logo to `src/assets/logos/<company>.svg`.
 3. Give its page a layout in `src/site/layout.ts`.
 4. Put its home page into `src/exhibits/<company>/home-page/`, and each other exhibit into a folder named after its project in `deck.json`. [Record 0016](docs/adr/0016-each-exhibit-stands-alone.md) has the rules. In an exhibit, a link that leads nowhere has no `href`, and a control that never works has `inert`. A press on either shows an outline around what does work.

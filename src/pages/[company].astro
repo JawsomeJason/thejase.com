@@ -9,7 +9,7 @@ import { exhibitOf, fontsOf } from "../site/exhibits.ts";
 import { EARLY_SCRIPT, HEAD_SCRIPTS } from "../site/inline.ts";
 import { LAYOUT } from "../site/layout.ts";
 import { sectionsOf } from "../site/sections.ts";
-import { COMPANIES, deck, type Company } from "../site/words.ts";
+import { COMPANIES, deck, isNetwork, type Company } from "../site/words.ts";
 
 export const getStaticPaths = () => COMPANIES.map((company) => ({ params: { company } }));
 
@@ -19,8 +19,8 @@ const fonts = await fontsOf(sections.flatMap(({ window }) => (window ? [{ compan
 const firstWindow = sections[0]?.window;
 const firstPicture = firstWindow && (await exhibitOf(company, firstWindow.flow)).firstPicture;
 const at = COMPANIES.indexOf(company);
-/** This company and both neighbors. */
-const brands = COMPANIES.filter((name, index) => Math.abs(index - at) < 2);
+/** This company, both neighbors, and the six brands where their tabs stand. */
+const brands = COMPANIES.filter((name, index) => Math.abs(index - at) < 2 || (company === "food-network" && isNetwork(name)));
 ---
 
 <!doctype html>

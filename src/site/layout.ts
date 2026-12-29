@@ -30,4 +30,10 @@ export const LAYOUT: Record<Company, CompanyLayout> = {
   pagerduty: { layout: "low", opens: { exhibit: "invite", leads: "job" }, jobSentence: 1 },
   "hunters-alley": { layout: "turned", opens: { exhibit: "marketplace", leads: "job" } },
   "one-kings-lane": { layout: "high", jobSentence: 1, beside: { mobile: ["changed", "Older devices"] } },
+  "food-network": {
+    layout: "turned",
+    opens: { exhibit: "watch", leads: "job" },
+    beside: { video: ["Internet Explorer"] },
+    captions: { video: "The six home pages, October and December 2010." },
+  },
 };

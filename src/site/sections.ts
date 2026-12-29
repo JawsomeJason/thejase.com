@@ -1,6 +1,6 @@
 import { HOME_PAGE, hasExhibit } from "./exhibits.ts";
 import { LAYOUT } from "./layout.ts";
-import { sentences, wordsOf, type Company, type Project } from "./words.ts";
+import { isNetwork, sentences, wordsOf, type Company, type Project } from "./words.ts";
 
 export interface Window {
   flow: string;
@@ -20,6 +20,9 @@ export interface Section {
 const LARGE = 240;
 const BRIEF = 60;
 const MOST_FACTS = 3;
+
+/** The project of a network that tells of its home page. It stands beside that page, or nowhere. */
+const HOME_PAGE_PROJECT = "front";
 
 const longWords = (text: string) => new Set(text.toLowerCase().match(/[a-z0-9%]{4,}/g) ?? []);
 /** A fact that says again what stands before it: most of its long words are there already. */
@@ -52,7 +55,7 @@ export function sectionsOf(company: Company): Section[] {
 
   const exhibit = opens && "exhibit" in opens && hasExhibit(company, opens.exhibit) ? opens : undefined;
   const front = exhibit ? find(exhibit.exhibit) : opens && "project" in opens ? find(opens.project) : undefined;
-  const rest = projects.filter((project) => project !== front);
+  const rest = projects.filter((project) => project !== front && !(isNetwork(company) && project.id === HOME_PAGE_PROJECT));
   const isBrief = rest.length === 1 && rest[0]!.text.length < BRIEF && !hasExhibit(company, rest[0]!.id);
   const under = isBrief ? [] : rest;
 

@@ -1,0 +1,144 @@
+{
+  "food-network": {
+    "kind": "flyout",
+    "menus": {
+      "Quick & Easy": [
+        [
+          "Inside Quick & Easy",
+          [
+            "Easy Holidays",
+            "Cake Recipes",
+            "Pantry Recipes",
+            "50 Soups",
+            "Spinach Dip",
+            "Fudge",
+            "8 Chili Recipes",
+            "Lasagna Recipe",
+            "Indoor Grilling",
+            "French Toast",
+            "Stuffed Mushrooms",
+            "Everyday Celebrations",
+            "Christmas Cookies",
+            "Macaroni & Cheese",
+            "Meatloaf Recipe",
+            "Banana Bread"
+          ]
+        ],
+        [
+          "Shows",
+          [
+            "30 Minute Meals",
+            "Cooking for Real"
+          ]
+        ],
+        [
+          "Products",
+          [
+            "Skillets and Fry Pans",
+            "Pasta Cookware",
+            "Cutlery",
+            "Food Network DVDs"
+          ]
+        ]
+      ],
+      "Healthy Eating": [
+        [
+          "Inside Healthy Eating",
+          [
+            "Healthy Holidays",
+            "International Fare",
+            "Heart Healthy",
+            "Low Fat",
+            "Healthy Blog",
+            "Vegetarian",
+            "Pumpkin Pudding",
+            "Meatloaf Makeover",
+            "Healthy Pantry",
+            "Healthy Breakfast"
+          ]
+        ],
+        [
+          "Shows",
+          [
+            "Healthy Appetite"
+          ]
+        ],
+        [
+          "Products",
+          [
+            "Blenders",
+            "Indoor Grills",
+            "Food Processors",
+            "Steamer Inserts"
+          ]
+        ]
+      ],
+      "Holidays & Parties": [
+        [
+          "Inside Holidays & Parties",
+          [
+            "Christmas Recipes",
+            "Christmas Cookies",
+            "Holiday Baking",
+            "12 Days of Cookies",
+            "Holiday Appetizers",
+            "Holiday Cocktails",
+            "Budget Holidays",
+            "Holiday Menus",
+            "Kwanzaa Recipes",
+            "Gingerbread",
+            "Sugar Cookies",
+            "Christmas Ham",
+            "New Year's Eve",
+            "Egg Nog"
+          ]
+        ],
+        [
+          "Products",
+          [
+            "Bakeware",
+            "Serveware",
+            "Barware",
+            "Gift Ideas"
+          ]
+        ]
+      ],
+      "In Season Now": [
+        [
+          "Inside In Season Now",
+          [
+            "Cauliflower Gratin",
+            "Sweet Potato Casserole",
+            "Potato Gratin",
+            "Apple Pie",
+            "Potato Soup",
+            "Root Veggies",
+            "Butternut Squash",
+            "Green Bean Casseroles",
+            "Candied Yams",
+            "Sweet Potato Pie",
+            "Brussels Sprouts",
+            "Squash Soup",
+            "Winter Produce",
+            "Apple Crisp"
+          ]
+        ],
+        [
+          "Shows",
+          [
+            "The Cooking Loft"
+          ]
+        ],
+        [
+          "Products",
+          [
+            "New Items",
+            "Food Processors",
+            "Cutlery",
+            "Fruit and Vegetable Tools"
+          ]
+        ]
+      ]
+    }
+  }
+}

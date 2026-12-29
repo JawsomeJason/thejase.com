@@ -37,10 +37,16 @@ The icons of the site are from [Lucide](https://lucide.dev/) through `@lucide/as
 
 ## Photos and footage
 
+| What | From | License |
+| --- | --- | --- |
+| The cooking film in `src/exhibits/food-network/`, and the pictures from it | Cut from four clips of [Mixkit](https://mixkit.co/), 42906, 42909, 42910 and 42911 | [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree) |
+| Sounds in the cooking film | [Mixkit](https://mixkit.co/) 1798, 1799, 1831 and 3135 | [Mixkit Sound Effects Free License](https://mixkit.co/license/#sfxFree) |
+
 The photos in these folders are CC0 or in the public domain:
 
 - `src/exhibits/brightwheel/home-page/`
 - `src/exhibits/clover-health/home-page/`
+- `src/exhibits/food-network/watch/`, apart from the pictures of the cooking film
 - `src/exhibits/kickstarter/shared/files/`, only the pictures of the chess set, the cups, the keyboard, the notebook and the yarn
 - `src/exhibits/nerdwallet/home-page/`
 - `src/exhibits/one-kings-lane/home-page/`

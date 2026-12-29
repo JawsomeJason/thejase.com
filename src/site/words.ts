@@ -27,6 +27,9 @@ export interface CompanyWords {
 }
 
 export const COMPANIES = deck.brands as Company[];
+/** The six brands of Scripps Networks. */
+export const NETWORKS = COMPANIES.slice(COMPANIES.indexOf("food-network"));
+export const isNetwork = (company: Company) => NETWORKS.includes(company);
 export const wordsOf = (company: Company) => deck.companies[company] as CompanyWords;
 export const shortNameOf = (company: Company) => wordsOf(company).shortName || wordsOf(company).name;
 
