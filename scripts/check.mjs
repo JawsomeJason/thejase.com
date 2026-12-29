@@ -9,6 +9,7 @@ import { htmlProblems, withoutExhibits } from "./check-html.mjs";
 import { systemFiles, systemProblems, unusedParts } from "./check-design-system.mjs";
 import { fontProblems, readFonts } from "./check-fonts.mjs";
 import { nameProblems } from "./check-names.mjs";
+import { stateProblems } from "./check-states.mjs";
 import { stepProblems } from "./check-steps.mjs";
 import { lookAtPages } from "./check-pages.mjs";
 import { readSources, tokenProblems } from "./check-tokens.mjs";
@@ -237,10 +238,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   else {
     const site = siteProblems(path.join(root, "dist"));
     const seen = lookAtPages(path.join(root, "dist"));
+    const states = await stateProblems(path.join(root, "dist"));
     const { brands } = JSON.parse(readFileSync(path.join(root, "src/content/deck.json"), "utf8"));
-    problems.push(...(await newPageProblems(path.join(root, "dist"), brands)), ...site.problems, ...seen.problems);
+    problems.push(...(await newPageProblems(path.join(root, "dist"), brands)), ...site.problems, ...seen.problems, ...states.problems);
     const recorded = JSON.parse(readFileSync(path.join(root, "src/data/accessibility.json"), "utf8"));
-    warnings = [...warnings, ...seen.warnings, ...site.warnings, ...auditAgeWarnings(path.join(root, "dist"), recorded)];
+    warnings = [...warnings, ...seen.warnings, ...states.warnings, ...site.warnings, ...auditAgeWarnings(path.join(root, "dist"), recorded)];
   }
 
   process.exitCode = report(problems, warnings);
