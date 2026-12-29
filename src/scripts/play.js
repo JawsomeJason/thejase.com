@@ -191,6 +191,7 @@ ${story.go ? "" : '<button type="button" class="button" data-variant="outline"><
       if (inner.top < outer.top || inner.bottom > outer.bottom) view.scrollTop += inner.top - outer.top - (view.clientHeight - inner.height) / 2
     }
     first.focus({ preventScroll: true })
+    if (story.beginsWithPress) first.click()
   })
   slider?.addEventListener("focus", self.pause)
   slider?.addEventListener("input", () => {

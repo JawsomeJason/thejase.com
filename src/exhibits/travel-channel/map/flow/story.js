@@ -4,6 +4,7 @@ import { restart } from "./history.js";
 host.story = {
   words: "Spin the globe",
   begin: ".spin",
+  beginsWithPress: true,
   steps: [
     { name: "Choose Europe on the map", press: '.world [href="#Europe"]', wait: 900 },
     { name: "Open Paris", press: '.cities [href="#Europe/France/Paris"]', wait: 1400 },
