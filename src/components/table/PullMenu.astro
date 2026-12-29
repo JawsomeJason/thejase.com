@@ -1,0 +1,106 @@
+---
+import { labels } from "../../site/words.ts";
+
+const { name, choices } = labels.table.menu;
+---
+
+<button class="pull" type="button" popovertarget="pull-choices" aria-label={name}><span></span></button>
+<div class="pull-choices" id="pull-choices" popover role="menu" aria-label={name}>
+  {Object.entries(choices).map(([value, choice], at) => <button type="button" role="menuitem" value={value} style={`--_at:${at}`}>{choice}</button>)}
+</div>
+
+<style is:global>
+  @property --_spread { syntax: "<number>"; inherits: true; initial-value: 0 }
+  @property --_twist { syntax: "<angle>"; inherits: true; initial-value: 0deg }
+
+  @layer components {
+    /* Press, pull toward a choice and let go. sin() and cos() put the choices on the ring. */
+    .pull, .pull-choices {
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pull {
+      display: grid;
+      place-items: center;
+      inline-size: calc(8 * var(--_u));
+      aspect-ratio: 1;
+      padding: 0;
+      border: var(--thejase-line-outline) solid var(--thejase-color-text);
+      border-radius: 50%;
+      background: var(--thejase-color-background);
+      box-shadow: 0 0 0 0 var(--thejase-color-text);
+      color: var(--thejase-color-text);
+      font: var(--thejase-font-weight-semibold) calc(5 * var(--_u)) / var(--thejase-leading-none) var(--thejase-font-serif);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: box-shadow var(--thejase-duration-slow) var(--thejase-ease-overshoot);
+
+      &:focus-visible { outline: var(--thejase-line-thick) solid var(--thejase-color-text); outline-offset: 3px }
+      &.is-inverted { background: var(--thejase-color-text); color: var(--thejase-color-background) }
+      /* It opens a finger's width when the light of the table meets it. */
+      &.is-peeking { box-shadow: 0 0 0 0.22em var(--thejase-color-text) }
+      > span::before { content: "R" / "" }
+      > span { transform: scale(var(--_size, 0.85)) rotate(var(--_turned, 0deg)) rotateY(var(--_flipped, 0deg)); transition: transform var(--thejase-duration-slow) var(--thejase-ease-overshoot) }
+
+      @media (width <= 760px) { inline-size: calc(24 * var(--_u)); font-size: calc(15 * var(--_u)) }
+    }
+    .pull-choices {
+      --_ring: 19rem;
+      --_spread: 0.55;
+      --_twist: -70deg;
+      inline-size: var(--_ring);
+      aspect-ratio: 1;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, transparent 41.5%, var(--thejase-color-text) 42%);
+      color: var(--thejase-color-background);
+      font: var(--thejase-font-control);
+      opacity: 0;
+      scale: 0.7;
+      transition: opacity var(--thejase-duration-fast), scale var(--thejase-duration-fast), display var(--thejase-duration-fast) allow-discrete, overlay var(--thejase-duration-fast) allow-discrete;
+
+      @supports (top: anchor(center)) {
+        position-anchor: auto;
+        inset: anchor(center) auto auto clamp(var(--_ring) / 2 + 8px, anchor(center), 100vw - var(--_ring) / 2 - 8px);
+        margin: 0;
+        translate: -50% -50%;
+      }
+      &:popover-open {
+        --_spread: 1;
+        --_twist: 0deg;
+        opacity: 1;
+        scale: 1;
+        transition: opacity var(--thejase-duration-fast), scale var(--thejase-duration-slow) var(--thejase-ease-overshoot), --_spread var(--thejase-duration-slow) var(--thejase-ease-overshoot), --_twist var(--thejase-duration-slow) var(--thejase-ease-overshoot), display var(--thejase-duration-slow) allow-discrete, overlay var(--thejase-duration-slow) allow-discrete;
+        @starting-style { --_spread: 0.55; --_twist: -70deg; opacity: 0; scale: 0.7 }
+      }
+
+      /* The lit wedge turns to the choice, the short way round. */
+      &::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: conic-gradient(from -30deg, var(--thejase-color-background) 60deg, transparent 0); mask: radial-gradient(closest-side, transparent 43.5%, #000 44%); rotate: var(--_aim, 0deg); opacity: 0; transition: rotate var(--thejase-duration-normal) var(--_spring), opacity var(--thejase-duration-fast) }
+      &:has(:focus)::before { opacity: 1 }
+      &:focus { outline: 0 }
+
+      > button {
+        --_angle: calc(var(--_at) * 60deg + var(--_twist));
+        --_distance: calc(var(--_spread) * var(--_ring) * 0.36);
+        position: absolute;
+        inset: 0;
+        inline-size: 5rem;
+        block-size: 3rem;
+        margin: auto;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        outline: 0;
+        cursor: pointer;
+        translate: calc(sin(var(--_angle)) * var(--_distance)) calc(cos(var(--_angle)) * -1 * var(--_distance));
+
+        &:focus { color: var(--thejase-color-text) }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) { .pull, .pull > span, .pull-choices, .pull-choices:popover-open, .pull-choices::before { transition: none } }
+  }
+</style>

@@ -1,0 +1,22 @@
+---
+import { codeOf } from "../../small-things/things.ts";
+
+const { html, script } = codeOf("button-color");
+---
+
+<div class="tint-card" set:html={html} />
+<script is:inline type="module" set:html={script} />
+
+<style is:global>
+  @layer components {
+    .tint-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      place-items: center;
+      inline-size: calc(20 * var(--_u));
+      padding: calc(1.8 * var(--_u)) calc(1.4 * var(--_u)) calc(1 * var(--_u));
+      font-size: max(var(--thejase-text-base), 1.05 * var(--_u));
+      @media (width <= 760px) { inline-size: calc(80 * var(--_u)); padding-block: calc(7 * var(--_u)) calc(4 * var(--_u)) }
+    }
+  }
+</style>

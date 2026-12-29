@@ -13,7 +13,8 @@ import film from "../../small-things/marble-run.mp4?url";
 import captions from "../../small-things/marble-run.vtt?url";
 import poster from "../../small-things/marble-run.jpg?url";
 import { partsOf, THINGS } from "../../small-things/things.ts";
-import { labels } from "../../site/words.ts";
+import { deck, labels } from "../../site/words.ts";
+import { LABS } from "../../site/menu.ts";
 
 export const getStaticPaths = () => THINGS.map((thing) => ({ params: { thing: thing.slug }, props: { thing } }));
 
@@ -35,7 +36,7 @@ const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.
     <SiteHead title={`${title}, ${labels.name}`} description={thing.does} sheet={css} />
   </head>
   <body class="thing-page">
-    <Breadcrumb title={title} />
+    <Breadcrumb title={title} within={{ name: deck.links.labs, address: LABS }} />
     <main data-thing={thing.name}>
       <header>
         <h1>{title}</h1>

@@ -12,3 +12,4 @@ The words this project uses, each with one meaning. For how to run it and where 
 | **Flow** | What a reader does in an exhibit, from the first screen to the last |
 | **Window** | The frame around an exhibit, with a caption |
 | **Story** | The steps an exhibit goes through when it plays by itself. The controls stand under its window |
+| **Table** | The small things that lie under the wall on the home page |

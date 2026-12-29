@@ -1,0 +1,24 @@
+---
+import Page from "../../components/Page.astro";
+import Table from "../../components/table/Table.astro";
+import { deck, labels, typeset } from "../../site/words.ts";
+import { tableSheet, THINGS } from "../../small-things/things.ts";
+---
+
+<Page {...deck.meta.labs} class="labs-page" sheet={tableSheet()}>
+  <Table things={THINGS} nameLevel="h2">
+    <header>
+      <h1>{typeset(deck.home.labs)}</h1>
+      <p>{labels.table.intro}</p>
+    </header>
+  </Table>
+</Page>
+
+<style is:global>
+  @layer page {
+    .labs-page > main > .table {
+      padding-block-start: calc(var(--thejase-spacing-topbar) + var(--thejase-spacing-md));
+      > header { @media (width > 760px) { max-inline-size: 27vw } > p { max-inline-size: 24rem; margin-block-start: var(--thejase-spacing-sm); font-size: var(--thejase-text-lg); line-height: var(--thejase-leading-snug); text-wrap: pretty } }
+    }
+  }
+</style>

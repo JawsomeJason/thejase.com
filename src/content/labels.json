@@ -30,6 +30,8 @@
   "moreAt": "More at",
   "breadcrumb": "Breadcrumb",
   "table": {
+    "intro": "I design parts of interfaces and write their code. Try each one here, and press its name to get the code.",
+    "stop": "Stop the movement",
     "names": { "knob": "Knob", "bump": "Bump", "corner": "Corner", "strip": "Strip", "menu": "Pull menu", "film": "Film player", "frame": "Frame", "foil": "Foil", "lcars": "LCARS", "color": "Button color", "chat": "Offline chat" },
     "does": {
       "knob": "A dial made from a range input. Turn it with a finger, a pointer or the arrow keys.",
@@ -46,6 +48,7 @@
     },
     "page": { "code": "The code", "copy": "Copy the code", "copied": "Copied", "notCopied": "Not copied", "openPen": "Open in CodePen", "license": "Everybody may use this code. It is under the MIT license.", "filmLicense": "The film and its picture are not. Put in your own." },
     "liveChat": "The live chat, with a server",
+    "turnLamp": "Turn the lamp",
     "bump": { "word": "Soup", "note": "Onion today, with bread and a pear after." },
     "corner": { "tag": "Tag", "word": "New", "note": "Type in the corner. The card makes room." },
     "chat": { "plug": "Plug", "ana": "Ana", "ben": "Ben", "first": "Soup at 7?", "answer": "Yes!", "waits": "Bring bread" },

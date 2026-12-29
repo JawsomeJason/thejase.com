@@ -21,7 +21,8 @@
     "send": "Send"
   },
   "links": {
-    "resume": "Resume"
+    "resume": "Resume",
+    "labs": "Labs"
   },
   "form": {
     "title": "What's your idea?",
@@ -45,7 +46,8 @@
       "line": "I make websites people want to use.",
       "under": "For over 15 years I've built experiences for Kickstarter, NerdWallet, PagerDuty, Food Network and many more. I'm damn good at it."
     },
-    "ending": "Your logo would look good here."
+    "ending": "Your logo would look good here.",
+    "labs": "Small things I'm building now."
   },
   "companies": {
     "kickstarter": {
@@ -537,6 +539,10 @@
     "home": {
       "title": "Jason Featheringham, design engineer",
       "description": "Design engineer. Over 15 years of work for Kickstarter, HGTV, PagerDuty and many more."
+    },
+    "labs": {
+      "title": "Labs, Jason Featheringham",
+      "description": "Small parts of interfaces that Jason Featheringham designs and builds. Try each one and copy its code."
     },
     "resume": {
       "title": "Jason Featheringham, jobs and dates",

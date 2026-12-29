@@ -1,0 +1,186 @@
+---
+import Pause from "@lucide/astro/icons/pause";
+import { labels } from "../../site/words.ts";
+import { layOut, type Thing } from "../../small-things/things.ts";
+import ButtonColor from "./ButtonColor.astro";
+import Bump from "./Bump.astro";
+import Corner from "./Corner.astro";
+import Film from "./Film.astro";
+import Foil from "./Foil.astro";
+import Frame from "./Frame.astro";
+import Knob from "./Knob.astro";
+import Lcars from "./Lcars.astro";
+import OfflineChat from "./OfflineChat.astro";
+import PullMenu from "./PullMenu.astro";
+import Sticker from "./Sticker.astro";
+import Strip from "./Strip.astro";
+
+interface Props {
+  things: Thing[];
+  /** One level below the heading in the slot. */
+  nameLevel: "h2" | "h3";
+  isPlacedByHand?: boolean;
+}
+
+const PARTS = { knob: Knob, menu: PullMenu, bump: Bump, foil: Foil, corner: Corner, frame: Frame, film: Film, lcars: Lcars, color: ButtonColor, chat: OfflineChat, strip: Strip };
+const { nameLevel: Name, isPlacedByHand, ...props } = Astro.props;
+const { things, styles, style } = isPlacedByHand ? { things: props.things, styles: [], style: undefined } : layOut(props.things);
+const { names, stop } = labels.table;
+---
+
+<section class:list={["table", { "is-placed": isPlacedByHand }]} id="table">
+  <slot />
+  <ul style={style}>
+    {things.map(({ slug, name }, at) => {
+      const Part = PARTS[name];
+      return (
+        <li data-thing={name} style={styles[at]}>
+          <Sticker><Part /></Sticker>
+          <Name class="name"><a href={`/labs/${slug}/`}>{names[name]}</a></Name>
+        </li>
+      );
+    })}
+  </ul>
+  <button class="stop" type="button" aria-label={stop} hidden><Pause fill="currentColor" /></button>
+</section>
+
+<script>
+  /* The things work alone as far as they can. Their scripts wait until the table is near. */
+  const table = document.querySelector(".table")!;
+  const near = new IntersectionObserver(
+    async (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      near.disconnect();
+      await import("../../scripts/table/table.js");
+    },
+    { rootMargin: "600px" },
+  );
+  near.observe(table);
+</script>
+
+<style is:global>
+  /* The angle of the lamp: 0 is up. table.js writes it once for each frame, on the knob and on the vinyl. What stands on the vinyl does not read it, so it is not worked out again. */
+  @property --_light { syntax: "<angle>"; inherits: true; initial-value: 315deg }
+  /* A hundredth of the table's width sets each size and place, so the table grows with the wall. It is a length, because a thing that is a container would measure by itself. */
+  @property --_u { syntax: "<length>"; inherits: true; initial-value: 0px }
+
+  @property --_lifted { syntax: "<number>"; inherits: true; initial-value: 0 }
+
+  @layer page {
+    .table {
+      position: relative;
+      max-inline-size: var(--thejase-container-wall);
+      margin-inline: auto;
+      padding: var(--thejase-spacing-chapter) var(--thejase-spacing-page) calc(var(--thejase-spacing-chapter) * 0.6);
+
+      /* The ground runs to both sides of the window. White vinyl needs it. */
+      &::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--_ground, #e6e8ea) }
+
+      > :is(h2, header) {
+        position: absolute;
+        z-index: var(--thejase-z-tile);
+        text-wrap: balance;
+      }
+      :is(h1, .heading) {
+        max-inline-size: 8.5em;
+        font: var(--thejase-font-weight-semibold) clamp(var(--thejase-text-3xl), 2.9vw, var(--thejase-text-6xl)) / var(--thejase-leading-tight) var(--thejase-font-serif);
+        letter-spacing: var(--thejase-tracking-tight);
+      }
+
+      > ul { --_canvas: 100; container-type: inline-size; position: relative; block-size: 0; padding-block-end: var(--_wide-height) }
+      > ul > li {
+        --_u: calc(100cqi / var(--_canvas));
+        --_along: var(--_wide-along);
+        --_down: var(--_wide-down);
+        position: absolute;
+        inset: round(var(--_down) * var(--_u), 1px) auto auto round(var(--_along) * var(--_u), 1px);
+
+
+        /* The names stand at one distance, also under a thing that lies askew. */
+        > .name { margin-block-start: calc((0.9 + var(--_dips, 0)) * var(--_u)); font: var(--thejase-font-weight-medium) max(var(--thejase-text-base), 1.1 * var(--_u)) / var(--thejase-leading-normal) var(--thejase-font-sans) }
+        > .name > a { display: inline-block; padding-block: var(--thejase-spacing-xs); color: inherit; text-decoration: underline 1px color-mix(in srgb, currentcolor 35%, transparent); text-underline-offset: 0.1875rem; &:hover { text-decoration-color: currentcolor } }
+      }
+
+      /* What is round has no left edge for a name to stand at. */
+      :is([data-thing="knob"], [data-thing="menu"]) { > .name { text-align: center } > .sticker { --_radius: 50% } }
+
+      /* The name of the frame stands under its box, not under the hollow. */
+      [data-thing="frame"] > .name { padding-inline-start: calc(10.5 * var(--_u)); @media (width <= 760px) { padding-inline-start: calc(32 * var(--_u)) } }
+      [data-thing="knob"] > .sticker { view-transition-name: thing-knob }
+      [data-thing="bump"] { --_askew: 1.5deg; > .sticker { view-transition-name: thing-bump } }
+      [data-thing="corner"] { --_askew: -1deg; --_dips: 0.2; > .sticker { view-transition-name: thing-corner } }
+      [data-thing="color"] { --_askew: 2deg; > .sticker { view-transition-name: thing-color } }
+      [data-thing="chat"] { --_askew: -1.5deg; > .sticker { view-transition-name: thing-chat } }
+      [data-thing="lcars"] > .sticker { view-transition-name: thing-lcars }
+      [data-thing="menu"] { --_askew: 3deg; > .sticker { view-transition-name: thing-menu } }
+      [data-thing="film"] { --_askew: 1.5deg; > .sticker { --_radius: calc(1 * var(--_u)); view-transition-name: thing-film } }
+      [data-thing="frame"] > .sticker { view-transition-name: thing-frame }
+      [data-thing="foil"] { --_askew: -4deg; --_dips: 1; > .sticker { view-transition-name: thing-foil } }
+      [data-thing="strip"] { --_askew: -1.5deg; > .sticker { view-transition-name: thing-strip } }
+
+      &.is-placed {
+        > ul { padding-block-end: 61% }
+        [data-thing="knob"] { --_along: 38; --_down: 7 }
+        [data-thing="bump"] { --_along: 71; --_down: 0.5 }
+        [data-thing="corner"] { --_along: 73; --_down: 27 }
+        [data-thing="lcars"] { --_along: 33.4; --_down: 41 }
+        [data-thing="menu"] { --_along: 62.4; --_down: 41 }
+        [data-thing="film"] { --_along: 77; --_down: 47 }
+        [data-thing="frame"] { --_along: 0; --_down: 37 }
+        [data-thing="foil"] { --_along: 1; --_down: 13 }
+      }
+
+      > .stop {
+        position: absolute;
+        z-index: var(--thejase-z-control);
+        inset: auto var(--thejase-spacing-page) 1rem auto;
+        display: grid;
+        place-items: center;
+        inline-size: var(--thejase-size-target);
+        block-size: var(--thejase-size-target);
+        padding: 0;
+        border: 0;
+        border-radius: var(--thejase-radius-full);
+        background: var(--thejase-color-text);
+        color: var(--thejase-color-background);
+        cursor: pointer;
+
+        &[hidden] { display: none }
+        &:focus-visible { outline: var(--thejase-line-thick) solid var(--thejase-color-text); outline-offset: 2px }
+        > svg { inline-size: var(--thejase-size-icon); block-size: var(--thejase-size-icon) }
+      }
+
+      /* In a narrow window the same things lie on a narrower table, so they stay large enough. */
+      @media (760px < width <= 1100px) {
+        &:not(.is-placed) > ul { --_canvas: 64; padding-block-end: var(--_middle-height) }
+        &:not(.is-placed) > ul > li { --_along: var(--_middle-along); --_down: var(--_middle-down) }
+      }
+      /* On a phone it is a tall table: the same things, larger to the hand. */
+      @media (width <= 760px) {
+        > :is(h2, header) { position: static }
+        > ul { padding-block-end: var(--_phone-height); margin-block-start: var(--thejase-spacing-lg) }
+        > ul > li {
+          --_scale: 2.6;
+          --_along: var(--_phone-along);
+          --_down: var(--_phone-down);
+          > .sticker { --_radius: calc(4 * var(--_u)) !important }
+          > .name { margin-block-start: calc((3.4 + 2.7 * var(--_dips, 0)) * var(--_u)) }
+          &:is([data-thing="knob"], [data-thing="menu"]) > .sticker { --_radius: 50% !important }
+        }
+
+        &.is-placed {
+          > ul { padding-block-end: 448% }
+          [data-thing="knob"] { --_along: 2; --_down: 0 }
+          [data-thing="menu"] { --_along: 71; --_down: 20 }
+          [data-thing="bump"] { --_along: 24; --_down: 74 }
+          [data-thing="foil"] { --_along: 0; --_down: 137 }
+          [data-thing="corner"] { --_along: 26; --_down: 202 }
+          [data-thing="frame"] { --_along: 0; --_down: 260 }
+          [data-thing="lcars"] { --_along: 0; --_down: 328 }
+          [data-thing="film"] { --_along: 34; --_down: 394 }
+        }
+      }
+      @media print { display: none }
+    }
+  }
+</style>

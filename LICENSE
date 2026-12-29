@@ -4,6 +4,8 @@ All rights reserved, except for the folders and the file named here.
 
 The files in these folders, and this one file, are under the MIT License below:
 
+  src/components/table/
+  src/scripts/table/
   src/small-things/
   labs/live-chat/
   src/styles/lcars.css

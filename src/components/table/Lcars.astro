@@ -1,0 +1,26 @@
+---
+import { codeOf } from "../../small-things/things.ts";
+---
+
+<div class="panel" set:html={codeOf("lcars").html} />
+
+<style is:global>
+  @layer components {
+    .panel {
+      inline-size: round(26 * var(--_u), 1px);
+      @media (width <= 760px) { inline-size: round(100 * var(--_u), 1px) }
+      > .lcars-panel { inline-size: 100% }
+    }
+    [data-thing="lcars"] .cut {
+      --_pt: calc(26 / 372 * var(--_u));
+      @media (width <= 760px) { --_pt: calc(100 / 372 * var(--_u)) }
+      &::before, &::after {
+        --_turn-x: calc(33.45 * var(--_pt) + var(--_grown));
+        --_turn-y: calc(36 * var(--_pt) + var(--_grown));
+        --_bar-end: calc(18 * var(--_pt) + var(--_grown));
+        --_foot: calc(2.2 * var(--_grown));
+        border-radius: var(--_turn-x) var(--_bar-end) var(--_foot) var(--_foot) / var(--_turn-y) var(--_bar-end) var(--_foot) var(--_foot);
+      }
+    }
+  }
+</style>

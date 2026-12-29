@@ -1,0 +1,22 @@
+---
+import film from "../../small-things/marble.mp4?url";
+import cover from "../../small-things/marble.jpg?url";
+import { labels } from "../../site/words.ts";
+import FilmPlayer from "../FilmPlayer.astro";
+
+const { title, told } = labels.table.film;
+---
+
+<FilmPlayer title={title} src={film} poster={cover} muted told={told} preload="none" />
+
+<style is:global>
+  @layer components {
+    [data-thing="film"] .film-player.film-player {
+      inline-size: calc(19 * var(--_u));
+      aspect-ratio: 19 / 11.5;
+      --film-disc: calc(3.4 * var(--_u));
+      border-radius: calc(1 * var(--_u));
+      @media (width <= 760px) { inline-size: calc(66 * var(--_u)); border-radius: calc(4 * var(--_u)); --film-disc: 3.5rem }
+    }
+  }
+</style>
