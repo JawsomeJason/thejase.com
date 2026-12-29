@@ -47,6 +47,8 @@ const sheet = `${fonts}\n@layer page {\n${wallShapes()}\n}`;
 
 <style is:global>
   @layer page {
+    html:has(> .home) { overflow-anchor: none }   /* the tile that a page shrinks into stays where it lands */
+
     .home {
       > main { overflow-x: clip }
     }

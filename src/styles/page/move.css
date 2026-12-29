@@ -1,0 +1,51 @@
+@layer page {
+/* The move between a tile and its page, and from company to company. move.js measures where things stand and writes the keyframes that are called tile-. */
+@media (prefers-reduced-motion: no-preference) {
+  html:active-view-transition-type(grow) {
+    &::view-transition { --_move: var(--thejase-duration-slow) }   /* not on html, or every element of the page would inherit it anew */
+
+    &::view-transition-group(tile-frame) { z-index: 1; animation: tile-frame var(--_move) var(--thejase-ease-glide) both }
+    &::view-transition-group(tile-color) { z-index: 2; animation: tile-color var(--_move) var(--thejase-ease-glide) both }
+    &::view-transition-group(tile-words) { z-index: 3 }
+    &::view-transition-group(tile-logo) { z-index: 4; animation: tile-logo var(--_move) var(--thejase-ease-glide) both }
+    &::view-transition-group(tile-work) { z-index: 5; animation: tile-work var(--_move) var(--thejase-ease-glide) both }   /* over the logo, as in the tile */
+    &::view-transition-group(still-top), &::view-transition-group(still-prev), &::view-transition-group(still-next) { z-index: 7 }
+
+    /* The color and its line are drawn here, and not taken from a picture, so they are sharp at every size. */
+    &::view-transition-image-pair(tile-color) { background: var(--_tile-ground); animation: tile-shape var(--_move) linear both }
+    &::view-transition-old(tile-color) { object-position: -9999px 0; animation: tile-line var(--_move) linear both, tile-ink var(--_move) var(--thejase-ease-glide) both }
+    &::view-transition-new(tile-color) { display: none }
+    &::view-transition-image-pair(tile-frame) { background: var(--_tile-ground); animation: tile-frame-shape var(--_move) linear both }
+    &::view-transition-old(tile-frame), &::view-transition-new(tile-frame) { display: none }
+
+    &::view-transition-image-pair(tile-work) { animation: tile-work-shape var(--_move) linear both }
+    &::view-transition-old(tile-work), &::view-transition-new(tile-work) { object-fit: cover; object-position: 50% 0; overflow: clip }   /* clipped, or the lower end of a tall window stays on the tile when the picture has gone */
+    &::view-transition-image-pair(tile-logo) { animation: tile-logo-edge var(--_move) var(--thejase-ease-glide) both }
+    &::view-transition-old(tile-logo), &::view-transition-new(tile-logo) { object-fit: fill; animation: none }
+    &::view-transition-old(tile-logo) { display: none }
+    &::view-transition-old(tile-words) { animation: move-out calc(100 / 560 * var(--_move)) both }
+  }
+
+  html:active-view-transition-type(grow):active-view-transition-type(open) {
+    /* At the end the color gives way to the page's own, which has the same shape and its line in two parts. */
+    &::view-transition-group(tile-color) { animation: tile-color var(--_move) var(--thejase-ease-glide) both, move-out calc(80 / 560 * var(--_move)) calc(480 / 560 * var(--_move)) linear both }
+    &::view-transition-old(tile-work) { animation: none }
+    &::view-transition-new(tile-work) { animation: move-in calc(130 / 560 * var(--_move)) calc(40 / 560 * var(--_move)) both }
+    &:active-view-transition-type(slides) {
+      &::view-transition-old(tile-work) { display: none }
+      &::view-transition-new(tile-work) { animation: tile-picture calc(480 / 560 * var(--_move)) var(--thejase-ease-glide) both }
+    }
+    &::view-transition-new(root) { animation: move-in calc(320 / 560 * var(--_move)) calc(80 / 560 * var(--_move)) both }
+    /* The page's own color waits until the tile's has arrived. */
+    .first { animation: paint-waits 1ms calc(420 / 560 * var(--_move)) both }
+    .part:not(.first) { animation: move-in 1ms calc(420 / 560 * var(--_move)) both }
+  }
+
+  html:active-view-transition-type(grow):active-view-transition-type(close) {
+    &::view-transition-group(tile-color) { animation: tile-color var(--_move) var(--thejase-ease-glide) both, move-in calc(60 / 560 * var(--_move)) linear both }
+    &::view-transition-old(tile-work) { animation: tile-picture calc(440 / 560 * var(--_move)) var(--thejase-ease-glide) both }
+    &::view-transition-new(root) { animation: move-in calc(120 / 560 * var(--_move)) both }
+  }
+}
+@keyframes paint-waits { from { --_paint: 0 } }
+}
