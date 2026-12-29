@@ -1,0 +1,275 @@
+<!-- The film stands in the src as data, so that this runs alone. It is an example and not
+     under the MIT license. Put the address of yours there and in the poster. Add captions when somebody speaks.
+     A film without sound is muted and gets no button for it. For more films, repeat
+     only the figure. -->
+<figure class="small-film">
+  <video
+    src="marble.mp4"
+    poster="marble.jpg"
+    playsinline preload="metadata" muted controls
+  ></video>
+  <figcaption><b>A marble run</b> <span>Three rails and a cup.</span></figcaption>
+</figure>
+
+<style>
+  .small-film {
+    --film-disc: 64px; /* the size of the play button on the poster */
+    --film-time: 450ms; /* the duration of the movement of the title and the button */
+
+    position: relative;
+    overflow: clip;
+    inline-size: 34rem;
+    max-inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    margin: 0;
+    border-radius: 1rem;
+    background: #000;
+    color: #fff;
+    container-type: size;
+    --_big: 1.5;
+  }
+  .small-film video {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .small-film.is-ready::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.38) 24%, transparent 46%);
+    pointer-events: none;
+  }
+  .small-film.is-cover::before {
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.65) max(45%, 100% - var(--film-disc) - 6rem), rgb(0 0 0 / 0.8));
+  }
+  .small-film figcaption {
+    position: absolute;
+    inset: 1rem 1rem auto;
+    pointer-events: none;
+    line-height: 1.3;
+    text-shadow: 0 1px 12px rgb(0 0 0 / 0.5);
+  }
+  .small-film figcaption > * {
+    display: block;
+    font-weight: 400;
+  }
+  .small-film figcaption b {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  /* The words and the button lie on the cover. One press sends both to their places. */
+  .small-film.is-ready figcaption {
+    display: flex;
+    flex-flow: column wrap;
+    align-content: start;
+    column-gap: 2rem;
+    max-block-size: calc(100cqh - 4.25rem);
+    transform-origin: 0 0;
+    transition:
+      translate var(--film-time) cubic-bezier(0.3, 0, 0.1, 1),
+      scale var(--film-time) cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  /* Words that do not fit above the button wrap into a second column, which lies outside the film. */
+  .small-film.is-ready figcaption::before {
+    content: "";
+    inline-size: 100%;
+  }
+  .small-film.is-cover figcaption {
+    inline-size: calc((100cqi - 2rem) / var(--_big));
+    max-block-size: calc((100cqh - var(--film-disc) - 2rem) / var(--_big));
+    translate: 0 calc(100cqh - var(--film-disc) - 2.5rem - 100% * var(--_big));
+    scale: var(--_big);
+  }
+  .small-film button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .small-film button:focus-visible,
+  .small-film input:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .small-film svg {
+    inline-size: 20px;
+    block-size: 20px;
+    fill: currentcolor;
+    fill-rule: evenodd;
+  }
+  .small-film .film-play {
+    position: absolute;
+    inset: auto auto 0.5rem 0.5rem;
+    z-index: 1;
+    inline-size: 44px;
+    block-size: 44px;
+    transition:
+      translate var(--film-time) cubic-bezier(0.3, 0, 0.1, 1),
+      scale var(--film-time) cubic-bezier(0.3, 0, 0.1, 1),
+      background-color var(--film-time),
+      color var(--film-time);
+  }
+  .small-film.is-cover .film-play {
+    translate: calc(0.5rem + var(--film-disc) / 2 - 22px)
+      calc(22px - 0.5rem - var(--film-disc) / 2);
+    scale: calc(tan(atan2(var(--film-disc), 44px)));
+    background: #fff;
+    color: #000;
+  }
+  .film-row {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: center;
+    padding: 2rem 0.5rem 0.5rem calc(0.5rem + 44px);
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.6));
+    transition: opacity var(--film-time);
+  }
+  .is-cover .film-row {
+    visibility: hidden;
+    opacity: 0;
+  }
+  .film-row input {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: 44px;
+    margin: 0 0.75rem;
+    accent-color: #fff;
+    color-scheme: dark;
+  }
+  .film-row [aria-pressed="false"] {
+    opacity: 0.6;
+  }
+  .film-row button {
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  @container (width < 30rem) {
+    .small-film figcaption {
+      --_big: 1.1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .small-film {
+      --film-time: 0s;
+    }
+  }
+</style>
+
+<script type="module">
+  const ICONS = {
+    play: "M8 5v14l11-7z",
+    pause: "M7 5h4v14H7zM13 5h4v14h-4z",
+    again: "M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z",
+    sound: "M4 9v6h4l5 5V4L8 9zM16 8a5 5 0 0 1 0 8z",
+    words: "M3 5h18v14H3zM6 11h5v2H6zM13 11h5v2h-5zM6 15h8v2H6z",
+    silent: "M4 9v6h4l5 5V4L8 9zM16 9l5 6-1.200 1-5-6zM21 9l-5 6-1.200-1 5-6z",
+  };
+  const button = (name) => {
+    const made = Object.assign(document.createElement("button"), {
+      type: "button",
+      className: `film-${name}`,
+    });
+    made.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg>`;
+    return made;
+  };
+  const show = (one, icon, label) => {
+    one.querySelector("path").setAttribute("d", ICONS[icon]);
+    one.setAttribute("aria-label", label);
+  };
+
+  for (const film of document.querySelectorAll(".small-film")) {
+    const video = film.querySelector("video");
+    const play = button("play");
+    const sound = button("sound");
+    const words = button("words");
+    const row = Object.assign(document.createElement("div"), {
+      className: "film-row",
+    });
+    const time = Object.assign(document.createElement("input"), {
+      type: "range",
+      min: 0,
+      max: 1,
+      step: "any",
+      value: 0,
+    });
+    time.setAttribute("aria-label", "Time");
+    row.append(time);
+    if (!video.defaultMuted) row.append(sound);
+    const track = [...video.textTracks].find(({ kind }) => kind === "captions");
+    if (track) row.append(words);
+    film.append(play, row);
+    video.controls = false;
+    film.classList.add("is-ready", "is-cover");
+
+    const title = film.querySelector("figcaption b").textContent;
+    const draw = () => {
+      if (video.ended) show(play, "again", `Play again: ${title}`);
+      else
+        show(
+          play,
+          video.paused ? "play" : "pause",
+          `${video.paused ? "Play" : "Pause"}: ${title}`,
+        );
+      show(
+        sound,
+        video.muted ? "silent" : "sound",
+        video.muted ? "Sound on" : "Sound off",
+      );
+      show(words, "words", "Captions");
+      words.setAttribute("aria-pressed", track?.mode === "showing");
+    };
+    const turn = () => {
+      film.classList.remove("is-cover");
+      video.paused ? video.play().catch(draw) : video.pause();
+    };
+    play.addEventListener("click", turn);
+    video.addEventListener("click", turn);
+    sound.addEventListener("click", () => {
+      video.muted = !video.muted;
+    });
+    words.addEventListener("click", () => {
+      track.mode = track.mode === "showing" ? "hidden" : "showing";
+      draw();
+    });
+    for (const event of ["play", "pause", "ended", "seeked", "volumechange"])
+      video.addEventListener(event, draw);
+    // One film at a time.
+    video.addEventListener("play", () => {
+      for (const other of document.querySelectorAll(".small-film video"))
+        if (other !== video) other.pause();
+    });
+    video.addEventListener("timeupdate", () => {
+      if (!video.duration || time.matches(":active")) return;
+      time.value = video.currentTime / video.duration;
+      time.setAttribute(
+        "aria-valuetext",
+        `${Math.round(video.currentTime)} of ${Math.round(video.duration)} seconds`,
+      );
+    });
+    time.addEventListener("input", () => {
+      if (video.duration) video.currentTime = time.value * video.duration;
+    });
+    time.addEventListener("keydown", (event) => {
+      const way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[
+        event.key
+      ];
+      if (!way || !video.duration) return;
+      event.preventDefault();
+      const step = Math.min(5, video.duration / 10);
+      video.currentTime = Math.max(
+        0,
+        Math.min(video.duration, video.currentTime + way * step),
+      );
+    });
+    draw();
+  }
+</script>

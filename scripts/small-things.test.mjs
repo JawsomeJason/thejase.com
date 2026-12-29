@@ -90,6 +90,11 @@ const USES = {
     await page.waitForTimeout(700);
     assert.ok((await light()) > 0.8, "the light does not move");
   },
+  async "film-player"(page) {
+    await press(page, ".film-play", "Enter");
+    await page.waitForFunction(() => document.querySelector(".small-film video").currentTime > 0.2, undefined, { timeout: 8000 });
+    assert.ok(await page.evaluate(() => document.activeElement.matches(".film-play") && !document.querySelector(".small-film.is-cover")), "the button does not keep the focus");
+  },
   async "button-color"(page) {
     const says = () => page.locator(".tint output").textContent();
     assert.match(await says(), /^White text, contrast 4\.6:1$/);

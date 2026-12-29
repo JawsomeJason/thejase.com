@@ -8,6 +8,10 @@ import Button from "../../components/Button.astro";
 import Breadcrumb from "../../components/Breadcrumb.astro";
 import Footer from "../../components/Footer.astro";
 import SiteHead from "../../components/SiteHead.astro";
+import FilmPlayer from "../../components/FilmPlayer.astro";
+import film from "../../small-things/marble-run.mp4?url";
+import captions from "../../small-things/marble-run.vtt?url";
+import poster from "../../small-things/marble-run.jpg?url";
 import { partsOf, THINGS } from "../../small-things/things.ts";
 import { labels } from "../../site/words.ts";
 
@@ -22,7 +26,7 @@ const cutLongData: ComponentProps<typeof Code>["transformers"] = [{
     if (text?.type === "text" && text.value.length > 1000) this.addClassToHast(node, "long-data");
   },
 }];
-const { copy, copied, notCopied, openPen, license } = labels.table.page;
+const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.page;
 ---
 
 <!doctype html>
@@ -38,7 +42,9 @@ const { copy, copied, notCopied, openPen, license } = labels.table.page;
         <p>{thing.does}</p>
         {thing.more && <a href={thing.more.href}>{thing.more.text}</a>}
       </header>
-      <div class="stage" style={`view-transition-name:thing-${thing.name}`} set:html={stage} />
+      {thing.slug === "film-player"
+        ? <div class="stage" style={`view-transition-name:thing-${thing.name}`}><FilmPlayer title={labels.table.film.title} src={film} poster={poster} captions={captions} /></div>
+        : <div class="stage" style={`view-transition-name:thing-${thing.name}`} set:html={stage} />}
       <section aria-label={labels.table.page.code}>
         <div class="row">
           <Button icon={Copy} data-copied={copied} data-not-copied={notCopied}><span>{copy}</span></Button>
@@ -48,11 +54,11 @@ const { copy, copied, notCopied, openPen, license } = labels.table.page;
           </form>
         </div>
         <Code code={source} lang="html" theme="github-light-high-contrast" transformers={cutLongData} />
-        <p>{license}</p>
+        <p>{license}{thing.slug === "film-player" && ` ${filmLicense}`}</p>
       </section>
     </main>
     <Footer />
-    {script && <script is:inline type="module" set:html={script} />}
+    {script && thing.slug !== "film-player" && <script is:inline type="module" set:html={script} />}
     <script>
       import "../../scripts/small-thing.js";
       import "../../scripts/copy-code.js";

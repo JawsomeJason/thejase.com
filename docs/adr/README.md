@@ -75,6 +75,8 @@ Use these words in records:
 | [0008](0008-container-queries-inside-tiles.md) | The size of its box decides how an exhibit opens, not the size of the window | proposed | 2026-12-27 |
 | [0009](0009-old-sites-as-html-in-shadow-roots.md) | Old sites are live HTML in declarative shadow roots, not pictures | proposed | 2026-12-27 |
 | [0010](0010-only-media-that-needs-no-credit.md) | Use only footage, pictures and sound that need no credit | proposed | 2026-12-27 |
+| [0011](0011-own-video-player.md) | The site has its own video player | proposed | 2026-12-27 |
+| [0012](0012-film-sound.md) | A film starts muted, and the reader turns the sound on | proposed | 2026-12-27 |
 | [0013](0013-astro-on-the-newest-stable-version.md) | The site uses Astro, on the newest stable version | accepted | 2026-12-27 |
 | [0014](0014-one-order-of-cascade-layers.md) | The site uses one order of cascade layers | accepted | 2026-12-27 |
 | [0015](0015-styles-in-the-file-they-belong-to.md) | A style stands in the file that it styles | accepted | 2026-12-27 |

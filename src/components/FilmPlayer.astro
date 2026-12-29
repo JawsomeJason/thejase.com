@@ -1,0 +1,48 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import "small-thing:film-player.css";
+
+type Film = Omit<HTMLAttributes<"video">, "title" | "src" | "poster" | "muted" | "controls"> & {
+  /** The name of the film. It shows on the poster and is part of the accessible name of the play button. */
+  title: string;
+  /** The address of the film. */
+  src: string;
+  /** The picture before the first press. */
+  poster: string;
+};
+type WithSound = {
+  /** The address of a .vtt file. A film with sound needs it. */
+  captions: string;
+  muted?: false;
+  told?: "The captions tell a film with sound. Leave out told";
+};
+type WithoutSound = {
+  /** Set it for a film without sound. The player leaves out the sound button. */
+  muted: true;
+  /** What the film shows, for people who cannot see it. A screen reader reads it after the title. */
+  told: string;
+  captions?: "A muted film has nothing to caption. Leave out one of the two";
+};
+type Props = Film & (WithSound | WithoutSound);
+
+const { title, src, poster, captions, muted = false, told, class: name, style, preload = "metadata", ...native } = Astro.props;
+if (!title) throw new Error("FilmPlayer: it has no title, so nobody knows what the film shows. Add title.");
+if (!muted && !captions) throw new Error(`FilmPlayer "${title}": give captions, the address of a .vtt file. If the film has no sound, write muted.`);
+---
+
+<figure class:list={["small-film", "film-player", name]} style={style}>
+  <video {...native} src={src} poster={poster} muted={muted} preload={preload} playsinline controls aria-label={title}>
+    {!muted && <track kind="captions" src={captions} srclang="en" label="English" default />}
+  </video>
+  <figcaption><b>{title}</b>{muted && <span class="visually-hidden">. {told}</span>}</figcaption>
+</figure>
+
+<script>
+  import "small-thing:film-player.js";
+</script>
+
+<style is:global>
+  @layer components {
+    .film-player.film-player { inline-size: 100% }
+  }
+</style>

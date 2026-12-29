@@ -56,6 +56,11 @@ const PLAYS = {
     routines[(chosen + 1) % routines.length].checked = true;
     return { lasts: 1200, back: () => { routines[chosen].checked = true; } };
   },
+  film() {
+    const film = inputOf(".small-film");
+    film.querySelector(".film-play").click();
+    return { lasts: 2400, back: () => { film.querySelector("video").pause(); film.classList.add("is-cover"); } };
+  },
   color() {
     const input = inputOf(".tint input");
     const from = Number(input.value);

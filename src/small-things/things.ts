@@ -1,3 +1,7 @@
+import coverData from "./marble.jpg?inline";
+import cover from "./marble.jpg?url";
+import filmData from "./marble.mp4?inline";
+import film from "./marble.mp4?url";
 import license from "../assets/fonts/OFL.txt?raw";
 import { labels } from "../site/words.ts";
 import lcars from "../styles/lcars.css?raw";
@@ -35,6 +39,10 @@ export const THINGS: Thing[] = [
   { slug: "lcars", name: "lcars", does: DOES.lcars, enlargingStyle: "inline-size:min(40rem,100%)", more: { text: labels.table.lcars, href: "/resume-lcars/" } },
   { slug: "button-color", name: "color", does: DOES.color, enlargingStyle: "font-size:1.5rem" },
   {
+    slug: "film-player", name: "film", does: DOES.film, enlargingStyle: "inline-size:100%",
+    forStage: (html) => html.replace(filmData, film).replace(coverData, cover).replace(/<b>.*?<\/b> <span>.*?<\/span>/, `<b>${labels.table.film.title}</b>`),
+  },
+  {
     slug: "strip", name: "strip", does: DOES.strip, enlargingStyle: "position:absolute;inset:calc(50% - 3.5rem) 0 auto auto",
     forStage: (html) => `<div class="window"><p>${labels.table.thisPage}</p>${html.replace("#next", "../knob/").replace("Next page", labels.table.names.knob)}</div>`,
     penExtras: { html: "<p>The strip waits at the right side.</p>" },
@@ -64,7 +72,7 @@ const lcarsStyleWith = (fonts: Record<string, string>) => {
 };
 
 export function codeOf(slug: string, fonts = fontData) {
-  const file = files[`./code/${slug}.html`]?.trimEnd().replace('  @import "lcars.css";', () => lcarsStyleWith(fonts)).replace("  // lcars.js", () => lcarsScript.trimEnd().replace(/^(?=.)/gm, "  "));
+  const file = files[`./code/${slug}.html`]?.trimEnd().replace("marble.mp4", filmData).replace("marble.jpg", coverData).replace('  @import "lcars.css";', () => lcarsStyleWith(fonts)).replace("  // lcars.js", () => lcarsScript.trimEnd().replace(/^(?=.)/gm, "  "));
   const [, html, css] = file?.match(/^([\s\S]*?)\n<style>\n([\s\S]*?)<\/style>/) ?? [];
   if (!file || !html || !css) throw new Error(`src/small-things/code/${slug}.html needs markup and a style block`);
   const script = file.match(/<script type="module">\n([\s\S]*?)<\/script>/)?.[1] ?? "";

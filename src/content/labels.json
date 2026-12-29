@@ -30,7 +30,7 @@
   "moreAt": "More at",
   "breadcrumb": "Breadcrumb",
   "table": {
-    "names": { "knob": "Knob", "bump": "Bump", "corner": "Corner", "strip": "Strip", "menu": "Pull menu", "frame": "Frame", "foil": "Foil", "lcars": "LCARS", "color": "Button color" },
+    "names": { "knob": "Knob", "bump": "Bump", "corner": "Corner", "strip": "Strip", "menu": "Pull menu", "film": "Film player", "frame": "Frame", "foil": "Foil", "lcars": "LCARS", "color": "Button color" },
     "does": {
       "knob": "A dial made from a range input. Turn it with a finger, a pointer or the arrow keys.",
       "bump": "Open it, and the text slides in and tips the word over. It is a details element.",
@@ -38,11 +38,12 @@
       "menu": "A menu that opens in a circle around its button. Its choices change the letter.",
       "frame": "A box that scrolls while its whole border stays in view.",
       "foil": "A card that leans toward the pointer. Its colors move with the light.",
+      "film": "A video player with large controls. When the film plays, the title moves aside and stays in view.",
       "strip": "A link to the next page at the right edge of the window. It opens when you point at it or reach it with the Tab key.",
       "lcars": "A list for each part of the day, inspired by Star Trek’s LCARS.",
       "color": "Move the slider to color the button. Its text turns black or white, whichever is easier to read."
     },
-    "page": { "code": "The code", "copy": "Copy the code", "copied": "Copied", "notCopied": "Not copied", "openPen": "Open in CodePen", "license": "Everybody may use this code. It is under the MIT license." },
+    "page": { "code": "The code", "copy": "Copy the code", "copied": "Copied", "notCopied": "Not copied", "openPen": "Open in CodePen", "license": "Everybody may use this code. It is under the MIT license.", "filmLicense": "The film and its picture are not. Put in your own." },
     "bump": { "word": "Soup", "note": "Onion today, with bread and a pear after." },
     "corner": { "tag": "Tag", "word": "New", "note": "Type in the corner. The card makes room." },
     "foil": "Foil",
@@ -67,6 +68,7 @@
         "Passport. Look once more."
       ]
     },
+    "film": { "title": "A marble run", "told": "A film without sound. A man lets a marble go on a wooden run on the wall, and it rolls from rail to rail toward a red cup.", "captions": "Captions", "play": "Play", "pause": "Pause", "again": "Play again" },
     "thisPage": "This page"
   },
   "close": "Close",
