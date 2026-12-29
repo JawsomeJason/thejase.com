@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { PHONE_ROWS, PLACES, TILE_NAMES, standsOn } from "../src/wall/places.ts";
+import { wallShapes } from "../src/wall/shapes.ts";
+
+test("a smaller tile stands on a larger one, and of two equal tiles the later one on the earlier", () => {
+  assert.ok(standsOn("nerdwallet", "kickstarter") && !standsOn("kickstarter", "nerdwallet"));
+  assert.ok(standsOn("hgtv", "food-network") && !standsOn("food-network", "hgtv"));
+});
+
+test("the Tab key goes through the tiles as somebody reads them: down the wall, and in each row to the right", () => {
+  const starts = TILE_NAMES.map((name) => PLACES[name].row * 100 + PLACES[name].column);
+  assert.deepEqual(starts, starts.toSorted((a, b) => a - b));
+});
+
+test("a phone shows every tile, in one row or in two that follow each other", () => {
+  for (const name of TILE_NAMES) {
+    const rows = PHONE_ROWS.flatMap(([, tiles], at) => (tiles.includes(name) ? [at] : []));
+    assert.ok(rows.length === 1 || (rows.length === 2 && rows[1] === rows[0] + 1), name);
+  }
+});
+
+test("no place on the wall holds more than two tiles", () => {
+  const cells = new Map();
+  for (const name of TILE_NAMES) {
+    const { row, column, wide, high } = PLACES[name];
+    for (let r = row; r < row + high; r++) for (let c = column; c < column + wide; c++) cells.set(`${r}/${c}`, [...(cells.get(`${r}/${c}`) ?? []), name]);
+  }
+  for (const [cell, names] of cells) assert.ok(names.length < 3, `${cell} holds ${names}`);
+});
+
+test("every tile gets its place, on a wide window and on a phone", () => {
+  const [wide, phone] = wallShapes().split("@media (max-width:760px)");
+  for (const name of TILE_NAMES) {
+    const who = `.tile[data-brand=${name}]{`;
+    assert.ok(wide.includes(`${who}grid-area:${PLACES[name].row}/${PLACES[name].column}/`), name);
+    assert.ok(phone.includes(`${who}grid-area:`), name);
+  }
+  assert.doesNotMatch(wide + phone, /NaN|undefined/);
+});
+
+test("no part of the wall has a rule for one company", () => {
+  const parts = ["src/components/wall/Tile.astro", "src/wall/shapes.ts"].map((file) => [file, readFileSync(new URL(`../${file}`, import.meta.url), "utf8")]);
+  for (const [file, code] of parts) for (const name of TILE_NAMES) assert.ok(!code.includes(name), `${file} names ${name}. Give its place a property in src/wall/places.ts`);
+});

@@ -1,8 +1,8 @@
 # Jason Featheringham's website
 
-The source of [thejase.com](https://thejase.com/), a static site built with [Astro](https://astro.build/). Each company has a page with working parts of the products I worked on there.
+The source of [thejase.com](https://thejase.com/), a static site built with [Astro](https://astro.build/). The home page is a wall of companies and brands. Each tile grows into a page with working parts of the products I worked on there.
 
-To read the code, start with one exhibit, such as `src/exhibits/pagerduty/schedule/`. [docs/adr/](docs/adr/) has the reasons for the larger decisions.
+To read the code, start with `src/pages/index.astro` and `src/wall/`, or with one exhibit, such as `src/exhibits/pagerduty/schedule/`. [docs/adr/](docs/adr/) has the reasons for the larger decisions.
 
 ## Run it
 
@@ -23,7 +23,7 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 
 | Address | Source |
 | --- | --- |
-| `/` | `src/pages/index.astro` |
+| `/` | `src/pages/index.astro`, `src/wall/`, `src/components/wall/` |
 | `/<company>/` | `src/pages/[company].astro`, `src/components/company/`, `src/exhibits/<company>/` |
 | `/contact/` | `src/components/ContactForm.astro`, `src/scripts/contact.js` in the browser, `api/contact.ts` on the server, `src/site/contact.ts` for both |
 
@@ -36,8 +36,9 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 
 1. Add its words to `src/content/deck.json`: under `companies`, `meta` and, for its place in the order, `brands`. It goes before `food-network`, because the TV networks are all that stand from there on.
 2. Add its color and typeface to `src/site/brands.ts`, and its logo to `src/assets/logos/<company>.svg`.
-3. Give its page a layout in `src/site/layout.ts`.
-4. Put its home page into `src/exhibits/<company>/home-page/`, and each other exhibit into a folder named after its project in `deck.json`. [Record 0016](docs/adr/0016-each-exhibit-stands-alone.md) has the rules. In an exhibit, a link that leads nowhere has no `href`, and a control that never works has `inert`. A press on either shows an outline around what does work.
+3. Give its tile a place in `src/wall/places.ts`, in `PLACES` for a wide window and in `PHONE_ROWS` for a phone.
+4. Give its page a layout in `src/site/layout.ts`.
+5. Put its home page into `src/exhibits/<company>/home-page/`, and each other exhibit into a folder named after its project in `deck.json`. [Record 0016](docs/adr/0016-each-exhibit-stands-alone.md) has the rules. In an exhibit, a link that leads nowhere has no `href`, and a control that never works has `inert`. A press on either shows an outline around what does work.
 
 `pnpm check` stops when a company has no page, or an exhibit has no company.
 

@@ -1,0 +1,69 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { logoOf } from "../../site/logos.ts";
+import { addressOf } from "../../site/pages.ts";
+import { wordsOf, type Company } from "../../site/words.ts";
+
+type Props = HTMLAttributes<"li"> & {
+  /** The company. It sets the color, the logo, the role, the years, and the link. */
+  company: Company;
+  color?: "The company prop sets the color";
+};
+
+const { company, id = company, class: className, ...native } = Astro.props;
+const { name, role, years } = wordsOf(company);
+const logo = logoOf(company).drawing;
+---
+
+<li {...native} class:list={["tile", className]} id={id} data-brand={company}>
+  <a href={addressOf(company)}>
+    <span class="visually-hidden">{`${name}, ${role}, ${years}`}</span>
+    <div class="face" aria-hidden="true">
+      <Fragment set:html={logo} />
+    </div>
+  </a>
+</li>
+
+<style is:global>
+  @layer components {
+    /* The tile is the container. Its parts ask it how much room there is. wall/shapes.ts says where it stands. */
+    .tile {
+      position: relative;
+      container: tile / size;
+      border-radius: var(--thejase-radius-tile);
+
+      &:has(> a:focus-visible) { z-index: var(--thejase-z-focus) }
+
+      > a {
+        position: absolute;
+        inset: 0;
+        color: var(--thejase-color-logo);
+        border-radius: inherit;
+        outline-color: var(--thejase-color-text);
+      }
+
+      .face {
+        --_most: max(560px, min(50cqw, 60cqh * var(--thejase-aspect-logo)));
+        --_w0: min(100cqw - 72px, (100cqh - 64px) * var(--thejase-aspect-logo), var(--_most));
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: var(--thejase-color-brand);
+        pointer-events: none;
+
+        svg {
+          position: absolute;
+          inset-inline-start: 50cqw;
+          inset-block-start: 50cqh;
+          inline-size: var(--_w0);
+          aspect-ratio: var(--thejase-aspect-logo);
+          max-inline-size: none;
+          translate: -50% -50%;
+        }
+      }
+    }
+
+    @container tile (max-height: 139px) { .tile .face { --_w0: min(100cqw - 48px, (100cqh - 32px) * var(--thejase-aspect-logo), 260px) } }
+    @container tile (min-width: 230px) and (min-height: 240px) { .tile .face { --_w0: min(100cqw - 84px, (100cqh - 100px) * var(--thejase-aspect-logo), var(--_most)) } }
+  }
+</style>

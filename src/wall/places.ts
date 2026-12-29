@@ -1,0 +1,63 @@
+import type { Company } from "../site/words.ts";
+
+/** Where each tile stands: its first row and column, and how many columns and rows it takes. The headline has rows 4 to 7, columns 1 to 8. */
+export interface Place {
+  row: number;
+  column: number;
+  wide: number;
+  high: number;
+  /** A tile whose logo may get wider than the others. */
+  hasWideLogo?: boolean;
+  /** The width of the logo, where the common one does not suit it. */
+  logoWidth?: string;
+}
+
+const at = (row: number, column: number, wide: number, high: number, more?: Pick<Place, "hasWideLogo" | "logoWidth">): Place => ({ row, column, wide, high, ...more });
+
+/** In the order in which somebody reads them, which is also the order of the Tab key. */
+export const PLACES = {
+  humu: at(1, 1, 2, 2),
+  unicycle: at(1, 3, 3, 2),
+  kickstarter: at(1, 6, 7, 3),
+  nerdwallet: at(3, 1, 6, 1),
+  brightwheel: at(4, 9, 4, 2, { hasWideLogo: true }),
+  "clover-health": at(6, 9, 4, 2, { hasWideLogo: true }),
+  pagerduty: at(8, 1, 5, 4),
+  "one-kings-lane": at(8, 6, 4, 2),
+  "hunters-alley": at(8, 10, 3, 3),
+  "food-network": at(10, 6, 4, 2, { logoWidth: "72cqh" }),
+  "travel-channel": at(11, 4, 2, 3, { logoWidth: "min(72cqw,64cqh*var(--thejase-aspect-logo))" }),
+  hgtv: at(11, 9, 4, 2),
+  "diy-network": at(12, 1, 3, 3, { logoWidth: "min(57cqw,62cqh*var(--thejase-aspect-logo))" }),
+  "great-american-country": at(12, 6, 3, 2, { logoWidth: "min(60cqw,62cqh*var(--thejase-aspect-logo))" }),
+  "cooking-channel": at(13, 9, 4, 1),
+} satisfies Record<Company, Place>;
+
+export type TileName = keyof typeof PLACES;
+export const TILE_NAMES = Object.keys(PLACES) as TileName[];
+export const placeOf = (name: TileName): Place => PLACES[name];
+
+/** The rows under the headline on a phone: how high each is, in px, and which tiles share it. A tile in two rows takes both. */
+export const PHONE_ROWS: [high: number, tiles: TileName[]][] = [
+  [296, ["kickstarter"]],
+  [92, ["humu", "unicycle"]],
+  [194, ["brightwheel"]],
+  [194, ["clover-health"]],
+  [92, ["nerdwallet"]],
+  [260, ["pagerduty"]],
+  [150, ["one-kings-lane", "hunters-alley"]],
+  [150, ["food-network"]],
+  [103, ["hgtv", "travel-channel"]],
+  [103, ["hgtv", "diy-network"]],
+  [84, ["cooking-channel"]],
+  [110, ["great-american-country"]],
+];
+
+const overlaps = (a: Place, b: Place) => a.row < b.row + b.high && b.row < a.row + a.high && a.column < b.column + b.wide && b.column < a.column + a.wide;
+export function standsOn(name: string, other: string, places: Record<string, Place> = PLACES): boolean {
+  const [mine, its] = [places[name]!, places[other]!];
+  if (name === other || !overlaps(mine, its)) return false;
+  const larger = its.wide * its.high - mine.wide * mine.high;
+  const order = Object.keys(places);
+  return larger ? larger > 0 : order.indexOf(name) > order.indexOf(other);
+}

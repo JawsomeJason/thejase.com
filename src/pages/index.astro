@@ -1,33 +1,77 @@
 ---
-import Page from "../components/Page.astro";
+import "../styles/wall.css";
+import Footer from "../components/Footer.astro";
+import Masthead from "../components/Masthead.astro";
+import SiteHead from "../components/SiteHead.astro";
+import Tile from "../components/wall/Tile.astro";
 import { HEAD_SCRIPTS } from "../site/inline.ts";
-import { addressOf } from "../site/pages.ts";
-import { COMPANIES, deck, labels, stressed, wordsOf } from "../site/words.ts";
+import { COMPANIES, deck, labels, stressed } from "../site/words.ts";
+import { TILE_NAMES } from "../wall/places.ts";
+import { wallShapes } from "../wall/shapes.ts";
 
 const { home, meta } = deck;
+const sheet = `@layer page {\n${wallShapes()}\n}`;
 ---
 
-<Page {...meta.home} scripts={HEAD_SCRIPTS.home} class="home">
-  <div class="opening">
-    <h1 set:html={stressed(home.opening.line)} />
-    <p set:html={stressed(home.opening.under)} />
-    <ul aria-label={labels.companies}>
-      {COMPANIES.map((company) => <li id={company}><a href={addressOf(company)}>{wordsOf(company).name}</a></li>)}
-    </ul>
-  </div>
-</Page>
+<!doctype html>
+<html lang="en">
+  <head>
+    <SiteHead {...meta.home} waitsFor="wall" brands={COMPANIES} scripts={HEAD_SCRIPTS.wall} sheet={sheet} />
+  </head>
+  <body class="home">
+    <Masthead />
+    <main>
+      <div class="wall" id="wall">
+        <hgroup>
+          <h1 set:html={stressed(home.opening.line)} />
+          <p set:html={stressed(home.opening.under)} />
+        </hgroup>
+        <ul aria-label={labels.companies}>
+          {TILE_NAMES.map((company) => <Tile company={company} />)}
+        </ul>
+      </div>
+    </main>
+    <Footer />
+  </body>
+</html>
 
 <style is:global>
   @layer page {
-    .opening {
-      max-inline-size: var(--thejase-container-wall);
-      margin-inline: auto;
-      padding: var(--thejase-spacing-xl) var(--thejase-spacing-page) 0;
+    .home {
+      > main { overflow-x: clip }
+    }
 
-      > h1 { font: var(--thejase-font-page-title); letter-spacing: var(--thejase-tracking-tight); text-wrap: balance }
-      > p { max-inline-size: 40em; margin-block: var(--thejase-spacing-lg) var(--thejase-spacing-xl); font: var(--thejase-font-lead) }
-      li { display: inline-block; margin-inline-end: var(--thejase-spacing-lg) }
-      a { display: block; min-block-size: var(--thejase-size-target); font-size: var(--thejase-text-lg); color: inherit }
+    .wall {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-auto-rows: var(--thejase-spacing-row);
+      gap: var(--thejase-spacing-gutter);
+      max-inline-size: var(--thejase-container-wall);
+      margin: 0 auto var(--thejase-spacing-2xl);
+      padding-inline: var(--thejase-spacing-page);
+
+      > ul { display: contents }
+      .tile { scroll-margin-block: 96px }
+
+      @media (width <= 760px) { grid-template-columns: repeat(4, minmax(0, 1fr)); reading-flow: grid-rows }
+    }
+
+    /* One measure, the height of a row, sets the headline too, so the wall closes round it in every window. */
+    .wall > hgroup {
+      grid-area: 4 / 1 / 8 / 9;
+      align-self: center;
+      container-type: inline-size;
+      padding-inline-end: var(--thejase-spacing-md);
+
+      > h1 { font: var(--thejase-font-weight-semibold) min(var(--thejase-spacing-row) * 1.5, 100cqw / 9.7) / var(--thejase-leading-none) var(--thejase-font-serif); letter-spacing: var(--thejase-tracking-tight); text-wrap: balance }
+      > p { max-inline-size: 40em; margin-block-start: calc(var(--thejase-spacing-row) * 0.38); font-size: clamp(var(--thejase-text-base), 1.35vw, max(var(--thejase-text-2xl), var(--thejase-spacing-row) * 0.24)); line-height: var(--thejase-leading-snug); text-wrap: balance }
+
+      @media (width <= 760px) {
+        grid-area: 1 / 1 / 2 / -1;
+        padding: 0;
+        > h1 { font-size: min(9.4vw, var(--thejase-text-5xl)) }
+        > p { margin-block-start: var(--thejase-spacing-md) }
+      }
     }
   }
 </style>

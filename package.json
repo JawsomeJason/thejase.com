@@ -13,7 +13,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "node scripts/check.mjs",
-    "test": "node --test scripts/check.test.mjs scripts/check-tokens.test.mjs scripts/check-names.test.mjs scripts/check-html.test.mjs scripts/private-page.test.mjs 'src/exhibits/**/*.test.js' scripts/contact.test.mjs scripts/check-steps.test.mjs scripts/check-fonts.test.mjs",
+    "test": "node --test scripts/check.test.mjs scripts/check-tokens.test.mjs scripts/check-names.test.mjs scripts/check-html.test.mjs scripts/private-page.test.mjs scripts/wall.test.mjs 'src/exhibits/**/*.test.js' scripts/contact.test.mjs scripts/check-steps.test.mjs scripts/check-fonts.test.mjs",
     "test:browser": "astro build && node --test scripts/check-pages.test.mjs scripts/company-in-browser.test.mjs scripts/contact-in-browser.test.mjs scripts/exhibits-in-browser.test.mjs scripts/hgtv-diy-in-browser.test.mjs scripts/pagerduty-in-browser.test.mjs scripts/pages-in-browser.test.mjs scripts/scroll.test.mjs scripts/hotspots.test.mjs"
   },
   "dependencies": {
