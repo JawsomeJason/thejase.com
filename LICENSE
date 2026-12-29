@@ -1,5 +1,35 @@
 Copyright (c) 2026 Jason Featheringham
 
-All rights reserved.
+All rights reserved, except for the folders and the file named here.
 
-THIRD-PARTY.md names the parts that belong to others.
+The files in these folders, and this one file, are under the MIT License below:
+
+  src/small-things/
+  src/styles/lcars.css
+
+The films, pictures and sounds in these folders are not under the MIT License.
+All rights in them are reserved. If you copy a component, bring your own.
+Fonts keep the license of their makers.
+
+README.md and THIRD-PARTY.md name the parts that belong to others.
+
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

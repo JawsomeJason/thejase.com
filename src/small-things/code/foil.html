@@ -1,0 +1,147 @@
+<button class="foil-card" type="button"><span>Foil</span></button>
+
+<style>
+  .foil-card {
+    --foil-strength: 0.9; /* how much color, from 0 to 1 */
+    --foil-lean: 9deg; /* how far it leans */
+    --foil-angle: 115deg; /* the way the lines run */
+
+    --_x: 0.2;
+    --_y: -0.4;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    box-sizing: border-box;
+    inline-size: 18rem;
+    max-inline-size: 100%;
+    aspect-ratio: 8 / 5;
+    padding: 0;
+    border: 0;
+    border-radius: 1rem;
+    background: #cfd1d4;
+    color: #161616;
+    font: inherit;
+    font-size: 3rem;
+    font-family: Rockwell, "Roboto Slab", "DejaVu Serif", serif;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: pan-y;
+    transform: perspective(900px)
+      rotateX(calc(var(--_y) * var(--_near, 0) * -1 * var(--foil-lean)))
+      rotateY(calc(var(--_x) * var(--_near, 0) * var(--foil-lean)));
+    -webkit-tap-highlight-color: transparent;
+  }
+  .foil-card:focus-visible {
+    outline: 2px solid #161616;
+    outline-offset: 3px;
+  }
+  .foil-card::before,
+  .foil-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  /* The rainbow slides against the hand, and is strongest where the light falls. */
+  .foil-card::before {
+    --_px: calc(50% + var(--_x) * 50%);
+    --_py: calc(50% + var(--_y) * 50%);
+    background:
+      radial-gradient(
+        circle at var(--_px) var(--_py),
+        rgb(255 255 255 / 0.85),
+        transparent 32%
+      ),
+      linear-gradient(
+          calc(var(--foil-angle) + var(--_x) * 16deg) in oklch longer hue,
+          oklch(0.8 0.15 20),
+          oklch(0.8 0.15 20)
+        )
+        calc(50% - var(--_x) * 50%) calc(50% - var(--_y) * 50%) / 230% 230%;
+    mask: radial-gradient(
+      circle at var(--_px) var(--_py),
+      #000,
+      rgb(0 0 0 / 0.75) 45%,
+      rgb(0 0 0 / 0.25) 95%
+    );
+    opacity: var(--foil-strength);
+  }
+  /* Fine grooves, soft at the edges so that they do not flicker when the card leans. */
+  .foil-card::after {
+    background: repeating-linear-gradient(
+      var(--foil-angle),
+      transparent,
+      rgb(0 0 0 / 0.13) 1px,
+      transparent 2px 4px
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .foil-card {
+      transform: none;
+    }
+  }
+</style>
+
+<script type="module">
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const foil of document.querySelectorAll(".foil-card")) {
+    let at = [0.2, -0.4],
+      goal = at,
+      near = 0,
+      wanted = 0,
+      frame,
+      then;
+    const draw = (now) => {
+      const share = calm.matches ? 1 : 1 - Math.exp((then - now) / 70);
+      then = now;
+      at = at.map((from, i) => from + (goal[i] - from) * share);
+      near += (wanted - near) * share;
+      foil.style.setProperty("--_x", at[0].toFixed(3));
+      foil.style.setProperty("--_y", at[1].toFixed(3));
+      foil.style.setProperty("--_near", near.toFixed(3));
+      const rests =
+        Math.abs(goal[0] - at[0]) +
+          Math.abs(goal[1] - at[1]) +
+          Math.abs(wanted - near) <
+        0.005;
+      frame = rests ? 0 : requestAnimationFrame(draw);
+    };
+    const light = (x, y, lean = 1) => {
+      goal = [x, y].map((n) => Math.max(-1, Math.min(1, n)));
+      wanted = lean;
+      if (frame) return;
+      at = ["--_x", "--_y"].map(
+        (name, i) => parseFloat(foil.style.getPropertyValue(name)) || at[i],
+      );
+      then = performance.now();
+      frame = requestAnimationFrame(draw);
+    };
+    foil.addEventListener("pointermove", ({ clientX, clientY }) => {
+      const box = foil.getBoundingClientRect();
+      light(
+        ((clientX - box.x) / box.width) * 2 - 1,
+        ((clientY - box.y) / box.height) * 2 - 1,
+      );
+    });
+    foil.addEventListener("pointerleave", () => light(...goal, 0));
+    foil.addEventListener("blur", () => light(...goal, 0));
+    // By key: arrows move the light, and a press throws it to the other side.
+    foil.addEventListener("keydown", (event) => {
+      const way = {
+        ArrowLeft: [-0.3, 0],
+        ArrowRight: [0.3, 0],
+        ArrowUp: [0, -0.3],
+        ArrowDown: [0, 0.3],
+      }[event.key];
+      if (!way) return;
+      event.preventDefault();
+      light(goal[0] + way[0], goal[1] + way[1]);
+    });
+    foil.addEventListener("click", ({ detail }) => {
+      if (!detail) light(-goal[0] || 1, -goal[1]);
+    });
+  }
+</script>

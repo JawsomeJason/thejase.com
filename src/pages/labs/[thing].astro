@@ -1,0 +1,117 @@
+---
+import type { ComponentProps } from "astro/types";
+import { Code } from "astro:components";
+import Copy from "@lucide/astro/icons/copy";
+import ExternalLink from "@lucide/astro/icons/external-link";
+import "../../styles/page.css";
+import Button from "../../components/Button.astro";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import Footer from "../../components/Footer.astro";
+import SiteHead from "../../components/SiteHead.astro";
+import { partsOf, THINGS } from "../../small-things/things.ts";
+import { labels } from "../../site/words.ts";
+
+export const getStaticPaths = () => THINGS.map((thing) => ({ params: { thing: thing.slug }, props: { thing } }));
+
+const { thing } = Astro.props;
+const { title, css, script, source, stage, pen } = partsOf(thing);
+// The film stands in the code as data, in one line of many thousand signs. The page shows its beginning, and the copy has all of it.
+const cutLongData: ComponentProps<typeof Code>["transformers"] = [{
+  span(node) {
+    const [text] = node.children;
+    if (text?.type === "text" && text.value.length > 1000) this.addClassToHast(node, "long-data");
+  },
+}];
+const { copy, copied, notCopied, openPen, license } = labels.table.page;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SiteHead title={`${title}, ${labels.name}`} description={thing.does} sheet={css} />
+  </head>
+  <body class="thing-page">
+    <Breadcrumb title={title} />
+    <main data-thing={thing.name}>
+      <header>
+        <h1>{title}</h1>
+        <p>{thing.does}</p>
+        {thing.more && <a href={thing.more.href}>{thing.more.text}</a>}
+      </header>
+      <div class="stage" style={`view-transition-name:thing-${thing.name}`} set:html={stage} />
+      <section aria-label={labels.table.page.code}>
+        <div class="row">
+          <Button icon={Copy} data-copied={copied} data-not-copied={notCopied}><span>{copy}</span></Button>
+          <form action="https://codepen.io/pen/define" method="post" target="_blank">
+            <input type="hidden" name="data" value={JSON.stringify(pen)} />
+            <Button icon={ExternalLink} type="submit">{openPen}</Button>
+          </form>
+        </div>
+        <Code code={source} lang="html" theme="github-light-high-contrast" transformers={cutLongData} />
+        <p>{license}</p>
+      </section>
+    </main>
+    <Footer />
+    {script && <script is:inline type="module" set:html={script} />}
+    <script>
+      import "../../scripts/small-thing.js";
+      import "../../scripts/copy-code.js";
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  @layer page {
+    .thing-page {
+      > main {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 0 var(--thejase-spacing-md);
+        align-items: center;
+        inline-size: 100%;
+        min-inline-size: 0;
+        max-inline-size: var(--thejase-container-wall);
+        margin-inline: auto;
+        padding: calc(var(--thejase-spacing-topbar) + var(--thejase-spacing-lg)) var(--thejase-spacing-page) var(--thejase-spacing-chapter);
+      }
+      > main > header {
+        grid-area: 1 / 1 / 2 / span 3;
+        align-self: start;
+        padding-inline-end: var(--thejase-spacing-md);
+        > h1 { font: var(--thejase-font-weight-semibold) var(--thejase-text-6xl) / var(--thejase-leading-none) var(--thejase-font-serif); letter-spacing: var(--thejase-tracking-tight); text-wrap: balance }
+        > p { margin-block-start: var(--thejase-spacing-lg); font-size: var(--thejase-text-xl); line-height: var(--thejase-leading-snug); text-wrap: pretty }
+        > a { display: inline-block; margin-block-start: var(--thejase-spacing-md); color: inherit; text-underline-offset: 0.1875rem }
+      }
+
+      .stage { grid-column: 4 / -1; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-block-size: max(27rem, 60svh); padding-block: var(--thejase-spacing-lg) }
+      .stage :is(.bump summary span, .foil-card, .pull, .stay-tab) { font-family: var(--thejase-font-serif) !important }
+      .stage .dial-name { position: absolute; clip-path: inset(50%) }
+      /* The code of a thing stands in no layer, so what the page changes needs its !important. */
+      .stage .next-strip.is-open { inline-size: var(--strip-open) !important; > span { translate: 0 !important } }
+      @media (width >= 900px) { .stage .stay-frame { --_side: 11rem !important } .stage .stay-tab { font-size: var(--thejase-text-4xl) !important } }
+      .scrolls { inline-size: 100%; block-size: 16rem; overflow: hidden auto; scrollbar-width: none }
+      .window {
+        position: relative;
+        overflow: clip;
+        inline-size: 100%;
+        block-size: 21rem;
+        border-radius: var(--thejase-radius-lg);
+        background: color-mix(in srgb, var(--thejase-color-text) 8%, var(--thejase-color-background));
+        > p { padding: var(--thejase-spacing-xl); font: var(--thejase-font-title) }
+      }
+      section { grid-column: 4 / -1; min-inline-size: 0; margin-block-start: var(--thejase-spacing-md) }
+      .row { display: flex; flex-wrap: wrap; margin-inline-start: calc(-1 * var(--thejase-spacing-sm)) }
+      pre { overflow-x: auto; margin-block: var(--thejase-spacing-xs) var(--thejase-spacing-lg); background: none !important; font: var(--thejase-font-code) }
+      .long-data { display: inline-block; max-inline-size: 28ch; overflow: hidden; vertical-align: bottom; white-space: nowrap; text-overflow: ellipsis }
+      section > p { color: var(--thejase-color-text-muted); font-size: var(--thejase-text-sm) }
+
+      @media (width < 900px) {
+        > main { display: block }
+        > main > header > h1 { font-size: var(--thejase-text-5xl) }
+        .stage { min-block-size: 17rem }
+        pre { font-size: var(--thejase-text-sm); white-space: pre-wrap; overflow-wrap: anywhere }
+      }
+      @media (scripting: none) { .row > button { display: none } }
+    }
+  }
+</style>

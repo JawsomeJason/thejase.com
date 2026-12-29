@@ -1,0 +1,284 @@
+<!-- One label and one list make a block. Take away or add as many as you like. A second panel on a page needs another name for its radio buttons, and it shares the saved lists with the first. -->
+<div class="lcars lcars-panel">
+  <div class="lcars-top">
+    <input class="lcars-title" aria-label="Title" placeholder="Routine 047" maxlength="24" autocomplete="off" spellcheck="false">
+  </div>
+  <fieldset>
+    <legend>Day</legend>
+
+    <label class="lcars-label"><input type="radio" name="lcars" checked><span>Morning</span> <small class="lcars-code"><b>02</b> <i>left</i></small></label>
+    <ul class="lcars-lines" aria-label="Morning">
+      <li><input type="checkbox" aria-label="Coffee" checked><input type="text" aria-label="Line 1" value="Coffee" autocomplete="off"></li>
+      <li><input type="checkbox" aria-label="Find the keys"><input type="text" aria-label="Line 2" value="Find the keys" autocomplete="off"></li>
+      <li><input type="checkbox" aria-label="Find them again"><input type="text" aria-label="Line 3" value="Find them again" autocomplete="off"></li>
+    </ul>
+
+    <label class="lcars-label"><input type="radio" name="lcars"><span>Noon</span> <small class="lcars-code"><b>03</b> <i>left</i></small></label>
+    <ul class="lcars-lines" aria-label="Noon">
+      <li><input type="checkbox" aria-label="Soup"><input type="text" aria-label="Line 1" value="Soup" autocomplete="off"></li>
+      <li><input type="checkbox" aria-label="A short walk"><input type="text" aria-label="Line 2" value="A short walk" autocomplete="off"></li>
+      <li><input type="checkbox" aria-label="Call back"><input type="text" aria-label="Line 3" value="Call back" autocomplete="off"></li>
+    </ul>
+
+    <label class="lcars-label"><input type="radio" name="lcars"><span>Night</span> <small class="lcars-code"><b>03</b> <i>left</i></small></label>
+    <ul class="lcars-lines" aria-label="Night">
+      <li><input type="checkbox" aria-label="Water the plants"><input type="text" aria-label="Line 1" value="Water the plants" autocomplete="off"></li>
+      <li><input type="checkbox" aria-label="One more page"><input type="text" aria-label="Line 2" value="One more page" autocomplete="off"></li>
+      <li><input type="checkbox" aria-label="Lights out"><input type="text" aria-label="Line 3" value="Lights out" autocomplete="off"></li>
+    </ul>
+  </fieldset>
+  <output></output>
+</div>
+
+<style>
+  .lcars.lcars-panel {
+    inline-size: 24rem; /* everything in it grows with its width */
+    --title: var(--night); /* the title and the lines */
+    background: none; /* for a dark screen take var(--night), a padding of 1rem and the title var(--ice) */
+    --type: calc(1.9 * var(--pt)); /* how large the labels and the lines are beside the title */
+
+    --pt: calc(100cqi / 372);
+    container-type: inline-size;
+    max-inline-size: 100%;
+    color: var(--title);
+  }
+
+  .lcars-panel fieldset {
+    position: relative;
+    display: grid;
+    grid-auto-rows: calc(50 * var(--pt));
+    row-gap: calc(1.765 * var(--pt));
+    min-inline-size: 0;
+    margin: var(--gap) 0 0;
+    padding: 0;
+    border: 0;
+  }
+  .lcars-panel legend {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  /* An input cuts off what stands out of it, so it is larger than its letters. */
+  .lcars-panel .lcars-title {
+    field-sizing: content;
+    box-sizing: content-box;
+    inline-size: auto;
+    min-inline-size: 1ch;
+    block-size: var(--capitals);
+    margin-block: -0.1em;
+    margin-inline-end: -0.06em;
+    padding: 0.1em 0.06em 0.1em 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-family: inherit;
+    font-size: inherit;
+  }
+  .lcars-panel .lcars-title::placeholder {
+    color: inherit;
+    opacity: 1;
+  }
+  .lcars-panel .lcars-title:focus {
+    outline: 0;
+  }
+  .lcars-panel .lcars-top:has(:focus-visible),
+  .lcars-panel label:has(:focus-visible) {
+    outline: 2px solid var(--title);
+    outline-offset: 2px;
+  }
+
+  /* Each block is a radio button, so the arrow keys go from one to the next. */
+  .lcars-panel label {
+    box-sizing: border-box;
+    position: relative;
+    inline-size: var(--rail);
+    align-content: end;
+    margin: 0;
+    padding-block-end: calc(3.25 * var(--type));
+    cursor: pointer;
+  }
+  .lcars-panel label small {
+    background: none;
+    position: absolute;
+    inset-block-end: calc(3.25 * var(--type));
+    inset-inline-start: calc(3.06 * var(--type));
+  }
+  .lcars-panel label b {
+    font: inherit;
+  }
+  .lcars-panel label i {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .lcars-panel label:hover,
+  .lcars-panel label:has(:checked) {
+    --block: var(--ice);
+  }
+  @media (forced-colors: active) {
+    .lcars-panel label:has(:checked) {
+      border-inline-start: 0.5rem solid;
+    }
+  }
+  .lcars-panel label input {
+    position: absolute;
+    inline-size: auto;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .lcars-panel .lcars-lines {
+    --_text-start: calc(var(--arm) + 0.101 * 42 * var(--pt) + 7.62 * var(--type));
+    --_row: max(14 * var(--type), 1.54rem);
+    --_checkbox: 1.5rem;
+
+    position: absolute;
+    inset: 0 0 0 calc(var(--_text-start) - var(--_checkbox));
+    display: none;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    list-style: none;
+  }
+  .lcars-panel label:has(:checked) + ul {
+    display: grid;
+  }
+  .lcars-lines li {
+    display: flex;
+    align-items: center;
+    block-size: var(--_row);
+    margin: 0;
+    padding: 0;
+    background: none;
+    text-box: normal;
+  }
+  .lcars-lines input {
+    box-sizing: border-box;
+    block-size: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    color: inherit;
+    font: inherit;
+  }
+  .lcars-lines [type="text"] {
+    flex: 1;
+    inline-size: auto;
+    min-inline-size: 0;
+    padding: 0;
+    background: none;
+    text-overflow: ellipsis;
+  }
+  .lcars-lines [type="text"]:focus {
+    outline: 0;
+    background: linear-gradient(var(--deep) 0 0) 0 100% / 100% max(2px, 0.7 * var(--type)) no-repeat;
+  }
+  .lcars-lines [type="checkbox"]:focus-visible,
+  .lcars-panel button:focus-visible {
+    outline: 2px solid var(--title);
+    outline-offset: -2px;
+  }
+
+  .lcars-lines [type="checkbox"] {
+    appearance: none;
+    flex: none;
+    display: grid;
+    align-content: center;
+    justify-content: end;
+    inline-size: var(--_checkbox);
+    padding: 0 calc(3.5 * var(--type)) 0 0;
+    background: none;
+    cursor: pointer;
+  }
+  .lcars-lines [type="checkbox"]::before {
+    content: "";
+    box-sizing: border-box;
+    inline-size: calc(4 * var(--type));
+    block-size: calc(6.1 * var(--type));
+    border: max(1px, 0.7 * var(--type)) solid;
+  }
+  .lcars-lines :checked::before {
+    background: currentColor;
+    forced-color-adjust: none;
+  }
+  .lcars-lines :disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .lcars-lines li:has(:checked) [type="text"] {
+    color: color-mix(in srgb, currentColor 65%, transparent);
+    text-decoration: line-through;
+  }
+
+  .lcars-panel button {
+    box-sizing: border-box;
+    align-self: stretch;
+    margin: 0;
+    padding: 0 calc(3.06 * var(--type));
+    border: 0;
+    border-radius: 0;
+    background: var(--ice);
+    text-box: normal;
+    cursor: pointer;
+  }
+  .lcars-panel .lcars-lines + button {
+    position: absolute;
+    inset: auto 0 0 auto;
+    block-size: calc(14 * var(--type));
+    min-block-size: 1.5rem;
+  }
+  .lcars-panel li:not(:focus-within) button {
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .lcars-panel li:hover button {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  .lcars-panel[data-ends] .lcars-top::after {
+    background: linear-gradient(var(--ice) 0 0) 0 0 / 100% 100% no-repeat var(--deep);
+    animation: lcars-fill 1.4s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  @keyframes lcars-fill {
+    0% { background-size: 0 100% }
+    60%, 80% { background-size: 100% 100%; background-position: 0 0 }
+    81% { background-size: 100% 100%; background-position: 100% 0 }
+    100% { background-size: 0 100%; background-position: 100% 0 }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lcars-panel[data-ends] .lcars-top::after { animation: none }
+  }
+
+  @media (pointer: coarse) {
+    .lcars-panel fieldset {
+      grid-auto-rows: max(50 * var(--pt), 3.75rem);
+    }
+    .lcars-panel .lcars-lines {
+      --_row: max(14 * var(--type), 2.75rem);
+      --_checkbox: 2.75rem;
+    }
+    .lcars-panel .lcars-lines + button {
+      block-size: 2.75rem;
+    }
+  }
+  @media (scripting: none) {
+    .lcars-panel label small {
+      display: none;
+    }
+  }
+  .lcars-panel output {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  @import "lcars.css";
+</style>
+
+<script type="module">
+  // lcars.js
+</script>

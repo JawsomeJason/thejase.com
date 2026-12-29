@@ -27,6 +27,7 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 | `/<company>/` | `src/pages/[company].astro`, `src/components/company/`, `src/exhibits/<company>/` |
 | `/contact/`, and the last tile of the wall | `src/components/ContactForm.astro`, `src/scripts/contact.js` in the browser, `api/contact.ts` on the server, `src/site/contact.ts` for both |
 | `/resume/`, `/resume.pdf` | `src/content/resume.md`, `src/pages/resume.astro`, `public/resume.pdf` |
+| `/labs/knob/` and the other small things | `src/small-things/`, `src/pages/labs/` |
 | `/resume-lcars/` | The resume in my LCARS design: `src/content/resume-lcars.ts`, `src/pages/resume-lcars.astro`. Its measures are in `src/styles/lcars.css`, and the small LCARS panel uses the same |
 
 - `src/content/` has the words of the site. The words inside an exhibit are in its own folder. `src/site/` turns the words into pages.
@@ -44,6 +45,12 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 
 `pnpm check` stops when a company has no page, or an exhibit has no company.
 
+## Add a small thing
+
+1. Write it as one file, `src/small-things/code/<slug>.html`: the markup, then one `<style>`, then one `<script type="module">` if it needs any. This file is what people copy, so it runs alone in an empty page and asks no address for anything. The two to four values that somebody wants to change stand first, each with a comment.
+2. Add a line for it to `THINGS` in `src/small-things/things.ts`, and its name and what it does to `src/content/labels.json` under `table`. That makes its page, its place in the list and its pen. If it can show itself, say how in `PLAYS` in `src/scripts/small-thing.js`.
+3. Say how it is used in `scripts/small-things.test.mjs`. The test copies the code from the page and uses it in an empty one.
+
 ## The contact form
 
 `api/contact.ts` mails the form through [Resend](https://resend.com/). It needs `RESEND_API_KEY`, `CONTACT_TO` and `CONTACT_FROM` in Vercel. Without them the form says that the message was not sent.
@@ -56,6 +63,7 @@ After a change in `src/content/resume.md`, print the PDF again: `RESUME_EMAIL=..
 
 ## License
 
-- The site is not open source. All rights are reserved for its code, words and design.
+- The site is not open source. All rights are reserved for its code, words and design, apart from the folders below.
+- The small things are under the [MIT license](LICENSE): `src/small-things/` and `src/styles/lcars.css`. The films, pictures and sounds in them are not. If you copy a component, bring your own.
 - The names, logos and product designs in `src/exhibits/` and `src/assets/logos/` belong to their companies. They are here to show work I did, and no license for them is given.
 - Fonts, icons, photos and footage keep the licenses of their makers, see [THIRD-PARTY.md](THIRD-PARTY.md).

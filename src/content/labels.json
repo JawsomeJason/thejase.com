@@ -29,6 +29,46 @@
   "sixBrands": "Six brands",
   "moreAt": "More at",
   "breadcrumb": "Breadcrumb",
+  "table": {
+    "names": { "knob": "Knob", "bump": "Bump", "corner": "Corner", "strip": "Strip", "menu": "Pull menu", "frame": "Frame", "foil": "Foil", "lcars": "LCARS", "color": "Button color" },
+    "does": {
+      "knob": "A dial made from a range input. Turn it with a finger, a pointer or the arrow keys.",
+      "bump": "Open it, and the text slides in and tips the word over. It is a details element.",
+      "corner": "The card makes room for the label in its corner while you type. The focus ring follows the shape.",
+      "menu": "A menu that opens in a circle around its button. Its choices change the letter.",
+      "frame": "A box that scrolls while its whole border stays in view.",
+      "foil": "A card that leans toward the pointer. Its colors move with the light.",
+      "strip": "A link to the next page at the right edge of the window. It opens when you point at it or reach it with the Tab key.",
+      "lcars": "A list for each part of the day, inspired by Star Trek’s LCARS.",
+      "color": "Move the slider to color the button. Its text turns black or white, whichever is easier to read."
+    },
+    "page": { "code": "The code", "copy": "Copy the code", "copied": "Copied", "notCopied": "Not copied", "openPen": "Open in CodePen", "license": "Everybody may use this code. It is under the MIT license." },
+    "bump": { "word": "Soup", "note": "Onion today, with bread and a pear after." },
+    "corner": { "tag": "Tag", "word": "New", "note": "Type in the corner. The card makes room." },
+    "foil": "Foil",
+    "foilCard": "Foil card",
+    "lcars": "My resume in LCARS",
+    "menu": {
+      "name": "Change the letter",
+      "choices": { "bigger": "Bigger", "right": "Turn right", "invert": "Invert", "smaller": "Smaller", "flip": "Flip", "left": "Turn left" }
+    },
+    "frame": {
+      "tab": "Packing",
+      "region": "Packing list",
+      "lines": [
+        "Passport first. It is in the other coat.",
+        "Three shirts. You will wear one.",
+        "A book you mean to read.",
+        "Every charger you own.",
+        "Socks for each day, and two more.",
+        "Something warm, whatever they say.",
+        "Sit on the case until it shuts.",
+        "Open it again for the toothbrush.",
+        "Passport. Look once more."
+      ]
+    },
+    "thisPage": "This page"
+  },
   "close": "Close",
   "player": {
     "watch": "Watch",

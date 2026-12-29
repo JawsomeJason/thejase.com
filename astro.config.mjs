@@ -1,6 +1,7 @@
 import { defineConfig, sharpImageService } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { privatePage } from "./scripts/private-page.mjs";
+import { smallThingFiles } from "./scripts/small-thing-files.mjs";
 
 const UNLISTED = ["/contact/sent/", "/contact/not-sent/", "/resume-lcars"];
 
@@ -11,6 +12,7 @@ export default defineConfig({
     privatePage,
   ],
   vite: {
+    plugins: [smallThingFiles],
     build: { cssMinify: false },
   },
   output: "static",

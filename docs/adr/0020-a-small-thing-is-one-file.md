@@ -1,0 +1,62 @@
+---
+status: accepted
+date: 2026-12-28
+decision-makers: Jason
+---
+
+# 0020 - A small thing is one file that runs alone
+
+## Context and Problem Statement
+
+The page of a small thing shows the thing, what it does and its code. Jason wants others to copy the code. Where does the code that they copy come from?
+
+## Decision Drivers
+
+- What people copy must work in an empty page.
+- The page must show, copy and send to CodePen the same code that it runs.
+- The page shows the thing, says what it does and gives its code.
+
+## Considered Options
+
+- One plain HTML file for each thing, which the page runs, shows, copies and sends to CodePen
+- The code of the Astro component from the table on the home page
+- One file, with a switch on the page for each part of the thing
+
+## Decision Outcome
+
+Chosen option: "One plain HTML file for each thing", because Jason wants people to copy the code. He saw the version with switches and turned it down.
+
+The rules:
+
+- The file has the markup, one style block and, if necessary, one script.
+- The file uses no token, font or file of the site. It asks no other address for anything. A film goes along as data.
+- The LCARS panel is the exception. It has the measures of the LCARS resume, so `things.ts` puts `src/styles/lcars.css` and the fonts of the resume into the code that people copy. It does the same with `src/small-things/lcars.js`, because the table loads that script too. The license of the fonts stands beside them.
+- The two to four values that a person wants to change stand first, each with a comment.
+- No name of a company stands in the file.
+
+[README.md](../../README.md#add-a-small-thing) says how to add a thing.
+
+### Consequences
+
+- Good, because one test can use the copied code as a stranger does.
+- Bad, because a thing that also lies on the table exists two times: as this file, and as a component that uses the tokens of the site.
+
+### Confirmation
+
+The command passes. It copies the code of each thing and uses it alone in Chromium, WebKit and Firefox.
+
+```sh
+pnpm build && node --test scripts/small-things.test.mjs
+```
+
+## Pros and Cons of the Options
+
+### The code of the Astro component
+
+- Good, because each thing exists one time.
+- Bad, because the code needs the tokens and the fonts of the site.
+
+### Switches on the page
+
+- Good, because a reader sees what each part does.
+- Bad, because they take the attention from the thing and from the reason for it.

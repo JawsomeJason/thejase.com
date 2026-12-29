@@ -1,0 +1,106 @@
+<div class="tint">
+  <button type="button">Save</button>
+  <input type="range" min="0" max="359" value="210" aria-label="Color" />
+  <output></output>
+</div>
+
+<style>
+  .tint {
+    --tint-strength: 90%; /* how strong the colors are */
+    --tint-lightness: 45%; /* how light they are */
+
+    --tint: hsl(var(--_hue, 210) var(--tint-strength) var(--tint-lightness));
+    display: inline-grid;
+    justify-items: center;
+    gap: 0.75em;
+    inline-size: 16em;
+    max-inline-size: 100%;
+  }
+  .tint button {
+    padding: 0.6em 1.75em;
+    border: 1.5px solid #161616;
+    border-radius: 16px;
+    background: var(--tint);
+    color: var(--_text, #fff); /* for a browser without contrast-color() */
+    font: inherit;
+    font-size: 1.75em;
+    font-weight: 600;
+  }
+  @supports (color: contrast-color(red)) {
+    .tint button {
+      color: contrast-color(var(--tint));
+    }
+  }
+
+  .tint input {
+    appearance: none;
+    inline-size: 100%;
+    block-size: 2.75rem;
+    margin: 0;
+    background: linear-gradient(
+        in hsl longer hue to right,
+        hsl(0 var(--tint-strength) var(--tint-lightness)),
+        hsl(359 var(--tint-strength) var(--tint-lightness))
+      )
+      center / 100% 0.75rem no-repeat;
+    cursor: grab;
+  }
+  .tint input:active {
+    cursor: grabbing;
+  }
+  .tint input::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    outline: 1.5px solid #161616;
+    background: var(--tint);
+  }
+  .tint input::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    outline: 1.5px solid #161616;
+    background: var(--tint);
+  }
+  .tint :focus-visible {
+    outline: 2px solid;
+    outline-offset: 3px;
+  }
+  .tint output {
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+
+<script type="module">
+  // How light a color is to the eye, from 0 to 1, as WCAG measures it.
+  const lightness = (color) => {
+    const [red, green, blue] = color.match(/[\d.]+/g).map((part) => {
+      const share = part / 255;
+      return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+
+  for (const tint of document.querySelectorAll(".tint")) {
+    const [button, input, output] = tint.children;
+    const show = () => {
+      tint.style.setProperty("--_hue", input.value);
+      input.setAttribute("aria-valuetext", `${input.value} degrees`);
+      const { backgroundColor } = getComputedStyle(button);
+      const ground = lightness(backgroundColor) + 0.05;
+      tint.style.setProperty("--_text", ground / 0.05 > 1.05 / ground ? "#000" : "#fff");
+
+      const text = lightness(getComputedStyle(button).color) + 0.05;
+      const contrast = Math.max(text, ground) / Math.min(text, ground);
+      const rounded = Math.floor(contrast * 10) / 10;
+      output.textContent = `${text > ground ? "White" : "Black"} text, contrast ${rounded.toFixed(1)}:1`;
+    };
+    input.addEventListener("input", show);
+    show();
+  }
+</script>

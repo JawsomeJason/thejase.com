@@ -1,0 +1,169 @@
+<!-- The tag may be plain words too: <span>New</span> -->
+<div class="corner">
+  <div class="corner-tag">
+    <input aria-label="Tag" value="New" maxlength="18" size="3" />
+  </div>
+  <div class="corner-body">
+    <p>Type in the corner. The card makes room.</p>
+  </div>
+</div>
+
+<style>
+  .corner {
+    --corner-radius: 16px; /* how round, from 6px to 18px */
+    --corner-color: #161616; /* the card */
+    --corner-behind: #fff; /* the page behind it */
+
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    inline-size: 20rem;
+    max-inline-size: 100%;
+    min-block-size: 11rem;
+    display: grid;
+    color: #fff;
+    transition:
+      --corner-width 0.3s cubic-bezier(0.3, 1.4, 0.5, 1),
+      --corner-height 0.3s;
+  }
+  .corner-body {
+    align-self: end;
+    padding: calc(var(--corner-height) + 0.75rem) 1.25rem 1.25rem;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .corner-body > :first-child {
+    margin-block-start: 0;
+  }
+  .corner-body > :last-child {
+    margin-block-end: 0;
+  }
+
+  /* One outline, drawn three times: the card, a gap, and the ring round both. */
+  .corner::before,
+  .corner::after,
+  .corner-body::before {
+    --_r: calc(var(--corner-radius) + var(--_out));
+    --_in: calc(var(--corner-radius) - var(--_out));
+    --_x: calc(100% - var(--corner-width));
+    --_y: var(--corner-height);
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--_out));
+    background: var(--corner-color);
+    clip-path: shape(
+      from var(--_r) 0,
+      hline to calc(var(--_x) - var(--_r)),
+      arc to var(--_x) var(--_r) of var(--_r) cw,
+      vline to calc(var(--_y) - var(--_in)),
+      arc to calc(var(--_x) + var(--_in)) var(--_y) of var(--_in) ccw,
+      hline to calc(100% - var(--_r)),
+      arc to 100% calc(var(--_y) + var(--_r)) of var(--_r) cw,
+      vline to calc(100% - var(--_r)),
+      arc to calc(100% - var(--_r)) 100% of var(--_r) cw,
+      hline to var(--_r),
+      arc to 0 calc(100% - var(--_r)) of var(--_r) cw,
+      vline to var(--_r),
+      arc to var(--_r) 0 of var(--_r) cw,
+      close
+    );
+  }
+  .corner-body::before {
+    --_out: 0px;
+    z-index: -1;
+  }
+  .corner::after {
+    --_out: 3px;
+    z-index: -2;
+    background: var(--corner-behind);
+  }
+  .corner::before {
+    --_out: 5px;
+    z-index: -3;
+  }
+  .corner:not(:has(:focus-visible))::before,
+  .corner:not(:has(:focus-visible))::after {
+    visibility: hidden;
+  }
+
+  .corner-tag {
+    position: absolute;
+    inset: 0 0 auto auto;
+    padding: 0 0 6px 6px;
+  }
+  .corner-tag > * {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    field-sizing: content;
+    min-inline-size: 3.5rem;
+    max-inline-size: 13rem;
+    block-size: 2.25rem;
+    padding: 0 0.875rem;
+    border: 1.5px solid var(--corner-color);
+    border-radius: calc(var(--corner-radius) - 2px);
+    background: var(--corner-behind);
+    color: var(--corner-color);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1;
+    outline: 0;
+  }
+
+  @supports not (clip-path: shape(from 0 0, close)) {
+    .corner {
+      margin-block-start: 3rem;
+      border-radius: var(--corner-radius);
+      background: var(--corner-color);
+    }
+    .corner-tag {
+      inset-block: auto 100%;
+    }
+    .corner:has(:focus-visible) {
+      outline: 2px solid var(--corner-color);
+      outline-offset: 3px;
+    }
+    .corner::before,
+    .corner::after,
+    .corner-body::before {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .corner {
+      transition: none;
+    }
+  }
+
+  @property --corner-width {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 68px;
+  }
+  @property --corner-height {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 40px;
+  }
+</style>
+
+<script type="module">
+  // Tells the card how large its tag is. A tag that never changes
+  // needs only the two properties, set by hand.
+  const measure = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const card = target.closest(".corner");
+      card.style.setProperty("--corner-width", `${target.offsetWidth}px`);
+      card.style.setProperty("--corner-height", `${target.offsetHeight}px`);
+    }
+  });
+  for (const tag of document.querySelectorAll(".corner-tag")) {
+    measure.observe(tag);
+    const input = tag.querySelector("input");
+    if (!CSS.supports("field-sizing: content"))
+      input?.addEventListener("input", () => {
+        input.size = Math.max(3, input.value.length);
+      });
+  }
+</script>

@@ -4,3 +4,4 @@
 /** From scripts/when-shown.js, which stands in every head. */
 declare function whenShown(start: () => void): void;
 
+declare module "small-thing:*";

@@ -1,0 +1,330 @@
+<!-- Good for four to eight choices. Keep the roles and the names. -->
+<button class="pull" type="button" popovertarget="pull-choices" aria-label="Letter">
+  <span>R</span>
+</button>
+<div class="pull-choices" id="pull-choices" popover role="menu" aria-label="Letter">
+  <button type="button" role="menuitem" value="bigger">Bigger</button>
+  <button type="button" role="menuitem" value="right">Turn right</button>
+  <button type="button" role="menuitem" value="invert">Invert</button>
+  <button type="button" role="menuitem" value="smaller">Smaller</button>
+  <button type="button" role="menuitem" value="flip">Flip</button>
+  <button type="button" role="menuitem" value="left">Turn left</button>
+</div>
+
+<style>
+  .pull,
+  .pull-choices {
+    --pull-size: 19rem; /* how large the ring is */
+    --pull-ink: #161616; /* the ring and the letter */
+    --pull-paper: #fff; /* what is lit, and the words on the ring */
+    --pull-time: 550ms; /* how long it takes to open */
+
+    --_spring: linear(
+      0,
+      0.27 8%,
+      0.74 19%,
+      0.97 28%,
+      1.06 36%,
+      1.07 43%,
+      1.01 62%,
+      0.995 75%,
+      1
+    );
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pull {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 6.5rem;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1.5px solid var(--pull-ink);
+    border-radius: 50%;
+    background: var(--pull-paper);
+    color: var(--pull-ink);
+    font: inherit;
+    font-family: Rockwell, "Roboto Slab", "DejaVu Serif", serif;
+    font-size: 4rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .pull:focus-visible {
+    outline: 2px solid var(--pull-ink);
+    outline-offset: 3px;
+  }
+  .pull.is-inverted {
+    background: var(--pull-ink);
+    color: var(--pull-paper);
+  }
+  .pull span {
+    transform: scale(var(--_size, 0.85)) rotate(var(--_turn, 0deg))
+      rotateY(var(--_flip, 0deg));
+    transition: transform 0.5s var(--_spring);
+  }
+
+  .pull-choices {
+    box-sizing: border-box;
+    inline-size: var(--pull-size);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, transparent 41.5%, var(--pull-ink) 42%);
+    color: var(--pull-paper);
+  }
+  @supports (top: anchor(center)) {
+    .pull-choices {
+      position-anchor: auto;
+      inset: auto;
+      margin: 0;
+      top: clamp(
+        var(--pull-size) / 2 + 8px,
+        anchor(center),
+        100vh - var(--pull-size) / 2 - 8px
+      );
+      left: clamp(
+        var(--pull-size) / 2 + 8px,
+        anchor(center),
+        100vw - var(--pull-size) / 2 - 8px
+      );
+      translate: -50% -50%;
+    }
+  }
+  /* The lit wedge. It turns to the choice, the short way round. */
+  .pull-choices::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: conic-gradient(
+      from calc(var(--_step) / -2),
+      var(--pull-paper) var(--_step),
+      transparent 0
+    );
+    mask: radial-gradient(closest-side, transparent 43.5%, #000 44%);
+    rotate: var(--_aim, 0deg);
+    opacity: 0;
+    transition:
+      rotate 0.28s var(--_spring),
+      opacity 0.1s;
+  }
+  .pull-choices:has(:focus)::before {
+    opacity: 1;
+  }
+  .pull-choices button {
+    --_angle: calc(var(--_i) * var(--_step) + var(--_twist));
+    --_far: calc(var(--_reach) * var(--pull-size) * 0.36);
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: 5rem;
+    block-size: 3rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    outline: 0;
+    pointer-events: none;
+    translate: calc(sin(var(--_angle)) * var(--_far))
+      calc(cos(var(--_angle)) * var(--_far) * -1);
+  }
+  .pull-choices:focus-visible {
+    outline: 2px solid var(--pull-ink);
+    outline-offset: 3px;
+  }
+  .pull-choices button:focus {
+    color: var(--pull-ink);
+  }
+
+  .pull-choices {
+    --_reach: 0.55;
+    --_twist: -70deg;
+    opacity: 0;
+    scale: 0.7;
+    transition:
+      opacity 0.12s,
+      scale 0.12s,
+      display 0.12s allow-discrete,
+      overlay 0.12s allow-discrete;
+  }
+  .pull-choices:popover-open {
+    --_reach: 1;
+    --_twist: 0deg;
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 0.1s,
+      scale var(--pull-time) var(--_spring),
+      --_reach var(--pull-time) var(--_spring),
+      --_twist var(--pull-time) var(--_spring),
+      display var(--pull-time) allow-discrete,
+      overlay var(--pull-time) allow-discrete;
+  }
+  @starting-style {
+    .pull-choices:popover-open {
+      --_reach: 0.55;
+      --_twist: -70deg;
+      opacity: 0;
+      scale: 0.7;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pull span,
+    .pull-choices,
+    .pull-choices:popover-open,
+    .pull-choices::before {
+      transition: none;
+    }
+  }
+
+  @property --_reach {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+  @property --_twist {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 0deg;
+  }
+</style>
+
+<script type="module">
+  const ARROWS = { ArrowUp: 0, ArrowRight: 90, ArrowDown: 180, ArrowLeft: 270 };
+
+  for (const button of document.querySelectorAll(".pull")) {
+    const menu = document.getElementById(button.getAttribute("popovertarget"));
+    const items = [...menu.querySelectorAll("[role=menuitem]")];
+    const step = 360 / items.length;
+    const now = () => items.indexOf(document.activeElement);
+    let aim = 0;
+    const point = (index) => {
+      const item = items[(index + items.length) % items.length];
+      aim += ((((items.indexOf(item) * step - aim) % 360) + 540) % 360) - 180;
+      menu.style.setProperty("--_aim", `${aim}deg`);
+      item.focus({ preventScroll: true });
+    };
+    const letGo = () => {
+      if (now() >= 0) menu.focus({ preventScroll: true });
+    };
+    const where = ({ clientX, clientY }) => {
+      const box = menu.matches(":popover-open")
+        ? menu.getBoundingClientRect()
+        : button.getBoundingClientRect();
+      const x = clientX - box.x - box.width / 2;
+      const y = clientY - box.y - box.height / 2;
+      return {
+        far: Math.hypot(x, y),
+        index: Math.round((Math.atan2(x, -y) * 180) / Math.PI / step),
+      };
+    };
+    const hole = () => menu.offsetWidth * 0.2;
+    menu.style.setProperty("--_step", `${step}deg`);
+    items.forEach((item, index) => {
+      item.tabIndex = -1;
+      item.style.setProperty("--_i", index);
+    });
+    menu.tabIndex = -1;
+
+    // Press, pull toward a choice, let go.
+    let pulling = false;
+    button.addEventListener("pointerdown", (event) => {
+      pulling = false;
+      if (!event.button) button.setPointerCapture(event.pointerId);
+    });
+    button.addEventListener("pointermove", (event) => {
+      if (!button.hasPointerCapture(event.pointerId)) return;
+      const { far, index } = where(event);
+      if (
+        !pulling &&
+        far > button.offsetWidth * 0.35 &&
+        !menu.matches(":popover-open")
+      ) {
+        pulling = true;
+        menu.showPopover({ source: button });
+      }
+      if (pulling) far > hole() ? point(index) : letGo();
+    });
+    button.addEventListener("pointerup", (event) => {
+      if (pulling && where(event).far > hole()) document.activeElement.click();
+    });
+    button.addEventListener("pointercancel", () => {
+      if (pulling) menu.hidePopover();
+    });
+    button.addEventListener("click", (event) => {
+      if (pulling && event.detail) event.preventDefault();
+    });
+
+    // Or press once, point, and press again.
+    menu.addEventListener("pointermove", (event) => {
+      where(event).far > hole() ? point(where(event).index) : letGo();
+    });
+    menu.addEventListener("click", (event) => {
+      if (event.target !== menu) return;
+      if (where(event).far > hole())
+        (point(where(event).index), document.activeElement.click());
+      else menu.hidePopover();
+    });
+
+    // By key an arrow points in its own direction, then walks round.
+    let lastKey,
+      way = 1;
+    menu.addEventListener("toggle", ({ newState }) => {
+      lastKey = undefined;
+      way = 1;
+      if (newState === "open" && now() < 0) menu.focus({ preventScroll: true });
+    });
+    menu.addEventListener("keydown", (event) => {
+      const goal = ARROWS[event.key];
+      if (event.key === "Tab") menu.hidePopover();
+      if (goal === undefined) return;
+      event.preventDefault();
+      const near = (index) => Math.cos(((index * step - goal) * Math.PI) / 180);
+      const at = now();
+      if (at < 0) point(Math.round(goal / step));
+      else {
+        const gain = near(at + 1) - near(at - 1);
+        if (event.key !== lastKey && Math.abs(gain) > 0.01) way = Math.sign(gain);
+        point(at + way);
+      }
+      lastKey = event.key;
+    });
+
+    // What the choices do. The letter is only an example, so put your own here.
+    const letter = { size: 0.85, turn: 0, flip: 0 };
+    const CHOICES = {
+      bigger: () => {
+        letter.size = Math.min(1.25, letter.size + 0.2);
+      },
+      smaller: () => {
+        letter.size = Math.max(0.45, letter.size - 0.2);
+      },
+      right: () => {
+        letter.turn += 45;
+      },
+      left: () => {
+        letter.turn -= 45;
+      },
+      flip: () => {
+        letter.flip += 180;
+      },
+      invert: () => button.classList.toggle("is-inverted"),
+    };
+    for (const item of items)
+      item.addEventListener("click", () => {
+        CHOICES[item.value]?.();
+        button.style.setProperty("--_size", letter.size);
+        button.style.setProperty("--_turn", `${letter.turn}deg`);
+        button.style.setProperty("--_flip", `${letter.flip}deg`);
+        menu.hidePopover();
+      });
+  }
+</script>

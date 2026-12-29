@@ -82,3 +82,4 @@ Use these words in records:
 | [0017](0017-a-small-design-system-for-each-exhibit.md) | Each exhibit has a small design system of its own | accepted | 2026-12-27 |
 | [0018](0018-names-of-custom-properties.md) | A custom property says who owns it, and each value stands once | accepted | 2026-12-27 |
 | [0019](0019-lucide-icons.md) | Our own icons come from Lucide | accepted | 2026-12-27 |
+| [0020](0020-a-small-thing-is-one-file.md) | A small thing is one file that runs alone | accepted | 2026-12-28 |
