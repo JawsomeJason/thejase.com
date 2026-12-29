@@ -243,3 +243,29 @@ test("the film of the project loads on Play, starts silent, and its button turns
     await browser.close();
   }
 });
+
+for (const engine of ["chromium", "webkit", "firefox"])
+  test(`${engine}: the strips between companies open for a pointer and for the keyboard`, async () => {
+    const wrong = await inBrowser(engine, [`/${brands[1]}/`], async (page, address) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const closed = [];
+      for (const way of ["prev", "next"])
+        for (const by of ["hover", "focus"]) {
+          await page.goto(home);
+          await page.click(`.tile > a[href="${address}"]`);
+          await page.waitForURL(home + address);
+          const link = page.locator(`.ways > [rel=${way}]`);
+          await link.waitFor();
+          if (by === "hover") await link.hover();
+          else {
+            await page.keyboard.press("Shift");
+            await link.focus();
+          }
+          await page.waitForTimeout(200);
+          const { left, right } = await link.locator(".strip").evaluate((strip) => strip.getBoundingClientRect());
+          if (left < 0 || right > (await page.evaluate(() => document.documentElement.clientWidth))) closed.push(`${way} by ${by}: ${left} to ${right}`);
+        }
+      return closed;
+    });
+    assert.deepEqual(wrong.flat(), []);
+  });

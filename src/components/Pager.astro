@@ -53,7 +53,6 @@ const ways = [
       -webkit-tap-highlight-color: transparent;
       &[rel="prev"] { inset-inline-start: 0 }
       &[rel="next"] { inset-inline-end: 0 }
-      &:is(:hover, :focus-visible) { z-index: var(--thejase-z-header); > .strip { translate: 0 } }
       &:hover > .strip { transition-delay: 60ms }   /* no-token: the strip waits, so that a pointer that passes does not open it */
       &:focus-visible > .strip { outline: var(--thejase-focus-ring); outline-offset: var(--thejase-focus-inside); @media (forced-colors: active) { outline-color: Highlight } }
 
@@ -69,6 +68,7 @@ const ways = [
       }
       &[rel="prev"] > .strip { inset-inline-start: 0; flex-direction: row-reverse; border-radius: 0 var(--_round) var(--_round) 0; translate: calc(var(--_strip-width) - 100%) }
       &[rel="next"] > .strip { inset-inline-end: 0; border-radius: var(--_round) 0 0 var(--_round); translate: calc(100% - var(--_strip-width)) }
+      &:is(:hover, :focus-visible) { z-index: var(--thejase-z-header); > .strip { translate: 0 } }
     }
 
     /* A phone has no sides to point at: the strips stand open at the foot. */
