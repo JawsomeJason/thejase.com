@@ -1,0 +1,19 @@
+---
+import SiteHead from "../components/SiteHead.astro";
+import { deck, stressed } from "../site/words.ts";
+
+const { home, meta } = deck;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SiteHead {...meta.home} />
+  </head>
+  <body>
+    <main>
+      <h1 set:html={stressed(home.opening.line)} />
+      <p set:html={stressed(home.opening.under)} />
+    </main>
+  </body>
+</html>

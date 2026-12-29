@@ -1,0 +1,33 @@
+{
+  "name": "jason-featheringham-portfolio",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "node scripts/check.mjs",
+    "test": "node --test scripts/check.test.mjs scripts/check-html.test.mjs 'src/exhibits/**/*.test.js'"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "@lucide/astro": "^1.96.0",
+    "astro": "7.5.3",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "axe-core": "4.14.1",
+    "html-validate": "11.30.0",
+    "playwright": "1.66.1",
+    "typescript": "6.0.3",
+    "web-features": "3.51.0"
+  },
+  "packageManager": "pnpm@12.31.0"
+}

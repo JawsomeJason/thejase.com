@@ -1,0 +1,28 @@
+@layer reset {
+  *, ::before, ::after { box-sizing: border-box }
+  :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, fieldset, legend) { margin: 0; padding: 0 }
+  :where(ul, ol) { list-style: none }
+  .company-logo { color: var(--thejase-color-logo) }
+  :where(img, svg, video) { display: block; max-inline-size: 100%; block-size: auto }
+  :where(button, input, textarea) { font: inherit; letter-spacing: inherit; color: inherit }
+  :where(button) { border: 0; background: none; padding: 0; cursor: pointer }
+}
+
+@layer base {
+  html { text-size-adjust: none; -webkit-text-size-adjust: none }
+  body {
+    margin: 0;
+    background: var(--thejase-color-background);
+    color: var(--thejase-color-text);
+    font: var(--thejase-font-text);
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--thejase-color-text); color: var(--thejase-color-background) }
+  :focus-visible { outline: var(--thejase-focus-ring); outline-offset: var(--thejase-focus-outside) }
+  .lucide { flex: none; inline-size: var(--thejase-size-icon); block-size: var(--thejase-size-icon); stroke-width: var(--thejase-stroke-icon) }
+}
+
+@layer utilities {
+  .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+}

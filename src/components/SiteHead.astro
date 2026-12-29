@@ -1,0 +1,24 @@
+---
+import PageMeta from "./PageMeta.astro";
+import { typeset } from "../site/words.ts";
+
+interface Props {
+  title: string;
+  description: string;
+  /** The element the first paint waits for, so that a move between pages has something to move to. */
+  waitsFor?: string;
+  /** Styles that are worked out from data. */
+  sheet?: string;
+  /** Scripts that must run before the first paint. */
+  scripts?: string[];
+}
+
+const { title, description, waitsFor, sheet, scripts = [] } = Astro.props;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<PageMeta title={typeset(title)} description={typeset(description)} />
+{sheet && <style is:inline set:html={sheet} />}
+{waitsFor && <link rel="expect" href={`#${waitsFor}`} blocking="render" />}
+{scripts.map((script) => <script is:inline set:html={script} />)}

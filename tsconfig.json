@@ -1,0 +1,11 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    // Vercel compiles api/ to .js files, and without this they still import .ts files that are not there.
+    "rewriteRelativeImportExtensions": true
+  },
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
+}

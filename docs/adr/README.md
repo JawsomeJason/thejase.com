@@ -1,0 +1,70 @@
+# Decision records
+
+A decision record tells why the site is the way it is. Each record holds one decision.
+
+## When to write a record
+
+Write a record when one of these is true:
+
+- A reader of the code can ask "why like this?".
+- The decision is expensive to turn back.
+
+A record needs at least one other option that was really considered. If there was no other option, do not write a record.
+
+## How to write a record
+
+1. Copy [template.md](template.md) to `NNNN-short-title.md`. Use the next free number.
+2. Fill in every section. "Pros and Cons of the Options" is optional.
+3. Write a reason only if somebody gave it. If nobody gave one, ask.
+4. In "Confirmation", give a command or a test that shows whether the decision still holds.
+5. Add a row to the table below.
+
+The template is [MADR 4.0.0](https://adr.github.io/madr/).
+
+## How the status changes
+
+```text
+proposed --> accepted --> deprecated
+    |           |
+    |           +-------> superseded by ADR-NNNN
+    +-------> rejected
+```
+
+- A new record starts as `proposed`.
+- When the owner of the site approves the decision, change the status to `accepted`.
+- When a new record replaces an old one, change only the status line of the old record.
+- Do not rewrite an old record. It is history.
+
+## Language
+
+Write records in the style of [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/). These ten rules matter most. They are our own words, not the text of the standard.
+
+1. Put one idea in one sentence.
+2. Use at most 20 words in an instruction.
+3. Use at most 25 words in a description.
+4. Use the active voice. Say who does what.
+5. Use the present tense. Use the past tense only for an event that is over.
+6. Use one word for one thing. Do not change the word for variety.
+7. Put the condition before the action.
+8. Use at most three words in a noun cluster.
+9. Write an instruction as a command.
+10. Keep "a" and "the".
+
+Use these words in records:
+
+| Word | Meaning |
+| --- | --- |
+| company | One of the 15 companies and TV networks on the site |
+| wall | The home page of tiles |
+| tile | The block of one company on the wall |
+| company page | The page of one company |
+| exhibit | A working part of a company's product, on a page of our site |
+| reader | A person who uses the site |
+
+## Records
+
+| Record | Decision | Status | Date |
+| --- | --- | --- | --- |
+| [0001](0001-new-features-with-a-fallback.md) | A feature may ship when Chrome has it, if the page works without it | accepted | 2026-05-15 |
+| [0002](0002-accessible-controls.md) | Controls follow WCAG 2.2 AA and the ARIA patterns, native HTML first | accepted | 2026-05-16 |
+| [0013](0013-astro-on-the-newest-stable-version.md) | The site uses Astro, on the newest stable version | accepted | 2026-12-27 |

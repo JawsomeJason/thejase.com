@@ -1,0 +1,18 @@
+{
+  "home": {
+    "opening": {
+      "line": "I make websites people want to use.",
+      "under": "For over 15 years I've built experiences for Kickstarter, NerdWallet, PagerDuty, Food Network and many more. I'm damn good at it."
+    }
+  },
+  "meta": {
+    "home": {
+      "title": "Jason Featheringham, design engineer",
+      "description": "Design engineer. Over 15 years of work for Kickstarter, HGTV, PagerDuty and many more."
+    },
+    "resume": {
+      "title": "Jason Featheringham, jobs and dates",
+      "description": "Every job with its dates, and a PDF to download."
+    }
+  }
+}

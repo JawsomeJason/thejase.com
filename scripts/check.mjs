@@ -1,0 +1,223 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { brotliCompressSync } from "node:zlib";
+import { htmlProblems, withoutExhibits } from "./check-html.mjs";
+
+export const WEIGHT_GOALS_KIB = { html: 15, css: 20, js: 15, fonts: 70, images: 40, total: 150 };
+
+const SITE = "https://thejase.com";
+const LOCKFILES = ["pnpm-lock.yaml", "yarn.lock", "package-lock.json", "npm-shrinkwrap.json", "bun.lock", "bun.lockb"];
+const ROOT_FILES = [
+  ".gitignore", ".nvmrc", "AGENTS.md", "CLAUDE.md", "CONTEXT.md", "LICENSE", "README.md", "THIRD-PARTY.md",
+  "astro.config.mjs", "package.json", "rulesync.jsonc", "tsconfig.json", "vercel.json",
+];
+
+export function repoProblems(tracked) {
+  const root = tracked.filter((f) => !f.includes("/"));
+  const locks = root.filter((f) => LOCKFILES.includes(f));
+  const problems = locks.length > 1 ? [`repo: more than one tracked lockfile: ${locks.join(", ")}`] : [];
+  for (const f of root)
+    if (!ROOT_FILES.includes(f) && !LOCKFILES.includes(f))
+      problems.push(`repo: stray tracked root file: ${f} (delete it, or add it to ROOT_FILES in scripts/check.mjs)`);
+  return problems;
+}
+
+const ATTRS = `(?:"[^"]*"|'[^']*'|[^'">])*`;
+const TOKEN = new RegExp(
+  `<!--[\\s\\S]*?-->|<(script|style|title)\\b(${ATTRS})>([\\s\\S]*?)</\\1\\s*>|<([a-zA-Z][\\w:-]*)(${ATTRS})>`,
+  "g",
+);
+const decode = (s) =>
+  s.replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replaceAll("&quot;", '"').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
+
+// shortcut: regex tag scan instead of a parser dependency, swap in a parser if a page is ever hand-written.
+function scanTags(html) {
+  return [...html.matchAll(TOKEN)].flatMap((m) => {
+    const name = (m[1] ?? m[4])?.toLowerCase();
+    if (!name) return [];
+    const attrs = {};
+    for (const a of (m[2] ?? m[5]).matchAll(/([^\s=/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g))
+      attrs[a[1].toLowerCase()] = decode(a[2] ?? a[3] ?? a[4] ?? "");
+    return [{ name, attrs, text: m[3] ?? "" }];
+  });
+}
+
+const srcsetUrls = (value = "") => [...value.matchAll(/[\s,]*(\S*[^\s,])(?:\s+[^,]+)?/g)].map((m) => m[1]);
+const cssUrls = (css) => [...css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]+))\s*\)/g)].map((m) => m[1] ?? m[2] ?? m[3]);
+const jsImports = (js) => [...js.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["'](\.{0,2}\/[^"']+)["']/g)].map((m) => m[1]);
+
+const FONT_FACE = /@font-face\s*\{[^}]*\}/g;
+
+// https://www.w3.org/TR/css-fonts-4/#unicode-range-desc
+function inRange(face, chars) {
+  const range = face.match(/unicode-range:\s*([^;}]+)/i)?.[1];
+  if (!range) return true;
+  const spans = range.split(",").map((r) => {
+    const [lo, hi] = r.trim().slice(2).split("-");
+    return [parseInt(lo.replaceAll("?", "0"), 16), parseInt(hi ?? lo.replaceAll("?", "F"), 16)];
+  });
+  return chars.some((c) => spans.some(([lo, hi]) => c >= lo && c <= hi));
+}
+
+const FRAME_WITHOUT_H1 = /^design-system\/frames\//;
+
+/** The pages that went live with the wall. Older pages keep the HTML they have. */
+const NEW_PAGES = ["index"];
+const isNewPage = (file) => NEW_PAGES.includes(file.replace(/\.html$/, ""));
+
+export async function newPageProblems(dist) {
+  const files = readdirSync(dist, { recursive: true }).map((file) => file.split(path.sep).join("/")).filter((file) => isNewPage(file));
+  const found = await Promise.all(files.map(async (file) => {
+    const html = readFileSync(path.join(dist, file), "utf8");
+    return [...(await htmlProblems(html))].map((problem) => `/${file.replace(/\/?index\.html$/, "")}: ${problem}`);
+  }));
+  const missing = ["index.html"].filter((file) => !files.includes(file));
+  return [...missing.map((file) => `/${file}: was not built`), ...found.flat()];
+}
+
+export function siteProblems(dist) {
+  const problems = [];
+  const warnings = [];
+  const heavy = {};
+  const files = new Set(readdirSync(dist, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile())
+    .map((e) => path.relative(dist, path.join(e.parentPath, e.name)).split(path.sep).join("/")));
+  const pages = new Map(
+    [...files].filter((f) => f.endsWith(".html")).map((f) => [f, scanTags(withoutExhibits(readFileSync(path.join(dist, f), "utf8")))]),
+  );
+
+  const lookup = (ref, base) => {
+    let url, rel, hash;
+    try {
+      url = new URL(ref, new URL(base, SITE));
+      rel = decodeURIComponent(url.pathname).replace(/^\/|\/$/g, "");
+      hash = decodeURIComponent(url.hash.slice(1));
+    } catch {
+      return { missing: true };
+    }
+    if (!/^https?:$/.test(url.protocol) || url.host !== new URL(SITE).host) return { external: true };
+    const file = [rel, path.posix.join(rel, "index.html")].find((f) => files.has(f));
+    return file ? { file, hash } : { missing: true };
+  };
+  const size = (buffer) => Math.min(buffer.length, brotliCompressSync(buffer).length);
+
+  for (const [file, tags] of pages) {
+    const route = `/${file.replace(/(^|\/)index\.html$/, "")}`;
+    const fail = (reason) => problems.push(`${route}: ${reason}`);
+    const bodyAt = tags.findIndex((t) => t.name === "body");
+    const head = tags.slice(0, bodyAt < 0 ? tags.length : bodyAt);
+    const h1 = tags.filter((t) => t.name === "h1").length;
+    if (h1 !== 1 && !FRAME_WITHOUT_H1.test(file)) fail(`${h1} h1 elements, expected 1`);
+    if (!head.find((t) => t.name === "title")?.text.trim()) fail("missing <title>");
+    if (!tags.find((t) => t.name === "html")?.attrs.lang) fail("missing lang on <html>");
+    if (!tags.some((t) => t.name === "link" && t.attrs.rel === "canonical" && t.attrs.href)) fail("missing canonical link");
+    for (const t of tags) if (t.name === "img" && t.attrs.alt === undefined) fail(`img without alt: ${t.attrs.src}`);
+
+    const assets = { css: new Set(), js: new Set(), fonts: new Set(), images: new Set() };
+    const styles = [];
+    const scriptQueue = [];
+    const checkRef = (ref, base = `/${file}`) => {
+      if (!ref) return;
+      const target = lookup(ref, base);
+      if (target.missing) return void fail(`broken internal link: ${ref}`);
+      const ids = pages.get(target.file);
+      if (target.hash && target.hash !== "top" && ids &&
+          !ids.some((t) => t.attrs.id === target.hash || (t.name === "a" && t.attrs.name === target.hash)))
+        fail(`broken internal link, no such id: ${ref}`);
+      return target.file;
+    };
+    const read = (f) => readFileSync(path.join(dist, f), "utf8");
+    const load = (kind, ref, base) => {
+      const found = checkRef(ref, base);
+      if (!found || assets[kind].has(found)) return;
+      assets[kind].add(found);
+      if (kind === "js") scriptQueue.push([read(found), `/${found}`]);
+    };
+
+    for (const { name, attrs, text } of tags) {
+      if (name === "a" || name === "area") checkRef(attrs.href);
+      if (name === "img") {
+        const found = [attrs.src, ...srcsetUrls(attrs.srcset)].map((url) => checkRef(url)).filter(Boolean);
+        const largest = found.sort((a, b) => readFileSync(path.join(dist, b)).length - readFileSync(path.join(dist, a)).length)[0];
+        if (largest) assets.images.add(largest);
+      }
+      // shortcut: <picture><source> files are link-checked but not weighed, weigh them if a page uses <picture>.
+      if (name === "source") for (const url of [attrs.src, ...srcsetUrls(attrs.srcset)]) checkRef(url);
+      if (["video", "audio", "iframe"].includes(name)) checkRef(attrs.src);
+      if (name === "script") {
+        if (attrs.src) load("js", attrs.src);
+        else scriptQueue.push([text, `/${file}`]);
+      }
+      if (name === "style") styles.push([text, `/${file}`]);
+      if (attrs.style) styles.push([attrs.style, `/${file}`]);
+      if (name === "link") {
+        const rel = attrs.rel ?? "";
+        if (rel === "stylesheet") load("css", attrs.href);
+        else if (rel === "modulepreload") load("js", attrs.href);
+        else if (rel === "preload" && attrs.as === "font") load("fonts", attrs.href);
+        else if (rel.includes("icon")) load("images", attrs.href);
+        else if (rel !== "canonical" && rel !== "preconnect") checkRef(attrs.href);
+      }
+    }
+
+    for (const [js, base] of scriptQueue)
+      for (const ref of jsImports(js)) load("js", ref, base);
+    for (const f of assets.css) styles.push([readFileSync(path.join(dist, f), "utf8"), `/${f}`]);
+    const chars = [...new Set(readFileSync(path.join(dist, file), "utf8"))].map((c) => c.codePointAt(0));
+    const rules = styles.map(([css, base]) => [css.replace(FONT_FACE, ""), css.match(FONT_FACE) ?? [], base]);
+    // https://www.w3.org/TR/css-fonts-4/#font-style-matching
+    const italic = tags.some((t) => ["em", "i", "cite", "address"].includes(t.name)) ||
+      rules.some(([css]) => /font-style:\s*italic/.test(css));
+    for (const [css, faces, base] of rules) {
+      for (const face of faces)
+        if (inRange(face, chars) && (italic || !/font-style:\s*italic/.test(face)))
+          for (const url of cssUrls(face)) load("fonts", url, base);
+      for (const url of cssUrls(css))
+        if (/\.(avif|gif|jpe?g|png|svg|webp)([?#]|$)/i.test(url)) load("images", url, base);
+    }
+
+    const bytes = { html: size(readFileSync(path.join(dist, file))) };
+    for (const [kind, set] of Object.entries(assets))
+      bytes[kind] = [...set].reduce((sum, f) => sum + size(readFileSync(path.join(dist, f))), 0);
+    bytes.total = Object.values(bytes).reduce((a, b) => a + b, 0);
+    for (const [kind, goal] of Object.entries(WEIGHT_GOALS_KIB))
+      if (bytes[kind] > goal * 1024)
+        (heavy[kind] ??= []).push({ route, kib: bytes[kind] / 1024 });
+  }
+  if (!pages.size) problems.push("dist: no HTML pages built");
+  for (const [kind, over] of Object.entries(heavy)) {
+    const [{ route, kib }, ...lighter] = over.sort((a, b) => b.kib - a.kib);
+    warnings.push(`${route}: ${kind} weight ${kib.toFixed(1)} KB, over the ${WEIGHT_GOALS_KIB[kind]} KB goal${lighter.length ? `, and ${lighter.length} lighter page(s) over it` : ""}`);
+  }
+  return { problems: [...new Set(problems)], warnings };
+}
+
+export function report(problems, warnings) {
+  if (warnings.length)
+    console.warn(`\nwarning, ${warnings.length} goal(s) missed:\n${warnings.map((w) => `  ${w}`).join("\n")}`);
+  if (problems.length)
+    console.error(`\ncheck failed, ${problems.length} problem(s):\n${problems.map((p) => `  ${p}`).join("\n")}`);
+  else console.log("\ncheck passed");
+  return problems.length ? 1 : 0;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
+  const problems = [...repoProblems(tracked),];
+  const astro = (...args) => spawnSync(process.execPath, ["node_modules/astro/bin/astro.mjs", ...args], { cwd: root, stdio: "inherit" }).status === 0;
+  if (!astro("check", "--minimumSeverity", "error")) problems.push("types: astro check failed (the errors are above)");
+  let warnings = [];
+  if (!astro("build")) problems.push("build: astro build failed (run `pnpm install` if node_modules is missing)");
+  else {
+    const site = siteProblems(path.join(root, "dist"));
+    problems.push(...(await newPageProblems(path.join(root, "dist"))), ...site.problems);
+    warnings = [...warnings, ...site.warnings];
+  }
+
+  process.exitCode = report(problems, warnings);
+}
