@@ -11,6 +11,11 @@
   "site": "Site",
   "companies": "Companies",
   "write": "Send me a note",
+  "savePdf": "Save as PDF",
+  "resumeFile": "Jason-Featheringham-Resume.pdf",
+  "experience": "Experience",
+  "skills": "Skills",
+  "education": "Education",
   "notSent": {
     "description": "Your message was not sent.",
     "again": "Go back in your browser to try again. Check that the address is whole, like sam@example.com, and that there is a message.",

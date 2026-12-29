@@ -120,6 +120,10 @@
       --thejase-size-target: 3rem;
       --thejase-spacing-frame: 0.625rem;
     }
+    @media print {
+      --thejase-font-sans: "Inter Print", "Inter", sans-serif;
+      --thejase-font-serif: "Voice Print", "Voice", serif;
+    }
     @media (prefers-reduced-motion: reduce) {
       --thejase-duration-fast: 0s;
       --thejase-duration-normal: 0s;

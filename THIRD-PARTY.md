@@ -12,11 +12,11 @@ Each font is under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt), an
 | Arvo, as "Country Slab" | Copyright (c) 2010-2013, Anton Koovit (anton@korkork.com), with Reserved Font Name 'Arvo' | `src/assets/fonts/brands/` |
 | Barlow | Copyright 2017 The Barlow Project Authors | `src/assets/fonts/brands/`, `src/exhibits/humu/home-page/`, `src/exhibits/pagerduty/home-page/` |
 | Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors | `src/assets/fonts/brands/`, `src/exhibits/travel-channel/map/` |
-| Besley | Copyright 2020 The Besley Project Authors | `src/assets/fonts/brands/` |
+| Besley | Copyright 2020 The Besley Project Authors | `src/assets/fonts/brands/`, `src/assets/fonts/print/` |
 | Figtree | Copyright 2022 The Figtree Project Authors | `src/assets/fonts/brands/` |
 | Fira Sans | Digitized data copyright 2012-2016, The Mozilla Foundation and Telefonica S.A | `src/assets/fonts/brands/` |
 | Hanken Grotesk | Copyright 2021 The Hanken Grotesk Project Authors | `src/exhibits/clover-health/home-page/` |
-| Inter | Copyright 2016 The Inter Project Authors | `src/assets/fonts/brands/`, `src/exhibits/kickstarter/shared/files/`, `src/exhibits/unicycle/home-page/`, `src/exhibits/unicycle/slash/` |
+| Inter | Copyright 2016 The Inter Project Authors | `src/assets/fonts/brands/`, `src/assets/fonts/print/`, `src/exhibits/kickstarter/shared/files/`, `src/exhibits/unicycle/home-page/`, `src/exhibits/unicycle/slash/` |
 | Jost | Copyright 2020 The Jost Project Authors | `src/exhibits/hunters-alley/shared/fonts/` |
 | Inter Tight | Copyright 2022 The Inter Project Authors | `src/assets/fonts/brands/` |
 | League Gothic, as "GAC Night" | Copyright 2020 The League Gothic Project Authors | `src/exhibits/great-american-country/tours/` |

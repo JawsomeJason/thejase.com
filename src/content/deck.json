@@ -20,6 +20,9 @@
     "home": "Home",
     "send": "Send"
   },
+  "links": {
+    "resume": "Resume"
+  },
   "form": {
     "title": "What's your idea?",
     "name": "Your name",

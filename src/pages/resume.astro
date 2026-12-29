@@ -1,0 +1,189 @@
+---
+import Download from "@lucide/astro/icons/download";
+import Page from "../components/Page.astro";
+import Strip from "../components/Strip.astro";
+import { BRANDS } from "../site/brands.ts";
+import { logoOf } from "../site/logos.ts";
+import { addressOf } from "../site/pages.ts";
+import { PARENT_OF_NETWORKS, resume } from "../site/resume.ts";
+import { COMPANIES, NETWORKS, deck, labels, wordsOf } from "../site/words.ts";
+
+const { name, title, links, summary, jobs, skills, school, degree } = resume;
+const share = 100 / NETWORKS.length;
+const PROJECT = "hunters-alley";
+const projectName = wordsOf(PROJECT).name;
+const stripes = NETWORKS.map((network, at) => `${BRANDS[network].color} ${(at * share).toFixed(2)}% ${((at + 1) * share).toFixed(2)}%`);
+const sheet = `@layer brand { .networks { --_strip: linear-gradient(${stripes.join(", ")}) } }`;
+---
+
+<Page {...deck.meta.resume} class="resume" sheet={sheet}>
+  <h1>{name}</h1>
+  <p class="title">{title}</p>
+  <p class="reach">
+    {links.map((link) => <a href={`https://${link}`}>{link}</a>)}
+  </p>
+  <p class="summary">{summary}</p>
+  <a class="save" href="/resume.pdf" download={labels.resumeFile}><Download />{labels.savePdf}</a>
+
+  <h2>{labels.experience}</h2>
+  <ol>
+    {
+      jobs.map(({ company, page, role, dates, work }) => (
+        <li class={company === PARENT_OF_NETWORKS ? "networks" : undefined} data-brand={page}>
+          <h3>{page ? <a href={addressOf(page)}>{company}<Strip to="next" /></a> : company}</h3>
+          <p>{role}</p>
+          <p class="dates">
+            {dates.map(({ date, machine }, at) => (
+              <Fragment>{at > 0 && " – "}{machine ? <time datetime={machine}>{date}</time> : date}</Fragment>
+            ))}
+          </p>
+          <ul>
+            {
+              work.map(({ text, brands }) =>
+                brands.length ? (
+                  <li>
+                    <span>{text.replace(/: $/, "")}<span class="on-screen">.</span><span class="on-paper">: </span></span>
+                    <ul class="brands">
+                      {brands.map(({ page, name, after }) => (
+                        <li><a href={addressOf(page)} data-brand={page}><Fragment set:html={logoOf(page).drawing} /><span>{name}</span></a><span class="on-paper">{after}</span></li>
+                      ))}
+                    </ul>
+                  </li>
+                ) : (
+                  <li>{text.split(projectName).flatMap((words, at) => [at > 0 && <a href={addressOf(PROJECT)}>{projectName}</a>, words])}</li>
+                ),
+              )
+            }
+          </ul>
+        </li>
+      ))
+    }
+  </ol>
+
+  <h2>{labels.skills}</h2>
+  <p>{skills}</p>
+
+  <h2>{labels.education}</h2>
+  <p>{school}, {degree}</p>
+</Page>
+
+<style is:global>
+  @layer page {
+    .resume {
+      > main a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em }
+      > main { max-inline-size: 60rem; margin-inline: auto; padding: clamp(var(--thejase-spacing-xl), 6vw, var(--thejase-spacing-chapter)) clamp(var(--thejase-spacing-lg), 4vw, var(--thejase-spacing-xl)) var(--thejase-spacing-2xl) }
+      :is(h1, h2) { font-family: var(--thejase-font-serif); font-weight: var(--thejase-font-weight-semibold) }
+      h1 { font-size: clamp(var(--thejase-text-4xl), 5.4vw, var(--thejase-text-6xl)); line-height: var(--thejase-leading-none); letter-spacing: var(--thejase-tracking-tight) }
+      h2 { margin-block: var(--thejase-spacing-2xl) var(--thejase-spacing-md); font-size: var(--thejase-text-2xl); line-height: var(--thejase-leading-tight); letter-spacing: var(--thejase-tracking-tight) }
+
+      .title { margin-block-start: var(--thejase-spacing-xs); font-size: var(--thejase-text-xl); font-weight: var(--thejase-font-weight-medium) }
+      .reach { display: flex; flex-wrap: wrap; column-gap: var(--thejase-spacing-lg); font-size: var(--thejase-text-base); color: var(--thejase-color-text-muted); > * { padding-block: var(--thejase-spacing-xs) } > a { color: var(--thejase-color-text) } }
+      .summary { max-inline-size: 44rem; margin-block: var(--thejase-spacing-xs) var(--thejase-spacing-md); font-size: var(--thejase-text-lg); text-wrap: pretty }
+      .save { display: inline-flex; align-items: center; gap: var(--thejase-spacing-xs); min-block-size: 44px; font-size: var(--thejase-text-sm); font-weight: var(--thejase-font-weight-medium); text-decoration: none; &:hover { text-decoration: underline } }
+    }
+
+    .resume ol {
+      display: grid;
+      gap: var(--thejase-spacing-xl);
+
+      > li {
+        --_who: 15.5rem;
+        position: relative;
+        display: grid;
+        grid-template: auto auto 1fr / var(--_who) minmax(0, 1fr);
+        column-gap: var(--thejase-spacing-xl);
+        line-height: var(--thejase-leading-snug);
+
+        /* The six brands share one strip, and it leads nowhere. */
+        &.networks::before { content: ""; position: absolute; background: var(--_strip) }
+        .strip, &::before { inset-block: 0.25rem; inset-inline-end: calc(100% + 14px); inline-size: 6px; border-radius: var(--thejase-radius-full); overflow: clip; @media (width < 760px) { inset-inline-end: calc(100% + 10px); inline-size: 5px } }
+        .strip { justify-content: center; > svg { opacity: 0; transition: opacity var(--thejase-duration-fast) } }
+        @media (width >= 760px) { a:is(:hover, :focus-visible) > .strip { inline-size: 28px; border-radius: var(--thejase-radius-md); > svg { opacity: 1 } } }
+
+        > :is(h3, p) { grid-column: 1 }
+        > h3 {
+          font-size: var(--thejase-text-lg);
+          font-weight: var(--thejase-font-weight-semibold);
+          line-height: var(--thejase-leading-snug);
+          > a { text-decoration: none; &:is(:hover, :focus-visible) { text-decoration: underline } }
+          /* The whole left column leads to the company. */
+          > a::after { content: ""; position: absolute; inset-block: 0; inset-inline: -2.25rem auto; inline-size: calc(var(--_who) + 2.25rem) }
+        }
+        > .dates { color: var(--thejase-color-text-muted); font-variant-numeric: tabular-nums }
+        > ul { grid-area: 1 / 2 / span 3; display: grid; gap: var(--thejase-spacing-2xs); align-content: start; line-height: var(--thejase-leading-normal); text-wrap: pretty }
+
+        @media (width < 760px) {
+          display: block;
+          > h3 > a::after { inset-inline-end: 0; inset-block-end: auto; inline-size: auto; block-size: 4.5rem }
+          > ul { margin-block-start: var(--thejase-spacing-xs) }
+        }
+      }
+    }
+
+    @media screen {
+      .resume .on-paper { display: none }
+      .resume li:has(> .brands) { display: contents }
+      .resume .brands {
+        order: 1;
+        display: grid;
+        grid-template-columns: repeat(3, max-content);
+        gap: var(--thejase-spacing-xs);
+        margin-block-start: var(--thejase-spacing-xs);
+
+        a {
+          display: grid;
+          place-items: center;
+          inline-size: 116px;
+          block-size: 64px;
+          border-radius: var(--thejase-radius-md);
+          background: var(--thejase-color-brand);
+          color: var(--thejase-color-on-brand);
+          transition: background-color var(--thejase-duration-fast);
+          &:hover { background: color-mix(in srgb, var(--thejase-color-brand) 84%, var(--thejase-color-background)) }
+          &:focus-visible { outline-color: var(--thejase-color-text) }
+          > svg { inline-size: min(92px, 44px * var(--thejase-aspect-logo)); aspect-ratio: var(--thejase-aspect-logo) }
+          @media (width < 760px) { inline-size: 88px; block-size: 48px; > svg { inline-size: min(64px, 30px * var(--thejase-aspect-logo)) } }
+          > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%) }
+        }
+      }
+    }
+
+    /* On paper: one column in reading order, black on white, no strips. A program that takes the text out gets company, title, dates, then the lines. */
+    @media print {
+      .resume {
+        font-size: 9pt;
+        line-height: 1.34;
+        letter-spacing: -0.011em;
+        font-variant-ligatures: none;
+        a { text-decoration: none }
+        > main { max-inline-size: none; padding: 0 }
+        h1 { font-size: 23pt; letter-spacing: -0.01em }
+        h2 { margin-block: 7pt 2pt; font-size: 12pt; break-after: avoid }
+        .title { margin-block-start: 1pt; font-size: 11pt }
+        .reach { flex-wrap: nowrap; column-gap: 9pt; font-size: 8.6pt; white-space: nowrap; > * { padding: 0 } }
+        .summary { max-inline-size: none; margin-block: 5pt 0; font-size: 9.5pt; text-wrap: wrap }
+        .save, svg, .on-screen { display: none }
+        .brands, .brands li { display: inline }
+
+        ol { gap: 3.5pt }
+        ol > li {
+          position: static;   /* a positioned item is painted last, and then its text also comes last out of the PDF */
+          display: flex;
+          flex-wrap: wrap;
+          align-items: baseline;
+          column-gap: 8pt;
+          line-height: 1.34;
+          break-inside: avoid;
+          &::before { display: none }
+          > h3 { font-size: 10pt; line-height: 1.34; > a::after { display: none } }
+          > h3 + p { font-weight: var(--thejase-font-weight-medium) }
+          > .dates { color: var(--thejase-color-text) }
+          > ul { flex: 0 0 100% }
+          > ul { gap: 0.5pt; padding-inline-start: 11pt; list-style: disc; line-height: 1.34; text-wrap: wrap }
+        }
+        .reach { color: var(--thejase-color-text) }
+      }
+    }
+    @page { size: letter; margin: 0.45in 0.65in }
+  }
+</style>

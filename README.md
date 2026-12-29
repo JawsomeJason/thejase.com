@@ -26,6 +26,7 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 | `/` | `src/pages/index.astro`, `src/wall/`, `src/components/wall/` |
 | `/<company>/` | `src/pages/[company].astro`, `src/components/company/`, `src/exhibits/<company>/` |
 | `/contact/`, and the last tile of the wall | `src/components/ContactForm.astro`, `src/scripts/contact.js` in the browser, `api/contact.ts` on the server, `src/site/contact.ts` for both |
+| `/resume/`, `/resume.pdf` | `src/content/resume.md`, `src/pages/resume.astro`, `public/resume.pdf` |
 
 - `src/content/` has the words of the site. The words inside an exhibit are in its own folder. `src/site/` turns the words into pages.
 - `src/site/inline.ts` lists the scripts that each page carries in its head.
@@ -45,6 +46,10 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 ## The contact form
 
 `api/contact.ts` mails the form through [Resend](https://resend.com/). It needs `RESEND_API_KEY`, `CONTACT_TO` and `CONTACT_FROM` in Vercel. Without them the form says that the message was not sent.
+
+## The resume
+
+After a change in `src/content/resume.md`, print the PDF again: `RESUME_EMAIL=... pnpm resume:pdf`. A test fails when the words changed and the PDF did not.
 
 ## License
 

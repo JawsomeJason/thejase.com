@@ -1,0 +1,5 @@
+/* Static cuts of Inter and Besley. Chromium writes a variable font into a PDF as Type 3, which older readers of resumes cannot read. */
+@font-face { font-family: "Inter Print"; src: url("../../assets/fonts/print/inter-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Inter Print"; src: url("../../assets/fonts/print/inter-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Inter Print"; src: url("../../assets/fonts/print/inter-600.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Voice Print"; src: url("../../assets/fonts/print/besley-600.woff2") format("woff2"); font-weight: 600; }
