@@ -4,6 +4,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync } from "node:zlib";
 import { htmlProblems, withoutExhibits } from "./check-html.mjs";
+import { nameProblems } from "./check-names.mjs";
+import { stepProblems } from "./check-steps.mjs";
+import { readSources, tokenProblems } from "./check-tokens.mjs";
 
 export const WEIGHT_GOALS_KIB = { html: 15, css: 20, js: 15, fonts: 70, images: 40, total: 150 };
 
@@ -208,7 +211,7 @@ export function report(problems, warnings) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL("..", import.meta.url));
   const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
-  const problems = [...repoProblems(tracked),];
+  const problems = [...repoProblems(tracked), ...tokenProblems(readSources(root)), ...nameProblems(readSources(root)).problems, ...stepProblems(readSources(root)),];
   const astro = (...args) => spawnSync(process.execPath, ["node_modules/astro/bin/astro.mjs", ...args], { cwd: root, stdio: "inherit" }).status === 0;
   if (!astro("check", "--minimumSeverity", "error")) problems.push("types: astro check failed (the errors are above)");
   let warnings = [];

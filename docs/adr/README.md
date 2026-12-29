@@ -68,3 +68,6 @@ Use these words in records:
 | [0001](0001-new-features-with-a-fallback.md) | A feature may ship when Chrome has it, if the page works without it | accepted | 2026-05-15 |
 | [0002](0002-accessible-controls.md) | Controls follow WCAG 2.2 AA and the ARIA patterns, native HTML first | accepted | 2026-05-16 |
 | [0013](0013-astro-on-the-newest-stable-version.md) | The site uses Astro, on the newest stable version | accepted | 2026-12-27 |
+| [0014](0014-one-order-of-cascade-layers.md) | The site uses one order of cascade layers | accepted | 2026-12-27 |
+| [0015](0015-styles-in-the-file-they-belong-to.md) | A style stands in the file that it styles | accepted | 2026-12-27 |
+| [0018](0018-names-of-custom-properties.md) | A custom property says who owns it, and each value stands once | accepted | 2026-12-27 |

@@ -1,4 +1,5 @@
 ---
+import "../styles/page.css";
 import SiteHead from "../components/SiteHead.astro";
 import { deck, stressed } from "../site/words.ts";
 
@@ -11,9 +12,22 @@ const { home, meta } = deck;
     <SiteHead {...meta.home} />
   </head>
   <body>
-    <main>
+    <main class="opening">
       <h1 set:html={stressed(home.opening.line)} />
       <p set:html={stressed(home.opening.under)} />
     </main>
   </body>
 </html>
+
+<style is:global>
+  @layer page {
+    .opening {
+      max-inline-size: var(--thejase-container-wall);
+      margin-inline: auto;
+      padding: var(--thejase-spacing-xl) var(--thejase-spacing-page) 0;
+
+      > h1 { font: var(--thejase-font-page-title); letter-spacing: var(--thejase-tracking-tight); text-wrap: balance }
+      > p { max-inline-size: 40em; margin-block: var(--thejase-spacing-lg) var(--thejase-spacing-xl); font: var(--thejase-font-lead) }
+    }
+  }
+</style>

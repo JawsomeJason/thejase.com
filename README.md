@@ -11,8 +11,8 @@ You need [Node.js](https://nodejs.org/en/) in the version of `.nvmrc`, and [pnpm
 ```bash
 pnpm install --frozen-lockfile
 pnpm dev            # the site with live changes
-pnpm build          # build into dist/
-pnpm check          # types, a build, and the HTML, and links of every built page
+pnpm build          # check the tokens and the names, then build into dist/
+pnpm check          # types, tokens, names, a build, and the HTML, and links of every built page
 pnpm test           # the quick tests
 ```
 
@@ -25,6 +25,7 @@ To run `pnpm check` before every push, run `git config core.hooksPath .githooks`
 | `/` | `src/pages/index.astro` |
 
 - `src/content/` has the words of the site. `src/site/` turns the words into pages.
+- `src/styles/thejase/tokens.css` has the values of the design. A component keeps its styles in its own file.
 - [CONTEXT.md](CONTEXT.md) defines the words this project uses. [docs/adr/](docs/adr/) says why things are the way they are.
 
 ## License

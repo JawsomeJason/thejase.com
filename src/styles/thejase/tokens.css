@@ -1,0 +1,123 @@
+/* Every value of the site, under the names of Tailwind's theme variables: https://tailwindcss.com/docs/theme
+   The prefix keeps them out of the exhibits, because custom properties pass through a shadow root. */
+@layer tokens {
+  :root {
+    --thejase-color-background: #fff;
+    --thejase-color-text: #161616;
+    --thejase-color-text-muted: #595959;
+    --thejase-color-border: color-mix(in oklab, var(--thejase-color-text) 12%, var(--thejase-color-background));
+    --thejase-color-border-strong: #767676;
+
+    --thejase-color-brand: var(--thejase-color-background);
+    --thejase-color-on-brand: var(--thejase-color-text);
+    --thejase-color-logo: var(--thejase-color-on-brand);
+
+    --thejase-color-hint: #0b63e5;
+    --thejase-color-hint-edge: #fff;
+
+    --thejase-font-sans: "Inter", system-ui, sans-serif;
+    --thejase-font-serif: "Voice", "Rockwell", serif;
+    --thejase-font-brand: var(--thejase-font-sans);
+    /* The type of every control: font shorthand. */
+    --thejase-font-page-title: var(--thejase-font-weight-semibold) var(--thejase-text-display) / var(--thejase-leading-none) var(--thejase-font-serif);
+    --thejase-font-title: var(--thejase-font-weight-semibold) var(--thejase-text-5xl) / var(--thejase-leading-tight) var(--thejase-font-serif);
+    --thejase-font-heading: var(--thejase-font-weight-semibold) var(--thejase-text-2xl) / var(--thejase-leading-tight) var(--thejase-font-serif);
+    --thejase-font-lead: var(--thejase-font-weight-normal) var(--thejase-text-xl) / var(--thejase-leading-snug) var(--thejase-font-sans);
+    --thejase-font-text: var(--thejase-font-weight-normal) var(--thejase-text-base) / var(--thejase-leading-normal) var(--thejase-font-sans);
+    --thejase-font-label: var(--thejase-font-weight-medium) var(--thejase-text-base) / var(--thejase-leading-normal) var(--thejase-font-sans);
+    --thejase-font-note: var(--thejase-font-weight-normal) var(--thejase-text-sm) / var(--thejase-leading-normal) var(--thejase-font-sans);
+    --thejase-font-code: var(--thejase-text-sm) / var(--thejase-leading-snug) ui-monospace, monospace;
+    --thejase-font-control: 500 0.875rem / 1.25rem var(--thejase-font-sans);
+
+    --thejase-text-sm: 0.875rem;
+    --thejase-text-base: 1rem;
+    --thejase-text-lg: 1.125rem;
+    --thejase-text-xl: 1.25rem;
+    --thejase-text-2xl: 1.5rem;
+    --thejase-text-3xl: 1.75rem;
+    --thejase-text-4xl: 2.25rem;
+    --thejase-text-5xl: 2.75rem;
+    --thejase-text-6xl: 4rem;
+    --thejase-text-display: clamp(2.5rem, 8vw, 6.5rem);
+
+    --thejase-font-weight-normal: 400;
+    --thejase-font-weight-medium: 500;
+    --thejase-font-weight-semibold: 600;
+
+    --thejase-leading-none: 1;
+    --thejase-leading-tight: 1.15;
+    --thejase-leading-snug: 1.4;
+    --thejase-leading-normal: 1.5;
+
+    --thejase-tracking-tight: -0.025em;
+
+    --thejase-spacing-2xs: 0.25rem;
+    --thejase-spacing-xs: 0.5rem;
+    --thejase-spacing-sm: 0.75rem;
+    --thejase-spacing-md: 1rem;
+    --thejase-spacing-lg: 1.5rem;
+    --thejase-spacing-xl: 2.5rem;
+    --thejase-spacing-2xl: 4rem;
+    --thejase-spacing-page: round(clamp(1rem, 2.2vw, 2.5rem), 1px);
+    /* The space round the frame of a company page. */
+    --thejase-spacing-frame: var(--thejase-spacing-page);
+    --thejase-spacing-gutter: 16px;
+    --thejase-spacing-header: 64px;
+    --thejase-spacing-row: clamp(56px, min(6.1vw, (100svh - var(--thejase-spacing-header) - 8 * var(--thejase-spacing-gutter)) / 8), 150px);
+    --thejase-spacing-chapter: clamp(80px, 15svh, 152px);
+
+    --thejase-spacing-topbar: var(--thejase-spacing-header);
+
+    --thejase-size-target: 2.75rem;
+    --thejase-size-control: 2rem;
+    --thejase-size-icon: 1.25rem;
+    --thejase-stroke-icon: 2;
+
+    --thejase-radius-md: 0.5rem;
+    --thejase-radius-lg: 1rem;
+    --thejase-radius-full: 99rem;
+    --thejase-radius-tile: clamp(16px, calc(var(--thejase-spacing-row) * 0.24), 36px);
+
+    --thejase-line-thin: 1px;
+    --thejase-line-outline: 1.5px;
+    --thejase-line-thick: 2px;
+    --thejase-focus-ring: var(--thejase-line-thick) solid currentcolor;
+    --thejase-focus-outside: 2px;
+    --thejase-focus-inside: -4px;
+
+    --thejase-container-wall: 2200px;
+    --thejase-container-form: 60rem;
+
+    --thejase-duration-fast: 150ms;
+    --thejase-duration-normal: 200ms;
+    --thejase-duration-hint: 1300ms;
+    --thejase-duration-slow: 500ms;
+    --thejase-ease-glide: linear(0, 0.078, 0.234, 0.4, 0.547, 0.667, 0.76, 0.83, 0.881, 0.917, 0.943, 0.961, 0.973, 0.982, 0.988, 0.992, 0.995, 0.996, 1);
+    --thejase-ease-overshoot: linear(0, 0.27 8%, 0.74 19%, 0.97 28%, 1.06 36%, 1.07 43%, 1.01 62%, 0.995 75%, 1);
+
+    --thejase-z-tile: 1;
+    --thejase-z-focus: 3;
+    --thejase-z-control: 4;
+    --thejase-z-header: 5;
+    --thejase-z-open: 20;
+
+    /* A low window, or a page at 400 percent, needs the room for what has the focus. */
+    @media (height < 30rem) { --thejase-spacing-topbar: 3rem }
+    @media (width <= 760px) {
+      --thejase-spacing-gutter: 10px;
+      --thejase-radius-tile: 18px;
+    }
+    @media (width >= 2200px) {
+      --thejase-spacing-row: clamp(112px, (100svh - var(--thejase-spacing-header) - 10 * var(--thejase-spacing-gutter)) / 10, 126px);
+    }
+    @media (width < 900px) {
+      --thejase-size-target: 3rem;
+      --thejase-spacing-frame: 0.625rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      --thejase-duration-fast: 0s;
+      --thejase-duration-normal: 0s;
+      --thejase-duration-slow: 0s;
+    }
+  }
+}

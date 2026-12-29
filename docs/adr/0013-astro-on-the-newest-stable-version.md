@@ -64,3 +64,7 @@ for (const n of Object.keys(all)) if (/^@astrojs\/(react|preact|vue|svelte|solid
 '
 grep -q 'output: "static"' astro.config.mjs || echo "not static"
 ```
+
+## More Information
+
+[0014](0014-one-order-of-cascade-layers.md) and [0015](0015-styles-in-the-file-they-belong-to.md) describe the styles.
