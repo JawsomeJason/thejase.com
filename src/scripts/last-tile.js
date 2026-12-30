@@ -19,6 +19,7 @@
     const isOpen = () => "open" in tile.dataset;
     const turn = (open) => {
       tile.toggleAttribute("data-open", open);
+      tile.classList.toggle("formed", !open);   // open it is a page, and no longer pressed into this one
       for (const part of others) part.inert = open;
       document.title = open ? tile.querySelector("h2").textContent : title;
       tile.classList.remove("sent");
@@ -27,8 +28,8 @@
     };
     const aim = () => {
       const { x, y, width, height } = tile.getBoundingClientRect();
-      root.style.setProperty("--_from-x", `${x + width / 2}px`);
-      root.style.setProperty("--_from-y", `${y + height / 2}px`);
+      root.style.setProperty("--thejase-form-from-x", `${x + width / 2}px`);
+      root.style.setProperty("--thejase-form-from-y", `${y + height / 2}px`);
     };
     const show = (open) => {
       if (open === isOpen()) return;

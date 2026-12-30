@@ -20,7 +20,7 @@ before(async () => {
   });
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
   home = `http://127.0.0.1:${server.address().port}/`;
-  browser = await chromium.launch();
+  browser = await chromium.launch({ args: ["--disable-3d-apis"] });   // it measures places, and without a graphics card the relief takes most of the time
 });
 after(async () => {
   await browser.close();
@@ -31,18 +31,13 @@ const clearanceOf = (tile) => {
   const box = tile.getBoundingClientRect();
   const words = document.createRange();
   words.selectNodeContents(tile.querySelector(".job"));
-  const [logo, role, page] = [tile.querySelector(".inner > svg"), words, tile.querySelector(".screen")].map((part) => part.getBoundingClientRect());
-  const lean = new DOMMatrix(getComputedStyle(tile.querySelector(".foil")).transform);
-  const [ul, ur, ll, lr] = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([right, down]) => {
-    const { x, y, w } = lean.transformPoint(new DOMPoint((right * box.width) / 2, (down * box.height) / 2));
-    return { x: box.x + box.width / 2 + x / w, y: box.y + box.height / 2 + y / w };
-  });
+  const [logo, role, page] = [tile.querySelector(".inner > .company-logo"), words, tile.querySelector(".screen")].map((part) => part.getBoundingClientRect());
   const isLogoIn = logo.right > box.left && logo.left < box.right && logo.bottom > box.top && logo.top < box.bottom;
   const parts = isLogoIn ? [logo, role] : [role];
   return {
     isLogoIn,
     isRoleShown: Number(getComputedStyle(tile.querySelector(".job")).opacity) > 0.9,
-    toEdge: Math.min(...parts.flatMap((part) => [part.left - Math.max(ul.x, ll.x), Math.min(ur.x, lr.x) - part.right, part.top - Math.max(ul.y, ur.y), Math.min(ll.y, lr.y) - part.bottom])),
+    toEdge: Math.min(...parts.flatMap((part) => [part.left - box.left, box.right - part.right, part.top - box.top, box.bottom - part.bottom])),
     toPage: Math.min(...parts.map((part) => Math.max(part.left - page.right, page.left - part.right, part.top - page.bottom, page.top - part.bottom))),
   };
 };
@@ -52,7 +47,7 @@ describe("the open tiles of the wall", { concurrency: true }, () => {
     const page = await browser.newPage({ viewport: { width, height: 1300 } });
     await page.goto(home);
     await page.waitForTimeout(300);
-    await page.evaluate(() => document.documentElement.classList.add("still"));
+    await page.addStyleTag({ content: ".tile, .tile * { transition: none !important } .parallax { --thejase-parallax-spread: 0px !important; --thejase-parallax-lean: 0deg !important; --thejase-parallax-rise: 0 !important }" });
     const wrong = [];
     for (const name of await page.locator(".tile[data-brand]").evaluateAll((tiles) => tiles.map((tile) => tile.dataset.brand))) {
       const tile = page.locator(`.tile[data-brand="${name}"]`);
@@ -79,10 +74,21 @@ describe("the open tiles of the wall", { concurrency: true }, () => {
   });
 });
 
-test("every tile of the wall has the line inside it", async () => {
-  const page = await browser.newPage();
+test("the press area of every tile, and what lies on it, follow its outline", async () => {
+  const page = await browser.newPage({ viewport: { width: 1512, height: 1300 } });
   await page.goto(home);
-  const without = await page.locator(".tile[data-brand]").evaluateAll((tiles) => tiles.filter((tile) => getComputedStyle(tile.querySelector(".face"), "::after").backgroundImage === "none").map((tile) => tile.dataset.brand));
+  const wrong = [];
+  for (const tile of await page.$$(".tile[data-brand]")) {
+    await tile.evaluate((node) => node.scrollIntoView({ block: "center" }));
+    await tile.hover({ position: { x: 60, y: 40 } });
+    await page.waitForFunction((node) => node.querySelector(".is-pulled"), tile);
+    const isRight = await tile.evaluate((node) => {
+      const parts = [getComputedStyle(node.querySelector("a"), "::before"), getComputedStyle(node.querySelector("a"))];
+      const round = getComputedStyle(node).borderRadius;
+      return parts.every(({ clipPath, borderRadius }) => (node.matches(".cut") ? clipPath.startsWith("shape(") : clipPath === "none" && borderRadius === round));
+    });
+    if (!isRight) wrong.push(await tile.getAttribute("data-brand"));
+  }
   await page.close();
-  assert.deepEqual(without, []);
+  assert.deepEqual(wrong, []);
 });

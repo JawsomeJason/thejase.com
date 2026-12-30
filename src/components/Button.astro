@@ -32,7 +32,7 @@ if (isRound && !native["aria-label"]) throw new Error('Button: it has an icon an
 const Tag = native.href === undefined ? "button" : "a";
 ---
 
-<Tag {...native} type={Tag === "button" ? type : undefined} class:list={["button", { "icon-only": isRound }, name]} data-variant={variant}>{Icon && <Icon />}{/* The label. It names the action. */}<slot /></Tag>
+<Tag {...native} type={Tag === "button" ? type : undefined} class:list={["button", { "icon-only": isRound }, name]} data-variant={variant}>{variant !== "plain" && <i class="formed" />}{Icon && <Icon />}{/* The label. It names the action. */}<slot /></Tag>
 
 <style is:global>
   @layer components {
@@ -76,24 +76,11 @@ const Tag = native.href === undefined ? "button" : "a";
         @media (hover: hover) { &:hover::before { background: color-mix(in srgb, var(--_ink) 12%, transparent) } }
         &:active::before { background: color-mix(in srgb, var(--_ink) 20%, transparent) }
       }
-      &[data-variant="outline"] {
-        /* A browser draws a border of 1.5px as 1px, except where the screen has half pixels. */
-        padding-inline: calc(var(--thejase-spacing-md) + 1px);   /* no-token: the width of the border */
-        @media (resolution >= 2x) { padding-inline: calc(var(--thejase-spacing-md) + var(--thejase-line-outline)) }   /* no-token: the width of the border */
-        transition: color var(--thejase-duration-fast);
-        &::before { border: var(--thejase-line-outline) solid var(--_ink) }
-        @media (hover: hover) { &:hover { color: var(--_ground) } &:hover::before { background: var(--_ink) } }
-        &:active { color: var(--_ground) }
-        &:active::before { background: color-mix(in srgb, var(--_ink) 80%, var(--_ground)) }
-      }
-      &[data-variant="solid"] {
-        padding-inline: var(--thejase-spacing-md);
-        color: var(--_ground);
-        &::before { background: var(--_ink) }
-        @media (hover: hover) { &:hover::before { background: color-mix(in srgb, var(--_ink) 88%, var(--_ground)) } }
-        &:active::before { background: color-mix(in srgb, var(--_ink) 80%, var(--_ground)) }
-      }
-      &.icon-only { inline-size: var(--thejase-size-target); padding: 0; &::before { inset-inline: calc((var(--thejase-size-target) - var(--_shape)) / 2) } }
+      > .formed { --thejase-formed-height: 5; --thejase-formed-sheet: var(--thejase-color-brand); position: absolute; z-index: -1; inset: calc((var(--thejase-size-target) - var(--_shape)) / 2) 0; border-radius: var(--thejase-radius-full) }
+      &:focus-visible > .formed { color: var(--_ink); outline: var(--thejase-focus-ring); outline-offset: var(--thejase-focus-outside) }
+      &[data-variant="outline"] { padding-inline: var(--thejase-spacing-md); &::before { content: none } }
+      &[data-variant="solid"] { padding-inline: var(--thejase-spacing-md); color: var(--_ground); &::before { content: none } > .formed { --thejase-formed-color: var(--_ink); background-color: var(--_ink) } }
+      &.icon-only { inline-size: var(--thejase-size-target); padding: 0; &::before, > .formed { inset-inline: calc((var(--thejase-size-target) - var(--_shape)) / 2) } }
 
       /* Without this, the system lays a plate behind the words, in the color of the words on a solid button. */
       @media (forced-colors: active) { --_ink: ButtonText; --_ground: ButtonFace; forced-color-adjust: none }

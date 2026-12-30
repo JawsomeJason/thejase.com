@@ -1,0 +1,4 @@
+@property --thejase-light-direction { syntax: "<angle>"; inherits: true; initial-value: 330deg }
+/* Where the pointer is, seen from the thing that shines, from -1 to 1. They do not inherit, so what stands on a foil is not worked out again when the pointer moves. */
+@property --thejase-light-x { syntax: "<number>"; inherits: false; initial-value: -0.35 }
+@property --thejase-light-y { syntax: "<number>"; inherits: false; initial-value: -0.5 }

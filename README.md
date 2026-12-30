@@ -52,7 +52,7 @@ The browser tests need `pnpm exec playwright install` once. To run `pnpm check` 
 
 1. Write it as one file, `src/small-things/code/<slug>.html`: the markup, then one `<style>`, then one `<script type="module">` if it needs any. This file is what people copy, so it runs alone in an empty page and asks no address for anything. The two to four values that somebody wants to change stand first, each with a comment.
 2. Add a line for it to `THINGS` in `src/small-things/things.ts`, with its size on the table, and its name and what it does to `src/content/labels.json` under `table`. That makes its page, its place in the list and its pen. If it can show itself, say how in `PLAYS` in `src/scripts/small-thing.js`.
-3. For `/labs/`, make a component in `src/components/table/`, and give it a line in `PARTS` in `Table.astro`. The sticker cuts itself round a rectangle. For another shape, give `--_radius` or an `--_outline`, as `Frame.astro` does. What the thing does when the light meets it stands in `ANSWERS` in `src/scripts/table/table.js`. To put it on the home page too, add it to `HOME` in `things.ts` and give it a place in `Table.astro`.
+3. For `/labs/`, make a component in `src/components/table/`, and give it a line in `PARTS` in `Table.astro`. The sheet of the page rises under it as a rectangle. For a round corner or a hollow, give `--_radius` or the options of `tiled`, as `Sticker.astro` does for the frame. What the thing does when the light meets it stands in `ANSWERS` in `src/scripts/table/table.js`. To put it on the home page too, add it to `HOME` in `things.ts` and give it a place in `Table.astro`.
 4. Say how it is used in `scripts/small-things.test.mjs`. The test copies the code from the page and uses it in an empty one.
 
 ## The contact form

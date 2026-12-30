@@ -97,7 +97,7 @@ const sheet = `@layer brand { .networks { --_strip: linear-gradient(${stripes.jo
         /* The six brands share one strip, and it leads nowhere. */
         &.networks::before { content: ""; position: absolute; background: var(--_strip) }
         .strip, &::before { inset-block: 0.25rem; inset-inline-end: calc(100% + 14px); inline-size: 6px; border-radius: var(--thejase-radius-full); overflow: clip; @media (width < 760px) { inset-inline-end: calc(100% + 10px); inline-size: 5px } }
-        .strip { justify-content: center; > svg { opacity: 0; transition: opacity var(--thejase-duration-fast) } }
+        .strip { --thejase-formed-height: 0; --thejase-formed-color: var(--thejase-color-brand); color: var(--thejase-color-on-brand); justify-content: center; > svg { opacity: 0; transition: opacity var(--thejase-duration-fast) } }
         @media (width >= 760px) { a:is(:hover, :focus-visible) > .strip { inline-size: 28px; border-radius: var(--thejase-radius-md); > svg { opacity: 1 } } }
 
         > :is(h3, p) { grid-column: 1 }

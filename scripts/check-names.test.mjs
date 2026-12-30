@@ -7,7 +7,7 @@ const check = (file, css) => nameProblems({ ...TOKENS, [file]: css });
 const TILE = "src/components/wall/Tile.astro";
 
 test("a component that uses tokens and names of its own passes", () => {
-  const css = '<style is:global>@property --_go { syntax: "<number>"; inherits: true; initial-value: 0 }\n@layer components { .tile { --_go: 1; color: var(--thejase-color-text) } }</style>';
+  const css = '<style is:global>@property --_go { syntax: "<number>"; inherits: true; initial-value: 0 }\n@layer components { .tile { --_go: 1; opacity: var(--_go); color: var(--thejase-color-text) } }</style>';
   assert.deepEqual(check(TILE, css).problems, []);
 });
 
@@ -20,6 +20,19 @@ for (const [name, css, reason] of [
   ["a number that is set as a length", '@property --_side { syntax: "<number>"; inherits: true; initial-value: 0 } @layer page { a { --_side: 1rem } }', /falls back without a word/],
 ])
   test(`catches ${name}`, () => assert.match(check(TILE, `<style is:global>${css}</style>`).problems.join("\n"), reason));
+
+test("a private name that a second file sets or reads fails, and so does one that is registered for the whole page", () => {
+  const sheet = (css) => `<style is:global>@layer page { ${css} }</style>`;
+  const { problems } = nameProblems({
+    ...TOKENS,
+    [TILE]: `<style is:global>@property --_wide { syntax: "<length>"; inherits: true; initial-value: 0px }\n@layer page { a { --_wide: 1px; inline-size: var(--_wide); block-size: var(--_open) } }</style>`,
+    "src/scripts/hold.js": 'tile.style.setProperty("--_open", "1rem");',
+    "src/components/Card.astro": sheet("b { --_wide: 2; flex: var(--_wide) }"),
+  });
+  assert.match(problems.join("\n"), /Tile\.astro:\d+: --_open is read here and set in another file/);
+  assert.match(problems.join("\n"), /hold\.js:1: --_open is set here and read in another file/);
+  assert.match(problems.join("\n"), /Card\.astro:\d+: --_wide is registered for the whole page in src\/components\/wall\/Tile\.astro/);
+});
 
 test("an exhibit's older names are listed as open, and a token of the site inside one fails", () => {
   const { problems, open } = check("src/exhibits/humu/home-page/sheet.css", ":host { --tall: 1px; --humu-color-text: red; color: var(--thejase-color-text) }");
@@ -48,7 +61,7 @@ test("a name that one part registers and another part of the page sets is caught
     "src/pages/index.astro": `---\n${imports}\n---\n`,
     "src/components/table/Table.astro": styled(light),
     "src/components/table/Knob.astro": styled("@layer components { .knob { --_light: 20deg } }"),
-    "src/components/wall/Tile.astro": styled("@layer components { .tile { --_light: 0.4 } }"),
+    "src/components/wall/Tile.astro": styled("@layer components { .tile { --_light: 0.4; opacity: var(--_light) } }"),
   });
   const problems = (imports) => nameProblems(page(imports)).problems.join("\n");
   assert.match(problems('import Table from "../components/table/Table.astro";\nimport Tile from "../components/wall/Tile.astro";'), /Tile\.astro:2: --_light is registered as <angle> in .*Table\.astro/);

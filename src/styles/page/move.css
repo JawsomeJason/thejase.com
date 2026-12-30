@@ -12,10 +12,10 @@
     &::view-transition-group(still-top), &::view-transition-group(still-prev), &::view-transition-group(still-next) { z-index: 7 }
 
     /* The color and its line are drawn here, and not taken from a picture, so they are sharp at every size. */
-    &::view-transition-image-pair(tile-color) { background: var(--_tile-ground); animation: tile-shape var(--_move) linear both }
+    &::view-transition-image-pair(tile-color) { background: var(--thejase-move-tile-ground); animation: tile-shape var(--_move) linear both }
     &::view-transition-old(tile-color) { object-position: -9999px 0; animation: tile-line var(--_move) linear both, tile-ink var(--_move) var(--thejase-ease-glide) both }
     &::view-transition-new(tile-color) { display: none }
-    &::view-transition-image-pair(tile-frame) { background: var(--_tile-ground); animation: tile-frame-shape var(--_move) linear both }
+    &::view-transition-image-pair(tile-frame) { background: var(--thejase-move-tile-ground); animation: tile-frame-shape var(--_move) linear both }
     &::view-transition-old(tile-frame), &::view-transition-new(tile-frame) { display: none }
 
     &::view-transition-image-pair(tile-work) { animation: tile-work-shape var(--_move) linear both }
@@ -47,5 +47,5 @@
     &::view-transition-new(root) { animation: move-in calc(120 / 560 * var(--_move)) both }
   }
 }
-@keyframes paint-waits { from { --_paint: 0 } }
+@keyframes paint-waits { from { --thejase-company-paint: 0 } }
 }

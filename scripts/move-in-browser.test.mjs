@@ -64,3 +64,30 @@ test("at every moment between two pages one of them is there at full strength, s
     assert.deepEqual(seen[0], { at: 0, old: 1, new: 0 }, `${types}: the move does not begin with the page somebody leaves`);
   }
 });
+
+test("the color of the company and the edge of the picture go with the move, to the wall and from it", async () => {
+  const [moves] = await inBrowser("chromium", ["/"], async (page) => {
+    await page.addInitScript(() => addEventListener("pagereveal", async ({ viewTransition }) => {
+      if (!viewTransition) return;
+      await viewTransition.ready;
+      const shape = document.getAnimations().find(({ animationName }) => animationName === "tile-work-shape").effect.getKeyframes();
+      const topOf = ({ clipPath }) => Math.min(...clipPath.match(/polygon\((.*)\)/)[1].split(",").map((point) => parseFloat(point.trim().split(" ")[1])));
+      const isOpening = viewTransition.types.has("open");
+      window.move = { isOpening, ground: getComputedStyle(document.documentElement, "::view-transition-image-pair(tile-color)").backgroundColor, top: topOf(shape.at(isOpening ? 0 : -1)) };
+      viewTransition.skipTransition();
+    }));
+    await page.goto(home);
+    const color = await page.locator('.tile[data-brand="brightwheel"]').evaluate((tile) => { const probe = document.body.appendChild(document.createElement("i")); probe.style.color = getComputedStyle(tile).getPropertyValue("--thejase-color-brand"); return getComputedStyle(probe).color; });
+    const moves = [];
+    for (const press of ['.tile[data-brand="brightwheel"] > a', "[data-wall]"]) {
+      await page.click(press);
+      moves.push(await page.waitForFunction((count) => window.move?.isOpening === (count === 0) && window.move, moves.length).then((move) => move.jsonValue()));
+    }
+    return moves.map((move) => ({ ...move, color }));
+  });
+  for (const { isOpening, ground, color, top } of moves) {
+    if (isOpening) assert.notEqual(ground, "rgba(0, 0, 0, 0)");   // it takes the ground of the page there
+    else assert.equal(ground, color);
+    assert.ok(top > -1, `the picture stands ${-top}px over its frame at the wall`);
+  }
+});

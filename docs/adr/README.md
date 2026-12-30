@@ -86,3 +86,4 @@ Use these words in records:
 | [0019](0019-lucide-icons.md) | Our own icons come from Lucide | accepted | 2026-12-27 |
 | [0020](0020-a-small-thing-is-one-file.md) | A small thing is one file that runs alone | accepted | 2026-12-28 |
 | [0021](0021-labs-is-a-table-of-stickers.md) | Labs is one table of small things, and each thing is a sticker | proposed | 2026-12-28 |
+| [0022](0022-each-material-is-one-class.md) | Each material is one class with its options in custom properties | proposed | 2026-12-29 |

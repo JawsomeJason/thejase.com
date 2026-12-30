@@ -519,8 +519,6 @@
         "says": "The ring of the keyboard focus, and the line under a link that the pointer is on."
       }
     ],
-    "shadow": "Shadow",
-    "shadowSays": "A tile is flat at rest. When the pointer is on it, the page inside rises and gets a shadow in a darker shade of the company color. Buttons, cards and headers have no shadow.",
     "rules": "Rules",
     "ruleList": [
       "Compute an inner corner. Do not pick it by eye.",
@@ -559,6 +557,189 @@
       "Do not change the size or the line width. Both come from `--thejase-size-icon` and `--thejase-stroke-icon`.",
       "Do not use an icon of another set, a character, or an emoji.",
       "A company logo is not an icon. It keeps its shape."
+    ]
+  },
+  "materials": {
+    "title": "Materials",
+    "description": "The four classes that give an element of thejase.com its shape, its relief, its foil and its depth, with their options.",
+    "says": "An element takes a material with a class. Each class works alone and with the others. Its options are custom properties, and a component sets them on the element.",
+    "one": "One lamp lights the page from the upper left. The foil and the layers also follow the pointer. One number, `--thejase-pull`, says how far somebody has pulled an element out, and the relief, the layers and the color all read it.",
+    "together": "Alone and together",
+    "options": "Options",
+    "optionsSays": "Each row shows the lowest useful value, the value without the option, and the highest useful one. Point at an element with layers to pull it out.",
+    "option": "Option",
+    "does": "What it changes",
+    "without": "Without it",
+    "rules": "Rules",
+    "word": "want",
+    "classes": [
+      {
+        "name": "tiled",
+        "says": "The shape: a round corner, and one corner that can give way to a neighbor. The ring of the keyboard and everything on the tile follow this outline."
+      },
+      {
+        "name": "formed",
+        "says": "The page is pushed up under the element, or pressed in for a field. What can be pressed rises under the pointer and goes in when somebody presses it."
+      },
+      {
+        "name": "foiled",
+        "says": "A pearl foil with soft bands of several colors, which turn over into each other as the light moves. On words the letters are foil, on other elements the face is."
+      },
+      {
+        "name": "parallax",
+        "says": "The children come apart into layers under the pointer or the focus, and close again after it. One camera over the middle of the element looks at all of them. Each child has a level of its own."
+      }
+    ],
+    "list": [
+      {
+        "option": "--thejase-tiled-corner",
+        "does": "The radius of the corners",
+        "without": "28 px",
+        "values": [
+          "0px",
+          "28px",
+          "64px"
+        ]
+      },
+      {
+        "option": "--thejase-tiled-across",
+        "does": "How much of a corner is cut out, from the right, or from the left with a minus",
+        "without": "0 px",
+        "values": [
+          "0px",
+          "-30%",
+          "-60%"
+        ]
+      },
+      {
+        "option": "--thejase-tiled-down",
+        "does": "The same from the bottom, or from the top with a minus",
+        "without": "0 px",
+        "values": [
+          "0px",
+          "30%",
+          "60%"
+        ]
+      },
+      {
+        "option": "--thejase-tiled-gap",
+        "does": "The room round the neighbor in the cut",
+        "without": "24 px",
+        "values": [
+          "0px",
+          "24px",
+          "48px"
+        ]
+      },
+      {
+        "option": "--thejase-formed-height",
+        "does": "How far the element stands out, and a hollow with a minus",
+        "without": "8",
+        "values": [
+          "-8",
+          "8",
+          "14"
+        ]
+      },
+      {
+        "option": "--thejase-formed-most",
+        "does": "How far the element stands out when a layer in it is pulled out",
+        "without": "The height",
+        "values": [
+          "8",
+          "16",
+          "24"
+        ]
+      },
+      {
+        "option": "--thejase-formed-foot",
+        "does": "How far the foot runs out into the page",
+        "without": "1",
+        "values": [
+          "0.4",
+          "1",
+          "1.6"
+        ]
+      },
+      {
+        "option": "--thejase-foiled-strength",
+        "does": "How much of the foil shows",
+        "without": "1",
+        "values": [
+          "0",
+          "0.5",
+          "1"
+        ]
+      },
+      {
+        "option": "--thejase-foiled-bright",
+        "does": "How much brighter than the ground the bands are",
+        "without": "1",
+        "values": [
+          "0",
+          "0.5",
+          "1"
+        ]
+      },
+      {
+        "option": "--thejase-foiled-ground",
+        "does": "The ink or the paper under the pearl",
+        "without": "Silver, and black on words",
+        "values": [
+          "#1c1a24",
+          "#c9d6ea",
+          "#0b6b57"
+        ]
+      },
+      {
+        "option": "--thejase-parallax-spread",
+        "does": "How far one level moves with the pointer, and how far its shade falls",
+        "without": "4 px",
+        "values": [
+          "0px",
+          "4px",
+          "12px"
+        ]
+      },
+      {
+        "option": "--thejase-parallax-lean",
+        "does": "How far the layers turn to the pointer",
+        "without": "2 degrees",
+        "values": [
+          "0deg",
+          "2deg",
+          "8deg"
+        ]
+      },
+      {
+        "option": "--thejase-parallax-depth",
+        "does": "How much height one level is",
+        "without": "20 px",
+        "values": [
+          "0px",
+          "20px",
+          "80px"
+        ]
+      },
+      {
+        "option": "--thejase-parallax-shade",
+        "does": "How dark the shade of a layer with the class `casts` is",
+        "without": "0.3",
+        "values": [
+          "0",
+          "0.3",
+          "0.6"
+        ]
+      }
+    ],
+    "ruleList": [
+      "Do not write a shadow, a bevel or a foil in a component. Add the class.",
+      "Set `--thejase-parallax-level` on each child of a `parallax` element. The outline has level 0 and never moves. A child on a higher level comes nearer, and one below 0 lies deeper.",
+      "No layer and no shade leaves the outline, and no layer covers the words of another. Give a child that is smaller than the element `--thejase-parallax-center`, so that it has the same camera as the others.",
+      "Add `formed-inside` when the slope has to stay inside the outline. The page around the element is flat then, as between the tiles of the wall.",
+      "Put `formed-together` on the parent when formed elements stand closer to each other than 30 px.",
+      "Text, photos and the sites in the windows stay flat.",
+      "Each control needs a mark, a label or a line with a contrast of 3 to 1. The relief does not count."
     ]
   }
 }

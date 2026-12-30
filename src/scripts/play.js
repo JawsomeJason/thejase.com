@@ -63,10 +63,10 @@ function setUp(foot) {
   const find = (selector) => host.shadowRoot.querySelector(selector)
   const said = JSON.parse(foot.dataset.words)
   foot.querySelector("[data-icon]").insertAdjacentHTML("afterend", `${story.go
-    ? `<div class="control-range"><div class="control-marks" aria-hidden="true">${steps.map((step, i) => step.mark ? `<i style="--_at:${i / last}"></i>` : "").join("")}</div><input type="range" class="control-slider" max="${last}"></div>`
+    ? `<div class="control-range"><div class="control-marks" aria-hidden="true">${steps.map((step, i) => step.mark ? `<i style="--thejase-control-at:${i / last}"></i>` : "").join("")}</div><input type="range" class="control-slider" max="${last}"></div>`
     : `<div class="control-steps" role="group" aria-label="${said.steps}">${'<button type="button" class="control-step"></button>'.repeat(last + 1)}</div>`}
 <span class="control-value" aria-hidden="true">${"<span></span>".repeat(last + 1)}</span>
-${story.go ? "" : '<button type="button" class="button" data-variant="outline"></button>'}`)
+${story.go ? "" : '<button type="button" class="button" data-variant="outline"><i class="formed"></i><span></span></button>'}`)
   const part = (name) => foot.querySelector(name)
   const main = part("[data-icon]"), slider = part(".control-slider"), value = part(".control-value"), words = part('[data-variant="outline"]'), pointer = part(".play-pointer")
   const bars = [...foot.querySelectorAll(".control-step")]
@@ -76,7 +76,7 @@ ${story.go ? "" : '<button type="button" class="button" data-variant="outline"><
     bars[i]?.setAttribute("aria-label", name)
   })
   slider?.setAttribute("aria-label", story.words)
-  if (words) words.textContent = story.words
+  if (words) words.lastElementChild.textContent = story.words
 
   let state, played = false, held = false, acting = false, asked = null
   let plan = [], at = story.start ?? 0, done = 0, time = 0, before = 0, frame = 0, from = null, tip = null
@@ -99,13 +99,13 @@ ${story.go ? "" : '<button type="button" class="button" data-variant="outline"><
     names.forEach((name, i) => name.classList.toggle("on", i === named))
     const now = state === "ended" || less.matches ? 1 : Math.min(1, time / (plan[at]?.ends ?? 1))
     bars.forEach((bar, i) => {
-      bar.style.setProperty("--_filled", !played || i > at ? 0 : i < at ? 1 : now)
+      bar.style.setProperty("--thejase-control-filled", !played || i > at ? 0 : i < at ? 1 : now)
       if (state === "on" && i === at) bar.setAttribute("aria-current", "step")
       else bar.removeAttribute("aria-current")
     })
     if (!slider) return
     slider.value = at
-    slider.style.setProperty("--_filled", at / last)
+    slider.style.setProperty("--thejase-control-filled", at / last)
     slider.setAttribute("aria-valuetext", steps[at].name)
   }
   function point() {

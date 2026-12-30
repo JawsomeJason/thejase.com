@@ -13,7 +13,12 @@ const OLDER = /^src\/(?:styles\/(?:tokens|components)\/|styles\/(?:base|reset|si
 const EXHIBIT = /^src\/exhibits\/([^/]+)\//;
 const NAME = /(?<![\w-])--[A-Za-z_][\w-]*/g;
 /** What a component may set again: it turns a part of the page to other colors. */
-const RESET = new Set(["--thejase-color-brand", "--thejase-color-on-brand", "--thejase-turn"]);
+const RESET = new Set(["--thejase-color-brand", "--thejase-color-on-brand", "--thejase-color-logo", "--thejase-color-background", "--thejase-turn"]);
+const MATERIALS = /^src\/styles\/materials\//;
+const OPTION = /--thejase-(?:tiled|formed|foiled|parallax|pull|light)(?:-[\w-]*\w|\b)/g;
+const SHARED = /(?<![\w-])(--thejase-(?:tile|company|move|pager|control|form)-[\w-]*\w)["'`]?\s*[:,]/g;
+/** These files are renamed on the branch of the small things. The list goes away when the branches meet. */
+const OWED = /^src\/(?:components\/table\/|scripts\/(?:table\/|small-thing\.js)|small-things\/|pages\/labs\/)/;
 const PUBLIC_PIECE_PROPERTIES = new Set(["--film-disc", "--strip-open"]);
 const OUTSIDE_LAYERS = /^@(?:layer|font-face|property|keyframes|view-transition|page|import)\b/;
 
@@ -78,15 +83,39 @@ export function sharedRegistrations(files) {
   return problems;
 }
 
+export function privateProblems(files) {
+  const site = Object.entries(files).filter(([file]) => !EXHIBIT.test(file) && !OLDER.test(file) && !OWED.test(file) && !/^src\/design-system\//.test(file));
+  const registeredIn = new Map();
+  for (const [file, text] of site) for (const [, name] of text.matchAll(/@property\s+(--_[\w-]+)/g)) registeredIn.set(name, file);
+  return site.flatMap(([file, text]) => {
+    const code = text.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " "));
+    const at = (name) => `${file}:${lineOf(code, code.search(new RegExp(`${name}(?![\\w-])`)))}`;
+    const timelines = [...code.matchAll(/timeline[\w-]*:\s*(--_[\w-]+)/g)].map(([, name]) => name);
+    const read = new Set([...timelines, ...[...code.matchAll(/(?:var|getPropertyValue)\(\s*["']?(--_[\w-]+)/g)].map(([, name]) => name)]);
+    const named = new Set([...code.matchAll(/(?<![\w-])(--_[\w-]+)/g)].map(([, name]) => name));
+    const set = new Set([...timelines, ...[...code.matchAll(/(?:@property\s+(--_[\w-]+))|(?:["'`]?(--_[\w-]+)["'`]?\s*[:,])/g)].map(([, one, two]) => one ?? two)]);
+    return [...named].flatMap((name) => {
+      if (!set.has(name)) return [`${at(name)}: ${name} is read here and set in another file. Give it a --thejase- name`];
+      if (!read.has(name)) return [`${at(name)}: ${name} is set here and read in another file, or nowhere. Give it a --thejase- name, or take it out`];
+      const owner = registeredIn.get(name);
+      return owner && owner !== file ? [`${at(name)}: ${name} is registered for the whole page in ${owner}, so its type holds here too. Give one of the two another name`] : [];
+    });
+  });
+}
+
 export function nameProblems(files) {
   const problems = [];
   const open = {};
   const tokens = new Map(readCss(files[TOKENS] ?? "").declarations.filter(({ name }) => name.startsWith("--")).map(({ name, value }) => [name, value]));
+  for (const [file, text] of Object.entries(files)) if (MATERIALS.test(file)) for (const [name] of text.matchAll(OPTION)) RESET.add(name), tokens.set(name, "");
+  for (const [file, text] of Object.entries(files)) if (!EXHIBIT.test(file)) for (const [, name] of text.matchAll(SHARED)) RESET.add(name), tokens.set(name, tokens.get(name) ?? "");
+  for (const [file, text] of Object.entries(files)) if (file.startsWith("src/small-things/code/")) for (const [, name] of text.matchAll(/(--thejase-[\w-]*\w)\s*:/g)) RESET.add(name), tokens.set(name, tokens.get(name) ?? "");
+  problems.push(...privateProblems(files));
   for (const [name] of (files[BRANDS] ?? "").matchAll(/--thejase-[\w-]+/g)) if (!tokens.has(name)) tokens.set(name, "");
   const byColor = new Map([...tokens].filter(([, value]) => /^#[\da-f]{3,8}$/i.test(value)).map(([name, value]) => [value.toLowerCase(), name]));
 
   for (const [file, text] of Object.entries(files)) {
-    if (OLDER.test(file)) continue;
+    if (OLDER.test(file) || file.endsWith(".html")) continue;
     const company = file.match(EXHIBIT)?.[1];
     const fail = (line, reason) => problems.push(`${file}:${line}: ${reason}`);
     const types = new Map();

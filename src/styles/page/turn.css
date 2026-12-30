@@ -17,8 +17,8 @@
 @keyframes move-from-start { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
 @keyframes move-ride-end { from { translate: 100vw 0 } }
 @keyframes move-ride-start { from { translate: -100vw 0 } }
-@keyframes move-corners { from { border-radius: var(--_tile-corner, 0) } }
-@keyframes move-corners-back { to { border-radius: var(--_tile-corner, 0) } }
+@keyframes move-corners { from { border-radius: var(--thejase-move-tile-corner, 0) } }
+@keyframes move-corners-back { to { border-radius: var(--thejase-move-tile-corner, 0) } }
 
 ::view-transition-group(*) { animation-duration: var(--_move); animation-timing-function: var(--_spring) }
 
@@ -44,7 +44,7 @@ html:active-view-transition-type(pour) {
 }
 
 html:active-view-transition-type(pour) {
-  &::view-transition-image-pair(pour) { background: var(--_pour); overflow: clip }
+  &::view-transition-image-pair(pour) { background: var(--thejase-move-pour); overflow: clip }
   &::view-transition-old(pour) { animation: move-out calc(90 / 460 * var(--_move)) both }
   &::view-transition-new(pour) { animation: move-in calc(180 / 460 * var(--_move)) calc(220 / 460 * var(--_move)) both }
 

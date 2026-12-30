@@ -1,32 +1,24 @@
 // The lamp goes round once. One number, its angle, is written once for each frame. The hand of the knob, all shadows, the light on the foil and the answers of the things read it in that frame.
 import { corner } from "./corner.js";
-import { foil } from "./foil.js";
 import { knob } from "./knob.js";
 import { pullMenu } from "./pull-menu.js";
 import "../../small-things/lcars.js";
+import { turnLamp } from "../materials/light.js";
 
 const ROUND = 11000;
 const table = document.querySelector(".table");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const lamp = table.querySelector(".knob input");
 const stopButton = table.querySelector(".stop");
-const lit = table.querySelectorAll(".knob, .vinyl");
+const hand = table.querySelector(".knob");
 const things = [...table.querySelectorAll("[data-thing]")];
 const thingOf = (name) => things.find((thing) => thing.dataset.thing === name);
 
 knob(table.querySelector(".knob"));
 corner(table.querySelector(".corner"));
 pullMenu(table.querySelector(".pull"));
-const mirror = foil(table.querySelector(".foil-card"), calm);
 
 // What a thing does when the light meets it, and how it goes back. `stop` leaves it where it is.
-for (const sticker of table.querySelectorAll(".sticker"))
-  sticker.addEventListener("pointerenter", ({ clientX, clientY }) => {
-    const { x, y, width, height } = sticker.getBoundingClientRect();
-    sticker.style.setProperty("--_near-side", clientX < x + width / 2 ? -1 : 1);
-    sticker.style.setProperty("--_near-end", clientY < y + height / 2 ? -1 : 1);
-  });
-
 const ANSWERS = {
   bump(thing) {
     const bump = thing.querySelector(".bump");
@@ -92,8 +84,8 @@ let angle = Number(lamp.value);
 let going, foilLies = 0;
 function shine(to) {
   angle = to;
-  for (const part of lit) part.style.setProperty("--_light", `${angle}deg`);
-  mirror.shine(angle, going ? Math.max(0, Math.cos(((angle - foilLies) * Math.PI) / 180)) ** 6 : 0);
+  hand.style.setProperty("--_light", `${angle}deg`);
+  turnLamp(angle, table);
 }
 
 // From mark to mark: a little past it and back, the short way round.
@@ -113,7 +105,6 @@ function turnTo(value) {
   click = requestAnimationFrame(frame);
 }
 lamp.addEventListener("input", () => {
-  mirror.giveBack(angle);
   turnTo(Number(lamp.value));
 });
 
@@ -167,7 +158,7 @@ function goRound() {
 }
 
 // It goes round once, and any hand has it at once. Who comes back to the page has seen it.
-let isOver = calm.matches || table.matches(":focus-within") || performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+let isOver = true;
 let isWaiting = false;
 const take = (event) => {
   // When the page scrolls under a hand that rests, that is no touch.

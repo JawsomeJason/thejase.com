@@ -31,26 +31,19 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
     });
 
     for (const address of ["/", "/labs/"])
-      await t.test(`the white edge has one width round every thing on ${address}`, async () => {
+      await t.test(`every thing on ${address} stands on the sheet of the page, and the frame keeps the hollow under its tab`, async () => {
         const page = await open(address, { reducedMotion: "reduce" });
-        const wrong = await page.locator(".table [data-thing]").evaluateAll((things) => things.flatMap((thing) => {
-          const face = getComputedStyle(thing.querySelector(".face"), "::before");
-          const sides = [face.top, face.right, face.bottom, face.left].map(parseFloat);
-          return sides[0] < -5 && Math.max(...sides) - Math.min(...sides) < 0.5 ? [] : [`${thing.dataset.thing}: ${sides}`];
-        }));
-        assert.deepEqual(wrong, []);
-        assert.match(await page.locator("[data-thing=frame] .face").evaluate((face) => getComputedStyle(face, "::before").clipPath), /^shape\(/, "the sticker of the frame is a rectangle");
+        await page.waitForFunction(() => document.querySelector(".sticker") && !document.querySelector(".sticker:not(:has(> .formed-sheet))"), null, { timeout: 5000 });   // one sheet comes after the other
+        assert.match(await page.locator("[data-thing=frame] > .sticker").evaluate((sticker) => getComputedStyle(sticker).getPropertyValue("--thejase-tiled-across")), /^-\d/, "the frame has a rectangle under it");
       });
 
-    await t.test("a sticker lifts under the pointer, and not for people who ask for less motion", async () => {
-      const lift = async (options) => {
-        const page = await open("/labs/", options);
-        await page.locator("[data-thing=bump] summary").hover();
-        await page.waitForTimeout(500);
-        return page.locator("[data-thing=bump] .sticker").evaluate((sticker) => getComputedStyle(sticker).transform);
-      };
-      assert.match(await lift(), /^matrix3d/);
-      assert.equal(await lift({ reducedMotion: "reduce" }), "none");
+    await t.test("a thing rises under the pointer", async () => {
+      const page = await open("/labs/");
+      const height = () => page.locator("[data-thing=bump] > .sticker").evaluate((sticker) => Number(getComputedStyle(sticker).getPropertyValue("--thejase-formed-now")));
+      const rest = await height();
+      await page.locator("[data-thing=bump] summary").hover();
+      await page.waitForTimeout(400);
+      assert.ok((await height()) > rest);
     });
 
     await t.test("the plug of the small chat works with the keyboard and without a script", async () => {

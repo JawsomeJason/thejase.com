@@ -10,7 +10,7 @@ type Props = {
 const Arrow = Astro.props.to === "prev" ? ArrowLeft : ArrowRight;
 ---
 
-<span class="strip"><Arrow />{/* A name, a logo, or nothing. */}<slot /></span>
+<span class="strip formed"><Arrow />{/* A name, a logo, or nothing. */}<slot /></span>
 
 <style is:global>
   @layer components {
@@ -19,9 +19,12 @@ const Arrow = Astro.props.to === "prev" ? ArrowLeft : ArrowRight;
       position: absolute;
       display: flex;
       align-items: center;
-      background: var(--thejase-color-brand);
-      color: var(--thejase-color-on-brand);
-      transition: translate var(--thejase-duration-normal) var(--thejase-ease-glide), inline-size var(--thejase-duration-normal) var(--thejase-ease-glide), border-radius var(--thejase-duration-normal);
+      --thejase-formed-height: 5;
+      color: oklch(from var(--thejase-color-brand) min(l, 0.5) c h);   /* it waits quietly, and its color comes with the pointer */
+      --thejase-formed-color: var(--thejase-color-background);
+      > .company-logo { color: inherit }
+      a:is(:hover, :focus-visible) > & { --thejase-formed-color: var(--thejase-color-brand); color: var(--thejase-color-on-brand) }
+      transition: translate var(--thejase-duration-normal) var(--thejase-ease-glide), inline-size var(--thejase-duration-normal) var(--thejase-ease-glide), border-radius var(--thejase-duration-normal), --thejase-formed-print var(--thejase-duration-normal);
       @media (forced-colors: active) { border: var(--thejase-line-thin) solid }
       @media print { display: none }
     }

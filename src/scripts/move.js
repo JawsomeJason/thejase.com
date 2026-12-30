@@ -90,15 +90,14 @@
   const within = (box, top, bottom) => ({ top: top - box.y, bottom: bottom - box.y });
   const onWall = (tile) => {
     const [face, sheet] = [one(".face", tile), one(".screen", tile)];
-    const [ground, drawn] = [getComputedStyle(face), getComputedStyle(face, "::after")];
-    const inset = px(ground.getPropertyValue("--_inset"));
+    const inset = px(getComputedStyle(face).getPropertyValue("--thejase-tile-inset"));
     const color = { ...boxOf(tile), R: px(getComputedStyle(tile).borderTopLeftRadius), cuts: cutsOf(tile) };
     const [picture, frame] = [boxOf(sheet.firstElementChild), boxOf(sheet)];
     const held = within(frame, color.y + inset, color.y + color.height - inset);
     return {
-      ground: getComputedStyle(face, "::before").backgroundColor,
+      ground: getComputedStyle(tile).getPropertyValue("--thejase-color-brand"),   // at rest a tile is paper, and its color comes with the move
       color,
-      line: { inset, width: LINE, ink: drawn.backgroundColor, strength: drawn.opacity },
+      line: { inset, width: LINE, ink: "#0000", strength: 0 },
       logo: boxOf(one("svg", tile)),
       work: { ...frame, ...held, R: color.R - inset, d: 0 },
       frame: color,
@@ -167,7 +166,7 @@
     for (const element of all("[style*=view-transition-name]:not([data-still])")) element.style.viewTransitionName = "";
     const cover = one("[data-cover]");
     if (cover) cover.style.translate = "";
-    for (const value of ["--_pour", "--_tile-corner"]) root.style.removeProperty(value);
+    for (const value of ["--thejase-move-pour", "--thejase-move-tile-corner"]) root.style.removeProperty(value);
   };
   const dressTile = (tile, leaving) => {
     name(tile, "tile-color");
@@ -223,7 +222,7 @@
     }
     if (from.frame && to.frame) css += travel("tile-frame", from.frame, to.frame) + shapes(stops, "tile-frame-shape", from.frame, to.frame, (shape) => `clip-path: ${solid(shape)}`);
     const sheet = document.createElement("style");
-    sheet.textContent = `::view-transition { --_tile-ground: ${to.ground} }\n${css}`;
+    sheet.textContent = `::view-transition { --thejase-move-tile-ground: ${to.ground} }\n${css}`;
     document.head.append(sheet);
     return sheet;
   };

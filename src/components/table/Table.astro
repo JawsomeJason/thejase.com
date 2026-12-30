@@ -60,7 +60,7 @@ const { names, stop } = labels.table;
 
 <style is:global>
   /* The angle of the lamp: 0 is up. table.js writes it once for each frame, on the knob and on the vinyl. What stands on the vinyl does not read it, so it is not worked out again. */
-  @property --_light { syntax: "<angle>"; inherits: true; initial-value: 315deg }
+  @property --_light { syntax: "<angle>"; inherits: true; initial-value: 330deg }
   /* A hundredth of the table's width sets each size and place, so the table grows with the wall. It is a length, because a thing that is a container would measure by itself. */
   @property --_u { syntax: "<length>"; inherits: true; initial-value: 0px }
 
@@ -74,7 +74,7 @@ const { names, stop } = labels.table;
       padding: var(--thejase-spacing-chapter) var(--thejase-spacing-page) calc(var(--thejase-spacing-chapter) * 0.6);
 
       /* The ground runs to both sides of the window. White vinyl needs it. */
-      &::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--_ground, #e6e8ea) }
+      &::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--thejase-color-background) }
 
       > :is(h2, header) {
         position: absolute;

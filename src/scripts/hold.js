@@ -18,7 +18,7 @@ addEventListener("pointerover", ({ target, pointerType }) => {
   }
   letGo();
   held = tile;
-  check = requestAnimationFrame(() => { if (getComputedStyle(tile).getPropertyValue("--_open") === "1") tile.classList.add("held"); });
+  check = requestAnimationFrame(() => { if (getComputedStyle(tile).getPropertyValue("--thejase-tile-open") === "1") tile.classList.add("held"); });
 });
 document.documentElement.addEventListener("pointerleave", leave);
 addEventListener("focusin", ({ target }) => { if (target.matches(":focus-visible")) letGo(); });

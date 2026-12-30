@@ -148,7 +148,7 @@
     const [ease, look, to] = [eased(), getComputedStyle(tab), boxOf(tab)];
     const corners = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map((corner) => look[`border${corner}Radius`]);
     const css = [
-      `:root { --_color: ${look.backgroundColor}; --_from: ${isNext ? "0%" : "100%"} }`,
+      `:root { --thejase-pager-color: ${look.backgroundColor}; --thejase-pager-from: ${isNext ? "0%" : "100%"} }`,
       frames("_color-moves", (at) => stand(between(note.strip, to, at, ease, isNext))),
       `@keyframes _color-rounds { from { border-radius: ${isNext ? "0.75rem 0 0 0.75rem" : "0 0.75rem 0.75rem 0"} } to { border-radius: ${corners.join(" ")} } }`,
     ];

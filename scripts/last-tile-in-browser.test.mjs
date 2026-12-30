@@ -45,3 +45,29 @@ for (const engine of ["chromium", "webkit", "firefox"])
     });
     assert.deepEqual(moves, [{ way: "in", isNear: true }, { way: "out", isNear: true }]);
   });
+
+test("the open form covers the whole page, header and table included", async () => {
+  const [found] = await inBrowser("chromium", ["/"], async (page) => {
+    await page.goto(home);
+    await page.waitForFunction(() => document.querySelector(".yours.is-drawn"));
+    await page.locator(".yours textarea").click();
+    await page.waitForFunction(() => document.querySelector(".yours[data-open]") && !document.documentElement.matches(".going-in"));
+    return page.evaluate(() => {
+      const form = document.querySelector(".yours");
+      const through = [];
+      for (let y = 30; y < innerHeight - 30; y += 30) for (let x = 40; x < innerWidth - 40; x += 40) if (document.elementFromPoint(x, y)?.closest(".yours") !== form) through.push([x, y]);
+      return { through, ground: getComputedStyle(form).backgroundColor };
+    });
+  });
+  assert.deepEqual(found.through, []);
+  assert.equal(found.ground, "rgb(239, 241, 243)");
+});
+
+test("the fields and the button have the same edge on the wall as on the page of the form", async () => {
+  const feet = await inBrowser("chromium", ["/", "/contact/"], async (page, address) => {
+    await page.goto(home + address);
+    return page.locator("form.ask .formed").evaluateAll((parts) => parts.map((part) => [part.name || part.type, Number(getComputedStyle(part).getPropertyValue("--thejase-formed-foot") || 1)]));
+  });
+  assert.ok(feet[0].length > 3);
+  assert.deepEqual(feet[0], feet[1]);
+});

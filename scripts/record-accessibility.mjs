@@ -16,7 +16,8 @@ const ACCEPTED = [
   { topic: "layout", message: /^text is cut off/, target: /^a > span "Kickstarter"$/, reason: "the name stands in a closed strip that opens for a pointer and for the keyboard" },
   { topic: "layout", message: /^text is cut off, perhaps on purpose$/, target: /^figcaption > b "/, reason: "a small film does not show its title, and the name of its play button contains it" },
   { topic: "axe", message: /^video-caption:/, target: /^video\[src\$="marble\./, reason: "the film has no sound, and the words after its title say what it shows" },
-  { topic: "no JavaScript", message: /do nothing/, target: /^(button\.foil-card|div\.corner > div > input|input\.lcars-title|ul\.lcars-lines\S* > li\S* > input\S*)$/, reason: "the results page says that the foil and the tag stand still without JavaScript, and that the list on the panel does not count or keep its lines" },
+  { topic: "contrast", message: /pattern-filled text/, target: /^h1 > em$/, reason: "materials-in-browser.test.mjs measures each part of the foil word at 3 to 1 or more, and the word is large" },
+  { topic: "no JavaScript", message: /do nothing/, target: /^(button\.foil-card\S*|div\.corner > div > input|input\.lcars-title|ul\.lcars-lines\S* > li\S* > input\S*)$/, reason: "the results page says that the foil and the tag stand still without JavaScript, and that the list on the panel does not count or keep its lines" },
   { topic: "no JavaScript", message: /main text is missing: "02", "03"$/, target: /^label\.lcars-label\S* > small\.lcars-code$/, reason: "the results page says that the list does not count its lines without JavaScript" },
 ];
 const MOST_AUDITS = 3;

@@ -1,4 +1,9 @@
 ---
+import "../styles/materials/light.css";
+import "../styles/materials/tiled.css";
+import "../styles/materials/formed.css";
+import "../styles/materials/foiled.css";
+import "../styles/materials/parallax.css";
 import interUrl from "../assets/fonts/brands/inter.woff2?url";
 import LoadAhead from "./LoadAhead.astro";
 import PageMeta from "./PageMeta.astro";
@@ -40,3 +45,8 @@ const rules = { prefetch: [{ where: ahead, eagerness: "eager" }], prerender: [{ 
 <script is:inline set:html={`document.documentElement.dataset.order=${JSON.stringify(ORDER.join(" "))}`} />
 {scripts.map((script) => <script is:inline set:html={script} />)}
 <LoadAhead rules={rules} />
+<script>
+  import "../scripts/materials/light.js";
+  import "../scripts/materials/pull.js";
+  import "../scripts/materials/formed.js";
+</script>

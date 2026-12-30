@@ -14,7 +14,7 @@ const MARK = "src/data/share-picture.json";
 export function pictureMark() {
   const { name, jobTitle, strong } = JSON.parse(read("src/content/labels.json"));
   const logos = readdirSync(new URL("src/assets/logos/", root)).sort().map((file) => read(`src/assets/logos/${file}`));
-  const parts = [name, jobTitle, strong, JSON.parse(read("src/content/deck.json")).home.opening.line, ...["src/site/brands.ts", "src/wall/places.ts", "src/wall/shapes.ts", "src/wall/contour.ts", "src/wall/ways.ts", "src/styles/thejase/tokens.css"].map(read), ...logos];
+  const parts = [name, jobTitle, strong, JSON.parse(read("src/content/deck.json")).home.opening.line, ...["src/site/brands.ts", "src/wall/places.ts", "src/wall/shapes.ts", "src/wall/ways.ts", "src/styles/thejase/tokens.css"].map(read), ...logos];
   return createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 12);
 }
 

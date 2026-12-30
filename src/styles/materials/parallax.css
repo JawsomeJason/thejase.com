@@ -1,0 +1,57 @@
+/* parallax: what stands on the element comes apart into layers when somebody points at it, and one camera looks at all of them.
+   The camera stands over the middle of the element. The outline is the plane that never moves. A layer over it moves with the pointer, a layer under it against the pointer.
+   Every child is a layer. A child that is itself .parallax hands the same pull on to its own children.
+   --thejase-parallax-level   set on a child: how high it hangs over the outline, or how deep it lies with a minus. 0
+   --thejase-parallax-center  set on a child that is smaller than the element: where the middle of the element lies in the box of the child, as for transform-origin. 50% 50%
+   --thejase-parallax-depth   how much height one level is, as a length. 20px
+   --thejase-parallax-spread  how far one level moves with the pointer, and how far its shade falls, as a length. 4px
+   --thejase-parallax-lean    how far the layers turn to the pointer. 2deg
+   --thejase-parallax-far     how far away the camera is, as a length. 1200px
+   --thejase-parallax-shade   how dark the shade of a layer with the class .casts is, from 0 to 1. 0.3
+   --thejase-parallax-over    set on a child with .casts: how many levels it hangs over what its shade falls on. 1
+   data-parallax-part         set on a child: a selector for the parts of it that come one level nearer than it does, also inside a shadow root
+   --thejase-pull             is for reading: how far it is pulled out, from 0 to 1, and a little more when it swings. scripts/materials/pull.js writes it here, or on the .formed parent
+   --thejase-pull-to          where the pull goes. A component sets it for its own states
+   Owns transform and transform-origin of the children, and the shade of .casts. */
+@property --thejase-parallax-level { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --thejase-parallax-shade { syntax: "<number>"; inherits: true; initial-value: 0.3 }
+@property --thejase-parallax-spread { syntax: "<length>"; inherits: true; initial-value: 4px }
+@property --thejase-parallax-depth { syntax: "<length>"; inherits: true; initial-value: 20px }
+@property --thejase-parallax-far { syntax: "<length>"; inherits: true; initial-value: 1200px }
+@property --thejase-parallax-over { syntax: "<number>"; inherits: false; initial-value: 1 }
+@property --thejase-parallax-lean { syntax: "<angle>"; inherits: true; initial-value: 2deg }
+@property --thejase-pull { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --thejase-pull-to { syntax: "<number>"; inherits: false; initial-value: 0 }
+
+@layer materials {
+  .parallax:not(.parallax *) { transition: --thejase-pull-to 1ms }
+  @media (hover: hover) { .parallax:hover { --thejase-pull-to: 1 } }
+  .parallax:focus-visible { --thejase-pull-to: 1 }
+  .parallax:is(a, button):active { --thejase-pull-to: 0.55 }
+
+  .formed > .parallax, .parallax > * { --thejase-pull: inherit; --thejase-light-x: inherit; --thejase-light-y: inherit }
+  .is-pulled > *, .is-pulled > .parallax > *, .is-pulled *::part(near) {
+    --_pull: max(0, var(--thejase-pull));
+    --_near: max(var(--thejase-parallax-level), -1 * var(--thejase-parallax-level));
+    --_out: calc(var(--thejase-parallax-level) * pow(var(--_pull), 1 + 0.6 * var(--_near)));
+    --_turn: calc(var(--thejase-parallax-lean) * var(--_pull));
+    --_aside: calc(var(--thejase-light-x) * var(--_out) * var(--thejase-parallax-spread));
+    --_down: calc(var(--thejase-light-y) * var(--_out) * var(--thejase-parallax-spread));
+    --_fall: calc(var(--thejase-parallax-over) * var(--_pull) * var(--thejase-parallax-spread));
+    --_shade: calc(sin(var(--thejase-light-direction)) * -0.5 * var(--_fall)) calc(cos(var(--thejase-light-direction)) * 0.5 * var(--_fall)) var(--_fall) rgb(10 16 40 / calc(var(--thejase-parallax-shade) * min(1, var(--_pull))));
+  }
+  .is-pulled > *, .is-pulled > .parallax > * {
+    transform-origin: var(--thejase-parallax-center, 50% 50%);
+    transform:
+      translate(var(--_aside), var(--_down))
+      perspective(var(--thejase-parallax-far))
+      rotateX(calc(-1 * var(--thejase-light-y) * var(--_turn)))
+      rotateY(calc(var(--thejase-light-x) * var(--_turn)))
+      translateZ(calc(var(--_out) * var(--thejase-parallax-depth)));
+  }
+  .is-pulled *::part(near) { --thejase-parallax-level: 1; translate: var(--_aside) var(--_down); scale: calc(1 + 0.02 * var(--_out)); box-shadow: var(--_shade) }
+  :is(.is-pulled, .is-pulled > .parallax) > .casts { box-shadow: var(--_shade) }
+  :is(.is-pulled, .is-pulled > .parallax) > .casts:is(svg) { box-shadow: none; filter: drop-shadow(var(--_shade)) }
+
+  @media (prefers-reduced-motion: reduce) { .parallax { --thejase-parallax-lean: 0deg; --thejase-parallax-spread: 0px } }
+}

@@ -7,8 +7,8 @@ const { pathname } = Astro.url;
 ---
 
 <nav class="site-menu" aria-label={labels.site}>
-  <Button class="opener" popovertarget="menu">{labels.menu}</Button>
-  <ul id="menu" popover>{MENU.map((section) => <li><a href={section.href} aria-current={currentOf(section, pathname)}>{section.name}</a></li>)}</ul>
+  <Button class="opener" variant="outline" popovertarget="menu">{labels.menu}</Button>
+  <div id="menu" popover><i class="formed" /><ul>{MENU.map((section) => <li><a href={section.href} aria-current={currentOf(section, pathname)}>{section.name}</a></li>)}</ul></div>
 </nav>
 
 <script>
@@ -36,8 +36,7 @@ const { pathname } = Astro.url;
       a { color: inherit; text-decoration: none; text-underline-offset: 0.35em }
       a:hover { text-decoration: underline var(--thejase-line-thin) }
       a[aria-current] { text-decoration: underline var(--thejase-line-thick) }
-      .opener { padding-inline: 0.75em; font-size: inherit; &::before { border: var(--thejase-line-thin) solid var(--thejase-color-border-strong) } }   /* no-token: the name and the links grow with the header */
-      .opener:is([aria-expanded="true"], :has(+ :popover-open))::before { background: color-mix(in srgb, currentcolor 12%, transparent) }
+      .opener { padding-inline: 0.9em; font-size: inherit }   /* no-token: the name and the links grow with the header */
     }
 
     .site-menu > #menu {
@@ -54,12 +53,14 @@ const { pathname } = Astro.url;
       box-sizing: border-box;
       inline-size: max-content;
       min-inline-size: 17rem;
-      max-block-size: calc(100dvh - 5rem);
-      overflow: auto;
+      overflow: visible;
+      > ul { max-block-size: calc(100dvh - 7rem); overflow: auto }
       padding: var(--thejase-spacing-sm);
-      border: var(--thejase-line-thin) solid var(--thejase-color-border-strong);
+      > .formed { --thejase-formed-height: 10; --thejase-formed-color: var(--thejase-color-background); position: absolute; z-index: -1; inset: 0; border-radius: inherit }
+      isolation: isolate;
+      border: 0;
       border-radius: var(--thejase-radius-tile);
-      background: var(--thejase-color-background);
+      background-color: var(--thejase-color-background);
       color: var(--thejase-color-text);
       font-size: var(--thejase-text-2xl);
       opacity: 0;
@@ -73,9 +74,10 @@ const { pathname } = Astro.url;
       @media (width > 60em) {
         > .opener { display: none }
         > #menu {
+          > .formed { display: none }
           position: static;
-          display: flex;
-          gap: clamp(20px, 2.2vw, 36px);   /* no-token: the names stand closer in a narrower window */
+          display: block;
+          > ul { display: flex; overflow: visible; max-block-size: none; gap: clamp(20px, 2.2vw, 36px);   } /* no-token: the names stand closer in a narrower window */
           inline-size: auto;
           min-inline-size: 0;
           block-size: auto;

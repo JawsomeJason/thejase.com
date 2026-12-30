@@ -75,7 +75,7 @@ function show(host, pressed) {
   for (const { left, top, right, bottom, limit, round } of found) {
     const line = document.createElement("i")
     const x = Math.max(left - GAP_PX, limit.left), y = Math.max(top - GAP_PX, limit.top)
-    line.style.cssText = `translate: ${x - zero.left}px ${y - zero.top}px; inline-size: ${Math.min(right + GAP_PX, limit.right) - x}px; block-size: ${Math.min(bottom + GAP_PX, limit.bottom) - y}px; --_round: ${round}`
+    line.style.cssText = `translate: ${x - zero.left}px ${y - zero.top}px; inline-size: ${Math.min(right + GAP_PX, limit.right) - x}px; block-size: ${Math.min(bottom + GAP_PX, limit.bottom) - y}px; --thejase-company-round: ${round}`
     layer.append(line)
   }
   layer.addEventListener("animationend", () => layer.remove())

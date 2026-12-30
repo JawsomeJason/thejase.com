@@ -1,0 +1,346 @@
+/* tiled: the shape of a tile, without a material. The outline has one source, and whatever lies on the tile is cut along it.
+   --thejase-tiled-corner     the radius. The radius of a tile
+   .cut .cut-top-left         go with it on a tile that has a corner cut out, and so on for the other three. The browser has to clip only then
+   --thejase-tiled-across     how much of that corner, more than 0 from the right and less than 0 from the left. 0px
+   --thejase-tiled-down       the same from the bottom and from the top. 0px
+   --thejase-tiled-gap        the room round the neighbor that stands in the cut. The gutter
+   --thejase-tiled-color      the ground. The background of the page
+   --thejase-tiled-logo-x     where the middle of a logo stands, with -y, and how large it is, with -wide and -high. An arrow with the class .leads keeps away from it
+   --thejase-tiled-apart      the least room between the arrow and the logo, before the browser rounds to whole pixels. 9px
+   --thejase-tiled-outline    is for reading: a clip-path along the outline of a .cut tile. On all others the radius is the outline. A child that needs it says inherit
+   Owns border-radius, ::before (the ground), ::after (the ring of the keyboard), isolation. */
+@property --thejase-tiled-across { syntax: "<length-percentage>"; inherits: false; initial-value: 0px }
+@property --thejase-tiled-down { syntax: "<length-percentage>"; inherits: false; initial-value: 0px }
+
+@property --_cut-wide { syntax: "<length-percentage>"; inherits: false; initial-value: 0px }
+@property --_cut-high { syntax: "<length-percentage>"; inherits: false; initial-value: 0px }
+@property --_cut-hollow { syntax: "<length-percentage>"; inherits: false; initial-value: 0px }
+@property --_cut-inner { syntax: "<length-percentage>"; inherits: false; initial-value: 0px }
+@property --_arrow-beside { syntax: "<length>"; inherits: false; initial-value: 0px }
+@property --_arrow-above { syntax: "<length>"; inherits: false; initial-value: 0px }
+@property --_arrow-reach { syntax: "<length>"; inherits: false; initial-value: 0px }
+@property --_arrow-size { syntax: "<length>"; inherits: false; initial-value: 0px }
+@property --_arrow-in { syntax: "<length>"; inherits: false; initial-value: 0px }
+@property --thejase-tiled-outline { syntax: "*"; inherits: false }
+
+@layer base { .tiled { position: relative; display: grid; place-items: center; min-block-size: 8rem; container-type: inline-size } }
+
+@layer materials {
+  .tiled {
+    --_corner: var(--thejase-tiled-corner, var(--thejase-radius-tile));
+    --_gap: var(--thejase-tiled-gap, var(--thejase-spacing-gutter));
+    --thejase-tiled-outline: none;
+
+    isolation: isolate;
+    border-radius: var(--_corner);
+
+    &::before { --thejase-tiled-outline: inherit; content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; clip-path: var(--thejase-tiled-outline); background-color: var(--thejase-tiled-color, var(--thejase-color-background)); pointer-events: none }
+    &:not(.cut):is(:focus-visible, :has(> :focus-visible)) { outline: var(--thejase-line-thick) solid var(--thejase-color-text); outline-offset: 2px }
+    &:is(:focus-visible, :has(> :focus-visible)) { z-index: var(--thejase-z-focus) }
+    &.cut::after {
+      --thejase-tiled-across: inherit;
+      --thejase-tiled-down: inherit;
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--thejase-color-text);
+      box-shadow: 0 0 0 6px var(--thejase-color-text);
+      pointer-events: none;
+      display: none;
+      @media (forced-colors: active) { forced-color-adjust: none; background: CanvasText; box-shadow: 0 0 0 6px CanvasText }
+    }
+    &.cut:is(:focus-visible, :has(> :focus-visible))::after { content: ""; display: block }
+    @media (forced-colors: active), (prefers-contrast: more) { &.cut.formed::after { content: ""; display: block } }
+
+    &.cut, &.cut::after {
+      --_cut-hollow: min(var(--_corner) + var(--_gap), var(--_cut-high), var(--_cut-wide));
+      --_cut-inner: min(var(--_corner), 999 * var(--_cut-high));
+    }
+    &.cut-top-left {
+      &, &::after { --_cut-wide: calc(-1 * var(--thejase-tiled-across)); --_cut-high: calc(-1 * var(--thejase-tiled-down)) }
+      --thejase-tiled-outline: shape(from calc(0px) calc(var(--_cut-high) + var(--_corner)),
+        arc to calc(var(--_corner)) calc(var(--_cut-high)) of calc(var(--_corner)) cw,
+        line to calc(max(var(--_corner), var(--_cut-wide) - var(--_cut-hollow))) calc(var(--_cut-high)),
+        arc to calc(max(var(--_corner), var(--_cut-wide))) calc(var(--_cut-high) - var(--_cut-hollow)) of var(--_cut-hollow) ccw,
+        line to calc(max(var(--_corner), var(--_cut-wide))) calc(var(--_cut-inner)),
+        arc to calc(max(var(--_corner), var(--_cut-wide) + var(--_cut-inner))) calc(0px) of var(--_cut-inner) cw,
+        line to calc(100% - (var(--_corner))) calc(0px),
+        arc to calc(100% - (0px)) calc(var(--_corner)) of calc(var(--_corner)) cw,
+        line to calc(100% - (0px)) calc(100% - (var(--_corner))),
+        arc to calc(100% - (var(--_corner))) calc(100% - (0px)) of calc(var(--_corner)) cw,
+        line to calc(var(--_corner)) calc(100% - (0px)),
+        arc to calc(0px) calc(100% - (var(--_corner))) of calc(var(--_corner)) cw,
+        close);
+      &:is(:focus-visible, :has(> :focus-visible))::after { clip-path: shape(evenodd from calc(0px - 4px) calc(var(--_cut-high) + (var(--_corner) + 4px) - 4px),
+        arc to calc((var(--_corner) + 4px) - 4px) calc(var(--_cut-high) - 4px) of calc((var(--_corner) + 4px)) cw,
+        line to calc(max((var(--_corner) + 4px), var(--_cut-wide) - var(--_cut-hollow)) - 4px) calc(var(--_cut-high) - 4px),
+        arc to calc(max((var(--_corner) + 4px), var(--_cut-wide)) - 4px) calc(var(--_cut-high) - var(--_cut-hollow) - 4px) of var(--_cut-hollow) ccw,
+        line to calc(max((var(--_corner) + 4px), var(--_cut-wide)) - 4px) calc(var(--_cut-inner) - 4px),
+        arc to calc(max((var(--_corner) + 4px), var(--_cut-wide) + var(--_cut-inner)) - 4px) calc(0px - 4px) of var(--_cut-inner) cw,
+        line to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(0px - 4px),
+        arc to calc(100% - (0px) + 4px) calc((var(--_corner) + 4px) - 4px) of calc((var(--_corner) + 4px)) cw,
+        line to calc(100% - (0px) + 4px) calc(100% - ((var(--_corner) + 4px)) + 4px),
+        arc to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(100% - (0px) + 4px) of calc((var(--_corner) + 4px)) cw,
+        line to calc((var(--_corner) + 4px) - 4px) calc(100% - (0px) + 4px),
+        arc to calc(0px - 4px) calc(100% - ((var(--_corner) + 4px)) + 4px) of calc((var(--_corner) + 4px)) cw,
+        close,
+        move to calc(0px - 2px) calc(var(--_cut-high) + (var(--_corner) + 2px) - 2px),
+        arc to calc((var(--_corner) + 2px) - 2px) calc(var(--_cut-high) - 2px) of calc((var(--_corner) + 2px)) cw,
+        line to calc(max((var(--_corner) + 2px), var(--_cut-wide) - var(--_cut-hollow)) - 2px) calc(var(--_cut-high) - 2px),
+        arc to calc(max((var(--_corner) + 2px), var(--_cut-wide)) - 2px) calc(var(--_cut-high) - var(--_cut-hollow) - 2px) of var(--_cut-hollow) ccw,
+        line to calc(max((var(--_corner) + 2px), var(--_cut-wide)) - 2px) calc(var(--_cut-inner) - 2px),
+        arc to calc(max((var(--_corner) + 2px), var(--_cut-wide) + var(--_cut-inner)) - 2px) calc(0px - 2px) of var(--_cut-inner) cw,
+        line to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(0px - 2px),
+        arc to calc(100% - (0px) + 2px) calc((var(--_corner) + 2px) - 2px) of calc((var(--_corner) + 2px)) cw,
+        line to calc(100% - (0px) + 2px) calc(100% - ((var(--_corner) + 2px)) + 2px),
+        arc to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(100% - (0px) + 2px) of calc((var(--_corner) + 2px)) cw,
+        line to calc((var(--_corner) + 2px) - 2px) calc(100% - (0px) + 2px),
+        arc to calc(0px - 2px) calc(100% - ((var(--_corner) + 2px)) + 2px) of calc((var(--_corner) + 2px)) cw,
+        close) }
+      @media (forced-colors: active), (prefers-contrast: more) { &::after { clip-path: shape(evenodd from calc(0px - 4px) calc(var(--_cut-high) + (var(--_corner) + 4px) - 4px),
+        arc to calc((var(--_corner) + 4px) - 4px) calc(var(--_cut-high) - 4px) of calc((var(--_corner) + 4px)) cw,
+        line to calc(max((var(--_corner) + 4px), var(--_cut-wide) - var(--_cut-hollow)) - 4px) calc(var(--_cut-high) - 4px),
+        arc to calc(max((var(--_corner) + 4px), var(--_cut-wide)) - 4px) calc(var(--_cut-high) - var(--_cut-hollow) - 4px) of var(--_cut-hollow) ccw,
+        line to calc(max((var(--_corner) + 4px), var(--_cut-wide)) - 4px) calc(var(--_cut-inner) - 4px),
+        arc to calc(max((var(--_corner) + 4px), var(--_cut-wide) + var(--_cut-inner)) - 4px) calc(0px - 4px) of var(--_cut-inner) cw,
+        line to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(0px - 4px),
+        arc to calc(100% - (0px) + 4px) calc((var(--_corner) + 4px) - 4px) of calc((var(--_corner) + 4px)) cw,
+        line to calc(100% - (0px) + 4px) calc(100% - ((var(--_corner) + 4px)) + 4px),
+        arc to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(100% - (0px) + 4px) of calc((var(--_corner) + 4px)) cw,
+        line to calc((var(--_corner) + 4px) - 4px) calc(100% - (0px) + 4px),
+        arc to calc(0px - 4px) calc(100% - ((var(--_corner) + 4px)) + 4px) of calc((var(--_corner) + 4px)) cw,
+        close,
+        move to calc(0px - 2px) calc(var(--_cut-high) + (var(--_corner) + 2px) - 2px),
+        arc to calc((var(--_corner) + 2px) - 2px) calc(var(--_cut-high) - 2px) of calc((var(--_corner) + 2px)) cw,
+        line to calc(max((var(--_corner) + 2px), var(--_cut-wide) - var(--_cut-hollow)) - 2px) calc(var(--_cut-high) - 2px),
+        arc to calc(max((var(--_corner) + 2px), var(--_cut-wide)) - 2px) calc(var(--_cut-high) - var(--_cut-hollow) - 2px) of var(--_cut-hollow) ccw,
+        line to calc(max((var(--_corner) + 2px), var(--_cut-wide)) - 2px) calc(var(--_cut-inner) - 2px),
+        arc to calc(max((var(--_corner) + 2px), var(--_cut-wide) + var(--_cut-inner)) - 2px) calc(0px - 2px) of var(--_cut-inner) cw,
+        line to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(0px - 2px),
+        arc to calc(100% - (0px) + 2px) calc((var(--_corner) + 2px) - 2px) of calc((var(--_corner) + 2px)) cw,
+        line to calc(100% - (0px) + 2px) calc(100% - ((var(--_corner) + 2px)) + 2px),
+        arc to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(100% - (0px) + 2px) of calc((var(--_corner) + 2px)) cw,
+        line to calc((var(--_corner) + 2px) - 2px) calc(100% - (0px) + 2px),
+        arc to calc(0px - 2px) calc(100% - ((var(--_corner) + 2px)) + 2px) of calc((var(--_corner) + 2px)) cw,
+        close) } }
+    }
+    &.cut-top-right {
+      &, &::after { --_cut-wide: calc(var(--thejase-tiled-across)); --_cut-high: calc(-1 * var(--thejase-tiled-down)) }
+      --thejase-tiled-outline: shape(from calc(100% - (0px)) calc(var(--_cut-high) + var(--_corner)),
+        arc to calc(100% - (var(--_corner))) calc(var(--_cut-high)) of calc(var(--_corner)) ccw,
+        line to calc(100% - (max(var(--_corner), var(--_cut-wide) - var(--_cut-hollow)))) calc(var(--_cut-high)),
+        arc to calc(100% - (max(var(--_corner), var(--_cut-wide)))) calc(var(--_cut-high) - var(--_cut-hollow)) of var(--_cut-hollow) cw,
+        line to calc(100% - (max(var(--_corner), var(--_cut-wide)))) calc(var(--_cut-inner)),
+        arc to calc(100% - (max(var(--_corner), var(--_cut-wide) + var(--_cut-inner)))) calc(0px) of var(--_cut-inner) ccw,
+        line to calc(var(--_corner)) calc(0px),
+        arc to calc(0px) calc(var(--_corner)) of calc(var(--_corner)) ccw,
+        line to calc(0px) calc(100% - (var(--_corner))),
+        arc to calc(var(--_corner)) calc(100% - (0px)) of calc(var(--_corner)) ccw,
+        line to calc(100% - (var(--_corner))) calc(100% - (0px)),
+        arc to calc(100% - (0px)) calc(100% - (var(--_corner))) of calc(var(--_corner)) ccw,
+        close);
+      &:is(:focus-visible, :has(> :focus-visible))::after { clip-path: shape(evenodd from calc(100% - (0px) + 4px) calc(var(--_cut-high) + (var(--_corner) + 4px) - 4px),
+        arc to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(var(--_cut-high) - 4px) of calc((var(--_corner) + 4px)) ccw,
+        line to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide) - var(--_cut-hollow))) + 4px) calc(var(--_cut-high) - 4px),
+        arc to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide))) + 4px) calc(var(--_cut-high) - var(--_cut-hollow) - 4px) of var(--_cut-hollow) cw,
+        line to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide))) + 4px) calc(var(--_cut-inner) - 4px),
+        arc to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide) + var(--_cut-inner))) + 4px) calc(0px - 4px) of var(--_cut-inner) ccw,
+        line to calc((var(--_corner) + 4px) - 4px) calc(0px - 4px),
+        arc to calc(0px - 4px) calc((var(--_corner) + 4px) - 4px) of calc((var(--_corner) + 4px)) ccw,
+        line to calc(0px - 4px) calc(100% - ((var(--_corner) + 4px)) + 4px),
+        arc to calc((var(--_corner) + 4px) - 4px) calc(100% - (0px) + 4px) of calc((var(--_corner) + 4px)) ccw,
+        line to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(100% - (0px) + 4px),
+        arc to calc(100% - (0px) + 4px) calc(100% - ((var(--_corner) + 4px)) + 4px) of calc((var(--_corner) + 4px)) ccw,
+        close,
+        move to calc(100% - (0px) + 2px) calc(var(--_cut-high) + (var(--_corner) + 2px) - 2px),
+        arc to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(var(--_cut-high) - 2px) of calc((var(--_corner) + 2px)) ccw,
+        line to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide) - var(--_cut-hollow))) + 2px) calc(var(--_cut-high) - 2px),
+        arc to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide))) + 2px) calc(var(--_cut-high) - var(--_cut-hollow) - 2px) of var(--_cut-hollow) cw,
+        line to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide))) + 2px) calc(var(--_cut-inner) - 2px),
+        arc to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide) + var(--_cut-inner))) + 2px) calc(0px - 2px) of var(--_cut-inner) ccw,
+        line to calc((var(--_corner) + 2px) - 2px) calc(0px - 2px),
+        arc to calc(0px - 2px) calc((var(--_corner) + 2px) - 2px) of calc((var(--_corner) + 2px)) ccw,
+        line to calc(0px - 2px) calc(100% - ((var(--_corner) + 2px)) + 2px),
+        arc to calc((var(--_corner) + 2px) - 2px) calc(100% - (0px) + 2px) of calc((var(--_corner) + 2px)) ccw,
+        line to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(100% - (0px) + 2px),
+        arc to calc(100% - (0px) + 2px) calc(100% - ((var(--_corner) + 2px)) + 2px) of calc((var(--_corner) + 2px)) ccw,
+        close) }
+      @media (forced-colors: active), (prefers-contrast: more) { &::after { clip-path: shape(evenodd from calc(100% - (0px) + 4px) calc(var(--_cut-high) + (var(--_corner) + 4px) - 4px),
+        arc to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(var(--_cut-high) - 4px) of calc((var(--_corner) + 4px)) ccw,
+        line to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide) - var(--_cut-hollow))) + 4px) calc(var(--_cut-high) - 4px),
+        arc to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide))) + 4px) calc(var(--_cut-high) - var(--_cut-hollow) - 4px) of var(--_cut-hollow) cw,
+        line to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide))) + 4px) calc(var(--_cut-inner) - 4px),
+        arc to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide) + var(--_cut-inner))) + 4px) calc(0px - 4px) of var(--_cut-inner) ccw,
+        line to calc((var(--_corner) + 4px) - 4px) calc(0px - 4px),
+        arc to calc(0px - 4px) calc((var(--_corner) + 4px) - 4px) of calc((var(--_corner) + 4px)) ccw,
+        line to calc(0px - 4px) calc(100% - ((var(--_corner) + 4px)) + 4px),
+        arc to calc((var(--_corner) + 4px) - 4px) calc(100% - (0px) + 4px) of calc((var(--_corner) + 4px)) ccw,
+        line to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(100% - (0px) + 4px),
+        arc to calc(100% - (0px) + 4px) calc(100% - ((var(--_corner) + 4px)) + 4px) of calc((var(--_corner) + 4px)) ccw,
+        close,
+        move to calc(100% - (0px) + 2px) calc(var(--_cut-high) + (var(--_corner) + 2px) - 2px),
+        arc to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(var(--_cut-high) - 2px) of calc((var(--_corner) + 2px)) ccw,
+        line to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide) - var(--_cut-hollow))) + 2px) calc(var(--_cut-high) - 2px),
+        arc to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide))) + 2px) calc(var(--_cut-high) - var(--_cut-hollow) - 2px) of var(--_cut-hollow) cw,
+        line to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide))) + 2px) calc(var(--_cut-inner) - 2px),
+        arc to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide) + var(--_cut-inner))) + 2px) calc(0px - 2px) of var(--_cut-inner) ccw,
+        line to calc((var(--_corner) + 2px) - 2px) calc(0px - 2px),
+        arc to calc(0px - 2px) calc((var(--_corner) + 2px) - 2px) of calc((var(--_corner) + 2px)) ccw,
+        line to calc(0px - 2px) calc(100% - ((var(--_corner) + 2px)) + 2px),
+        arc to calc((var(--_corner) + 2px) - 2px) calc(100% - (0px) + 2px) of calc((var(--_corner) + 2px)) ccw,
+        line to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(100% - (0px) + 2px),
+        arc to calc(100% - (0px) + 2px) calc(100% - ((var(--_corner) + 2px)) + 2px) of calc((var(--_corner) + 2px)) ccw,
+        close) } }
+    }
+    &.cut-bottom-right {
+      &, &::after { --_cut-wide: calc(var(--thejase-tiled-across)); --_cut-high: calc(var(--thejase-tiled-down)) }
+      --thejase-tiled-outline: shape(from calc(100% - (0px)) calc(100% - (var(--_cut-high) + var(--_corner))),
+        arc to calc(100% - (var(--_corner))) calc(100% - (var(--_cut-high))) of calc(var(--_corner)) cw,
+        line to calc(100% - (max(var(--_corner), var(--_cut-wide) - var(--_cut-hollow)))) calc(100% - (var(--_cut-high))),
+        arc to calc(100% - (max(var(--_corner), var(--_cut-wide)))) calc(100% - (var(--_cut-high) - var(--_cut-hollow))) of var(--_cut-hollow) ccw,
+        line to calc(100% - (max(var(--_corner), var(--_cut-wide)))) calc(100% - (var(--_cut-inner))),
+        arc to calc(100% - (max(var(--_corner), var(--_cut-wide) + var(--_cut-inner)))) calc(100% - (0px)) of var(--_cut-inner) cw,
+        line to calc(var(--_corner)) calc(100% - (0px)),
+        arc to calc(0px) calc(100% - (var(--_corner))) of calc(var(--_corner)) cw,
+        line to calc(0px) calc(var(--_corner)),
+        arc to calc(var(--_corner)) calc(0px) of calc(var(--_corner)) cw,
+        line to calc(100% - (var(--_corner))) calc(0px),
+        arc to calc(100% - (0px)) calc(var(--_corner)) of calc(var(--_corner)) cw,
+        close);
+      &:is(:focus-visible, :has(> :focus-visible))::after { clip-path: shape(evenodd from calc(100% - (0px) + 4px) calc(100% - (var(--_cut-high) + (var(--_corner) + 4px)) + 4px),
+        arc to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(100% - (var(--_cut-high)) + 4px) of calc((var(--_corner) + 4px)) cw,
+        line to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide) - var(--_cut-hollow))) + 4px) calc(100% - (var(--_cut-high)) + 4px),
+        arc to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide))) + 4px) calc(100% - (var(--_cut-high) - var(--_cut-hollow)) + 4px) of var(--_cut-hollow) ccw,
+        line to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide))) + 4px) calc(100% - (var(--_cut-inner)) + 4px),
+        arc to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide) + var(--_cut-inner))) + 4px) calc(100% - (0px) + 4px) of var(--_cut-inner) cw,
+        line to calc((var(--_corner) + 4px) - 4px) calc(100% - (0px) + 4px),
+        arc to calc(0px - 4px) calc(100% - ((var(--_corner) + 4px)) + 4px) of calc((var(--_corner) + 4px)) cw,
+        line to calc(0px - 4px) calc((var(--_corner) + 4px) - 4px),
+        arc to calc((var(--_corner) + 4px) - 4px) calc(0px - 4px) of calc((var(--_corner) + 4px)) cw,
+        line to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(0px - 4px),
+        arc to calc(100% - (0px) + 4px) calc((var(--_corner) + 4px) - 4px) of calc((var(--_corner) + 4px)) cw,
+        close,
+        move to calc(100% - (0px) + 2px) calc(100% - (var(--_cut-high) + (var(--_corner) + 2px)) + 2px),
+        arc to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(100% - (var(--_cut-high)) + 2px) of calc((var(--_corner) + 2px)) cw,
+        line to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide) - var(--_cut-hollow))) + 2px) calc(100% - (var(--_cut-high)) + 2px),
+        arc to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide))) + 2px) calc(100% - (var(--_cut-high) - var(--_cut-hollow)) + 2px) of var(--_cut-hollow) ccw,
+        line to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide))) + 2px) calc(100% - (var(--_cut-inner)) + 2px),
+        arc to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide) + var(--_cut-inner))) + 2px) calc(100% - (0px) + 2px) of var(--_cut-inner) cw,
+        line to calc((var(--_corner) + 2px) - 2px) calc(100% - (0px) + 2px),
+        arc to calc(0px - 2px) calc(100% - ((var(--_corner) + 2px)) + 2px) of calc((var(--_corner) + 2px)) cw,
+        line to calc(0px - 2px) calc((var(--_corner) + 2px) - 2px),
+        arc to calc((var(--_corner) + 2px) - 2px) calc(0px - 2px) of calc((var(--_corner) + 2px)) cw,
+        line to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(0px - 2px),
+        arc to calc(100% - (0px) + 2px) calc((var(--_corner) + 2px) - 2px) of calc((var(--_corner) + 2px)) cw,
+        close) }
+      @media (forced-colors: active), (prefers-contrast: more) { &::after { clip-path: shape(evenodd from calc(100% - (0px) + 4px) calc(100% - (var(--_cut-high) + (var(--_corner) + 4px)) + 4px),
+        arc to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(100% - (var(--_cut-high)) + 4px) of calc((var(--_corner) + 4px)) cw,
+        line to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide) - var(--_cut-hollow))) + 4px) calc(100% - (var(--_cut-high)) + 4px),
+        arc to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide))) + 4px) calc(100% - (var(--_cut-high) - var(--_cut-hollow)) + 4px) of var(--_cut-hollow) ccw,
+        line to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide))) + 4px) calc(100% - (var(--_cut-inner)) + 4px),
+        arc to calc(100% - (max((var(--_corner) + 4px), var(--_cut-wide) + var(--_cut-inner))) + 4px) calc(100% - (0px) + 4px) of var(--_cut-inner) cw,
+        line to calc((var(--_corner) + 4px) - 4px) calc(100% - (0px) + 4px),
+        arc to calc(0px - 4px) calc(100% - ((var(--_corner) + 4px)) + 4px) of calc((var(--_corner) + 4px)) cw,
+        line to calc(0px - 4px) calc((var(--_corner) + 4px) - 4px),
+        arc to calc((var(--_corner) + 4px) - 4px) calc(0px - 4px) of calc((var(--_corner) + 4px)) cw,
+        line to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(0px - 4px),
+        arc to calc(100% - (0px) + 4px) calc((var(--_corner) + 4px) - 4px) of calc((var(--_corner) + 4px)) cw,
+        close,
+        move to calc(100% - (0px) + 2px) calc(100% - (var(--_cut-high) + (var(--_corner) + 2px)) + 2px),
+        arc to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(100% - (var(--_cut-high)) + 2px) of calc((var(--_corner) + 2px)) cw,
+        line to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide) - var(--_cut-hollow))) + 2px) calc(100% - (var(--_cut-high)) + 2px),
+        arc to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide))) + 2px) calc(100% - (var(--_cut-high) - var(--_cut-hollow)) + 2px) of var(--_cut-hollow) ccw,
+        line to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide))) + 2px) calc(100% - (var(--_cut-inner)) + 2px),
+        arc to calc(100% - (max((var(--_corner) + 2px), var(--_cut-wide) + var(--_cut-inner))) + 2px) calc(100% - (0px) + 2px) of var(--_cut-inner) cw,
+        line to calc((var(--_corner) + 2px) - 2px) calc(100% - (0px) + 2px),
+        arc to calc(0px - 2px) calc(100% - ((var(--_corner) + 2px)) + 2px) of calc((var(--_corner) + 2px)) cw,
+        line to calc(0px - 2px) calc((var(--_corner) + 2px) - 2px),
+        arc to calc((var(--_corner) + 2px) - 2px) calc(0px - 2px) of calc((var(--_corner) + 2px)) cw,
+        line to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(0px - 2px),
+        arc to calc(100% - (0px) + 2px) calc((var(--_corner) + 2px) - 2px) of calc((var(--_corner) + 2px)) cw,
+        close) } }
+    }
+    &.cut-bottom-left {
+      &, &::after { --_cut-wide: calc(-1 * var(--thejase-tiled-across)); --_cut-high: calc(var(--thejase-tiled-down)) }
+      --thejase-tiled-outline: shape(from calc(0px) calc(100% - (var(--_cut-high) + var(--_corner))),
+        arc to calc(var(--_corner)) calc(100% - (var(--_cut-high))) of calc(var(--_corner)) ccw,
+        line to calc(max(var(--_corner), var(--_cut-wide) - var(--_cut-hollow))) calc(100% - (var(--_cut-high))),
+        arc to calc(max(var(--_corner), var(--_cut-wide))) calc(100% - (var(--_cut-high) - var(--_cut-hollow))) of var(--_cut-hollow) cw,
+        line to calc(max(var(--_corner), var(--_cut-wide))) calc(100% - (var(--_cut-inner))),
+        arc to calc(max(var(--_corner), var(--_cut-wide) + var(--_cut-inner))) calc(100% - (0px)) of var(--_cut-inner) ccw,
+        line to calc(100% - (var(--_corner))) calc(100% - (0px)),
+        arc to calc(100% - (0px)) calc(100% - (var(--_corner))) of calc(var(--_corner)) ccw,
+        line to calc(100% - (0px)) calc(var(--_corner)),
+        arc to calc(100% - (var(--_corner))) calc(0px) of calc(var(--_corner)) ccw,
+        line to calc(var(--_corner)) calc(0px),
+        arc to calc(0px) calc(var(--_corner)) of calc(var(--_corner)) ccw,
+        close);
+      &:is(:focus-visible, :has(> :focus-visible))::after { clip-path: shape(evenodd from calc(0px - 4px) calc(100% - (var(--_cut-high) + (var(--_corner) + 4px)) + 4px),
+        arc to calc((var(--_corner) + 4px) - 4px) calc(100% - (var(--_cut-high)) + 4px) of calc((var(--_corner) + 4px)) ccw,
+        line to calc(max((var(--_corner) + 4px), var(--_cut-wide) - var(--_cut-hollow)) - 4px) calc(100% - (var(--_cut-high)) + 4px),
+        arc to calc(max((var(--_corner) + 4px), var(--_cut-wide)) - 4px) calc(100% - (var(--_cut-high) - var(--_cut-hollow)) + 4px) of var(--_cut-hollow) cw,
+        line to calc(max((var(--_corner) + 4px), var(--_cut-wide)) - 4px) calc(100% - (var(--_cut-inner)) + 4px),
+        arc to calc(max((var(--_corner) + 4px), var(--_cut-wide) + var(--_cut-inner)) - 4px) calc(100% - (0px) + 4px) of var(--_cut-inner) ccw,
+        line to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(100% - (0px) + 4px),
+        arc to calc(100% - (0px) + 4px) calc(100% - ((var(--_corner) + 4px)) + 4px) of calc((var(--_corner) + 4px)) ccw,
+        line to calc(100% - (0px) + 4px) calc((var(--_corner) + 4px) - 4px),
+        arc to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(0px - 4px) of calc((var(--_corner) + 4px)) ccw,
+        line to calc((var(--_corner) + 4px) - 4px) calc(0px - 4px),
+        arc to calc(0px - 4px) calc((var(--_corner) + 4px) - 4px) of calc((var(--_corner) + 4px)) ccw,
+        close,
+        move to calc(0px - 2px) calc(100% - (var(--_cut-high) + (var(--_corner) + 2px)) + 2px),
+        arc to calc((var(--_corner) + 2px) - 2px) calc(100% - (var(--_cut-high)) + 2px) of calc((var(--_corner) + 2px)) ccw,
+        line to calc(max((var(--_corner) + 2px), var(--_cut-wide) - var(--_cut-hollow)) - 2px) calc(100% - (var(--_cut-high)) + 2px),
+        arc to calc(max((var(--_corner) + 2px), var(--_cut-wide)) - 2px) calc(100% - (var(--_cut-high) - var(--_cut-hollow)) + 2px) of var(--_cut-hollow) cw,
+        line to calc(max((var(--_corner) + 2px), var(--_cut-wide)) - 2px) calc(100% - (var(--_cut-inner)) + 2px),
+        arc to calc(max((var(--_corner) + 2px), var(--_cut-wide) + var(--_cut-inner)) - 2px) calc(100% - (0px) + 2px) of var(--_cut-inner) ccw,
+        line to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(100% - (0px) + 2px),
+        arc to calc(100% - (0px) + 2px) calc(100% - ((var(--_corner) + 2px)) + 2px) of calc((var(--_corner) + 2px)) ccw,
+        line to calc(100% - (0px) + 2px) calc((var(--_corner) + 2px) - 2px),
+        arc to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(0px - 2px) of calc((var(--_corner) + 2px)) ccw,
+        line to calc((var(--_corner) + 2px) - 2px) calc(0px - 2px),
+        arc to calc(0px - 2px) calc((var(--_corner) + 2px) - 2px) of calc((var(--_corner) + 2px)) ccw,
+        close) }
+      @media (forced-colors: active), (prefers-contrast: more) { &::after { clip-path: shape(evenodd from calc(0px - 4px) calc(100% - (var(--_cut-high) + (var(--_corner) + 4px)) + 4px),
+        arc to calc((var(--_corner) + 4px) - 4px) calc(100% - (var(--_cut-high)) + 4px) of calc((var(--_corner) + 4px)) ccw,
+        line to calc(max((var(--_corner) + 4px), var(--_cut-wide) - var(--_cut-hollow)) - 4px) calc(100% - (var(--_cut-high)) + 4px),
+        arc to calc(max((var(--_corner) + 4px), var(--_cut-wide)) - 4px) calc(100% - (var(--_cut-high) - var(--_cut-hollow)) + 4px) of var(--_cut-hollow) cw,
+        line to calc(max((var(--_corner) + 4px), var(--_cut-wide)) - 4px) calc(100% - (var(--_cut-inner)) + 4px),
+        arc to calc(max((var(--_corner) + 4px), var(--_cut-wide) + var(--_cut-inner)) - 4px) calc(100% - (0px) + 4px) of var(--_cut-inner) ccw,
+        line to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(100% - (0px) + 4px),
+        arc to calc(100% - (0px) + 4px) calc(100% - ((var(--_corner) + 4px)) + 4px) of calc((var(--_corner) + 4px)) ccw,
+        line to calc(100% - (0px) + 4px) calc((var(--_corner) + 4px) - 4px),
+        arc to calc(100% - ((var(--_corner) + 4px)) + 4px) calc(0px - 4px) of calc((var(--_corner) + 4px)) ccw,
+        line to calc((var(--_corner) + 4px) - 4px) calc(0px - 4px),
+        arc to calc(0px - 4px) calc((var(--_corner) + 4px) - 4px) of calc((var(--_corner) + 4px)) ccw,
+        close,
+        move to calc(0px - 2px) calc(100% - (var(--_cut-high) + (var(--_corner) + 2px)) + 2px),
+        arc to calc((var(--_corner) + 2px) - 2px) calc(100% - (var(--_cut-high)) + 2px) of calc((var(--_corner) + 2px)) ccw,
+        line to calc(max((var(--_corner) + 2px), var(--_cut-wide) - var(--_cut-hollow)) - 2px) calc(100% - (var(--_cut-high)) + 2px),
+        arc to calc(max((var(--_corner) + 2px), var(--_cut-wide)) - 2px) calc(100% - (var(--_cut-high) - var(--_cut-hollow)) + 2px) of var(--_cut-hollow) cw,
+        line to calc(max((var(--_corner) + 2px), var(--_cut-wide)) - 2px) calc(100% - (var(--_cut-inner)) + 2px),
+        arc to calc(max((var(--_corner) + 2px), var(--_cut-wide) + var(--_cut-inner)) - 2px) calc(100% - (0px) + 2px) of var(--_cut-inner) ccw,
+        line to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(100% - (0px) + 2px),
+        arc to calc(100% - (0px) + 2px) calc(100% - ((var(--_corner) + 2px)) + 2px) of calc((var(--_corner) + 2px)) ccw,
+        line to calc(100% - (0px) + 2px) calc((var(--_corner) + 2px) - 2px),
+        arc to calc(100% - ((var(--_corner) + 2px)) + 2px) calc(0px - 2px) of calc((var(--_corner) + 2px)) ccw,
+        line to calc((var(--_corner) + 2px) - 2px) calc(0px - 2px),
+        arc to calc(0px - 2px) calc((var(--_corner) + 2px) - 2px) of calc((var(--_corner) + 2px)) ccw,
+        close) } }
+    }
+  }
+  .tiled > :focus-visible { outline: 0 }
+
+  .tiled .leads {
+    --_apart: var(--thejase-tiled-apart, 9px);
+    --_arrow-beside: calc(100cqw - var(--thejase-tiled-logo-x, 0px) - var(--thejase-tiled-logo-wide, 0px) / 2);
+    --_arrow-above: calc(var(--thejase-tiled-logo-y, 0px) - (var(--thejase-tiled-logo-high, 0px)) / 2);
+    --_arrow-reach: max(var(--_arrow-beside) - var(--_apart), var(--_arrow-above) - var(--_apart), min(var(--_arrow-beside), var(--_arrow-above)) - 0.71 * var(--_apart));
+    --_arrow-size: min(0.75rem, 0.62 * var(--_arrow-reach));
+    --_arrow-in: min(1.1875rem, var(--_arrow-reach) - var(--_arrow-size));
+    position: absolute;
+    inset: calc(var(--_arrow-in) - var(--_arrow-size) / 4) calc(var(--_arrow-in) - var(--_arrow-size) / 4) auto auto;
+    inline-size: calc(1.5 * var(--_arrow-size));
+    block-size: calc(1.5 * var(--_arrow-size));
+  }
+}

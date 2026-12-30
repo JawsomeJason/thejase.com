@@ -123,8 +123,8 @@
     const grows = cover() ?? tile;
     if (pours(way) && grows) {
       const [color, corner] = [getComputedStyle(grows).backgroundColor, tile && getComputedStyle(tile).borderRadius];   // read before the first write, or the browser works out the page twice
-      root.style.setProperty("--_pour", color);
-      if (tile) root.style.setProperty("--_tile-corner", corner);
+      root.style.setProperty("--thejase-move-pour", color);
+      if (tile) root.style.setProperty("--thejase-move-tile-corner", corner);
       viewTransition.types.add("pour");
       viewTransition.types.add(way);
     } else {

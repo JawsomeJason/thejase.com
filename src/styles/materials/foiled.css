@@ -1,0 +1,78 @@
+/* foiled: a pearl foil. Soft bands of several colors lie across the whole of it and turn over into each other as the light moves. Between them the ground shows.
+   On words the letters are the foil, on all else it covers the face.
+   --thejase-foiled-strength  how much of the foil shows, from 0 to 1. 1
+   --thejase-foiled-ground    the ink or the paper under the pearl, dark or light. The bands take their brightness from it. Silver, and black on words
+   --thejase-foiled-bright    how much brighter than the ground the bands are, from 0 to 1. With 0 only the color turns, so words on it stay easy to read. 1
+   Owns background-image, and on words background-clip and -webkit-text-fill-color. On a tiled element it paints on ::before. */
+@property --thejase-foiled-strength { syntax: "<number>"; inherits: true; initial-value: 1 }
+
+@layer materials {
+  .foiled.tiled::before { --thejase-light-x: inherit; --thejase-light-y: inherit }
+  .foiled:not(.tiled), .foiled.tiled::before {
+    --_x: var(--thejase-light-x);
+    --_y: var(--thejase-light-y);
+    --_strength: var(--thejase-foiled-strength);
+    --_bright: var(--thejase-foiled-bright, 1);
+    --_ground: var(--thejase-foiled-ground, oklch(0.87 0.012 255));
+    --_hue: calc(var(--_x) * 95 + var(--_y) * 60 - 80);
+    --_base: oklch(from var(--_ground) l c h / calc(alpha * var(--_strength)));
+    --_first: oklch(from var(--_ground) calc(l + (0.42 - 0.46 * l) * var(--_bright)) max(c, 0.11) calc(h + var(--_hue) * (1 - 0.8 * min(1, c * 9))) / var(--_strength));
+    --_second: oklch(from var(--_ground) calc(l + (0.38 - 0.42 * l) * var(--_bright)) max(c, 0.13) calc(h + (var(--_hue) + 125) * (1 - 0.8 * min(1, c * 9))) / var(--_strength));
+    --_third: oklch(from var(--_ground) calc(l + (0.42 - 0.46 * l) * var(--_bright)) max(c, 0.1) calc(h + (var(--_hue) - 80) * (1 - 0.8 * min(1, c * 9))) / var(--_strength));
+    --_fourth: oklch(from var(--_ground) calc(l + (0.38 - 0.42 * l) * var(--_bright)) max(c, 0.12) calc(h + (var(--_hue) + 75) * (1 - 0.8 * min(1, c * 9))) / var(--_strength));
+    --_place: calc((var(--_x) * 0.62 + var(--_y) * 0.2) * 100%);
+    --_band: 1%;
+    --_foil:
+/* The bands stand here twice, because Firefox does not repeat a gradient that mixes in oklab. */
+      linear-gradient(
+        108deg in oklab,
+        var(--_second) calc(var(--_place) - 66 * var(--_band)),
+        var(--_base) calc(var(--_place) - 47 * var(--_band)),
+        var(--_base) calc(var(--_place) - 41 * var(--_band)),
+        var(--_first) calc(var(--_place) - 22 * var(--_band)),
+        var(--_second) calc(var(--_place) - 8 * var(--_band)),
+        var(--_base) calc(var(--_place) + 11 * var(--_band)),
+        var(--_base) calc(var(--_place) + 17 * var(--_band)),
+        var(--_third) calc(var(--_place) + 34 * var(--_band)),
+        var(--_first) calc(var(--_place) + 48 * var(--_band)),
+        var(--_base) calc(var(--_place) + 67 * var(--_band)),
+        var(--_base) calc(var(--_place) + 73 * var(--_band)),
+        var(--_fourth) calc(var(--_place) + 90 * var(--_band)),
+        var(--_second) calc(var(--_place) + 104 * var(--_band)),
+        var(--_base) calc(var(--_place) + 123 * var(--_band)),
+        var(--_base) calc(var(--_place) + 129 * var(--_band)),
+        var(--_first) calc(var(--_place) + 142 * var(--_band)),
+        var(--_second) calc(var(--_place) + 156 * var(--_band)),
+        var(--_base) calc(var(--_place) + 175 * var(--_band)),
+        var(--_base) calc(var(--_place) + 181 * var(--_band)),
+        var(--_first) calc(var(--_place) + 200 * var(--_band)),
+        var(--_second) calc(var(--_place) + 214 * var(--_band)),
+        var(--_base) calc(var(--_place) + 233 * var(--_band)),
+        var(--_base) calc(var(--_place) + 239 * var(--_band)),
+        var(--_third) calc(var(--_place) + 256 * var(--_band)),
+        var(--_first) calc(var(--_place) + 270 * var(--_band)),
+        var(--_base) calc(var(--_place) + 289 * var(--_band)),
+        var(--_base) calc(var(--_place) + 295 * var(--_band)),
+        var(--_fourth) calc(var(--_place) + 312 * var(--_band)),
+        var(--_second) calc(var(--_place) + 326 * var(--_band)),
+        var(--_base) calc(var(--_place) + 345 * var(--_band)),
+        var(--_base) calc(var(--_place) + 351 * var(--_band)),
+        var(--_first) calc(var(--_place) + 364 * var(--_band)),
+        var(--_second) calc(var(--_place) + 378 * var(--_band)));
+  }
+  .foiled:not(.tiled), .foiled.tiled::before { background-image: var(--_foil) }
+
+  .foiled.foiled:is(em, strong, b, span, a, h1, h2, h3) {
+    --_ground: var(--thejase-foiled-ground, oklch(0.2 0.02 280));
+    --_band: 0.4%;
+    --_place: calc((var(--_x) * 0.62 + var(--_y) * 0.2) * 40%);
+    background-image:
+      linear-gradient(96deg in oklab, oklch(from var(--_ground) l c h / 0.6) calc(var(--_place) * -0.7 - 30%), oklch(from var(--_ground) l c h / 0.1) calc(var(--_place) * -0.7 + 10%) calc(var(--_place) * -0.7 + 24%), oklch(from var(--_ground) l c h / 0.5) calc(var(--_place) * -0.7 + 56%), oklch(from var(--_ground) l c h / 0.05) calc(var(--_place) * -0.7 + 88%), oklch(from var(--_ground) l c h / 0.55) calc(var(--_place) * -0.7 + 130%)),
+      var(--_foil);
+    background-clip: text;
+    -webkit-text-fill-color: #0000;
+  }
+  .foiled::selection { -webkit-text-fill-color: var(--thejase-color-background) }
+
+  @media (forced-colors: active) { .foiled.foiled, .foiled.tiled::before { background-image: none; -webkit-text-fill-color: currentcolor } }
+}

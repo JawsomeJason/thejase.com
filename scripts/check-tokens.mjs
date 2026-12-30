@@ -14,7 +14,7 @@ const LAYERS = '@import "../layers.css";';
 const KEEP_OWN_VALUES = [
   // scripts/check-names.mjs looks after the wall, the table, the company pages and the exhibits.
   /^src\/(exhibits|site|wall|scripts)\//,
-  /^src\/styles\/(thejase\/|wall\.css|page\.css|company\.css|contact\.css|page\/(controls|move|turn|walk)\.css)/,
+  /^src\/styles\/(thejase\/|materials\/|wall\.css|page\.css|company\.css|contact\.css|page\/(controls|move|turn|walk)\.css)/,
   /^src\/components\/(wall\/|company\/|table\/|design-system\/|Breadcrumb\.astro|Button\.astro|FilmPlayer\.astro|Masthead\.astro|Footer\.astro|Pager\.astro|Strip\.astro|Page\.astro|ContactForm\.astro|SiteHead\.astro|SiteMenu\.astro)/,
   /^src\/pages\/(index|resume|404|accessibility|\[company\]|contact\/[\w-]+)\.astro$/,
   /^src\/styles\/lcars\.css$/,
@@ -168,7 +168,7 @@ export function tokenProblems(files) {
 
 export function readSources(root) {
   const files = readdirSync(path.join(root, "src"), { recursive: true, withFileTypes: true })
-    .filter((e) => e.isFile() && /\.(css|astro|mdx|[jt]s|mjs)$/.test(e.name))
+    .filter((e) => e.isFile() && (/\.(css|astro|mdx|[jt]s|mjs)$/.test(e.name) || (e.name.endsWith(".html") && e.parentPath.endsWith("small-things/code"))))
     .map((e) => path.join(e.parentPath, e.name));
   return Object.fromEntries(files.map((f) => [path.relative(root, f).split(path.sep).join("/"), readFileSync(f, "utf8")]));
 }
