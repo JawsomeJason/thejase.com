@@ -7,9 +7,9 @@ const date = new Date(results.date).toLocaleDateString("en-GB", { day: "numeric"
 const setupName = (setup: string) => setup.replace(/^(\w)(.*?) (\d+)/, (_, first, rest, width) => `${first.toUpperCase()}${rest}, ${width} px`);
 ---
 
-<Page title="Accessibility results, Jason Featheringham" description="What axe, a contrast check and a keyboard walk found on three pages of this site." class="text-page">
+<Page title="Accessibility results, Jason Featheringham" description="What axe, a contrast check and a keyboard walk found on two pages of this site." class="text-page">
     <h1>Accessibility results</h1>
-    <p>Measured on the home page, the resume and this page on {date}, in {browser}. No axe violations, no text under its contrast minimum, and Tab reaches every control.</p>
+    <p>Measured on the home page and the resume on {date}, in {browser}. No axe violations, no text under its contrast minimum, and Tab reaches every control.</p>
 
     <section aria-labelledby="axe-title">
       <h2 id="axe-title">axe found no violations</h2>
@@ -47,8 +47,7 @@ const setupName = (setup: string) => setup.replace(/^(\w)(.*?) (\d+)/, (_, first
     <section aria-labelledby="also-title">
       <h2 id="also-title">Also checked</h2>
       <ul>
-        <li>On the three pages, every control, and every link outside a sentence, is at least 24 px in both directions.</li>
-        <li>axe also ran on every other page of the site, in Chromium, WebKit and Firefox, at 1512, 412 and 320 px wide. It has one finding left. On the Food Network page, some links stand less than 24 px apart when you use a mouse, because the real page had them so close. For a finger, they stand 24 px apart.</li>
+        <li>On both pages, every control, and every link outside a sentence, is at least 24 px in both directions.</li>
         <li>Nothing scrolls sideways at 320 px wide or at 200% zoom.</li>
         <li>On the company pages, the parts that stay in place never hide the control in focus. A test follows Tab to the end of each page in Chromium, in three window sizes and at 400% zoom.</li>
         <li>With reduced motion on, a tile shows its picture without the slide and does not lean.</li>
@@ -58,6 +57,6 @@ const setupName = (setup: string) => setup.replace(/^(\w)(.*?) (\d+)/, (_, first
 
     <section aria-labelledby="gaps-title">
       <h2 id="gaps-title">Still to check</h2>
-      <p>These are automated results. Nobody has tested the site with a screen reader, on a phone or in Safari yet. The company pages show parts of real products, and the headings of a product stand among the headings of the page. Without JavaScript, {hiddenWithoutScript}% of the home page’s main text is hidden.</p>
+      <p>These are automated results. They do not replace a test with a screen reader or on a phone. The company pages show parts of real products, and the headings of a product stand among the headings of the page. Without JavaScript, {hiddenWithoutScript}% of the home page’s main text is hidden.</p>
     </section>
 </Page>

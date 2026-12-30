@@ -7,7 +7,7 @@ const DIST = path.join(import.meta.dirname, "../dist");
 
 /** Addresses that people and services have. They stay, or lead somewhere sensible. */
 const ADDRESSES = [
-  "/", "/resume/", "/resume.pdf", "/resume-lcars/", "/resume-lcars/design/", "/accessibility/", "/contact/sent/", "/contact/not-sent/", "/labs/", "/labs/live-chat/",
+  "/", "/resume/", "/resume.pdf", "/resume-lcars/", "/resume-lcars/design/", "/contact/sent/", "/contact/not-sent/", "/labs/", "/labs/live-chat/",
   ...["accordion", "anchored-menu", "chat-log", "dialog", "form-errors", "growing-textarea", "local-time", "long-list", "page-morph", "readable-text", "scroll-reveal", "theme-switch"].flatMap((lab) => ["", "/", "/demo.html", "/fallback.html"].map((end) => `/labs/${lab}${end}`)),
   "/jason-featheringham-resume.pdf", "/contact-form.txt", "/robots.txt", "/social.jpg", "/share.jpg", "/favicon.svg",
 ];

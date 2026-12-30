@@ -43,7 +43,7 @@ for (const engine of ["chromium", "webkit"])
   });
 
 test("nothing stands past the right edge of a page, on a phone, a laptop and a large window", async () => {
-  const others = ["/resume/", "/accessibility/", "/labs/", "/labs/lcars/", "/labs/live-chat/"];
+  const others = ["/resume/", "/labs/", "/labs/lcars/", "/labs/live-chat/"];
   const wrong = await inBrowser("chromium", [...PAGES, ...others], async (page, address) => {
     const wide = [];
     for (const [width, height] of [[360, 740], [412, 860], [1512, 830], [3078, 1324]]) {

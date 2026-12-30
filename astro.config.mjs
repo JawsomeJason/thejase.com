@@ -1,5 +1,6 @@
 import { defineConfig, sharpImageService } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import { devPages } from "./scripts/dev-pages.mjs";
 import { privatePage } from "./scripts/private-page.mjs";
 import { smallThingFiles } from "./scripts/small-thing-files.mjs";
 
@@ -10,6 +11,7 @@ export default defineConfig({
   integrations: [
     sitemap({ filter: (page) => !UNLISTED.some((path) => new URL(page).pathname.startsWith(path)) }),
     privatePage,
+    devPages,
   ],
   vite: {
     plugins: [smallThingFiles],

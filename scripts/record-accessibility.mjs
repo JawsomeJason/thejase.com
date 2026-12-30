@@ -8,7 +8,7 @@ import { chromium } from "playwright";
 import { auditPage } from "./audit/audit.mjs";
 import { serve } from "./serve.mjs";
 
-const PAGES = [{ name: "Home page", route: "/" }, { name: "This page", route: "/accessibility/" }, { name: "Resume", route: "/resume/" }];
+const PAGES = [{ name: "Home page", route: "/" }, { name: "Resume", route: "/resume/" }];
 const CHECKS = ["axe", "keyboard", "no JavaScript", "reduced motion", "layout"];
 const ACCEPTED = [
   { topic: "layout", message: /^text is cut off/, target: /^a > span "Kickstarter"$/, reason: "the name stands in a closed strip that opens for a pointer and for the keyboard" },
