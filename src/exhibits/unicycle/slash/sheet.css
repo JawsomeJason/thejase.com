@@ -96,7 +96,7 @@
   @media (pointer:coarse){.blurbs li{min-height:var(--unicycle-spacing-target);display:flex;align-items:center}}
   @media (forced-colors:active){.blurbs li[aria-selected=true]{outline:2px solid Highlight;outline-offset:-2px}}
 
-  .tabs{display:flex;align-items:center;gap:2.4em;min-height:5.2em;border-bottom:1px solid var(--unicycle-color-border);color:var(--unicycle-color-text-muted);white-space:nowrap}
+  .tabs{display:flex;flex-wrap:wrap;align-items:center;gap:0 2.4em;min-height:5.2em;border-bottom:1px solid var(--unicycle-color-border);color:var(--unicycle-color-text-muted);white-space:nowrap}
   .tabs .open{display:flex;align-items:center;gap:.7em;color:var(--unicycle-color-text)}
   .tabs .on{color:var(--unicycle-color-accent);border-bottom:1px solid var(--unicycle-color-accent);padding-bottom:.15em}
   .tabs .tag{width:2em;height:2em}
@@ -105,7 +105,7 @@
   .chips .tag{min-width:2.6em;height:2em}
   .chips .on{background:var(--unicycle-color-accent);border-color:var(--unicycle-color-accent);color:var(--unicycle-color-surface)}
 
-  .rows button{display:grid;grid-template-columns:12em auto 1fr auto;gap:0 1.2em;align-items:center;width:100%;min-height:max(3.8em,48px);border-bottom:1px solid var(--unicycle-color-border);white-space:nowrap;overflow:hidden}
+  .rows button{display:grid;grid-template-columns:minmax(6em,12em) auto minmax(0,1fr) auto;gap:0 1.2em;align-items:center;width:100%;min-height:max(3.8em,48px);border-bottom:1px solid var(--unicycle-color-border);white-space:nowrap;overflow:hidden}
   .rows button:focus-visible{outline-offset:-2px}
   @media (hover:hover){.rows button:hover{background:var(--unicycle-color-surface-muted)}}
   .rows .dot::before{margin-right:.8em}
@@ -165,6 +165,7 @@
   @keyframes uni-slash-leave{0%,35%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-2.5em)}}
   @media (prefers-reduced-motion:reduce){.leaving{display:none}}
 
+  @container piece (min-width:521px){ .reply .editor{min-height:clamp(11.2em,100cqh - 29.8em,16.5em)} }   /* the send row stays in view in a low window */
   @container piece (max-width:520px){
     .bar,.tabs,.chips,.rows button{padding-inline:1em}
     .tabs{flex-wrap:wrap;gap:.4em 1.2em;padding-block:.8em}

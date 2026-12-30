@@ -154,7 +154,7 @@ fieldset { border: 0; min-inline-size: 0 }
   .phone-app > .acts > button { padding-block: 4px }
 }
 @container pd (width < 620px) {
-  .pd.rules { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 16px; padding: 12px; overflow-y: auto }
+  .pd.rules { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 16px; padding: 12px; overflow-y: auto }
   :host(:not(.used)) .pd.rules { overflow-y: hidden }
   .rulebook { padding: 14px 14px 18px }
   .roles > label > span { padding-block: 10px }

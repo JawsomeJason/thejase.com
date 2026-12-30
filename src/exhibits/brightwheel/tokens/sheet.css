@@ -1136,6 +1136,11 @@
       display: none;
     }
   }
+  @container piece (width < 380px) {
+    .status .lang {
+      display: none;
+    }
+  }
   @container piece (width < 600px) {
     .win {
       --brightwheel-spacing: 1.2px;

@@ -1,0 +1,123 @@
+import { brands, home } from "./in-browser.mjs";
+
+export const WIDTHS = Array.from({ length: 41 }, (_, i) => 320 + 40 * i);
+const HEIGHT = 1063;
+const MOST_CUT_PX = 3;
+/* The room that a home page may leave under its last word. The dark end of Humu has 150 px of its own. */
+const MOST_EMPTY_PX = 160;
+const PAGES_AT_ONCE = 6;
+/** What has no script, so it never says that it is ready: the old home pages, and the headings of Humu. */
+const STILL = ".old, .section-headings";
+
+/** Runs in the page: each thing with words, a picture or a use, against what clips it from the side.
+ *  A row that scrolls sideways, a photo in a smaller box, a line that ends in an ellipsis and words that a picture stands for are not cut. */
+function cutIn(host, most) {
+  const found = new Map(), clips = new Map(), root = host.shadowRoot;
+  const frame = host.closest(".window").getBoundingClientRect();
+  const styleOf = (element) => {
+    if (!clips.has(element)) {
+      const { overflowX, visibility, textOverflow, textIndent, clipPath, opacity } = getComputedStyle(element);
+      clips.set(element, { overflowX, textOverflow, isReplaced: parseFloat(textIndent) < -500, isHidden: visibility !== "visible" || opacity === "0" || clipPath.startsWith("inset(50%") });
+    }
+    return clips.get(element);
+  };
+  const boxOf = (element) => {
+    if (element.matches("img, svg, video, button, input, select, textarea")) return element.getBoundingClientRect();
+    const words = [...element.childNodes].filter((node) => node.nodeType === 3 && node.data.trim());
+    if (!words.length) return;
+    const range = document.createRange();
+    range.setStartBefore(words[0]);
+    range.setEndAfter(words.at(-1));
+    return range.getBoundingClientRect();
+  };
+  for (const element of root.querySelectorAll("*")) {
+    if (element.closest("svg") && !element.matches("svg")) continue;
+    if (element.closest("[aria-hidden=true], [hidden], style, script")) continue;
+    if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    let box = boxOf(element);
+    if (!box || box.width < 2 || box.height < 2) continue;
+    const isPicture = element.matches("img, video, svg");
+    let left = -Infinity, right = Infinity, isSeen = !styleOf(element).isReplaced, by;
+    const cut = () => Math.round(Math.max(left - box.left, box.right - right));
+    const goOnWith = (around) => {
+      box = around.getBoundingClientRect();
+      [left, right] = [-Infinity, Infinity];
+    };
+    for (let around = element; around && isSeen; around = around.parentElement) {
+      const style = styleOf(around);
+      if (style.isHidden) isSeen = false;
+      if (style.overflowX === "visible") continue;
+      if (style.textOverflow === "ellipsis" || (isPicture && !around.querySelector("a, button, p, li, h2, h3"))) { goOnWith(around); continue; }
+      const clip = around.getBoundingClientRect();
+      if (/auto|scroll/.test(style.overflowX) && around.scrollWidth > around.clientWidth) {
+        if (cut() > most) break;
+        goOnWith(around);
+        continue;
+      }
+      if (clip.left > left) [left, by] = [clip.left, around.className || around.localName];
+      if (clip.right < right) [right, by] = [clip.right, around.className || around.localName];
+    }
+    if (isSeen && cut() <= most) [left, right, by] = [frame.left, frame.right, "the window"];
+    if (!isSeen || cut() <= most) continue;
+    const name = `<${element.localName}${element.className && typeof element.className === "string" ? `.${element.className.split(" ")[0]}` : ""}> ${(element.getAttribute("aria-label") ?? element.getAttribute("alt") ?? element.textContent).trim().replace(/\s+/g, " ").slice(0, 28)}`;
+    found.set(name, `${cut()} px by ${by}`);
+  }
+  return [...found].map(([name, how]) => ({ name, how }));
+}
+
+/** Runs in the page: how far above the end of its window an old home page ends. An application may be shorter than its window, a home page may not. */
+function endsEarlyIn(host) {
+  if (!host.closest(".old")) return 0;
+  const parts = [...host.shadowRoot.querySelectorAll("*")].filter((element) => {
+    if (element.matches("style, script") || !element.checkVisibility({ visibilityProperty: true })) return false;
+    return element.matches("img, svg, video") || [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim()) || (!element.children.length && getComputedStyle(element).backgroundColor !== "rgba(0, 0, 0, 0)");
+  });
+  return Math.round(host.closest(".slot").getBoundingClientRect().bottom - Math.max(...parts.map((element) => element.getBoundingClientRect().bottom)));
+}
+
+/** Every page of every exhibit at every width: what is cut from the side, and which home page ends too early. */
+export async function sweep(browser, { widths = WIDTHS, companies = brands } = {}) {
+  const found = [], sizes = { pages: 0, looks: 0 };
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const first = await context.newPage(), waiting = [];
+  for (const company of companies) {
+    await first.goto(`${home}/${company}/`, { waitUntil: "commit" });
+    await first.waitForLoadState("domcontentloaded");
+    for (let at = 0; at < await first.locator(".frame > .window").count(); at++) waiting.push({ company, at });
+  }
+  await first.close();
+  await Promise.all(Array.from({ length: PAGES_AT_ONCE }, async () => {
+    while (waiting.length) {
+      const { company, at } = waiting.shift(), page = await context.newPage();
+      await page.setViewportSize({ width: 1512, height: HEIGHT });
+      await page.goto(`${home}/${company}/`);
+      const frame = page.locator(".frame:has(> .window)").nth(at);
+      await frame.evaluate((element) => element.scrollIntoView({ block: "start", behavior: "instant" }));
+      if (!await frame.locator(STILL).count()) await frame.locator("[data-ready]").waitFor({ state: "attached", timeout: 15_000 }).catch(() => { throw new Error(`${company}: its window ${at + 1} did not get ready`); });
+      const { name, screens } = await frame.evaluate((element) => {
+        const host = element.querySelector("[data-slot]").firstElementChild;
+        host.classList.add("used");
+        return { name: element.closest(".part").id || "home-page", screens: host.screens?.names ?? [null] };
+      });
+      sizes.pages += screens.length;
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: HEIGHT });
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+        const cut = await frame.evaluate(async (element, [screens, most, mostEmpty, ...code]) => {
+          const [cutIn, endsEarlyIn] = code.map((one) => new Function(`return ${one}`)()), host = element.querySelector("[data-slot]").firstElementChild, early = endsEarlyIn(host), all = early > mostEmpty ? [{ name: "the page", how: `ends ${early} px early`, screen: null }] : [];
+          for (const screen of screens) {
+            if (screen !== null && host.screens.now() !== screen) host.screens.show(screen);
+            for (let tries = 0; element.querySelector("output").textContent === "Loading…" && tries < 200; tries++) await new Promise((done) => setTimeout(done, 10));
+            all.push(...cutIn(host, most).map((one) => ({ ...one, screen })));
+          }
+          return all;
+        }, [screens, MOST_CUT_PX, MOST_EMPTY_PX, cutIn.toString(), endsEarlyIn.toString()]);
+        sizes.looks += screens.length;
+        found.push(...cut.map((one) => ({ ...one, exhibit: `${company}/${name}`, width })));
+      }
+      await page.close();
+    }
+  }));
+  await context.close();
+  return { found: found.sort((a, b) => a.exhibit.localeCompare(b.exhibit) || a.width - b.width), sizes };
+}

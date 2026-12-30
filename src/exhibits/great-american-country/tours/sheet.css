@@ -197,7 +197,7 @@
 
   @container piece (width < 700px) {
     .view { scrollbar-gutter: auto; }
-    .site { zoom: 1; width: 100%; font-size: 14px; }
+    .site { zoom: min(1, tan(atan2(100cqw, 320px))); width: 100%; font-size: 14px; }
     header, header svg { width: 100%; height: auto; }
     .cols { display: block; }
     .main, aside, .switch .screen, .switch fieldset { width: 100%; }

@@ -1,6 +1,6 @@
 .app {
   position: relative;
-  zoom: clamp(1.06, min(tan(atan2(100cqi, 900px)), tan(atan2(100cqb, 702px))), 2.2);
+  zoom: min(tan(atan2(100cqi, 900px)), max(1.06, tan(atan2(100cqb, 702px))), 2.2);
   block-size: 100%;
   overflow: hidden auto;
   background: var(--pagerduty-color-surface);
@@ -117,6 +117,9 @@
 }
 
 @container pagerduty-schedule (width < 700px) {
+  .app {
+    zoom: min(1.06, tan(atan2(100cqw, 350px)));
+  }
   :where(.page) {
     padding: 10px 10px 24px;
   }

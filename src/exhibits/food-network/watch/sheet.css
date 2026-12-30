@@ -2,10 +2,6 @@
 *,::before,::after{box-sizing:border-box}
 *{margin:0;padding:0}
 .win{display:flex;flex-direction:column;height:100%}
-.nav2{flex:none;display:flex;align-items:center;height:30px;padding:0 8px;background:linear-gradient(#e6e6e6,#c4c4c4);border-bottom:1px solid #8a8a8a;font:12px/20px "Lucida Grande",Tahoma,Arial,sans-serif;color:#333}
-.nav2 button{position:relative;width:29px;height:21px;display:grid;place-items:center;border:1px solid #8c8c8c;background:linear-gradient(#fff,#d6d6d6);color:#3a3a3a} .nav2 .nb{border-radius:4px 0 0 4px} .nav2 .nf{margin-left:-1px;border-radius:0 4px 4px 0} .nav2 svg{width:10px;height:10px;fill:currentColor}
-.nav2 button:active:not([aria-disabled=true]){background:linear-gradient(#b5b5b5,#d0d0d0)} .nav2 button[aria-disabled=true]{color:#a9a9a9;cursor:default} .nav2 button::after{content:"";position:absolute;inset:-5px -1px} @media (hover:hover){.nav2 button:hover:not([aria-disabled=true]){background:linear-gradient(#fff,#e6e6e6)}}
-.addr{flex:1;min-width:0;height:21px;margin-left:9px;padding:0 9px;border:1px solid #8c8c8c;border-radius:4px;background:#fff;box-shadow:inset 0 1px 2px #0003;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .view{flex:1;min-height:0;position:relative;overflow:hidden auto;scrollbar-gutter:stable;background:#efebdf;color:#3d3d3d;font:13px/18px Arial,Helvetica,sans-serif;text-align:left;-webkit-text-size-adjust:none;text-size-adjust:none;--food-network-font-heading:"Trebuchet MS","Fira Sans",sans-serif;--food-network-font-display:"Eurostile Extended","Microgramma",Verdana,"DejaVu Sans",sans-serif}
 :host(:not(.used)) .view{overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:0;outline:0}
@@ -156,9 +152,9 @@ footer{position:relative;margin-top:0} footer .ideas{padding:14px 14px 20px;back
 .fb{background:#970907;color:#fff} .fb ul{display:flex;justify-content:flex-end;font:13px/34px var(--food-network-font-heading)} .fb li{padding:0 12px;border-left:1px solid #5a0000} .legal{background:#970907;color:#f3d3cd;font-size:11px;padding:12px 14px 22px;text-align:right}
 
 @container site (700px<=width<780px){.page{zoom:.7;--_zoom:.7}} @container site (780px<=width<860px){.page{zoom:.78;--_zoom:.78}} @container site (860px<=width<930px){.page{zoom:.86;--_zoom:.86}} @container site (930px<=width<1010px){.page{zoom:.9;--_zoom:.9}}
-@container site (1200px<=width<1300px){.page{zoom:1.15;--_zoom:1.15}} @container site (1300px<=width<1500px){.page{zoom:1.25;--_zoom:1.25}} @container site (1500px<=width<1800px){.page{zoom:1.35;--_zoom:1.35}} @container site (width>=1800px){.page{zoom:1.4;--_zoom:1.4}} @container site (width>=1300px){.nav2{zoom:1.25}}
+@container site (1200px<=width<1300px){.page{zoom:1.15;--_zoom:1.15}} @container site (1300px<=width<1500px){.page{zoom:1.25;--_zoom:1.25}} @container site (1500px<=width<1800px){.page{zoom:1.35;--_zoom:1.35}} @container site (width>=1800px){.page{zoom:1.4;--_zoom:1.4}}
+@container site (width<315px){.page{--_zoom:tan(atan2(100cqw,315px));zoom:var(--_zoom)}}
 @container site (width<700px){
- .nav2{height:44px;font-size:14px} .nav2 button{width:44px;height:32px} .nav2 button::after{inset:-6px 0} .nav2 svg{width:14px;height:14px} .addr{height:32px;line-height:30px}
  .view{font-size:15px;line-height:21px} .wrap{width:auto} .page{background:#fff}
  header{height:auto;padding-top:42px;background:#940a06 url("./header.avif") 40% 0/auto 100% no-repeat} header>.wrap:first-child{position:static} .logo{left:8px;top:4px;width:96px;height:84px} .util{right:12px;top:16px} .util a{display:none} .tabs1,.shop{display:none}
  nav{position:relative;inset:auto;height:45px;overflow:auto hidden;scrollbar-width:none} nav ul{justify-content:flex-start;width:max-content;padding-left:108px} nav button{height:44px;font-size:14px;line-height:44px;padding:0 12px}
