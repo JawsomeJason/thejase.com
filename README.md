@@ -15,9 +15,23 @@ pnpm build          # check the tokens, the names and the facts, then build into
 pnpm check          # types, tokens, names, facts, a build, and the HTML, links, margins, pictures and rules for a state of every built page
 pnpm test           # the quick tests
 pnpm test:browser   # the pages in Chromium, WebKit and Firefox
+pnpm guard          # what a push needs, see below
 ```
 
-The browser tests need `pnpm exec playwright install` once. To run `pnpm check` before every push, run `git config core.hooksPath .githooks` once.
+The browser tests need `pnpm exec playwright install` once.
+
+## Before a push
+
+```sh
+git config core.hooksPath .githooks   # once: then every push runs the guard, and a red one stops
+pnpm guard                            # the check, the quick tests, and the browser tests that your changes need
+pnpm guard --release                  # everything once, for a commit that goes to master
+pnpm guard --verify <commit>          # says whether a release run was green for exactly that commit
+```
+
+`scripts/guard-rules.mjs` says which change needs which browser tests. A file that no rule knows gets all of them. The guard runs in a folder of its own, one at a time on a computer, and with fewer browsers when the computer is busy. A test that fails runs again alone. It counts as green when two of three such runs are green, and the record names it. The records are in `~/.local/state/site-guard/`.
+
+Before `master` moves, `pnpm guard --verify` has to know the full commit.
 
 ## Where things are
 

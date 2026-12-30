@@ -1,2 +1,2 @@
 #!/bin/sh
-exec node scripts/check.mjs
+exec node scripts/guard.mjs --hook

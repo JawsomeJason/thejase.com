@@ -231,7 +231,7 @@ export async function pageProblems(browser, dist, { sizes = [PHONE, SMALLEST_TAB
   return { problems: [...problems], warnings };
 }
 
-async function launchAndLook(dist) {
+async function launchAndLook(dist, options) {
   const { chromium } = await import("playwright");
   let browser;
   try {
@@ -240,7 +240,7 @@ async function launchAndLook(dist) {
     const reason = /Executable doesn't exist/.test(error.message) ? "no browser is installed (run `pnpm exec playwright install chromium`)" : "the browser did not start";
     return { problems: [], warnings: [`${NOT_SEEN}, because ${reason}`] };
   }
-  return pageProblems(browser, dist);
+  return pageProblems(browser, dist, options);
 }
 
 /** In a process of its own, which ends with its browser at the latest after a minute. */
@@ -254,8 +254,9 @@ export function lookAtPages(dist) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { positionals: [dist = "dist"], values: { json } } = parseArgs({ allowPositionals: true, options: { json: { type: "boolean" } } });
-  const { problems, warnings } = await launchAndLook(path.resolve(dist));
+  const { positionals: [dist = "dist"], values: { json, all } } = parseArgs({ allowPositionals: true, options: { json: { type: "boolean" }, all: { type: "boolean" } } });
+  const { problems, warnings } = await launchAndLook(path.resolve(dist), all && { longestMs: 600_000 });
+  if (all) problems.push(...warnings.splice(0));
   if (json) console.log(JSON.stringify({ problems, warnings }));
   else {
     for (const warning of warnings) console.warn(`warning: ${warning}`);
