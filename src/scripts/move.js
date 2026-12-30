@@ -395,7 +395,7 @@
     stopWaiting = wake;
     const { signal } = waiting;
     linkOf(tile).addEventListener("blur", () => { tile.classList.remove("by-hand"); wake(); }, { signal });
-    addEventListener("keydown", () => tile.classList.remove("by-hand"), { signal, capture: true });
+    addEventListener("keydown", () => tile.classList.remove("by-hand"), { once: true, capture: true });   // the first key can come after the mouse has moved
     moving.then(() => {
       if (signal.aborted) return;
       addEventListener("pointermove", ({ movementX, movementY }) => { if (movementX || movementY) wake(); }, { signal });

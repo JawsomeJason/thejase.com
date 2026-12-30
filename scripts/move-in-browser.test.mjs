@@ -33,6 +33,31 @@ test("a tile leads to its page and back, and the arrow keys go through all pages
   assert.deepEqual(wrong, []);
 });
 
+test("back on the wall the Tab key shows its ring, also after the mouse has moved", async () => {
+  const [rings] = await inBrowser("chromium", ["/"], async (page) => {
+    const link = `.tile[data-brand="${brands[0]}"] > a`;
+    const hasRing = () => page.evaluate((link) => {
+      const at = document.querySelector(link), tile = at.parentElement;
+      return at === document.activeElement && (getComputedStyle(tile).outlineStyle !== "none" || !["none", "normal"].includes(getComputedStyle(tile, "::after").content));
+    }, link);
+    await page.goto(home);
+    await page.click(link);
+    await page.waitForURL(`${home}/${brands[0]}/`);
+    await page.waitForTimeout(700);
+    await page.click("[data-wall]");
+    await page.waitForURL(({ pathname }) => pathname === "/");
+    await page.waitForTimeout(900);
+    const atRest = await hasRing();
+    await page.mouse.move(5, 5);
+    await page.mouse.move(9, 9);
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await page.waitForTimeout(300);
+    return { atRest, byKeys: await hasRing() };
+  });
+  assert.deepEqual(rings, { atRest: false, byKeys: true });
+});
+
 /** What hangs over the picture of a tile and has no place on the page, so it goes with the picture and fades with it. Everything else has to land on the same thing on the page. */
 const SINKS = {
   kickstarter: [".save", ".card"],   // the page shows the whole form
