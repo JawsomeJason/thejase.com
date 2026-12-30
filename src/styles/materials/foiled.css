@@ -1,0 +1,79 @@
+/* foiled: a hologram. All hues lie on it at one time and slide against the light. It shines most where the light is, and fine lines are cut into it.
+   On words the letters are the foil, on all else it covers the face.
+   .is-over                   the element has no ground of its own, and the foil lies on the color under it
+   --thejase-foiled-depth     how much deeper than its color the ground of a tile gets, from 0 to 2. 1
+   .foiled-ink                on a gradient of an SVG, and --thejase-foiled-at on each of its stops to count them: a drawing that is filled with it turns to foil while its .parallax is pulled out
+   --thejase-foiled-shine     more or less of the foil than its place on the site has, as a number: 0 is none, and 1 is the look of the site. 1
+   --thejase-foiled-strength  how much of the foil shows, from 0 to 1. 0.9
+   --thejase-foiled-light     how light its colors are, from 0 to 1. Words on it need a value far from their own. Letters and drawings that are foil do not use it. 0.8
+   --thejase-foiled-ground    the paper under it, and on words the letters themselves. Silver, and white on words
+   --thejase-foiled-glint     how white it gets right under the light, from 0 to 1. 0.85, and none on letters and with .is-over
+   Owns background-image and background-color, on words background-clip and -webkit-text-fill-color, and mask with .is-over. On a tiled element it paints on ::before. */
+@property --thejase-foiled-strength { syntax: "<number>"; inherits: true; initial-value: 0.9 }
+
+@layer materials {
+  .foiled.tiled::before { --thejase-light-x: inherit; --thejase-light-y: inherit }
+  .foiled:not(.tiled), .foiled.tiled::before {
+    --_x: var(--thejase-light-x);
+    --_y: var(--thejase-light-y);
+    --_strength: min(1, var(--thejase-foiled-strength) * max(0, var(--thejase-foiled-shine, 1)));
+    --_ground: var(--thejase-foiled-ground, #cfd1d4);
+    --_spot: circle at calc(50% + var(--_x) * 50%) calc(50% + var(--_y) * 50%);
+    --_ink: oklch(var(--thejase-foiled-light, 0.8) 0.15 20);
+    --_slide: calc(50% - var(--_x) * 50%) calc(50% - var(--_y) * 50%);
+    --_hues: linear-gradient(calc(115deg + var(--_x) * 16deg) in oklch longer hue, var(--_ink), var(--_ink));
+    --_lines: repeating-linear-gradient(115deg, #0000, rgb(0 0 0 / calc(0.14 * var(--_strength))) 1px, #0000 2px 4px);
+    --_glint: radial-gradient(var(--_spot), rgb(255 255 255 / calc(var(--thejase-foiled-glint, 0.85) * var(--_strength))), #0000 32%);
+    /* Away from the light the ground covers the hues again. */
+    --_veil: radial-gradient(var(--_spot), oklch(from var(--_ground) l c h / calc(1 - var(--_strength))), oklch(from var(--_ground) l c h / calc(1 - 0.75 * var(--_strength))) 45%, oklch(from var(--_ground) l c h / calc(1 - 0.25 * var(--_strength))) 95%);
+    background: var(--_lines), var(--_glint), var(--_veil), var(--_hues) var(--_slide) / 230% 230%, var(--_ground);
+  }
+
+  /* On the ground of a tile the shine goes down. Its hues are the neighbors of the ground, hardly toward yellow, which gets dull when it is deep. They are as deep as the ground or deeper, so nothing but the logo is bright. */
+  .foiled.is-over {
+    --_shine: var(--_strength);
+    isolation: isolate;
+    background: var(--_ground);
+    &::before, &::after { content: ""; position: absolute; inset: 0 }
+    &::before {
+      opacity: min(1, 1.35 * var(--_shine));
+      background:
+        radial-gradient(var(--_spot), #0000 12%, oklch(from var(--_ground) l c h / 0.35) 55%, oklch(from var(--_ground) l c h / 0.75) 105%),
+        linear-gradient(calc(115deg + var(--_x) * 14deg) in oklab, oklch(from var(--_ground) calc(l * 0.98) calc(c * 1.15) calc(h - 3)), oklch(from var(--_ground) calc(l * 0.86) calc(c * 1.15) calc(h + 6)), oklch(from var(--_ground) calc(l * 1) calc(c * 1.2) calc(h + 16)), oklch(from var(--_ground) calc(l * 0.84) calc(c * 1.15) calc(h + 26)), oklch(from var(--_ground) calc(l * 1) calc(c * 1.15) calc(h + 10)), oklch(from var(--_ground) calc(l * 0.86) calc(c * 1.1) calc(h - 3)), oklch(from var(--_ground) calc(l * 1) calc(c * 1.2) calc(h + 20)), oklch(from var(--_ground) calc(l * 0.84) calc(c * 1.15) calc(h + 2)), oklch(from var(--_ground) calc(l * 0.98) calc(c * 1.15) calc(h - 3))) var(--_slide) / 200% 200%;
+  
+    }
+    &::after {
+      opacity: calc(var(--_shine) * (1.6 - 0.6 * var(--_shine)));
+      background: repeating-linear-gradient(115deg, #0000, oklch(from var(--_ground) 0 0 0 / calc(0.14 / l)) 1px, #0000 2px 4px);
+      mask: radial-gradient(var(--_spot), #000, rgb(0 0 0 / var(--_shine)) 55%);
+    }
+  }
+
+  /* White drawings and letters are one foil: seven hues of the same brightness flow into each other over the whole of it. */
+  .foiled-ink > stop, .foiled.foiled:is(em, strong, b, span, a, h1, h2, h3) {
+    --_first: calc(20 + 150 * var(--thejase-light-x) + 70 * var(--thejase-light-y));
+  }
+  .foiled.foiled:is(em, strong, b, span, a, h1, h2, h3) {
+    --_ink: var(--thejase-foiled-ground, white);
+    background: linear-gradient(
+      98deg,
+      oklch(from var(--_ink) calc(0.925 * l) 0.12 var(--_first)),
+      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 45)),
+      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 90)),
+      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 135)),
+      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 180)),
+      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 225)),
+      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 270)));
+    background-clip: text;
+    -webkit-text-fill-color: #0000;
+  }
+  .foiled::selection { -webkit-text-fill-color: var(--thejase-color-background) }
+
+  .foiled-ink, .foiled-ink > stop { --thejase-pull: inherit; --thejase-light-x: inherit; --thejase-light-y: inherit }
+  .foiled-ink > stop {
+    --_turned: oklch(from var(--thejase-color-logo) calc(0.925 * l) 0.12 calc(var(--_first) + 45 * var(--thejase-foiled-at)));
+    stop-color: color-mix(in oklab, var(--_turned) calc(100% * clamp(0, var(--thejase-pull) * var(--thejase-foiled-shine, 1), 1)), currentcolor);
+  }
+
+  @media (forced-colors: active) { .foiled.foiled.foiled.foiled, .foiled.tiled::before { background-image: none; -webkit-text-fill-color: currentcolor } }
+}

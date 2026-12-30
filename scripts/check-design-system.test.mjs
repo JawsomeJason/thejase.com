@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
 import { systemFiles, systemProblems, unusedParts } from "./check-design-system.mjs";
-import { readSources } from "./check-tokens.mjs";
+import { readSources } from "./read-css.mjs";
 
 const files = systemFiles(path.join(import.meta.dirname, ".."));
 const without = (name) => Object.fromEntries(Object.entries(files).filter(([file]) => file !== name));

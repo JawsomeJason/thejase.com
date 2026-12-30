@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readCss, readSources } from "./check-tokens.mjs";
+import { readCss, readSources } from "./read-css.mjs";
 
 const EXHIBIT = /^src\/exhibits\//;
 const LAYERS = "src/styles/layers.css";

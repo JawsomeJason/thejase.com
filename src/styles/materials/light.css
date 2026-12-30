@@ -1,4 +1,29 @@
+/* light: a small lamp hangs low over the page, at the mouse. scripts/materials/lamp.js carries it, and shade.js draws all shades of the page for it.
+   Without a mouse, with reduced motion and without a graphics card it stands still at the top left, and the shades are those of formed.css. The height, over and reach are set on :root.
+   --thejase-light-height     how high the lamp hangs over the paper, in px without a unit. A tile is 10 high, and a lower lamp makes longer shades. 130
+   --thejase-light-over       how far the lamp rises over a thing, in heights of that thing. 0 keeps it level, and at 1 it keeps its distance. 8
+   --thejase-light-now        is for reading: the height of this moment, while the lamp rises and sinks
+   --thejase-light-reach      how long a shade may get, in px without a unit. 130
+   --thejase-light-direction  the side of the still light, and of the shades in a picture. 330deg */
+@property --thejase-light-height { syntax: "<number>"; inherits: true; initial-value: 130 }
+@property --thejase-light-over { syntax: "<number>"; inherits: true; initial-value: 8 }
+@property --thejase-light-reach { syntax: "<number>"; inherits: true; initial-value: 130 }
+@property --thejase-light-now { syntax: "<number>"; inherits: false; initial-value: 130 }
 @property --thejase-light-direction { syntax: "<angle>"; inherits: true; initial-value: 330deg }
 /* Where the pointer is, seen from the thing that shines, from -1 to 1. They do not inherit, so what stands on a foil is not worked out again when the pointer moves. */
 @property --thejase-light-x { syntax: "<number>"; inherits: false; initial-value: -0.35 }
 @property --thejase-light-y { syntax: "<number>"; inherits: false; initial-value: -0.5 }
+
+@layer materials {
+  /* The lamp rides over what lies under it. It rises at once and waits before it sinks, so it stays up over the gap between two tiles.
+     The height moves on the drawing and not on the root. There each step of it would work out the style of the whole page again. */
+  :root {
+    .formed-shade {
+      --_thing: 0;
+      --thejase-light-now: calc(var(--thejase-light-height) + var(--_thing) * var(--thejase-light-over));
+      transition: --thejase-light-now var(--thejase-duration-slow) cubic-bezier(0.4, 0, 0.3, 1) 250ms;   /* no-token: a rise as soft at its start as at its end, and the time that a hand needs for a gap */
+    }
+    &:has(.formed:not(input, textarea):hover), &[data-lamp="keys"]:has(.formed:not(input, textarea):focus-visible, .formed:not(input, textarea) :focus-visible) { .formed-shade { --_thing: 10; transition-delay: 0s } }
+    &:has(.sticker.sticker.sticker:hover), &[data-lamp="keys"]:has(.sticker.sticker.sticker :focus-visible) { .formed-shade { --_thing: 18 } }
+  }
+}

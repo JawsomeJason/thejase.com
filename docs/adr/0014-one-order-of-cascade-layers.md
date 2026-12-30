@@ -30,8 +30,10 @@ The layer `brand` stands right after `tokens`. It holds what one company changes
 Exhibits are the exception. Each exhibit has its own order inside its shadow root, as [0016](0016-each-exhibit-stands-alone.md) and [0017](0017-a-small-design-system-for-each-exhibit.md) say.
 
 ```css
-@layer reset, tokens, brand, base, components, page, utilities;
+@layer reset, tokens, brand, base, components, page, materials, utilities;
 ```
+
+The materials stand after the components and the page, so a component cannot change a relief or a foil by accident. It sets an option of the material instead, as [0022](0022-each-material-is-one-class.md) says.
 
 The rules:
 

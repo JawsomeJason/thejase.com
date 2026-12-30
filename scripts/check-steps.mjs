@@ -1,6 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readCss, readSources } from "./check-tokens.mjs";
+import { readCss, readSources } from "./read-css.mjs";
 
 const TOKENS = "src/styles/thejase/tokens.css";
 const SITE = /^src\/(?:components|pages|styles)\/.*\.(?:astro|css)$/;

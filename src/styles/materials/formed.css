@@ -1,71 +1,131 @@
-/* formed: the page itself is pushed up under the element, or pressed in. There is one sheet, and it has no seam.
+/* formed: the page itself is pushed up under the element, or pressed in. It is one soft swell in the paper, and it has no line.
    --thejase-formed-height    how far it stands out, in px without a unit. Less than 0 is a hollow. 8
-   --thejase-formed-most      how far it stands out when a .parallax in it is pulled out. The height
-   --thejase-formed-foot      how far the foot runs out. 1
    --thejase-formed-color     a color that is printed on it, or the paper for a thing that lies over words
    --thejase-formed-sheet     the color of the sheet around it. The background of the page
-   --thejase-formed-over      1 when it brings its own picture, so that the shade lies over it. 0
-   --thejase-formed-drawn     0 keeps the plain shadows, for many small things that change their size at one time. 1
-   Add .formed-inside when the slope has to stay inside the outline, so that the page around it is flat.
-   Put .formed-together on the parent of things that stand closer than their feet.
-   Owns box-shadow, filter, background-color, and the child or sibling .formed-sheet that scripts/materials/formed.js draws. */
-/* The fields and the button that stand on a formed element have a foot of their own. */
-@property --thejase-formed-foot { syntax: "<number>"; inherits: false; initial-value: 1 }
-@property --thejase-formed-now { syntax: "<number>"; inherits: false; initial-value: 0 }
+   --thejase-formed-hint      how clearly a tile stands out of the paper while it waits. 0 is flat, and 1 is the look of the site. 1
+   --thejase-formed-tint      how much of its own color a tile gives to its shade while somebody touches it, from 0 to 1. 0.7
+   --thejase-formed-bevel     1 gives a tile that somebody touches a curved edge inside its outline instead of the shade on the paper. 0
+   .formed-inside             for tiles and for fields. A tile throws a small shade on the paper, and gets a bevel inside its outline when it is pulled out. A field has its shade inside
+   .formed-foot               on a child of a .cut tile, with five <i> in it, one for each step: the shade follows the cut corner
+   .formed-own                on a child that has a shape of its own: the foot follows what the child draws
+   .formed-notch              on a child of a .cut element with .formed-inside: the bevel follows the cut corner
+   The shade is a deep tone of the color it falls on, and the lit side is that color with more light. On white paper the lit side is the white itself, so there the shade alone makes the form.
+   Owns box-shadow, filter and background-color. */
+@property --thejase-formed-now { syntax: "<number>"; inherits: true; initial-value: 0 }
 @property --thejase-formed-print { syntax: "<color>"; inherits: true; initial-value: #0000 }
 
-/* The last bit of a foot may lie past the edge of the window. */
-@layer base { .formed { position: relative } html, body { overflow-x: clip } }
+@layer base { .formed { position: relative } }
 
 @layer materials {
   .formed {
-    --_rest: var(--thejase-formed-height, 8);
-    --_height: calc(var(--_rest) + (var(--thejase-formed-most, var(--_rest)) - var(--_rest)) * max(0, var(--thejase-pull, 0)));
-    --_foot: var(--thejase-formed-foot, 1);
     --_state: 1;
-    --thejase-formed-now: calc(var(--_height) * var(--_state));
+    --thejase-formed-now: calc(var(--thejase-formed-height, 8) * var(--_state));
     --thejase-formed-print: var(--thejase-formed-color, var(--thejase-tiled-color, var(--thejase-formed-sheet, var(--thejase-color-background))));
     transition: --thejase-formed-now var(--thejase-duration-normal) var(--thejase-ease-glide), --thejase-formed-print var(--thejase-duration-normal);
   }
-  @media (hover: hover) { .formed:is(a, button):hover, .formed:has(> :is(a, button):hover), :is(a, button):hover > .formed { --_state: 1.5 } }
-  .formed:is(a, button):focus-visible, .formed:has(> :is(a, button):focus-visible), :is(a, button):focus-visible > .formed, .formed:is(input, textarea):focus { --_state: 1.5 }
-  .formed:is(a, button):active, .formed:has(> :is(a, button):active), :is(a, button):is(:active, [aria-expanded="true"], :has(+ :popover-open)) > .formed { --_state: -0.5 }
+  @media (hover: hover) { .formed:is(a, button):hover, .formed:has(> :is(a, button):not(.parallax):hover), :is(a, button):not(.parallax):hover > .formed { --_state: calc(1 + 0.5 * var(--thejase-formed-bevel, 0)) } }
+  .formed:is(a, button):focus-visible, .formed:has(> :is(a, button):not(.parallax):focus-visible), :is(a, button):not(.parallax):focus-visible > .formed, .formed:is(input, textarea):focus { --_state: 1.5 }
+  .formed:is(a, button):active, .formed:has(> :is(a, button):not(.parallax):active), :is(a, button):not(.parallax):is(:active, [aria-expanded="true"], :has(+ :popover-open)) > .formed { --_state: -0.5 }
+  .formed.formed:has(> .parallax.parallax), .parallax.parallax.parallax > .formed.parallax { --_state: 1; transition: none }
 
-  .formed.formed:has(> .parallax.parallax) { --_state: 1; transition: none }
+  .formed, .formed.tiled::before, .formed-notch::before {
+    /* 1 for what stands out, and -1 for a hollow, where the shade changes sides. */
+    --_up: clamp(-1, 99 * var(--thejase-formed-now), 1);
+    --_east: calc(-1 * sin(var(--thejase-light-direction)) * var(--_up) * var(--thejase-light-slant, 1));
+    --_south: calc(cos(var(--thejase-light-direction)) * var(--_up) * var(--thejase-light-slant, 1));
+    --_far: calc(1px * max(var(--thejase-formed-now), -1 * var(--thejase-formed-now)));
+  }
 
-  .formed:not(.is-drawn) {
-    --_x: calc(sin(var(--thejase-light-direction)) * -1px * var(--thejase-formed-now));
-    --_y: calc(cos(var(--thejase-light-direction)) * 1px * var(--thejase-formed-now));
-    --_soft: calc(max(var(--thejase-formed-now), -1 * var(--thejase-formed-now)) * 1px * var(--_foot));
-    --_shade: rgb(41 51 77 / 0.15);
-    --_glow: rgb(255 255 255 / 0.9);
+  /* The foot runs out into the sheet. */
+  .formed {
+    --_sheet: var(--thejase-formed-sheet, var(--thejase-color-background));
+    --_shade: color(from var(--_sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4));
+    /* A shade on a full color has to be deeper than on paper to be seen. */
+    --_deep: color(from var(--_sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4) / calc(0.18 + 0.4 * (1 - (r + g + b) / 3)));
+    --_glow: oklch(from var(--_sheet) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h);   /* pale paper gets nearly white, and a full color only a little lighter */
     background-color: var(--thejase-formed-print);
     box-shadow:
-      calc(var(--_x) * 0.7) calc(var(--_y) * 0.7) calc(var(--_soft) * 1.7) var(--_shade),
-      calc(var(--_x) * -0.8) calc(var(--_y) * -0.8) calc(var(--_soft) * 1.7) var(--_glow),
-      inset calc(var(--_x) * -0.7) calc(var(--_y) * -0.7) calc(var(--_soft) * 1.7) var(--_shade),
-      inset calc(var(--_x) * 0.8) calc(var(--_y) * 0.8) calc(var(--_soft) * 1.7) var(--_glow);
-    /* A box-shadow cannot follow a corner that is cut out, and a filter would hold up the first paint. So a tile waits for its sheet, and has the filter only where no sheet comes. */
-    &.tiled { background-color: #0000; box-shadow: none; &::before { background-color: var(--thejase-formed-print) } }
+      calc(var(--_east) * 0.3 * var(--_far)) calc(var(--_south) * 0.3 * var(--_far)) calc(0.5 * var(--_far)) color(from var(--_shade) srgb r g b / 0.12),
+      calc(var(--_east) * var(--_far)) calc(var(--_south) * var(--_far)) calc(2.4 * var(--_far)) var(--_deep),
+      calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.7 * var(--_far)) calc(1.8 * var(--_far)) var(--_glow);
   }
-  .formed.tiled.is-plain:not(.formed-inside) { --_shade: rgb(41 51 77 / 0.24); filter: drop-shadow(calc(var(--_x) * 0.6) calc(var(--_y) * 0.6) calc(var(--_soft) * 0.6) var(--_shade)) drop-shadow(calc(var(--_x) * -0.5) calc(var(--_y) * -0.5) calc(var(--_soft) * 0.5) var(--_glow)) }
-  .formed.tiled.formed-inside:not(.is-drawn) { box-shadow: inset calc(var(--_x) * -0.7) calc(var(--_y) * -0.7) calc(var(--_soft) * 1.7) rgb(41 51 77 / 0.24), inset calc(var(--_x) * 0.8) calc(var(--_y) * 0.8) calc(var(--_soft) * 1.7) var(--_glow) }
-  @media (scripting: none) { .formed.tiled:not(.formed-inside) { --_shade: rgb(41 51 77 / 0.24); filter: drop-shadow(calc(var(--_x) * 0.6) calc(var(--_y) * 0.6) calc(var(--_soft) * 0.6) var(--_shade)) drop-shadow(calc(var(--_x) * -0.5) calc(var(--_y) * -0.5) calc(var(--_soft) * 0.5) var(--_glow)) } }
-  /* The sheet has a spring of its own. The short change of the height only tells formed.js that a class has set a new one. */
-  .formed.is-drawn { transition: --thejase-formed-now 1ms, --thejase-formed-print var(--thejase-duration-normal); background-color: #0000; &.tiled::before { background-color: #0000 } }
+  .formed.tiled { background-color: #0000; box-shadow: none; &::before { background-color: var(--thejase-formed-print) } }
+  .formed:has(> .formed-own) { background-color: #0000; box-shadow: none }
+  .formed.tiled:not(.formed-inside), .formed:has(> .formed-own) { filter: drop-shadow(calc(var(--_east) * 0.6 * var(--_far)) calc(var(--_south) * 0.6 * var(--_far)) calc(0.7 * var(--_far)) color(from var(--_shade) srgb r g b / 0.2)) drop-shadow(calc(var(--_east) * -0.5 * var(--_far)) calc(var(--_south) * -0.5 * var(--_far)) calc(0.5 * var(--_far)) var(--_glow)) }
 
-  /* A hollow that somebody types in has no words at rest, so a thin printed line on its shaded side says where it is. The sheet draws the same line. */
-  .formed:is(input, textarea) { border: var(--thejase-line-thin) solid #0000 }
-  .formed:is(input, textarea):not(.is-drawn) {
-    background:
-      linear-gradient(var(--thejase-color-background) 0 0) padding-box,
-      linear-gradient(calc(var(--thejase-light-direction) + 180deg), var(--thejase-color-border-strong) 50%, color-mix(in srgb, var(--thejase-color-border-strong) 25%, #0000) 80%) border-box;
+  /* A tile stands out of the paper: its top is clean to the edge, and the shade lies on the paper, deepest close to the foot. It ends before the next tile begins.
+     It keeps this shade while somebody touches it, and only its color changes. With a bevel the slope goes inside the outline then, and the paper round it is flat. */
+  .formed-inside {
+    --_rises: calc(max(0, var(--_up)) * (1 - var(--thejase-formed-bevel, 0) * clamp(0, var(--thejase-pull, 0), 1)) * var(--thejase-formed-hint, 1));
+    /* A colored thing throws some of its color back onto the paper. The line where it touches the paper stays gray, and the wide steps take the most. */
+    --_dye: calc(var(--thejase-formed-tint, 0.7) * clamp(0, var(--thejase-pull, 0), 1));
+    --_shade-1: color-mix(in oklab, color(from var(--_shade) srgb r g b / calc(0.13 * var(--_rises))), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / calc(0.13 * var(--_rises))) calc(15% * var(--_dye)));
+    --_shade-2: color-mix(in oklab, color(from var(--_shade) srgb r g b / calc(0.1 * var(--_rises))), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / calc(0.15 * var(--_rises))) calc(50% * var(--_dye)));
+    --_shade-3: color-mix(in oklab, color(from var(--_shade) srgb r g b / calc(0.08 * var(--_rises))), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / calc(0.192 * var(--_rises))) calc(85% * var(--_dye)));
+    --_shade-4: color-mix(in oklab, color(from var(--_shade) srgb r g b / calc(0.07 * var(--_rises))), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / calc(0.217 * var(--_rises))) calc(100% * var(--_dye)));
+    --_shade-5: color-mix(in oklab, color(from var(--_shade) srgb r g b / calc(0.06 * var(--_rises))), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / calc(0.21 * var(--_rises))) calc(100% * var(--_dye)));
   }
+  /* Five steps, each softer, further away and fainter than the one before, under one lamp. The widest ends inside the gap between two tiles. */
+  .formed-inside.formed.formed {
+    box-shadow:
+      calc(var(--_east) * 0.4px) calc(var(--_south) * 0.5px) 1px var(--_shade-1),
+      calc(var(--_east) * 0.7px) calc(var(--_south) * 1px) 2.4px var(--_shade-2),
+      calc(var(--_east) * 1.1px) calc(var(--_south) * 1.8px) 4.6px var(--_shade-3),
+      calc(var(--_east) * 1.8px) calc(var(--_south) * 2.9px) 7.6px var(--_shade-4),
+      calc(var(--_east) * 2.5px) calc(var(--_south) * 4px) 11px var(--_shade-5);
+  }
+  .formed-inside.formed.formed.cut { box-shadow: none }
+  .formed-foot, .formed-foot > i, .formed-foot > i::before { --thejase-tiled-outline: inherit; position: absolute; inset: 0; border-radius: inherit; pointer-events: none }
+  .formed-foot { z-index: -2 }
+  .formed-foot > i::before { content: ""; clip-path: var(--thejase-tiled-outline); background-color: var(--thejase-formed-print) }
+  .formed-foot > :nth-child(1) { filter: drop-shadow(calc(var(--_east) * 0.4px) calc(var(--_south) * 0.5px) 0.5px var(--_shade-1)) }
+  .formed-foot > :nth-child(2) { filter: drop-shadow(calc(var(--_east) * 0.7px) calc(var(--_south) * 1px) 1.2px var(--_shade-2)) }
+  .formed-foot > :nth-child(3) { filter: drop-shadow(calc(var(--_east) * 1.1px) calc(var(--_south) * 1.8px) 2.3px var(--_shade-3)) }
+  .formed-foot > :nth-child(4) { filter: drop-shadow(calc(var(--_east) * 1.8px) calc(var(--_south) * 2.9px) 3.8px var(--_shade-4)) }
+  .formed-foot > :nth-child(5) { filter: drop-shadow(calc(var(--_east) * 2.5px) calc(var(--_south) * 4px) 5.5px var(--_shade-5)) }
 
-  .formed-together { position: relative; isolation: isolate }
-  .formed-sheet { position: absolute; z-index: -2; max-inline-size: none; pointer-events: none }
-  .formed-sheet.is-over { z-index: 1 }
-  :is(.formed, :has(> .formed)):where(:not(.formed-together)) { isolation: isolate }
+  /* A cut corner is a box of its own beside the bevel. Its shadow falls onto the tile with the same numbers, so the bevel goes round it without a seam. */
+  .formed:is(input, textarea) { border: 0 }
+  .formed-inside.tiled::before, .formed-notch::before {
+    --_in: inset;
+    --_bevel: calc(var(--thejase-formed-bevel, 0) * clamp(0, var(--thejase-pull, 0), 1));
+    --_dark: color(from var(--thejase-formed-print) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4) / calc(0.2 * var(--_bevel)));
+    --_lit: oklch(from var(--thejase-formed-print) calc(l + (0.2 + 0.7 * pow(l, 5)) * (1 - l)) c h / var(--_bevel));
+    --thejase-pull: inherit;
+    box-shadow:
+      var(--_in) 0 0 calc(0.4 * var(--_far)) calc(0.4 * var(--_far)) var(--thejase-formed-print),
+      var(--_in) calc(var(--_east) * -1.8 * var(--_far)) calc(var(--_south) * -2 * var(--_far)) calc(2.8 * var(--_far)) var(--_dark),
+      var(--_in) calc(var(--_east) * 1.4 * var(--_far)) calc(var(--_south) * 1.5 * var(--_far)) calc(2.4 * var(--_far)) var(--_lit),
+      var(--_in) 0 0 calc(2.4 * var(--_far)) calc(0.4 * var(--_far)) color(from var(--_dark) srgb r g b / calc(0.11 * var(--_bevel)));
+  }
+  /* What is pressed in does the opposite: the shade lies inside, deepest under the edge next to the lamp, and the paper round it is clean. It goes all round, so the shape is closed. */
+  .formed-inside.formed.formed:is(input, textarea) {
+    --_dark: color(from var(--thejase-formed-print) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4) / 0.2);
+    box-shadow:
+      inset calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.9 * var(--_far)) calc(2 * var(--_far)) var(--_dark),
+      inset 0 0 calc(2.2 * var(--_far)) var(--_dark),
+      inset 0 0 calc(0.8 * var(--_far)) color(from var(--_dark) srgb r g b / 0.07);
+  }
+  .formed-notch { --thejase-tiled-across: inherit; --thejase-tiled-down: inherit; --thejase-tiled-outline: inherit; position: absolute; z-index: -1; inset: 0; clip-path: var(--thejase-tiled-outline); pointer-events: none }
+  .formed-notch::before {
+    --_in: ;
+    --thejase-tiled-across: inherit;
+    --thejase-tiled-down: inherit;
+    --_bend: calc(var(--thejase-tiled-corner, var(--thejase-radius-tile)) + var(--thejase-tiled-gap, var(--thejase-spacing-gutter)));
+    content: "";
+    position: absolute;
+    inline-size: max(var(--thejase-tiled-across), -1 * var(--thejase-tiled-across));
+    block-size: max(var(--thejase-tiled-down), -1 * var(--thejase-tiled-down));
+  }
+  .cut-top-left > .formed-notch::before { inset: 0 auto auto 0; border-end-end-radius: var(--_bend) }
+  .cut-bottom-left > .formed-notch::before { inset: auto auto 0 0; border-start-end-radius: var(--_bend) }
+  .cut-bottom-right > .formed-notch::before { inset: auto 0 0 auto; border-start-start-radius: var(--_bend) }
+
+  /* scripts/materials/lamp.js draws the shades of all things on one sheet at once, and then no thing has one of its own. */
+  .formed-shade { position: absolute; z-index: -1; inset-block-start: 0; pointer-events: none; max-inline-size: none }
+  [data-lamp] .formed.formed.formed:not(a, button, input, textarea, .strip, .is-pressed-in, :is(a, button) > *, .formed *) { box-shadow: none; filter: none; > .formed-foot { display: none } }
+
+  :is(.formed, :has(> .formed)) { isolation: isolate }
 
   @media (forced-colors: active) { .formed:not(.tiled) { border: var(--thejase-line-thin) solid ButtonText } }
   @media (prefers-contrast: more) { .formed:not(.tiled, :focus-visible, :focus-visible > *) { outline: var(--thejase-line-thin) solid var(--thejase-color-text) } }

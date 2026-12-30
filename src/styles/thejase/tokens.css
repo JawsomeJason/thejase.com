@@ -6,7 +6,6 @@
     --thejase-color-text: #161616;
     --thejase-color-text-muted: #595959;
     --thejase-color-border: color-mix(in oklab, var(--thejase-color-text) 12%, var(--thejase-color-background));
-    --thejase-color-border-strong: #767676;
 
     --thejase-color-brand: var(--thejase-color-background);
     --thejase-color-on-brand: var(--thejase-color-text);
@@ -84,12 +83,6 @@
     --thejase-focus-ring: var(--thejase-line-thick) solid currentcolor;
     --thejase-focus-outside: 2px;
     --thejase-focus-inside: -4px;
-    /* The inner line of a tile at rest, against its ground: 1 is invisible. */
-    --thejase-contrast-line: 1.3;
-    /* How strong the hologram of an open tile is, from 0 to 1. */
-    --thejase-opacity-hologram: 0.5;
-    /* How far the layers of a leaning tile stand apart: 1 is a little, 1.5 is clearly. */
-    --thejase-depth: 1;
 
     --thejase-container-wall: 2200px;
     --thejase-container-form: 60rem;

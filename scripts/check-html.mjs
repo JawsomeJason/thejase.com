@@ -31,6 +31,8 @@ const validator = new HtmlValidate({
     "no-implicit-button-type": "off",
     "no-implicit-input-type": "off",
     "heading-level": ["error", { minInitialRank: "h1" }],
+    // An input cannot hold the foil and the hologram of a word that somebody types.
+    "prefer-native-element": ["error", { exclude: ["textbox"] }],
     "no-inline-style": ["error", { allowedProperties: [] }],
   },
 });

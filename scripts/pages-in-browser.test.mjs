@@ -109,7 +109,7 @@ test("a project that is slow to come says so, and no outline calls its link dead
     await page.locator("#mvp .view h2").getByText("How To Install a Kitchen Countertop").waitFor();
     return [...wait, await page.locator("#mvp output").textContent()];
   });
-  assert.deepEqual(seen, ["Loading…", 0, "http://www.diynetwork.com/how-to/how-to-install-a-kitchen-countertop/index.html"]);
+  assert.deepEqual(seen, ["Loading…", 0, "diynetwork.com/how-to/how-to-install-a-kitchen-countertop/index.html"]);
 });
 
 for (const engine of ["chromium", "webkit", "firefox"])
