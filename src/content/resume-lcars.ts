@@ -144,4 +144,4 @@ export const contacts = [
   { label: "Exp", text: "15+ years" },
 ];
 
-export const education = { title: "B.S., Computer Science", detail: "University of Tennessee, Knoxville" };
+export const education = { title: "University of Tennessee, Knoxville", detail: "Computer Science" };

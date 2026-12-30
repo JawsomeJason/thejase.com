@@ -10,9 +10,17 @@ import { fileURLToPath } from "node:url";
 const RESUME = "src/content/resume.md";
 const DECK = "src/content/deck.json";
 const LCARS = "src/content/resume-lcars.ts";
+const LABELS = "src/content/labels.json";
 
 const OTHER_ROLE_IN_LCARS = { "Scripps Networks Interactive": "Manager, Front-End Engineering" };
 const HAS_NO_PAGE = ["Independent Consultant"];
+
+const WORDS_TO_USE = [
+  { other: /\bB\.S\.|\bBachelor/i, write: "University of Tennessee, Knoxville, then Computer Science" },
+];
+const sentencesIn = (text) => text.split(/\n|"|(?<=[.!?])\s+/);
+const wordingProblems = (place, text) =>
+  sentencesIn(text).flatMap((sentence) => WORDS_TO_USE.filter(({ other }) => other.test(sentence)).map(({ write }) => `${place} says "${sentence.trim()}". Write "${write}"`));
 
 const MONTH = /\b([a-z]{3})[a-z]* (\d{4})\b|\bpresent\b/gi;
 const monthsIn = (dates) => [...dates.matchAll(MONTH)].map(([, month, year]) => (month ? `${month.toLowerCase()} ${year}` : "present"));
@@ -30,11 +38,11 @@ const jobsOf = (markdown) =>
     return { company, role, dates, words: lines.join("\n") };
   });
 
-export function factProblems({ markdown, deck, lcars }) {
+export function factProblems({ markdown, deck, lcars, texts = {} }) {
   const jobs = jobsOf(markdown);
   const inDeck = new Set();
   const inLcars = new Set();
-  const problems = [];
+  const problems = [[RESUME, markdown], [DECK, JSON.stringify(deck)], ...Object.entries(texts)].flatMap(([place, text]) => wordingProblems(place, text));
   const warnings = [];
 
   const compareFigures = (place, words, job) => {
@@ -85,7 +93,8 @@ export function factProblems({ markdown, deck, lcars }) {
 
 export async function readFacts(root) {
   const read = (file) => readFileSync(path.join(root, file), "utf8");
-  return { markdown: read(RESUME), deck: JSON.parse(read(DECK)), lcars: (await import(path.join(root, LCARS))).jobs };
+  const lcars = await import(path.join(root, LCARS));
+  return { markdown: read(RESUME), deck: JSON.parse(read(DECK)), lcars: lcars.jobs, texts: { [LCARS]: JSON.stringify(lcars), [LABELS]: read(LABELS) } };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

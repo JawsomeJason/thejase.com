@@ -38,7 +38,7 @@ export const PARENT_OF_NETWORKS = "Scripps Networks Interactive";
 
 const [name, title, reach, summary] = linesOf(partOf("Top")).map((line) => line.replaceAll("**", ""));
 const links = reach!.split(" · ");
-const [school, degree] = linesOf(partOf("Education"));
+const [school, subject] = linesOf(partOf("Education"));
 
 export const resume = {
   name: name!,
@@ -60,5 +60,5 @@ export const resume = {
     }),
   skills: said(partOf("Skills")),
   school: school!,
-  degree: said(degree!),
+  subject: said(subject!),
 };

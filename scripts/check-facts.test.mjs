@@ -49,6 +49,15 @@ for (const [name, facts, words] of [
     assert.ok(problems[0].includes(words) && problems[0].includes("src/content/resume.md"), problems[0]);
   });
 
+for (const other of ["B.S., Computer Science", "Bachelor of Science"])
+  test(`"${other}" fails in every text, and the message names the words to write`, () => {
+    const facts = { markdown, deck: deck(), lcars: lcars() };
+    for (const some of [{ markdown: `${markdown}\n${other}\n` }, { deck: deck({ job: other }) }, { texts: { "a.ts": JSON.stringify({ title: other }) } }]) {
+      const { problems } = factProblems({ ...facts, ...some });
+      assert.ok(problems.length > 0 && problems.every((line) => line.includes("Computer Science\"")), problems.join());
+    }
+  });
+
 test("another figure is a warning with both values", () => {
   const { problems, warnings } = factProblems({ markdown, deck: deck({ job: "I built 45 components." }), lcars: lcars() });
   assert.deepEqual(problems, []);

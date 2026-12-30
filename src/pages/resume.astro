@@ -8,7 +8,7 @@ import { addressOf } from "../site/pages.ts";
 import { PARENT_OF_NETWORKS, resume } from "../site/resume.ts";
 import { COMPANIES, NETWORKS, deck, labels, wordsOf } from "../site/words.ts";
 
-const { name, title, links, summary, jobs, skills, school, degree } = resume;
+const { name, title, links, summary, jobs, skills, school, subject } = resume;
 const share = 100 / NETWORKS.length;
 const PROJECT = "hunters-alley";
 const projectName = wordsOf(PROJECT).name;
@@ -64,7 +64,7 @@ const sheet = `@layer brand { .networks { --_strip: linear-gradient(${stripes.jo
   <p>{skills}</p>
 
   <h2>{labels.education}</h2>
-  <p>{school}, {degree}</p>
+  <p>{school}<br />{subject}</p>
 </Page>
 
 <style is:global>
@@ -184,6 +184,6 @@ const sheet = `@layer brand { .networks { --_strip: linear-gradient(${stripes.jo
         .reach { color: var(--thejase-color-text) }
       }
     }
-    @page { size: letter; margin: 0.45in 0.65in }
+    @page { size: letter; margin: 0.45in 0.65in 0.35in }
   }
 </style>

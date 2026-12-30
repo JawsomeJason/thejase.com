@@ -15,7 +15,7 @@ test("The resume lists the jobs, newest first", async () => {
     assert.deepEqual(jobs, [
       "Independent Consultant, Mar 2026 – Present",
       "Kickstarter, Mar 2023 – Feb 2026",
-      "Humu, Jun 2022 – Mar 2023",
+      "Humu, Jun 2022 – Jan 2023",
       "Unicycle, Oct 2021 – Apr 2022",
       "Brightwheel, Jul 2019 – Sep 2021",
       "Clover Health, Feb 2018 – May 2019",

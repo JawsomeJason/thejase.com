@@ -26,7 +26,7 @@ Mar 2023 - Feb 2026
 
 ### Humu
 Senior Front-End Engineer
-Jun 2022 - Mar 2023
+Jun 2022 - Jan 2023
 
 - Helped build, as a main contributor, a library of about 50 components on Material UI. About five teams and 15 or more engineers used it.
 - Mentored 12 engineers, as the department's lead for CSS and accessibility standards.
@@ -65,7 +65,7 @@ Jul 2014 - Apr 2016
 
 - Rebuilt the invite form so you never had to leave the keyboard. Within about six months, users added per session rose about 240%, and the pattern went app-wide.
 - Owned the app's CSS and improved accessibility in on-call scheduling and user management.
-- Wrote one rulebook for user permissions, and a parser for it, that every platform used.
+- Helped build one rulebook for user permissions, and a parser for it, that every platform used.
 
 ### One Kings Lane
 Lead Front-End Engineer
@@ -88,4 +88,4 @@ React, TypeScript, JavaScript, HTML, CSS, Sass, Tailwind CSS, design systems, de
 ## Education
 
 University of Tennessee, Knoxville
-B.S., Computer Science
+Computer Science
