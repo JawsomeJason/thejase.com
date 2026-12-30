@@ -3,9 +3,6 @@
 .opens { all: unset; box-sizing: border-box; cursor: pointer }
 .opens::before { content: ""; position: absolute; inset: 0 }
 .opens:focus-visible { outline: 2px solid; outline-offset: 2px }
-.sub .comes { animation: sub-comes 160ms ease-out both }
-@keyframes sub-comes { from { opacity: 0 } }
-@media (prefers-reduced-motion: reduce) { .sub .comes { animation: none } }
 
 .fly { position: absolute; z-index: 5; box-sizing: border-box; width: 341px; padding: 14px; background: #fff; color: #176684; font: 13px/20px Arial, Helvetica, sans-serif; text-align: left; text-transform: none; text-shadow: none; white-space: normal; letter-spacing: 0; box-shadow: 0 4px 14px #0006 }
 .fly[hidden] { display: none }

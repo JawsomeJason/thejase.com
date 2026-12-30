@@ -4,7 +4,7 @@ import words from "./menus.json";
 /* The menus open under the pointer, by key and by touch. menus.json has their entries.
    Without this script the page stands still. */
 const WAIT = 140;
-const BARS = { hgtv: ".tabs", "diy-network": ".cats", "cooking-channel": ".nav", "food-network": "nav", "travel-channel": ".nav" };
+const BARS = { "diy-network": ".cats", "cooking-channel": ".nav", "food-network": "nav", "travel-channel": ".nav" };
 const plain = (words) => words.trim().toLowerCase().replaceAll("\u2019", "'");
 const make = (tag, className, ...inside) => {
   const element = document.createElement(tag);
@@ -13,7 +13,7 @@ const make = (tag, className, ...inside) => {
   return element;
 };
 
-const wake = (site, { kind, menus }) => {
+const wake = (site, { menus }) => {
   const root = site.shadowRoot;
   const page = root.querySelector("[inert]");
   const bar = root.querySelector(BARS[site.dataset.site]);
@@ -33,37 +33,6 @@ const wake = (site, { kind, menus }) => {
 
   let timer;
   const soon = (what) => { clearTimeout(timer); timer = setTimeout(what, WAIT); };
-
-  /* HGTV: the menu is the orange bar itself. Leave the tabs, and the bar goes back to the tab the page is on. */
-  const asBar = () => {
-    const sub = root.querySelector(".sub");
-    const own = items.find(({ item }) => item.classList.contains("on"));
-    sub.id = "sub";
-    const show = (chosen) => {
-      if (chosen.item.classList.contains("on")) return;
-      for (const { item, button } of items) {
-        item.classList.toggle("on", item === chosen.item);
-        button.setAttribute("aria-expanded", item === chosen.item);
-      }
-      sub.replaceChildren(...chosen.menu.map((name) => make("b", "comes", name)));
-    };
-    for (const one of items) {
-      one.button.setAttribute("aria-controls", "sub");
-      one.button.setAttribute("aria-expanded", one === own);
-      one.button.addEventListener("click", () => {
-        clearTimeout(timer);
-        one.button.focus({ preventScroll: true });   // Safari does not do it by itself
-        show(one);
-      });
-      one.item.addEventListener("pointerenter", ({ pointerType }) => { if (pointerType === "mouse") soon(() => show(one)); });
-    }
-    for (const part of [bar, sub]) {
-      part.addEventListener("pointerleave", ({ pointerType, relatedTarget }) => {
-        if (pointerType === "mouse" && !bar.contains(relatedTarget) && !sub.contains(relatedTarget)) { clearTimeout(timer); timer = setTimeout(() => show(own), 500); }
-      });
-      part.addEventListener("pointerenter", () => clearTimeout(timer));
-    }
-  };
 
   const asFlyouts = () => {
     const fly = make("div", `fly ${site.dataset.site}`);
@@ -134,8 +103,7 @@ const wake = (site, { kind, menus }) => {
     event.preventDefault();
     items.at(to % items.length).button.focus({ preventScroll: true });
   });
-  if (kind === "bar") asBar();
-  else asFlyouts();
+  asFlyouts();
 };
 
 const menus = words;
