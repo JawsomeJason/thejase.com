@@ -1,12 +1,10 @@
 title: Footer
-says: The footer links to the page about accessibility and shows my name across the full width.
+says: The footer shows my name across the full width.
 frame: { height: 16rem, fits: true }
 needs:
   - Do not add it to a `Page`, which has one already.
   - Put it directly in the `<body>`. On a short page it then stands at the bottom of the window.
 parts:
-  - name: Link
-    says: The page about accessibility. The menu in the header has the other pages.
   - name: Name
     says: The size follows the width of the footer. Up to 760 px, the name stands on two lines.
 places:

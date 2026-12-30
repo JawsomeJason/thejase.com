@@ -23,8 +23,7 @@
   "links": {
     "resume": "Resume",
     "labs": "Labs",
-    "designSystem": "Design system",
-    "accessibility": "Accessibility"
+    "designSystem": "Design system"
   },
   "form": {
     "title": "What's your idea?",

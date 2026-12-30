@@ -121,7 +121,7 @@ test("with less motion a link leads from a company page to any other page withou
     const errors = [];
     page.on("pageerror", ({ message }) => errors.push(`${from}: ${message}`));
     await page.emulateMedia({ reducedMotion: "reduce" });
-    for (const link of [".site-menu a[href='/resume/']", ".foot a[href='/accessibility/']", ".ways > [rel=prev]", "[data-wall]"]) {
+    for (const link of [".site-menu a[href='/resume/']", ".ways > [rel=prev]", "[data-wall]"]) {
       await page.goto(home);   // the strips and the path are there for somebody who comes from the wall
       await page.click(`.tile > a[href="${from}"]`);
       await page.waitForURL(home + from);

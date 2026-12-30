@@ -10,7 +10,7 @@ parts:
   - name: Content
     says: What you put inside, in a `<main>`.
   - name: Footer
-    says: The links to the other pages, and the name.
+    says: The name.
 examples:
   - file: words
     title: A page of text
@@ -31,5 +31,4 @@ names:
   - The header, the content, and the footer are landmarks.
 places:
   - { says: The resume, href: /resume/ }
-  - { says: The accessibility page, href: /accessibility/ }
   - { says: The contact page, href: /contact/ }
