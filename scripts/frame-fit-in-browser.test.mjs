@@ -18,6 +18,17 @@ test(`no page of an exhibit is cut from the side or ends too early, from ${WIDTH
   assert.deepEqual(linesOf(found), []);
 });
 
+test("the sweep names a tab that a wide window hides, beside its row or under it", async (t) => {
+  const browser = await playwright.chromium.launch();
+  t.after(() => browser.close());
+  const TABS = { "a row that slides": ".tabs.tabs{flex-wrap:nowrap;overflow:auto hidden;column-gap:20px}", "lies under": ".tabs.tabs{column-gap:20px;overflow:hidden}" };
+  for (const [how, css] of Object.entries(TABS)) {
+    const { found } = await sweep(browser, { widths: [1151], companies: ["hgtv"], css });
+    assert.ok(found.some((one) => one.name.includes("Shop") && one.how.includes(how)), `${how}: ${JSON.stringify(found)}`);
+  }
+  assert.deepEqual((await sweep(browser, { widths: [412], companies: ["hgtv"] })).found, [], "in a narrow window the row may slide");
+});
+
 const TEASER = { name: "Adam's Guide to Knoxville", exact: true };
 const WAYS = { mouse: (link) => link.click(), keyboard: async (link) => { await link.focus(); await link.press("Enter"); } };
 
