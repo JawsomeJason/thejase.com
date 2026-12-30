@@ -2,50 +2,59 @@
 /* The move between a tile and its page, and from company to company. move.js measures where things stand and writes the keyframes that are called tile-. */
 @media (prefers-reduced-motion: no-preference) {
   html:active-view-transition-type(grow) {
-    &::view-transition { --_move: var(--thejase-duration-slow) }   /* not on html, or every element of the page would inherit it anew */
+    &::view-transition { --thejase-move-time: var(--thejase-duration-slow) }   /* not on html, or every element of the page would inherit it anew */
 
-    &::view-transition-group(tile-frame) { z-index: 1; animation: tile-frame var(--_move) var(--thejase-ease-glide) both }
-    &::view-transition-group(tile-color) { z-index: 2; animation: tile-color var(--_move) var(--thejase-ease-glide) both }
-    &::view-transition-group(tile-words) { z-index: 3 }
-    &::view-transition-group(tile-logo) { z-index: 4; animation: tile-logo var(--_move) var(--thejase-ease-glide) both }
-    &::view-transition-group(tile-work) { z-index: 5; animation: tile-work var(--_move) var(--thejase-ease-glide) both }   /* over the logo, as in the tile */
+    /* Every group fills the window and stands still. Only outlines, pictures and strengths change in it, which a browser draws without its main thread. */
+    &::view-transition-group(tile-frame), &::view-transition-group(tile-color), &::view-transition-group(tile-paper), &::view-transition-group(tile-logo), &::view-transition-group(tile-work), &::view-transition-group(.tile-part), &::view-transition-group(.tile-on) { inset: 0 auto auto 0; inline-size: 100%; block-size: 100%; transform: translateY(var(--thejase-move-sky, 0px)); animation: none }
+    &::view-transition-group(root) { animation: none }   /* by itself it goes from the size of the window to the size of the window, and has the page laid out for each step */
+    &::view-transition-group(tile-frame) { z-index: 1 }
+    &::view-transition-group(tile-color) { z-index: 2 }
+    &::view-transition-group(tile-paper) { z-index: 3 }
+    &::view-transition-group(.tile-on) { z-index: 3 }
+    &::view-transition-group(tile-logo) { z-index: 4 }
+    &::view-transition-group(tile-work) { z-index: 5 }   /* over the logo, as in the tile */
+    &::view-transition-group(.tile-part) { z-index: 6 }
     &::view-transition-group(still-top), &::view-transition-group(still-prev), &::view-transition-group(still-next) { z-index: 7 }
 
-    /* The color and its line are drawn here, and not taken from a picture, so they are sharp at every size. */
-    &::view-transition-image-pair(tile-color) { background: var(--_tile-ground); animation: tile-shape var(--_move) linear both }
-    &::view-transition-old(tile-color) { object-position: -9999px 0; animation: tile-line var(--_move) linear both, tile-ink var(--_move) var(--thejase-ease-glide) both }
-    &::view-transition-new(tile-color) { display: none }
-    &::view-transition-image-pair(tile-frame) { background: var(--_tile-ground); animation: tile-frame-shape var(--_move) linear both }
+    &::view-transition-image-pair(tile-logo), &::view-transition-image-pair(tile-work), &::view-transition-image-pair(.tile-part), &::view-transition-image-pair(.tile-on), &::view-transition-image-pair(tile-frame) { inset: 0 }
+    &::view-transition-old(tile-logo), &::view-transition-new(tile-logo), &::view-transition-old(tile-work), &::view-transition-new(tile-work), &::view-transition-old(.tile-part), &::view-transition-new(.tile-part), &::view-transition-old(.tile-on), &::view-transition-new(.tile-on) { inset: 0 auto auto 0; object-fit: fill; transform-origin: 0 0 }
+
+    &::view-transition-new(.tile-part) { overflow-clip-margin: 20rem }   /* a title can be wider than its box, and an open menu hangs far out of its field */
+
+    /* The color is drawn here, and not taken from a picture, so it is sharp at every size. The tile itself lies over it for a moment, with its slope and its shine. */
+    &::view-transition-image-pair(tile-frame) { background: var(--thejase-move-tile-ground); animation: tile-frame-shape var(--thejase-move-time) linear both }
     &::view-transition-old(tile-frame), &::view-transition-new(tile-frame) { display: none }
 
-    &::view-transition-image-pair(tile-work) { animation: tile-work-shape var(--_move) linear both }
-    &::view-transition-old(tile-work), &::view-transition-new(tile-work) { object-fit: cover; object-position: 50% 0; overflow: clip }   /* clipped, or the lower end of a tall window stays on the tile when the picture has gone */
-    &::view-transition-image-pair(tile-logo) { animation: tile-logo-edge var(--_move) var(--thejase-ease-glide) both }
-    &::view-transition-old(tile-logo), &::view-transition-new(tile-logo) { object-fit: fill; animation: none }
-    &::view-transition-old(tile-logo) { display: none }
-    &::view-transition-old(tile-words) { animation: move-out calc(100 / 560 * var(--_move)) both }
+    &::view-transition-image-pair(tile-work) { animation: tile-work-shape var(--thejase-move-time) linear both }
+    &::view-transition-image-pair(tile-logo) { animation: tile-logo-edge var(--thejase-move-time) linear both }
   }
 
   html:active-view-transition-type(grow):active-view-transition-type(open) {
-    /* At the end the color gives way to the page's own, which has the same shape and its line in two parts. */
-    &::view-transition-group(tile-color) { animation: tile-color var(--_move) var(--thejase-ease-glide) both, move-out calc(80 / 560 * var(--_move)) calc(480 / 560 * var(--_move)) linear both }
-    &::view-transition-old(tile-work) { animation: none }
-    &::view-transition-new(tile-work) { animation: move-in calc(130 / 560 * var(--_move)) calc(40 / 560 * var(--_move)) both }
-    &:active-view-transition-type(slides) {
-      &::view-transition-old(tile-work) { display: none }
-      &::view-transition-new(tile-work) { animation: tile-picture calc(480 / 560 * var(--_move)) var(--thejase-ease-glide) both }
-    }
-    &::view-transition-new(root) { animation: move-in calc(320 / 560 * var(--_move)) calc(80 / 560 * var(--_move)) both }
-    /* The page's own color waits until the tile's has arrived. */
-    .first { animation: paint-waits 1ms calc(420 / 560 * var(--_move)) both }
-    .part:not(.first) { animation: move-in 1ms calc(420 / 560 * var(--_move)) both }
+    &::view-transition-image-pair(tile-color) { inset: 0; animation: tile-shape var(--thejase-move-time) linear both }
+    &::view-transition-new(tile-color) { inset: 0; background: var(--thejase-move-tile-ground); object-position: -9999px 0; animation: none }
+    &::view-transition-old(tile-color) { z-index: 1; inset: 0 auto auto 0; object-fit: fill; transform-origin: 0 0; animation: tile-stands var(--thejase-move-time) linear both, move-out calc(130 / 560 * var(--thejase-move-time)) both }
+    &::view-transition-old(tile-logo) { z-index: 1; animation: tile-logo var(--thejase-move-time) linear both, move-out calc(130 / 560 * var(--thejase-move-time)) both }
+    &::view-transition-new(tile-logo) { animation: tile-logo var(--thejase-move-time) linear both }
+    &::view-transition-old(tile-work) { animation: tile-work-old var(--thejase-move-time) linear both }
+    &::view-transition-new(tile-work) { animation: tile-work-new var(--thejase-move-time) linear both, move-in calc(130 / 560 * var(--thejase-move-time)) calc(40 / 560 * var(--thejase-move-time)) both }
+    &::view-transition-new(root) { animation: move-in calc(320 / 560 * var(--thejase-move-time)) calc(80 / 560 * var(--thejase-move-time)) both }
   }
 
   html:active-view-transition-type(grow):active-view-transition-type(close) {
-    &::view-transition-group(tile-color) { animation: tile-color var(--_move) var(--thejase-ease-glide) both, move-in calc(60 / 560 * var(--_move)) linear both }
-    &::view-transition-old(tile-work) { animation: tile-picture calc(440 / 560 * var(--_move)) var(--thejase-ease-glide) both }
-    &::view-transition-new(root) { animation: move-in calc(120 / 560 * var(--_move)) both }
+    &::view-transition-group(tile-color) { animation: move-out calc(70 / 560 * var(--thejase-move-time)) calc(490 / 560 * var(--thejase-move-time)) linear both }
+    &::view-transition-image-pair(tile-color) { inset: 0; background: var(--thejase-move-tile-ground); animation: tile-shape var(--thejase-move-time) linear both }
+    &::view-transition-old(tile-color) { display: none }
+    /* The tile that lies at rest on the wall is paper. It comes over the color while that gets small, and the logo changes its ink with it. */
+    &::view-transition-new(tile-paper) { inset: 0 auto auto 0; object-fit: fill; transform-origin: 0 0; animation: tile-stands var(--thejase-move-time) linear both, move-in calc(200 / 560 * var(--thejase-move-time)) calc(290 / 560 * var(--thejase-move-time)) both }
+    &::view-transition-old(tile-logo) { animation: tile-logo var(--thejase-move-time) linear both }
+    &::view-transition-new(tile-logo) { animation: tile-logo var(--thejase-move-time) linear both, move-in calc(200 / 560 * var(--thejase-move-time)) calc(290 / 560 * var(--thejase-move-time)) both }
+    &::view-transition-old(tile-work) { animation: tile-work-old var(--thejase-move-time) linear both, move-out calc(130 / 560 * var(--thejase-move-time)) calc(290 / 560 * var(--thejase-move-time)) both }   /* the last strip of the picture goes with the color, before the tile is paper */
+    &::view-transition-new(root) { animation: move-in calc(120 / 560 * var(--thejase-move-time)) both }
   }
 }
-@keyframes paint-waits { from { --_paint: 0 } }
+.part[data-moves] { --thejase-company-paint: 0; .cap { --thejase-company-paint: 1 } }   /* the line of the tab stays, and its ground goes */
+/* Back on the wall a tile is shut and at rest until the pointer moves. After a press it has the focus and shows no ring, because nobody uses the keyboard. */
+.tile.settled, .tile.settled * { transition: none !important }
+.tile.landed > .parallax, .tile.by-hand:not(:hover) > .parallax { --thejase-pull-to: 0 !important }   /* important, because the materials stand in a later layer */
+.tile.by-hand:has(> a:focus-visible) { outline: 0 !important; &::after { content: none !important } }
 }

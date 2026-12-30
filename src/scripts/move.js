@@ -6,7 +6,6 @@
   const NOTE = "wall:move";
   const LEFT = "transitions:left";
   const FINE = { tip: 7, bay: 20 };   // points for each arc
-  const LINE = 1.5;                   // how thick the line of a tile is
   const read = (key) => JSON.parse(sessionStorage.getItem(key) ?? "null");
   const { place, here, isCompany } = _pages;
   const one = (query, from = document) => from.querySelector(query);
@@ -30,18 +29,18 @@
      [middle of the bay x, y, its radius, radius of the first tip, how far the tips lean, radius of the last tip]. A plain corner is one arc in two halves, with a bay of nothing between them. */
   const plain = (R) => [R * (1 - Math.SQRT1_2), R * (1 - Math.SQRT1_2), 0, R, 135, R];
   const bite = (R, { width, height, inner, tip }) => [width - inner, height - inner, inner, R, 90, tip];
-  const corner = ([x, y, bay, first, lean, last], d) => {
+  const corner = ([x, y, bay, first, lean, last]) => {
+    if (y === undefined) return arc(x, x, x, 180, 270, 2 * FINE.tip - 1);   // no bay at either end of the move, so no points for one
     const [cos, sin] = [Math.cos(lean * Math.PI / 180), Math.sin(lean * Math.PI / 180)];
     const far = (middle, tip) => (bay + tip) * sin - Math.max(middle - tip - (bay + tip) * cos, 0) / sin * cos;   // from the middle of the bay to the middle of a tip, along the edge
-    const [start, end] = [first, last].map((tip) => Math.max(tip, d));   // a tip smaller than d is a sharp corner on the line
-    return [...arc(start, y + far(x, start), start - d, 180, 360 - lean, FINE.tip), ...arc(x, y, bay + d, 180 - lean, lean - 90, FINE.bay), ...arc(x + far(y, end), end, end - d, 90 + lean, 270, FINE.tip)];
+    return [...arc(first, y + far(x, first), first, 180, 360 - lean, FINE.tip), ...arc(x, y, bay, 180 - lean, lean - 90, FINE.bay), ...arc(x + far(y, last), last, last, 90 + lean, 270, FINE.tip)];
   };
   const sizeOf = (cut, other) => {
     return cut ?? { ...sizeOf(other), width: 0, height: 0 };
   };
   /* A bite gets smaller with its corners as they are. Only when they no longer fit, it closes into a plain corner. */
   const cornerAt = (from, to, R, at) => {
-    if (!from && !to) return plain(R);
+    if (!from && !to) return [R];
     const [start, end] = [sizeOf(from, to), sizeOf(to, from)];
     const [width, height, inner] = ["width", "height", "inner"].map((side) => mix(start[side], end[side], at));
     const tip = R * mix(start.grown ?? 1, end.grown ?? 1, at);   // the frame's own corner
@@ -55,54 +54,57 @@
     const [under, over] = [mix(from.round ? from.top : 0, to.round ? to.top : 0, at), mix(from.round ? from.height - from.bottom : 0, to.round ? to.height - to.bottom : 0, at)];
     return [width, height, top, bottom, under, over, ...["tl", "tr", "br", "bl"].map((name) => cornerAt(from.cuts?.[name], to.cuts?.[name], R, at))];
   };
-  /* The edge of a shape, moved in by d, and cut off above its top and under its bottom. Where the shape is round there, its corners stand at that top and bottom. */
-  const outline = ([width, height, top, bottom, under, over, ...corners], d = 0) => ["tl", "tr", "br", "bl"].flatMap((name, at) => {
+  /* The edge of a shape, cut off above its top and under its bottom. Where the shape is round there, its corners stand at that top and bottom. */
+  const outline = ([width, height, top, bottom, under, over, ...corners]) => ["tl", "tr", "br", "bl"].flatMap((name, at) => {
     const [down, right] = [name[0] === "b", name[1] === "r"];
-    const found = corner(corners[at], d).map(([x, y]) => [right ? width - x : x, Math.min(Math.max(down ? height - over - y : under + y, top), bottom)]);
+    const found = corner(corners[at]).map(([x, y]) => [right ? width - x : x, Math.min(Math.max(down ? height - over - y : under + y, top), bottom)]);
     return down === right ? found : found.reverse();
   });
-  const said = (points) => points.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",");
-  const solid = (shape, d) => `polygon(${said(outline(shape, d))})`;
-  const ring = (shape, inset, width) => {
-    const [outer, inner] = [outline(shape, inset), outline(shape, inset + width)];
-    return `polygon(evenodd,${said([...outer, outer[0], ...inner, inner[0]])})`;
-  };
+  const polygon = (points) => `clip-path: polygon(${points.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",")})`;
 
   /* ---------------------------------------------------------------- where things stand */
+  const CUTS = { "cut-top-left": "tl", "cut-bottom-left": "bl", "cut-bottom-right": "br" };
   const cutsOf = (tile) => {
-    const [box, space] = [tile.getBoundingClientRect(), px(getComputedStyle(one(".wall")).columnGap)];
-    const cuts = {};
-    for (const other of all(".wall .tile")) {
-      const its = other.getBoundingClientRect();
-      const apart = its.right <= box.left || its.left >= box.right || its.bottom <= box.top || its.top >= box.bottom;
-      const larger = its.width * its.height - box.width * box.height;
-      const isUnder = Math.abs(larger) < 50 ? tile.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_PRECEDING : larger > 0;   // as wall/places.ts has it: of two equal tiles the later one stands on the other
-      if (other === tile || apart || isUnder) continue;
-      const [left, top] = [its.left < box.left + 1, its.top < box.top + 1];
-      cuts[(top ? "t" : "b") + (left ? "l" : "r")] = {
-        width: (left ? its.right - box.left : box.right - its.left) + space,
-        height: (top ? its.bottom - box.top : box.bottom - its.top) + space,
-        inner: px(getComputedStyle(tile).borderTopLeftRadius) + space,
-      };
-    }
-    return cuts;
+    const look = getComputedStyle(one(".tiled-fade", tile));
+    const [width, height, inner] = ["wide", "high", "hollow"].map((side) => px(look.getPropertyValue(`--thejase-tiled-cut-${side}`)));
+    return height ? Object.fromEntries(Object.entries(CUTS).flatMap(([name, corner]) => (tile.classList.contains(name) ? [[corner, { width, height, inner }]] : []))) : {};
   };
   const within = (box, top, bottom) => ({ top: top - box.y, bottom: bottom - box.y });
+  /* An open picture leans to the pointer. This gives its box without that, and the turn as numbers for a matrix, about the corner of the box. */
+  const flat = (element, look) => {
+    const { transform, transformOrigin } = getComputedStyle(element);
+    element.style.transform = "none";
+    const found = look(boxOf(element));
+    element.style.transform = "";
+    if (transform === "none") return { ...found, turn: null };
+    const [x, y] = transformOrigin.split(" ").map(px);
+    const { m11, m12, m14, m21, m22, m24, m41, m42, m44 } = new DOMMatrix().translate(x, y).multiply(new DOMMatrix(transform)).translate(-x, -y);
+    return { ...found, turn: [m11, m12, 0, m14, m21, m22, 0, m24, 0, 0, 1, 0, m41, m42, 0, m44] };
+  };
+  const partsOf = (sheet) => [...sheet.querySelectorAll("*")].map(({ shadowRoot }) => shadowRoot).filter(Boolean).flatMap((site) => [...site.querySelectorAll("[part~=near]")]).filter((part) => !part.ownerSVGElement);   // a shape inside a drawing cannot have a name, and stays where it is in the picture
+  const floating = (sheet, frame) => {
+    const queries = JSON.parse(sheet.dataset.parallaxParts ?? "[]").map(([query]) => query);
+    return partsOf(sheet).flatMap((part) => {
+      const [query, box] = [queries.find((query) => part.matches(query)), boxOf(part)];
+      const isSeen = box.width > 0 && box.x < frame.x + frame.width && box.y < frame.y + frame.height && box.x + box.width > frame.x && box.y + box.height > frame.y;
+      return query && isSeen ? [{ part, query, fades: part.part.contains("fades"), nth: [...part.getRootNode().querySelectorAll(query)].indexOf(part), box }] : [];
+    });
+  };
   const onWall = (tile) => {
-    const [face, sheet] = [one(".face", tile), one(".screen", tile)];
-    const [ground, drawn] = [getComputedStyle(face), getComputedStyle(face, "::after")];
-    const inset = px(ground.getPropertyValue("--_inset"));
-    const color = { ...boxOf(tile), R: px(getComputedStyle(tile).borderTopLeftRadius), cuts: cutsOf(tile) };
-    const [picture, frame] = [boxOf(sheet.firstElementChild), boxOf(sheet)];
-    const held = within(frame, color.y + inset, color.y + color.height - inset);
+    const sheet = one(".screen", tile);
+    const [R, inner] = [tile, sheet].map((element) => px(getComputedStyle(element).borderTopLeftRadius));
+    const color = { ...boxOf(tile), R, cuts: cutsOf(tile) };
+    const { frame, floats, turn } = flat(sheet, (frame) => ({ frame, floats: floating(sheet, frame) }));
     return {
-      ground: getComputedStyle(face, "::before").backgroundColor,
+      isTile: true,
+      ground: getComputedStyle(tile).getPropertyValue("--thejase-color-brand"),   // at rest a tile is paper, and its color comes with the move
       color,
-      line: { inset, width: LINE, ink: drawn.backgroundColor, strength: drawn.opacity },
+      inset: R - inner,   // a box that lies on a tile has the same space at each edge, so its corner is smaller by that
       logo: boxOf(one("svg", tile)),
-      work: { ...frame, ...held, R: color.R - inset, d: 0 },
+      work: { ...frame, R: inner },
+      turn,
       frame: color,
-      away: [(picture.x - frame.x) / frame.width, (picture.y - frame.y) / frame.height],   // how much of the picture is still outside
+      floats,
     };
   };
   const seen = ({ x, y, width, height }) => Math.max(Math.min(x + width, innerWidth) - Math.max(x, 0), 0) * Math.max(Math.min(y + height, innerHeight) - Math.max(y, 0), 0);
@@ -112,12 +114,17 @@
     if (one(".cap", first).getBoundingClientRect().top >= 0) return first;
     return all(".part").map((element) => [element, seen(boxOf(element))]).reduce((best, next) => (next[1] > best[1] ? next : best), [first, 0])[0];
   };
+  const onCard = (section) => {
+    const [near, far] = one(".sheet").matches(".turned") ? ["right", "left"] : ["left", "right"];
+    return [[one(".cap", section), near, "top"], [one(".play", section), far, "bottom"], ...[...one(".edge", section).children].map((part) => [part, far, "top"])]
+      .filter(([part]) => part?.offsetHeight)
+      .map(([part, side, end], at) => ({ part, box: boxOf(part), side, end, isFrame: at > 0 }));
+  };
   const onPage = () => {
     const section = sectionInView();
     const [cap, ground, sheet, edge, foot, view] = [".cap", ".ground", ".sheet", ".edge", ".play", ".frame > .window"].map((part) => one(part, part === ".sheet" ? document : section));
     const [block, whole, stands, holds] = [cap, sheet, view, edge.parentElement].map((part) => part && boxOf(part));
-    const line = getComputedStyle(cap, "::before");
-    const inset = px(line.top);
+    const inset = px(getComputedStyle(cap, "::before").top);
     const R = px(getComputedStyle(ground).borderBottomRightRadius);
     const isNarrow = getComputedStyle(ground).display === "none";
     /* The frame as somebody sees it: from its edge, which stands still with the tab, to its foot or its end. Far outside the view nothing is drawn. */
@@ -136,54 +143,93 @@
       cuts: { [`b${side}`]: cut(bottom - block.y - block.height) },
     };
     const shown = view && within(stands, top + stands.y - holds.y, bottom - (holds.y + holds.height - stands.y - stands.height));
-    const work = view && { ...stands, ...shown, round: true, R: R - inset, d: 0 };
+    const work = view && { ...stands, ...shown, round: true, R: R - inset };
     const frame = view && isNarrow ? { ...holds, y: top, height: bottom - top, R } : null;
     return {
       ground: getComputedStyle(cap).backgroundColor,
       color,
-      line: { inset, width: px(line.borderTopWidth), ink: line.borderTopColor, strength: 1 },
+      inset,
       logo: ((logo) => ({ ...logo, y: Math.max(logo.y, -2 * logo.height) }))(boxOf(one(".mast [data-logo]"))),   // from just above the view, when the first section is gone
       work,
       frame,
+      onCard: onCard(section).map((thing) => ({ ...thing, part: undefined })),
       sky: boxOf(one(".top")).y,
     };
   };
 
   /* ---------------------------------------------------------------- the names the browser follows */
   let named = [];
+  let afloat = [];
   const name = (element, value) => {
     if (!element) return;
     element.style.viewTransitionName = value;
     named.push(element);
   };
+  /* A name reaches a part of an exhibit only through ::part, because the exhibit has a tree of its own. */
+  const float = (part, at) => {
+    part.part.add(`move-${at}`);
+    one("#move-names").append(`*::part(move-${at}) { view-transition-name: tile-part-${at}; view-transition-class: tile-part }\n`);
+    afloat.push(part);
+  };
   const undress = () => {
     for (const element of named) element.style.viewTransitionName = "";
-    named = [];
-    one("#move-color")?.remove();
+    for (const part of afloat) part.part.remove(...[...part.part].filter((name) => name.startsWith("move-")));
+    [named, afloat] = [[], []];
+    for (const id of ["color", "names"]) one(`#move-${id}`)?.remove();
     for (const frame of all(".frame")) frame.style.clipPath = "";
+    for (const part of all("[data-moves]")) delete part.dataset.moves;
     for (const part of all(".line, .shade")) part.style.visibility = "";
   };
-  const takeOver = () => {   // from turn.js, which names the same parts for other pages
-    for (const element of all("[style*=view-transition-name]:not([data-still])")) element.style.viewTransitionName = "";
-    const cover = one("[data-cover]");
-    if (cover) cover.style.translate = "";
-    for (const value of ["--_pour", "--_tile-corner"]) root.style.removeProperty(value);
-  };
-  const dressTile = (tile, leaving) => {
-    name(tile, "tile-color");
+  /* The things of Labs have names for their own pages. Here they would only be more pictures to take. */
+  const startNames = () => document.head.append(Object.assign(document.createElement("style"), { id: "move-names", textContent: ".sticker { view-transition-name: none !important }\n" }));
+  const dressTile = (tile, leaving, { floats }) => {
+    startNames();
+    name(tile, leaving ? "tile-color" : "tile-paper");
     name(one("svg", tile), "tile-logo");
     if (!leaving) return;
     name(one(".screen", tile), "tile-work");
-    name(one(".job", tile), "tile-words");
+    for (const [at, { part }] of floats.entries()) float(part, at);
   };
-  const dressPage = ({ work, frame }) => {
+  /* A title can be wider than its box, and an open menu hangs far out of its field. WebKit cuts a picture there. */
+  const canHang = CSS.supports("overflow-clip-margin", "1rem");
+  const hangsOut = (part, box) => {
+    const all = document.createRange();
+    all.selectNodeContents(part);
+    return [...all.getClientRects()].some(({ x, y, right, bottom }) => x < box.x - 1 || y < box.y - 1 || right > box.x + box.width + 1 || bottom > box.y + box.height + 1);
+  };
+  /** The place on the page for each piece that hung over the picture of the tile, when the page shows all of them. They leave the picture together or not at all, or one would slide over another. Only an old site has the same pieces: another exhibit may build itself anew, and a name that goes away ends the move. */
+  const landings = ({ floats }, { work, frame, color }) => {
+    const site = work && one(".frame > .window > .slot.old > *", sectionInView())?.shadowRoot;
+    const [view, edge] = [work, frame ?? color];
+    const playing = site?.getAnimations().map(({ effect }) => effect.target) ?? [];   // what the page itself still moves has no place to go to
+    const found = floats.map(({ query, fades, nth, box }) => {
+      if (fades) return { box, fades };
+      const part = site?.querySelectorAll(query)[nth];
+      const end = part && boxOf(part);
+      const isWhole = end?.width > 0 && (canHang || !hangsOut(part, end)) && end.x >= view.x && end.x + end.width <= view.x + view.width && end.y >= Math.max(view.y, edge.y) && end.y + end.height <= Math.min(view.y + view.height, edge.y + edge.height, innerHeight);
+      return isWhole && !playing.some((target) => target.contains(part)) ? { box, part, end } : { box };
+    });
+    return found.every(({ end, fades }) => end || fades) ? found : found.map(({ box }) => ({ box }));
+  };
+  const dressPage = ({ work, frame }, pairs = []) => {
+    startNames();
+    const section = sectionInView();
+    section.dataset.moves = "";   // the move draws the card, so the page shows none of its own
+    for (const [at, { part }] of onCard(section).entries()) {
+      name(part, `tile-on-${at}`);
+      part.style.viewTransitionClass = "tile-on";
+    }
+    for (const [at, { part }] of pairs.entries()) if (part) float(part, at);
     const stand = document.createElement("i");   // the color is drawn by the move, so its name needs only something that is always in view
     stand.id = "move-color";
     stand.style.cssText = "position:fixed;inset:0 auto auto 0;inline-size:1px;block-size:1px;pointer-events:none";
     document.body.append(stand);
     name(stand, "tile-color");
-    name(one(".mast [data-logo] > svg"), "tile-logo");
-    const view = work && one(".frame > .window", sectionInView());
+    /* Further down a page the logo can still show under the header. It lies on another card then, so it fades with the page. */
+    const logo = one(".mast [data-logo] > svg");
+    const isElsewhere = section !== one(".part") && boxOf(logo).y + boxOf(logo).height > boxOf(one(".top")).height;
+    if (!isElsewhere) name(logo, "tile-logo");
+    const view = work && one(".frame > .window", section);
     name(view, "tile-work");
     if (frame) name(view.parentElement, "tile-frame");
     /* The header moves by itself, so a frame that goes on under it ends at its edge here. The line and the shade that stand still in a scrolled window would lie across its picture. */
@@ -197,33 +243,104 @@
 
   /* ---------------------------------------------------------------- the move */
   const glide = () => getComputedStyle(root).getPropertyValue("--thejase-ease-glide").match(/-?[\d.]+/g).map(Number);
-  const shapes = (stops, label, from, to, look) => {
-    return `@keyframes ${label} { ${stops.map((at, i) => `${(i / (stops.length - 1) * 100).toFixed(3)}% { ${look(shapeAt(from, to, at), at)} }`).join("\n")} }\n`;
-  };
-  const keyframes = (label, from, to) => `@keyframes ${label} { from { ${from} } to { ${to} } }\n`;
-  const at = ({ x, y }) => `transform: translate(${x.toFixed(2)}px, calc(${y.toFixed(2)}px + var(--_sky, 0px)))`;
-  const size = ({ width, height }) => `width: ${width.toFixed(2)}px; height: ${height.toFixed(2)}px`;
-  const travel = (label, from, to) => keyframes(label, `${at(from)}; ${size(from)}`, `${at(to)}; ${size(to)}`);
-  const outside = (logo, box) => [box.y - logo.y, logo.x + logo.width - box.x - box.width, logo.y + logo.height - box.y - box.height, box.x - logo.x];
+  const SIDES = ["x", "y", "width", "height"];
+  const boxAt = (from, to, at) => Object.fromEntries(SIDES.map((side) => [side, mix(from[side], to[side], at)]));
+  const FLAT = [...new DOMMatrix().toFloat64Array()];
+  /* Every group of the move is as large as the window, and only its outline and its pictures move in it, by clip-path, transform and opacity.
+     A browser draws these without its main thread, all in one step. A width or a height would wait for a busy page, and the outline would run ahead of its box. */
+  const draw = (from, to, stops, pairs) => {
+    const tile = from.isTile ? from : to;
+    const css = [];
+    const track = (label, look) => css.push(`@keyframes ${label} { ${stops.map((at, i) => `${(i / (stops.length - 1) * 100).toFixed(3)}% { ${look(at)} }`).join("\n")} }`);
+    const size = (which, name, { width, height }) => css.push(`::view-transition-${which}(${name}) { width: ${width.toFixed(2)}px; height: ${height.toFixed(2)}px }`);
+    const { x, y } = tile.work ?? { x: 0, y: 0 };
+    const turned = (at) => {
+      const share = from === tile ? at : 1 - at;
+      return tile.turn && share < 0.9995 ? new DOMMatrix().translate(x, y).multiply(new DOMMatrix(mixAll(tile.turn, FLAT, share))).translate(-x, -y) : new DOMMatrix();
+    };
+    const place = (box, natural, turn = new DOMMatrix()) => `transform: ${turn.translate(box.x, box.y).scale(box.width / natural.width, box.height / natural.height)}`;
+    const cover = (box, natural) => {
+      const scale = Math.max(box.width / natural.width, box.height / natural.height);
+      const width = natural.width * scale;
+      return { x: box.x + (box.width - width) / 2, y: box.y, width, height: natural.height * scale };
+    };
+    const edgeOf = (start, end, at) => {
+      const box = boxAt(start, end, at);
+      return outline(shapeAt(start, end, at)).map(([left, top]) => [box.x + left, box.y + top]);
+    };
 
-  const draw = (from, to, stops) => {
-    const tile = from.away ? from : to;
-    let css = travel("tile-color", from.color, to.color)
-      + shapes(stops, "tile-shape", from.color, to.color, (shape) => `clip-path: ${solid(shape)}`)
-      + shapes(stops, "tile-line", from.color, to.color, (shape, at) => `clip-path: ${ring(shape, mix(from.line.inset, to.line.inset, at), mix(from.line.width, to.line.width, at))}`)
-      + keyframes("tile-ink", ...[from, to].map(({ line }) => `background-color: ${line.ink}; opacity: ${line.strength}`))
-      + travel("tile-logo", from.logo, to.logo);
+    track("tile-shape", (at) => polygon(edgeOf(from.color, to.color, at)));
+    track("tile-stands", (at) => place(boxAt(from.color, to.color, at), tile.color));
+    size(...(from === tile ? ["old", "tile-color"] : ["new", "tile-paper"]), tile.color);
+
+    track("tile-logo", (at) => place(boxAt(from.logo, to.logo, at), to.logo));
+    for (const which of ["old", "new"]) size(which, "tile-logo", to.logo);
     /* A logo that stands outside its tile comes in over the tile's edge, wherever that edge is by then. */
-    const [start, end] = [from, to].map(({ logo, color }) => outside(logo, color));
-    if (start.some((part) => part > 0)) css += keyframes("tile-logo-edge", ...[start, end].map((parts) => `clip-path: inset(${parts.map((part) => `${part.toFixed(2)}px`).join(" ")})`));
-    if (from.work && to.work) {
-      css += travel("tile-work", from.work, to.work) + shapes(stops, "tile-work-shape", from.work, to.work, (shape, at) => `clip-path: ${solid(shape, mix(from.work.d, to.work.d, at))}`);
-      const away = `translate: ${tile.away.map((part) => `${(part * 100).toFixed(1)}%`).join(" ")}`;
-      css += from === tile ? keyframes("tile-picture", away, "translate: 0 0") : keyframes("tile-picture", "translate: 0 0", away);
+    track("tile-logo-edge", (at) => {
+      const { x, y, width, height } = boxAt(from.color, to.color, at);
+      return `clip-path: inset(${y.toFixed(2)}px calc(100% - ${(x + width).toFixed(2)}px) calc(100% - ${(y + height).toFixed(2)}px) ${x.toFixed(2)}px)`;
+    });
+
+    if (from.frame && to.frame) track("tile-frame-shape", (at) => polygon(edgeOf(from.frame, to.frame, at)));
+    const page = from === tile ? to : from;
+    for (const [i, { box, side, end, isFrame }] of page.onCard.entries()) {
+      const label = `tile-on-${i}`;
+      const [start, stop] = isFrame && from.frame && to.frame ? [from.frame, to.frame] : [from.color, to.color];
+      const rests = page === to ? stop : start;
+      const corner = ({ x, y, width, height }) => [side === "left" ? x : x + width, end === "top" ? y : y + height];
+      track(label, (at) => {
+        const [there, here] = [corner(boxAt(start, stop, at)), corner(rests)];
+        return place({ ...box, x: box.x + there[0] - here[0], y: box.y + there[1] - here[1] }, box);
+      });
+      const [which, fades] = page === to ? ["new", "move-in calc(120 / 560 * var(--thejase-move-time)) calc(440 / 560 * var(--thejase-move-time))"] : ["old", "move-out calc(80 / 560 * var(--thejase-move-time))"];
+      size(which, label, box);
+      css.push(`::view-transition-image-pair(${label}) { animation: ${start === from.color ? "tile-shape" : "tile-frame-shape"} var(--thejase-move-time) linear both }`);
+      css.push(`::view-transition-${which}(${label}) { animation: ${label} var(--thejase-move-time) linear both, ${fades} linear both }`);
     }
-    if (from.frame && to.frame) css += travel("tile-frame", from.frame, to.frame) + shapes(stops, "tile-frame-shape", from.frame, to.frame, (shape) => `clip-path: ${solid(shape)}`);
+    if (from.work && to.work) {
+      /* The picture may cross the cut corner of the card on its way, and shows only on the card. On a phone it has a frame of its own. */
+      if (!from.frame || !to.frame) css.push("::view-transition-group(tile-work), ::view-transition-group(.tile-part) { animation: tile-shape var(--thejase-move-time) linear both }");
+      const holds = [from, to].map(({ frame, color }) => frame ?? color);
+      track("tile-work-shape", (at) => {
+        const [held, inset, turn] = [boxAt(...holds, at), mix(from.inset, to.inset, at), turned(at)];
+        const [left, top, right, bottom] = [held.x + inset, held.y + inset, held.x + held.width - inset, held.y + held.height - inset];
+        return polygon(edgeOf(from.work, to.work, at).map(([x, y]) => {
+          const point = turn.transformPoint({ x, y });
+          const lean = Math.abs(point.x / point.w - x) + Math.abs(point.y / point.w - y);   // a leaning edge may reach over the space round it
+          return [Math.min(Math.max(point.x / point.w, left - lean), right + lean), Math.min(Math.max(point.y / point.w, top - lean), bottom + lean)];
+        }));
+      });
+      for (const [which, stands] of [["old", from], ["new", to]]) {
+        track(`tile-work-${which}`, (at) => place(cover(boxAt(from.work, to.work, at), stands.work), stands.work, turned(at)));
+        size(which, "tile-work", stands.work);
+      }
+      /* A piece that hangs over the picture goes to its place on the page. Its old and its new look keep one middle, and each stays as large as the picture that it comes from, so no word is stretched.
+         Where the page has no such piece, it stays on the picture and goes with it. */
+      const on = (stands, box, at) => {
+        const under = cover(boxAt(from.work, to.work, at), stands.work);
+        const scale = under.width / stands.work.width;
+        return { x: under.x + (box.x - stands.work.x) * scale, y: under.y + (box.y - stands.work.y) * scale, width: box.width * scale, height: box.height * scale };
+      };
+      const middle = ({ x, y, width, height }) => [x + width / 2, y + height / 2];
+      const moves = `calc(130 / 560 * var(--thejase-move-time)) calc(40 / 560 * var(--thejase-move-time)) both`;
+      for (const [at, { box, end }] of pairs.entries()) {
+        const label = `tile-part-${at}`;
+        css.push(`::view-transition-image-pair(${label}) { animation: tile-work-shape var(--thejase-move-time) linear both }`);
+        for (const [which, stands, own, fades] of [["old", from, box, "move-out"], ["new", to, end, "move-in"]]) {
+          if (!own) continue;
+          track(`${label}-${which}`, (at) => {
+            const lies = on(stands, own, at);
+            if (!end) return place(lies, own, turned(at));
+            const [x, y] = mixAll(middle(box), middle(end), at);
+            return place({ ...lies, x: x - lies.width / 2, y: y - lies.height / 2 }, own, turned(at));
+          });
+          size(which, label, own);
+          css.push(`::view-transition-${which}(${label}) { animation: ${label}-${which} var(--thejase-move-time) linear both, ${fades} ${moves} }`);
+        }
+      }
+    }
     const sheet = document.createElement("style");
-    sheet.textContent = `::view-transition { --_tile-ground: ${to.ground} }\n${css}`;
+    sheet.textContent = `::view-transition { --thejase-move-tile-ground: ${tile.ground} }\n${css.join("\n")}`;
     document.head.append(sheet);
     return sheet;
   };
@@ -231,14 +348,16 @@
   const findSky = async (transition, foot, { sheet }) => {
     await transition.ready;
     const { transform } = getComputedStyle(root, "::view-transition-group(still-top)");
-    if (transform?.startsWith("matrix")) sheet.insertRule(`::view-transition { --_sky: ${(new DOMMatrix(transform).m42 - foot).toFixed(2)}px }`);
+    if (transform?.startsWith("matrix")) sheet.insertRule(`::view-transition { --thejase-move-sky: ${(new DOMMatrix(transform).m42 - foot).toFixed(2)}px }`);
   };
 
   /* ---------------------------------------------------------------- the site goes on where the tile had it */
   const sheetSite = (tile) => one(".screen > .old-site", tile);
+  /* What follows the scrolling has no time in seconds, and throws when it gets one. */
+  const timed = ({ shadowRoot }) => shadowRoot?.getAnimations().filter(({ timeline }) => timeline === document.timeline) ?? [];
   const turnOf = (site) => {
     if (!site || px(getComputedStyle(site).getPropertyValue("--thejase-turn")) < 1) return null;
-    const running = site.shadowRoot?.getAnimations().map(({ currentTime }) => currentTime) ?? [];
+    const running = timed(site).map(({ currentTime }) => currentTime);
     return { since: running.length ? Math.max(...running) : null };
   };
   const goOn = ({ since }) => {
@@ -249,7 +368,7 @@
     site.style.transition = "none";
     site.style.setProperty("--thejase-turn", "1");
     settle();
-    for (const animation of site.shadowRoot.getAnimations()) {
+    for (const animation of timed(site)) {
       if (since === null) animation.finish();
       else animation.currentTime = since;
     }
@@ -294,12 +413,11 @@
     if (!goesIn && !goesOut) return;
     const tile = goesIn && tileOf(there);
     if (goesIn && !tile) return;
-    takeOver();
     undress();
     const stands = tile ? onWall(tile) : onPage();
-    sessionStorage.setItem(NOTE, JSON.stringify({ from: here, to: there, stands, turn: tile && turnOf(sheetSite(tile)) }));
+    sessionStorage.setItem(NOTE, JSON.stringify({ from: here, to: there, stands: { ...stands, floats: stands.floats?.map(({ query, fades, nth, box }) => ({ query, fades, nth, box })) }, turn: tile && turnOf(sheetSite(tile)) }));
     if (!viewTransition) return;
-    if (tile) dressTile(tile, true);
+    if (tile) dressTile(tile, true, stands);
     else dressPage(stands);
     viewTransition.finished.finally(undress).catch(() => {});
   });
@@ -315,10 +433,6 @@
     const tile = goesOut && tileOf(came);
     if (goesOut && !tile) return;
     const moving = viewTransition ? viewTransition.finished.catch(() => {}) : Promise.resolve();
-    if (viewTransition && !isPlain) {
-      takeOver();
-      viewTransition.types.delete("pour");
-    }
     if (tile) land(tile, moving);
     const fits = note && note.from === came && note.to === here;
     if (fits && note.turn) goOn(note.turn);
@@ -326,11 +440,11 @@
     if (!fits) return;
     const stands = tile ? onWall(tile) : onPage();
     const stops = glide();   // before the parts get their names, or the browser works out the page once more
-    if (tile) dressTile(tile, false);
-    else dressPage(stands);
-    const sheet = draw(note.stands, stands, stops);
+    const pairs = goesIn ? landings(note.stands, stands) : [];
+    if (tile) dressTile(tile, false, stands);
+    else dressPage(stands, pairs);
+    const sheet = draw(note.stands, stands, stops, pairs);
     viewTransition.types.add("grow");
-    if (goesIn && note.stands.away.some((part) => Math.abs(part) > 0.02)) viewTransition.types.add("slides");
     findSky(viewTransition, (goesIn ? stands : note.stands).sky, sheet).catch(() => {});
     moving.then(() => { undress(); sheet.remove(); });
   });

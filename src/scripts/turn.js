@@ -1,6 +1,6 @@
 (() => {
   const root = document.documentElement;
-  const { order, place, here } = _pages;
+  const { place } = _pages;
   const OWN_ARROWS = [
     "input", "textarea", "select", "video", "audio", "dialog", "[contenteditable]", "[popover]", "[data-own-arrows]",
     ...["slider", "spinbutton", "menu", "menubar", "tablist", "listbox", "combobox", "radiogroup", "tree", "grid", "toolbar"].map((role) => `[role=${role}]`),
@@ -24,14 +24,10 @@
     touched.push(element);
   };
   const forget = () => {
-    for (const { style } of touched) style.viewTransitionName = style.translate = "";
+    for (const { style } of touched) style.viewTransitionName = "";
     touched = [];
   };
 
-  const moveToTopEdge = (block) => {
-    const { bottom } = block.getBoundingClientRect();
-    if (bottom < 0) block.style.translate = `0 ${-bottom}px`;
-  };
   /* While a page loads, the browser brings back its old place, and would do so after this. */
   const show = (tile) => {
     const { top, bottom, height } = tile.getBoundingClientRect();
@@ -43,19 +39,11 @@
     tile.scrollIntoView({ block: "center", behavior: "instant" });
   };
 
-  const pours = (way) => way === "open" || way === "close";
-  const dress = (way, other) => {
+  const dress = () => {
     for (const still of all("[data-still]")) name(still, `still-${still.dataset.still}`);
-    const grows = cover() ?? tileFor(other);
-    if (!pours(way) || !grows) return;
-    name(grows, "pour");
-    name(grows.querySelector("[data-logo]"), "logo");
-    if (cover()) moveToTopEdge(cover());
   };
 
   const LEFT = "transitions:left";
-  const AIM = "transitions:aim";
-  const AIM_LASTS = 1500;
   const read = (key) => JSON.parse(sessionStorage.getItem(key) ?? "null");
   const write = (key, value) => sessionStorage.setItem(key, JSON.stringify(value));
   let byKeys = null;
@@ -82,40 +70,29 @@
     if (!left.byKeys) target?.blur();
   };
 
-  const placeAimedAt = () => {
-    const aim = read(AIM);
-    return aim && Date.now() - aim.at < AIM_LASTS ? place(aim.url) : -1;
-  };
-  const goOn = () => {
-    const aim = placeAimedAt();
-    if (aim < 0 || aim === here) return sessionStorage.removeItem(AIM);
-    _pages.go(aim);
-  };
-
   const quiet = (transition) => {
     for (const step of ["ready", "finished", "updateCallbackDone"]) transition?.[step]?.catch(() => {});
   };
   addEventListener("pageswap", ({ viewTransition, activation }) => {
     quiet(viewTransition);
     forget();
-    if (activation?.navigationType === "traverse") sessionStorage.removeItem(AIM);
     const way = viewTransition && activation?.entry && wayBetween(location.href, activation.entry.url);
-    if (way) dress(way, activation.entry.url);
+    if (way) dress();
   });
   addEventListener("pagehide", leave);
 
   /* Chromium copies the pictures of the old page when it draws the window the next time, and takes the page down without waiting for that. Then the move begins on white, on this site in 27 of 176 moves.
      So the page stays for two frames. This can go when about 200 moves in a row begin without white and without it. */
   const TWO_FRAMES = 34;
-  let hasMove = false;
+  let picturesPending = false;
   addEventListener("pageswap", ({ viewTransition }) => {
-    hasMove = Boolean(viewTransition) && "prerendering" in document;   // only Chromium can prerender
-    viewTransition?.ready.catch(() => { hasMove = false; });   // the page itself skips the move, as with less motion
+    picturesPending = Boolean(viewTransition) && "prerendering" in document;   // only Chromium can prerender
+    viewTransition?.ready.catch(() => { picturesPending = false; });
   });
   addEventListener("pagehide", () => {
     const start = performance.now();
-    while (hasMove && performance.now() - start < TWO_FRAMES);
-    hasMove = false;
+    while (picturesPending && performance.now() - start < TWO_FRAMES);
+    picturesPending = false;
   });
 
   const arrive = ({ viewTransition }) => {
@@ -124,8 +101,6 @@
     moving = viewTransition;
     if (viewTransition) viewTransition.finished.finally(() => { moving = null; }).catch(() => {});
     const left = read(LEFT);
-    goOn();
-    setTimeout(goOn, 100);
     const from = window.navigation?.activation?.from?.url ?? left?.url;
     const way = from && wayBetween(from, location.href);
     if (!way) return;
@@ -133,15 +108,10 @@
     if (tile) show(tile);
     if (left && place(left.url) === place(from)) placeFocus(way, left);
     if (!viewTransition) return;
-    dress(way, from);
-    const grows = cover() ?? tile;
-    if (pours(way) && grows) {
-      const [color, corner] = [getComputedStyle(grows).backgroundColor, tile && getComputedStyle(tile).borderRadius];   // read before the first write, or the browser works out the page twice
-      root.style.setProperty("--_pour", color);
-      if (tile) root.style.setProperty("--_tile-corner", corner);
-      viewTransition.types.add("pour");
-      viewTransition.types.add(way);
-    } else {
+    dress();
+    const isTile = tile || way === "open" && cover();
+    if (isTile) viewTransition.types.add(way);
+    else {
       name(cover()?.querySelector("[data-logo]"), "logo");
       viewTransition.types.add("repaint");
       viewTransition.types.add({ open: "next", close: "prev" }[way] ?? way);
@@ -160,22 +130,6 @@
       new MouseEvent("click", { bubbles: true, cancelable: true, composed: true, clientX, clientY, ctrlKey, metaKey, shiftKey, altKey }));
   });
 
-  addEventListener("click", (event) => {
-    const link = event.target.closest?.("a[rel~=next], a[rel~=prev]");
-    if (!link || here < 0) {
-      if (event.isTrusted && event.target !== root) sessionStorage.removeItem(AIM);
-      return;
-    }
-    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const aim = placeAimedAt();
-    const start = aim < 0 ? here : aim;
-    const end = Math.min(Math.max(start + (link.relList.contains("next") ? 1 : -1), 0), order.length - 1);
-    write(AIM, { url: new URL(order[end], location.href).href, at: Date.now() });
-    if (start === here) return;
-    event.preventDefault();
-    _pages.go(end);
-  });
-
   const scrollsSideways = (element) => {
     for (let at = element; at && at !== root && at !== document.body; at = at.parentElement) {
       if (at.scrollWidth > at.clientWidth && /auto|scroll/.test(getComputedStyle(at).overflowX)) return true;
@@ -184,7 +138,6 @@
   };
   const follow = (rel) => document.querySelector(`a[rel~=${rel}]`)?.click();
   addEventListener("keydown", (event) => {
-    if (event.key === "Escape") sessionStorage.removeItem(AIM);
     const rel = { ArrowRight: "next", ArrowLeft: "prev" }[event.key];
     if (!rel || event.defaultPrevented || event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     if (event.target.closest?.(OWN_ARROWS) || document.querySelector("dialog:modal, [popover]:popover-open") || scrollsSideways(event.target)) return;

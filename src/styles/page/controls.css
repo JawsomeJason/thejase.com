@@ -3,8 +3,6 @@
 
   .control-step, .control-slider, .control-tabs, .control-value {
     --_ink: var(--thejase-color-on-brand);
-    --_point: color-mix(in srgb, var(--_ink) 12%, transparent);
-    --_press: color-mix(in srgb, var(--_ink) 20%, transparent);
     --_rest: color-mix(in srgb, var(--_ink) 70%, transparent);
     box-sizing: border-box;
     margin: 0;
@@ -27,7 +25,7 @@
     padding: 0;
 
     &::before, &::after { content: ""; position: absolute; inset: calc(50% - var(--thejase-line-thick) / 2) 0 auto; block-size: var(--thejase-line-thick); background: var(--_rest) }
-    &::after { inset-block-start: calc(50% - var(--_filled-line) / 2); block-size: var(--_filled-line); background: var(--_ink); transform-origin: 0 50%; scale: var(--_filled, 0) 1 }
+    &::after { inset-block-start: calc(50% - var(--_filled-line) / 2); block-size: var(--_filled-line); background: var(--_ink); transform-origin: 0 50%; scale: var(--thejase-control-filled, 0) 1 }
     &:focus-visible::before { outline: var(--thejase-focus-ring); outline-offset: var(--thejase-focus-outside) }
     @media (hover: hover) { &:hover::before { background: var(--_ink) } }
   }
@@ -45,7 +43,7 @@
     block-size: 8px;
     margin-inline: calc(var(--_thumb) / 2);
     pointer-events: none;
-    > i { position: absolute; inset: 0 auto 0 calc(var(--_at) * 100%); inline-size: 2px; margin-inline-start: -1px; background: var(--thejase-color-on-brand, currentcolor) }
+    > i { position: absolute; inset: 0 auto 0 calc(var(--thejase-control-at) * 100%); inline-size: 2px; margin-inline-start: -1px; background: var(--thejase-color-on-brand, currentcolor) }
   }
   .control-slider {
     appearance: none;
@@ -57,7 +55,7 @@
     &::-webkit-slider-runnable-track {
       block-size: var(--_filled-line);
       background:
-        linear-gradient(var(--_ink) 0 0) 0 / calc(var(--_filled, 0) * 100%) 100% no-repeat,
+        linear-gradient(var(--_ink) 0 0) 0 / calc(var(--thejase-control-filled, 0) * 100%) 100% no-repeat,
         linear-gradient(var(--_rest) 0 0) 50% / 100% var(--thejase-line-thick) no-repeat;
     }
     &::-webkit-slider-thumb { appearance: none; inline-size: var(--_thumb, 16px); block-size: var(--_thumb, 16px); margin-block-start: calc((var(--_filled-line) - var(--_thumb, var(--thejase-spacing-md))) / 2); border-radius: 50%; background: var(--_ink) }

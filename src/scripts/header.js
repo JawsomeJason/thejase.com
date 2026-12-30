@@ -51,7 +51,7 @@
     const strip = boxOf(flap);
     strip.left = Math.max(strip.left, 0);
     strip.right = Math.min(strip.right, innerWidth);
-    sessionStorage.setItem(NOTE, JSON.stringify({ from: here, to: there, strip, mark: boxOf(mark ?? flap) }));
+    sessionStorage.setItem(NOTE, JSON.stringify({ from: here, to: there, strip, corners: getComputedStyle(flap).borderRadius, mark: boxOf(mark ?? flap) }));
     if (isCalm.matches) return;
     way.style.viewTransitionName = "";
     name(flap, "_color");
@@ -109,7 +109,7 @@
   };
   const frames = (label, look) => `@keyframes ${label} { ${stops.map((at) => `${(at * 100).toFixed(2)}% { ${look(at)} }`).join(" ")} }`;
   const stand = ({ left, top, right, bottom }) =>
-    `transform: translate(${px(left)}, calc(${px(top)} + var(--_sky, 0px))); width: ${px(right - left)}; height: ${px(bottom - top)}`;
+    `transform: translate(${px(left)}, calc(${px(top)} + var(--thejase-move-sky, 0px))); width: ${px(right - left)}; height: ${px(bottom - top)}`;
   /* The edge toward the middle of the window goes first and the other one follows, so the color stretches out of its side. */
   const between = (from, to, at, ease, isNext) => {
     const [first, last] = [ease(at / 0.8), ease((at - 0.2) / 0.8)];
@@ -148,9 +148,9 @@
     const [ease, look, to] = [eased(), getComputedStyle(tab), boxOf(tab)];
     const corners = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map((corner) => look[`border${corner}Radius`]);
     const css = [
-      `:root { --_color: ${look.backgroundColor}; --_from: ${isNext ? "0%" : "100%"} }`,
+      `:root { --thejase-pager-color: ${look.backgroundColor}; --thejase-pager-from: ${isNext ? "0%" : "100%"} }`,
       frames("_color-moves", (at) => stand(between(note.strip, to, at, ease, isNext))),
-      `@keyframes _color-rounds { from { border-radius: ${isNext ? "0.75rem 0 0 0.75rem" : "0 0.75rem 0.75rem 0"} } to { border-radius: ${corners.join(" ")} } }`,
+      `@keyframes _color-rounds { from { border-radius: ${note.corners} } to { border-radius: ${corners.join(" ")} } }`,
     ];
     name(tab, "_color");
     const logo = one("[data-logo] > svg", tab);
@@ -167,12 +167,12 @@
     viewTransition.finished.catch(() => {}).then(() => {
       undress();
       sheet.remove();
-      root.style.removeProperty("--_sky");
+      root.style.removeProperty("--thejase-move-sky");
     });
     /* Where a bar of the browser covers the top, the moving picture starts higher than the page. The header, which stands still, tells by how much. */
     await viewTransition.ready.catch(() => {});
     const { transform } = getComputedStyle(root, "::view-transition-group(still-top)");
-    if (transform?.startsWith("matrix")) root.style.setProperty("--_sky", px(new DOMMatrix(transform).m42));
+    if (transform?.startsWith("matrix")) root.style.setProperty("--thejase-move-sky", px(new DOMMatrix(transform).m42));
   });
 
   if (CSS.supports("animation-timeline: view()")) return;

@@ -4,23 +4,19 @@
 }
 
 :root {
-  --_move: var(--thejase-duration-slow);
+  --thejase-move-time: var(--thejase-duration-slow);
   --_spring: linear(0, 0.042, 0.143, 0.27, 0.403, 0.531, 0.644, 0.74, 0.818, 0.879, 0.925, 0.959, 0.983, 0.998, 1.008, 1.013, 1.015, 1.015, 1.014, 1.01, 1.007, 1.004, 1.002, 1.001, 1);
   --_edge-ease: cubic-bezier(0.45, 0, 0.1, 1);
 }
 
 @keyframes move-in { from { opacity: 0 } }
 @keyframes move-out { to { opacity: 0 } }
-@keyframes move-rise { from { clip-path: inset(100% 0 0); translate: 0 48px } to { clip-path: inset(0) } }
-@keyframes move-sink { from { clip-path: inset(0) } to { clip-path: inset(100% 0 0); translate: 0 48px } }
 @keyframes move-from-end { from { clip-path: inset(0 0 0 100%) } to { clip-path: inset(0) } }
 @keyframes move-from-start { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
 @keyframes move-ride-end { from { translate: 100vw 0 } }
 @keyframes move-ride-start { from { translate: -100vw 0 } }
-@keyframes move-corners { from { border-radius: var(--_tile-corner, 0) } }
-@keyframes move-corners-back { to { border-radius: var(--_tile-corner, 0) } }
 
-::view-transition-group(*) { animation-duration: var(--_move); animation-timing-function: var(--_spring) }
+::view-transition-group(*) { animation-duration: var(--thejase-move-time); animation-timing-function: var(--_spring) }
 
 ::view-transition-old(*), ::view-transition-new(*) {
   inline-size: 100%;
@@ -29,38 +25,16 @@
   object-position: 0 0;
   mix-blend-mode: normal;
 }
+::view-transition-new(*) { overflow: clip; overflow-clip-margin: 1rem }   /* WebKit leaves out a new picture that may paint outside its box. The margin keeps a shade. */
 ::view-transition-old(*) { animation: none }
-::view-transition-new(*) { animation: move-in calc(160 / 460 * var(--_move)) both }
-::view-transition-old(*):only-child { animation: move-out calc(160 / 460 * var(--_move)) both }
-::view-transition-new(*):only-child { animation: move-in calc(160 / 460 * var(--_move)) calc(240 / 460 * var(--_move)) both }
+::view-transition-new(*) { animation: move-in calc(160 / 460 * var(--thejase-move-time)) both }
+::view-transition-old(*):only-child { animation: move-out calc(160 / 460 * var(--thejase-move-time)) both }
+::view-transition-new(*):only-child { animation: move-in calc(160 / 460 * var(--thejase-move-time)) calc(240 / 460 * var(--thejase-move-time)) both }
 ::view-transition-new(root) { animation: none }
-
-html:active-view-transition-type(pour) {
-  &::view-transition-old(logo), &::view-transition-new(logo) { object-fit: fill; animation: none }
-  &:active-view-transition-type(open)::view-transition-old(logo) { display: none }
-  &:active-view-transition-type(open)::view-transition-old(logo):only-child { display: block }
-  &:active-view-transition-type(close)::view-transition-new(logo) { display: none }
-  &:active-view-transition-type(close)::view-transition-new(logo):only-child { display: block }
-}
-
-html:active-view-transition-type(pour) {
-  &::view-transition-image-pair(pour) { background: var(--_pour); overflow: clip }
-  &::view-transition-old(pour) { animation: move-out calc(90 / 460 * var(--_move)) both }
-  &::view-transition-new(pour) { animation: move-in calc(180 / 460 * var(--_move)) calc(220 / 460 * var(--_move)) both }
-
-  &:active-view-transition-type(open) {
-    &::view-transition-image-pair(pour) { animation: move-corners calc(200 / 460 * var(--_move)) both }
-    &::view-transition-new(root) { animation: move-rise calc(300 / 460 * var(--_move)) calc(170 / 460 * var(--_move)) var(--thejase-ease-glide) both }
-  }
-  &:active-view-transition-type(close) {
-    &::view-transition-image-pair(pour) { animation: move-corners-back calc(200 / 460 * var(--_move)) calc(180 / 460 * var(--_move)) both }
-    &::view-transition-old(root) { z-index: 1; animation: move-sink calc(280 / 460 * var(--_move)) var(--thejase-ease-glide) both }
-  }
-}
 
 html:active-view-transition-type(repaint) {
   &::view-transition-new(root), &::view-transition-new(logo) {
-    animation-duration: calc(420 / 460 * var(--_move));
+    animation-duration: calc(420 / 460 * var(--thejase-move-time));
     animation-delay: 0s;
     animation-timing-function: var(--_edge-ease);
     animation-fill-mode: both;
