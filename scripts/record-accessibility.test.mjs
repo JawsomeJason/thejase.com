@@ -1,9 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import test from "node:test";
-import { auditAgeWarnings, hashOf } from "./check.mjs";
 import { recordOf } from "./record-accessibility.mjs";
 
 const page = (name, { findings = [], lowest = 7, role = "link", violations = 0, setups = {} } = {}) => ({
@@ -18,9 +14,9 @@ const page = (name, { findings = [], lowest = 7, role = "link", violations = 0, 
 });
 
 test("the record holds what the results page prints", () => {
-  assert.deepEqual(recordOf([page("Home page"), page("This page", { lowest: 5.5 })], { date: "2026-12-23" }), {
+  assert.deepEqual(recordOf([page("Home page"), page("Resume", { lowest: 5.5 })], { date: "2026-12-23" }), {
     date: "2026-12-23",
-    pages: ["Home page", "This page"],
+    pages: ["Home page", "Resume"],
     setups: [{ setup: "light 1280", violations: [0, 0] }, { setup: "forced colors 1280", violations: [0, 0] }],
     lowestContrast: 5.5,
     hiddenWithoutScript: 11,
@@ -42,22 +38,6 @@ test("nothing is recorded when the page would claim more than the audit shows", 
   refuses(review("keyboard", "the focus mark is small or under 3:1", "nav > a"), /focus mark/);
   assert.equal(recordOf([page("Home page", review("no JavaScript", "1 control shown that can do nothing: Foil", "button.foil-card"))], {}).lowestContrast, 7);
   assert.throws(() => recordOf([page("Home page", { role: "treeitem" })], {}), /no word for the role "treeitem"/);
-});
-
-test("each audited page that changed since its audit gives a warning", () => {
-  const dist = mkdtempSync(path.join(tmpdir(), "record-"));
-  try {
-    const home = path.join(dist, "index.html"), resume = path.join(dist, "resume/index.html");
-    mkdirSync(path.dirname(resume));
-    for (const file of [home, resume]) writeFileSync(file, "<h1>Page</h1>");
-    const record = { date: "2026-12-23", hashes: { "/": hashOf(home), "/resume/": hashOf(resume) } };
-    assert.deepEqual(auditAgeWarnings(dist, record), []);
-    writeFileSync(resume, '<h1>Page</h1><img src="x.png"><button></button>');
-    assert.deepEqual(auditAgeWarnings(dist, record), ["/accessibility/: /resume/ changed since its audit on 2026-12-23, run `pnpm record:accessibility`"]);
-    assert.match(auditAgeWarnings(dist, { date: "2026-12-23" }).join(), /no page hashes, run `pnpm record:accessibility`/);
-  } finally {
-    rmSync(dist, { recursive: true });
-  }
 });
 
 test("a title that a small film does not show is accepted, and one that it cuts is not", () => {

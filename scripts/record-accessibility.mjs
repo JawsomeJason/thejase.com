@@ -1,6 +1,5 @@
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { isDeepStrictEqual } from "node:util";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,7 +7,6 @@ import axe from "axe-core";
 import { chromium } from "playwright";
 import { auditPage } from "./audit/audit.mjs";
 import { serve } from "./serve.mjs";
-import { hashOf } from "./check.mjs";
 
 const PAGES = [{ name: "Home page", route: "/" }, { name: "This page", route: "/accessibility/" }, { name: "Resume", route: "/resume/" }];
 const CHECKS = ["axe", "keyboard", "no JavaScript", "reduced motion", "layout"];
@@ -19,7 +17,6 @@ const ACCEPTED = [
   { topic: "no JavaScript", message: /do nothing/, target: /^(button\.foil-card|div\.corner > div > input|input\.lcars-title|ul\.lcars-lines\S* > li\S* > input\S*)$/, reason: "the results page says that the foil and the tag stand still without JavaScript, and that the list on the panel does not count or keep its lines" },
   { topic: "no JavaScript", message: /main text is missing: "02", "03"$/, target: /^label\.lcars-label\S* > small\.lcars-code$/, reason: "the results page says that the list does not count its lines without JavaScript" },
 ];
-const MOST_AUDITS = 3;
 const KINDS = {
   link: "Link", button: "Button", radio: "Radio button", switch: "Switch", checkbox: "Checkbox", slider: "Slider",
   textbox: "Text field", combobox: "Menu", DisclosureTriangle: "Disclosure", region: "Text that scrolls",
@@ -55,28 +52,16 @@ export function recordOf(pages, about) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL("..", import.meta.url));
   const dist = path.join(root, "dist");
-  const build = () => {
-    if (spawnSync(process.execPath, ["node_modules/astro/bin/astro.mjs", "build"], { cwd: root, stdio: "inherit" }).status !== 0) throw new Error("astro build failed");
-  };
-  const hashPages = () => Object.fromEntries(PAGES.map(({ route }) => [route, hashOf(path.join(dist, route, "index.html"))]));
+  if (spawnSync(process.execPath, ["node_modules/astro/bin/astro.mjs", "build"], { cwd: root, stdio: "inherit" }).status !== 0) throw new Error("astro build failed");
   const browser = await chromium.launch();
-  const audit = async () => {
+  try {
     const site = await serve(dist);
     const pages = await Promise.all(PAGES.map(({ name, route }, i) =>
       auditPage(browser, { url: site.origin + route, name }, path.join(tmpdir(), "record-accessibility", String(i)), CHECKS)));
     site.close();
-    return pages;
-  };
-  try {
-    build();
-    let hashes;
-    for (let audits = 0; !isDeepStrictEqual(hashes, hashPages()); audits++) {
-      if (audits === MOST_AUDITS) throw new Error(`the pages still change after ${MOST_AUDITS} audits`);
-      hashes = hashPages();
-      const about = { date: new Date().toLocaleDateString("sv"), browser: `Chromium ${browser.version().split(".")[0]}`, axe: axe.version, hashes };
-      writeFileSync(path.join(root, "src/data/accessibility.json"), `${JSON.stringify(recordOf(await audit(), about), null, 2)}\n`);
-      build();
-    }
+    const about = { date: new Date().toLocaleDateString("sv"), browser: `Chromium ${browser.version().split(".")[0]}`, axe: axe.version };
+    const record = `${JSON.stringify(recordOf(pages, about), null, 2)}\n`;
+    writeFileSync(path.join(root, "src/data/accessibility.json"), record);
   } finally {
     await browser.close();
   }

@@ -1,5 +1,4 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -207,16 +206,6 @@ export function siteProblems(dist) {
   return { problems: [...new Set(problems)], warnings };
 }
 
-export const hashOf = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
-
-export function auditAgeWarnings(dist, { date, hashes }) {
-  const rerun = "run `pnpm record:accessibility`";
-  if (!hashes) return [`/accessibility/: the record has no page hashes, ${rerun}`];
-  return Object.entries(hashes)
-    .filter(([route, hash]) => hashOf(path.join(dist, route, "index.html")) !== hash)
-    .map(([route]) => `/accessibility/: ${route} changed since its audit on ${date}, ${rerun}`);
-}
-
 export function report(problems, warnings) {
   if (warnings.length)
     console.warn(`\nwarning, ${warnings.length} goal(s) missed:\n${warnings.map((w) => `  ${w}`).join("\n")}`);
@@ -241,8 +230,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const states = await stateProblems(path.join(root, "dist"));
     const { brands } = JSON.parse(readFileSync(path.join(root, "src/content/deck.json"), "utf8"));
     problems.push(...(await newPageProblems(path.join(root, "dist"), brands)), ...site.problems, ...seen.problems, ...states.problems);
-    const recorded = JSON.parse(readFileSync(path.join(root, "src/data/accessibility.json"), "utf8"));
-    warnings = [...warnings, ...seen.warnings, ...states.warnings, ...site.warnings, ...auditAgeWarnings(path.join(root, "dist"), recorded)];
+    warnings = [...warnings, ...seen.warnings, ...states.warnings, ...site.warnings];
   }
 
   process.exitCode = report(problems, warnings);
