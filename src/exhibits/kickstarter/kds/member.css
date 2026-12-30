@@ -1,0 +1,43 @@
+.m {
+  color: var(--family-ink);
+  transition: calc(var(--family-calm)) ease-out calc(var(--family-away, 0) * var(--family-spread));
+  transition-property: --family-ink, --family-soft, --family-line, --family-edge, --family-ground, --family-paper,
+    --family-sunk, --family-strong, --family-strong-hover, --family-on-strong, --family-pick, --family-pick-ground,
+    --family-focus, --family-bad, --family-good, --family-good-ground, --family-good-line;
+}
+:focus-visible,
+.pick:has(:focus-visible),
+.chip:has(:focus-visible),
+.thumb:has(:focus-visible) {
+  outline: var(--family-ring) solid var(--family-focus);
+  outline-offset: var(--family-ring);
+}
+.i {
+  width: var(--family-icon);
+  height: var(--family-icon);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::picker(select) {
+    transition: none !important;
+  }
+  .stage {
+    animation: none !important;
+  }
+}

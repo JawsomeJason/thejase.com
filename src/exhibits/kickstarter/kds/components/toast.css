@@ -1,0 +1,38 @@
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--family-near);
+  padding-left: calc(1.5 * var(--family-near));
+  background: var(--family-good-ground);
+  border: var(--family-hair) solid var(--family-good-line);
+  border-radius: var(--family-corner);
+  box-shadow: var(--family-shadow);
+  .close {
+    display: grid;
+    place-items: center;
+    width: var(--family-height);
+    height: var(--family-height);
+    border-radius: var(--family-corner);
+    .i {
+      width: calc(12 * var(--family-size));
+    }
+  }
+}
+/* A wrapper has no color of its own, so its own move never waits for the shared one. */
+.toast-place {
+  position: absolute;
+  right: 4%;
+  top: calc(100% + 12 * var(--family-unit));
+  max-width: 92%;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 calc(-8 * var(--family-unit));
+  transition: var(--family-quick) var(--family-ease);
+  transition-property: opacity, visibility, translate;
+  &:has([data-open]) {
+    opacity: 1;
+    visibility: visible;
+    translate: 0;
+    transition-duration: var(--family-calm);
+  }
+}

@@ -232,18 +232,18 @@ test("no story starts while the focus is inside its window", async () => {
   try {
     const page = await browser.newPage({ viewport: { width: 1512, height: 900 } });
     await page.goto(`${home}/kickstarter/`);
-    const second = () => page.evaluate(() => {
-      const frame = document.querySelectorAll(".frame")[1];
+    const played = () => page.evaluate(() => {
+      const frame = document.querySelector(".frame:has(.play)");
       const host = [...frame.querySelectorAll("*")].find((element) => element.story);
       return { isInside: Boolean(host?.matches(":focus-within")), state: frame.querySelector(".play").dataset.state };
     });
-    for (let press = 0; press < 90 && !(await second()).isInside; press++) {
+    for (let press = 0; press < 90 && !(await played()).isInside; press++) {
       await page.keyboard.press("Tab");
       await page.waitForTimeout(60);
     }
     await page.waitForTimeout(1500);
-    const { isInside, state } = await second();
-    assert.ok(isInside, "Tab never came into the second window");
+    const { isInside, state } = await played();
+    assert.ok(isInside, "Tab never came into the window with a story");
     assert.notEqual(state, "on");
   } finally {
     await browser.close();
@@ -258,13 +258,16 @@ test("the film of the project loads on Play, starts silent, and its button turns
     const films = [];
     page.on("request", (request) => { if (request.url().endsWith(".mp4")) films.push(request.url()); });
     await page.goto(`${home}/kickstarter/`);
-    const project = page.locator(".kickstarter-real");
+    const project = page.locator(".card-link");
     await project.scrollIntoViewIfNeeded();
+    await page.waitForSelector(".card-link[data-ready]");
+    await project.getByText("Tumble: A Marble Run").first().click();
+    await project.locator(".play").waitFor();
     await page.waitForTimeout(800);
     assert.deepEqual(films, [], "the film loaded before Play");
     const look = () => project.locator("video").evaluate((film) => ({ isSilent: film.muted, loops: film.loop, hasCaptions: film.textTracks[0]?.mode === "showing" }));
     await project.locator(".play").click();
-    await page.waitForFunction(() => document.querySelector(".kickstarter-real").shadowRoot.querySelector("video").currentTime > 0.2);
+    await page.waitForFunction(() => document.querySelector(".card-link").shadowRoot.querySelector("video").currentTime > 0.2);
     assert.deepEqual(await look(), { isSilent: true, loops: false, hasCaptions: true });
     const sound = project.getByRole("button", { name: "Sound" });
     await sound.click();

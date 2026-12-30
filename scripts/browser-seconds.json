@@ -14,6 +14,7 @@
   "scripts/labs-index.test.mjs": 60,
   "scripts/headings-in-browser.test.mjs": 60,
   "scripts/words-whole-in-browser.test.mjs": 60,
+  "scripts/kickstarter-in-browser.test.mjs": 40,
   "scripts/last-tile-in-browser.test.mjs": 50,
   "scripts/move-in-browser.test.mjs": 45,
   "scripts/lcars-list.test.mjs": 45,

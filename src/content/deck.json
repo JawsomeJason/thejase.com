@@ -62,7 +62,13 @@
           "id": "kds",
           "title": "The component library",
           "text": "I started the library in React and TypeScript and built it to 55 components. Teams used it on about 80% of pages.",
-          "caption": "Backing a project on Kickstarter."
+          "caption": "A form for editing a reward."
+        },
+        {
+          "id": "multi-select",
+          "title": "A field for choosing several things",
+          "text": "React Aria had no solution for this yet. I put other React Aria components together to get it working. It was one of the hardest to build.",
+          "caption": "Choosing the countries of a shipping zone."
         },
         {
           "id": "card-link",
@@ -73,13 +79,7 @@
         {
           "id": "grid",
           "title": "A grid component",
-          "text": "People needed to place things precisely, and most didn't know the ins and outs of CSS Grid. I made a grid component that nests inside itself, so an inner one takes up part of the outer grid as a subgrid. Every prop carried a JSDoc note to guide people.",
-          "caption": "A Kickstarter project page with its grid lines."
-        },
-        {
-          "id": "multi-select",
-          "title": "A field for choosing several things",
-          "text": "React Aria had no solution for this yet. I put other React Aria components together to get it working. It was one of the hardest to build.",
+          "text": "People needed to place things precisely, and most didn't know the ins and outs of CSS Grid. I made a grid component that nests inside itself, so an inner one takes up part of the outer grid as a subgrid.",
           "caption": ""
         },
         {
@@ -132,7 +132,10 @@
           "title": "Section headings",
           "text": "I built Section and Heading for the library, so its components followed the outline of the page without anybody having to think about it. A section sets the base level, and a section inside it adds one. A heading adds its own level. H1 to H6 preset the level.",
           "caption": "Putting a component inside a section.",
-          "link": { "text": "The code, in Labs", "href": "/labs/headings/" }
+          "link": {
+            "text": "The code, in Labs",
+            "href": "/labs/headings/"
+          }
         },
         {
           "id": "insights",

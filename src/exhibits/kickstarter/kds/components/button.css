@@ -1,0 +1,49 @@
+.button {
+  position: relative;
+  min-width: calc(6.5 * var(--family-font));
+  height: var(--family-height);
+  padding: 0 calc(2.5 * var(--family-near));
+  background: var(--family-strong);
+  color: var(--family-on-strong);
+  border-radius: var(--family-corner);
+  font-weight: 500;
+  text-align: center;
+  @media (hover: hover) {
+    &:hover {
+      background: var(--family-strong-hover);
+    }
+  }
+  &[aria-busy='true'] {
+    cursor: progress;
+    span {
+      opacity: 0;
+    }
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: var(--family-icon);
+      height: var(--family-icon);
+      border: calc(2 * var(--family-size)) solid;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: turn 0.8s linear infinite;
+    }
+  }
+}
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button::after {
+    animation-duration: 3s !important;
+  }
+}
+@media (forced-colors: active) {
+  .button {
+    border: 1px solid;
+  }
+}

@@ -1,0 +1,60 @@
+.more {
+  display: grid;
+  place-items: center;
+  width: var(--family-height);
+  height: var(--family-height);
+  border-radius: var(--family-corner);
+  &:hover,
+  &:has(+ :popover-open) {
+    background: var(--family-sunk);
+  }
+}
+#more-menu {
+  inset: auto;
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-block;
+  padding: calc(0.5 * var(--family-near));
+  min-width: calc(190 * var(--family-size));
+  background: var(--family-paper);
+  color: var(--family-ink);
+  border: var(--family-hair) solid var(--family-line);
+  border-radius: var(--family-corner);
+  box-shadow: var(--family-shadow);
+  transform-origin: top right;
+  opacity: 0;
+  scale: 0.96;
+  transition: var(--family-quick) var(--family-ease);
+  transition-property: opacity, scale, display, overlay;
+  transition-behavior: allow-discrete;
+  &:popover-open {
+    opacity: 1;
+    scale: 1;
+    transition-duration: var(--family-calm);
+    @starting-style {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  button {
+    display: block;
+    width: 100%;
+    min-height: calc(24 * var(--family-unit) + 20 * var(--family-size));
+    padding: calc(0.75 * var(--family-near)) calc(1.5 * var(--family-near));
+    border-radius: var(--family-corner);
+    &:is(:hover, :focus-visible) {
+      background: var(--family-sunk);
+    }
+    &:focus-visible {
+      outline-offset: calc(-1 * var(--family-ring));
+    }
+    &[aria-disabled='true'] {
+      color: var(--family-soft);
+      background: none;
+      cursor: default;
+    }
+    small {
+      display: block;
+      font-size: var(--family-font-small);
+    }
+  }
+}

@@ -1,0 +1,45 @@
+.stage {
+  color-scheme: light;
+  --family-ink: light-dark(var(--kickstarter-color-text), #f1f1ef);
+  --family-soft: light-dark(var(--kickstarter-color-text-muted), #b9b9b5);
+  --family-line: light-dark(var(--kickstarter-color-border), #3b3b3b);
+  --family-edge: light-dark(var(--kickstarter-color-border-heavy), #858585);
+  --family-ground: light-dark(var(--kickstarter-color-surface), #151515);
+  --family-paper: light-dark(var(--kickstarter-color-surface), #202020);
+  --family-sunk: light-dark(var(--kickstarter-color-surface-sunken), #2e2e2e);
+  --family-strong: light-dark(var(--kickstarter-color-surface-strong), #f1f1ef);
+  --family-strong-hover: light-dark(var(--kickstarter-color-surface-strong-hover), #cfcfcb);
+  --family-on-strong: light-dark(var(--kickstarter-color-text-inverse), #1a1a1a);
+  --family-pick: light-dark(var(--kickstarter-color-text-selected), #f1f1ef);
+  --family-pick-ground: light-dark(var(--kickstarter-color-surface-selected), #2e2e2e);
+  --family-focus: light-dark(var(--kickstarter-color-border-focus), #ffffff);
+  --family-bad: light-dark(#b3261e, #ff9d94);
+  --family-good: var(--kickstarter-color-accent-bright);
+  --family-good-ground: light-dark(#d5fbe7, #0f3b2a);
+  --family-good-line: light-dark(var(--kickstarter-color-accent), #2c9d6c);
+  --family-shadow: 0 4px 16px light-dark(#0000001f, #0009);
+
+  --family-text: 1;
+  --family-unit: calc(1px * clamp(1, min(tan(atan2(100cqw, 954px)), tan(atan2(100cqh, 740px))), 2));
+  --family-size: calc(var(--family-unit) * var(--family-text));
+  --family-font: calc(14 * var(--family-size));
+  --family-font-small: calc(12.5 * var(--family-size));
+  --family-font-large: calc(22 * var(--family-size));
+  --family-height: calc(28 * var(--family-unit) + 20 * var(--family-size));
+  --family-top: calc(var(--family-height) + 9 * var(--family-unit));
+  --family-gap: calc(8 * var(--family-unit) + 8 * var(--family-size));
+  --family-near: calc(4 * var(--family-unit) + 4 * var(--family-size));
+  --family-corner: calc(4 * var(--family-size));
+  --family-hair: calc(1 * var(--family-unit));
+  --family-ring: calc(2 * var(--family-unit));
+  --family-icon: calc(16 * var(--family-size));
+
+  --family-quick: 140ms;
+  --family-calm: 180ms;
+  --family-spread: 480ms;
+  --family-ease: var(--kickstarter-ease-out);
+
+  &:has(#dark:checked) {
+    color-scheme: dark;
+  }
+}

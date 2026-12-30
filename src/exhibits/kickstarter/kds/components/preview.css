@@ -1,0 +1,94 @@
+.claimed {
+  font-size: var(--family-font-small);
+  color: var(--family-soft);
+  progress:not([hidden]) {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: calc(6 * var(--family-size));
+    margin-top: calc(0.5 * var(--family-near));
+    border: 0;
+    border-radius: 99px;
+    overflow: hidden;
+    background: var(--family-sunk);
+    &::-webkit-progress-bar {
+      background: var(--family-sunk);
+    }
+    &::-webkit-progress-value {
+      background: var(--family-good);
+      transition: inline-size var(--family-calm) var(--family-ease);
+    }
+    &::-moz-progress-bar {
+      background: var(--family-good);
+    }
+  }
+}
+.card {
+  background: var(--family-paper);
+  border: var(--family-hair) solid var(--family-line);
+  border-radius: calc(2 * var(--family-corner));
+  /* The picture takes the room that is left, so the button stays where it is while the words change. */
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  > :not(figure) {
+    margin: calc(1.5 * var(--family-near)) calc(2 * var(--family-near));
+  }
+  figure {
+    position: relative;
+    flex: 1 0 auto;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+  img {
+    position: absolute;
+    inset: 0;
+  }
+  figcaption {
+    position: absolute;
+    left: var(--family-near);
+    top: var(--family-near);
+    padding: calc(0.25 * var(--family-near)) var(--family-near);
+    background: var(--family-paper);
+    border-radius: var(--family-corner);
+    font-size: var(--family-font-small);
+    font-weight: 500;
+    &:empty {
+      display: none;
+    }
+  }
+  h2 {
+    font-size: calc(18 * var(--family-size));
+    line-height: 1.25;
+  }
+  .about {
+    margin-top: calc(0.5 * var(--family-near));
+    color: var(--family-soft);
+  }
+  dl {
+    display: grid;
+    gap: calc(0.5 * var(--family-near));
+    padding-block: calc(1.25 * var(--family-near));
+    border-block: var(--family-hair) solid var(--family-line);
+    div {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      column-gap: var(--family-near);
+    }
+  }
+  dt {
+    color: var(--family-soft);
+  }
+  li + li {
+    margin-top: calc(0.25 * var(--family-near));
+  }
+}
+@media (forced-colors: active) {
+  .claimed progress {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
+  }
+}

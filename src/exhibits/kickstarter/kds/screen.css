@@ -1,0 +1,177 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  container: piece/size;
+  overflow: hidden;
+}
+.stage {
+  position: relative;
+  height: 100%;
+  --family-front: 9000px;
+  background: radial-gradient(
+    circle at var(--family-x, 0) var(--family-y, 0),
+    var(--family-ground) calc(var(--family-front) - 80 * var(--family-unit)),
+    light-dark(#151515, #fff) var(--family-front)
+  );
+  color: var(--family-ink);
+  font: var(--family-font) / 1.45 var(--kickstarter-font-sans);
+  text-align: left;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  -webkit-font-smoothing: antialiased;
+  &[style*='--family-x'] {
+    animation: to-light var(--family-spread) linear;
+    &:has(#dark:checked) {
+      animation-name: to-dark;
+    }
+  }
+}
+@keyframes to-light {
+  from {
+    --family-front: 0px;
+  }
+  to {
+    --family-front: calc(100cqw + 100cqh);
+  }
+}
+@keyframes to-dark {
+  from {
+    --family-front: 0px;
+  }
+  to {
+    --family-front: calc(100cqw + 100cqh);
+  }
+}
+.scroll {
+  height: 100%;
+  container: page/inline-size;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scroll-padding-block: calc(2 * var(--family-height));
+  display: flex;
+  flex-direction: column;
+}
+:host(:not(.used)) .scroll {
+  overflow: hidden;
+}
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  padding: calc(4 * var(--family-unit)) calc(24 * var(--family-unit));
+  background: var(--family-ground);
+  border-bottom: var(--family-hair) solid var(--family-line);
+  .logo {
+    width: calc(136 * var(--family-unit));
+    max-width: 25cqw;
+    fill: var(--family-good);
+  }
+  .switch {
+    justify-self: end;
+  }
+}
+.edit {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template: auto / minmax(0, 1fr) 32cqw;
+  column-gap: calc(32 * var(--family-unit));
+}
+form {
+  display: grid;
+  align-content: space-between;
+  gap: calc(1.1 * var(--family-gap));
+  padding: var(--family-near) 0 calc(20 * var(--family-unit)) calc(24 * var(--family-unit));
+}
+.title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: calc(-1 * var(--family-near));
+}
+h1 {
+  font-size: var(--family-font-large);
+  line-height: 1.2;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(1.25 * var(--family-gap)) var(--family-gap);
+}
+aside {
+  position: sticky;
+  top: var(--family-top);
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100cqh - var(--family-top));
+  padding: calc(2 * var(--family-near)) calc(24 * var(--family-unit)) calc(20 * var(--family-unit)) 0;
+}
+aside .button {
+  width: 100%;
+  margin-top: var(--family-gap);
+}
+@container page (width < 640px) {
+  /* Only the row of the text size stays when the page moves. */
+  .top {
+    top: calc(-4px - var(--family-height));
+    grid-template-columns: 1fr auto;
+    padding-inline: 16px;
+    .logo {
+      max-width: 38cqw;
+    }
+    .text-size {
+      grid-area: 2 / 1 / auto / -1;
+    }
+  }
+  .edit {
+    grid-template: auto / minmax(0, 1fr);
+  }
+  form {
+    padding-inline: 16px;
+  }
+  aside {
+    display: contents;
+  }
+  form {
+    align-content: start;
+  }
+  /* The card is low here, so that the first fields are in sight under it. */
+  .card {
+    order: -1;
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    margin: calc(2 * var(--family-near)) 16px 0;
+    > :not(figure) {
+      margin-block: calc(0.75 * var(--family-near));
+    }
+    figure {
+      aspect-ratio: auto;
+    }
+    > div:not(figure + div),
+    dl {
+      grid-column: 1 / -1;
+    }
+    dl {
+      margin-block: 0;
+      padding-block: calc(0.75 * var(--family-near));
+    }
+    ul {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: calc(2 * var(--family-near));
+    }
+    li + li {
+      margin-top: 0;
+    }
+  }
+  aside .button {
+    width: auto;
+    margin: 0 16px 24px;
+  }
+}

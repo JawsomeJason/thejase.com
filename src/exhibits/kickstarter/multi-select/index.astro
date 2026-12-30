@@ -6,14 +6,14 @@ import sheet from "./style.css?inline";
 
 /** Fonts belong to the document, so the page writes these rules in its head. */
 export { fonts };
-export const address = "www.kickstarter.com";
-export const date = "2026";
+export const name = "Shipping by weight";
+export const date = "job";
 export const hasStory = false;
 ---
 
 <Fragment set:html={frame(page, sheet)} />
 <script>
-  const host = document.querySelector<HTMLElement>(".grid-window")!;
+  const host = document.querySelector<HTMLElement>(".countries-window")!;
   const near = new IntersectionObserver(
     async (seen, watch) => {
       if (!seen.some(({ isIntersecting }) => isIntersecting)) return;

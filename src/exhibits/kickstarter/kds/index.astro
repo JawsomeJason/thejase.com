@@ -1,22 +1,20 @@
 ---
-import fonts from "../shared/fonts.css?inline";
+import face from "../shared/fonts.css?inline";
 import { frame } from "../shared/base/frame.js";
-import { picture } from "../shared/base/pictures.js";
-import { newState } from "../shared/data/state.js";
 import * as page from "./page.js";
+import { registered } from "./registered.js";
 import sheet from "./style.css?inline";
 
-/** Fonts belong to the document, so the page writes these rules in its head. */
-export { fonts };
-export const address = "www.kickstarter.com";
-export const date = "2025-07";
-export const firstPicture = picture(newState().project()!.pic);
-export const hasStory = true;
+/** A shadow root cannot register a property, so the rules go to the head of the page with the font. */
+export const fonts = `${face}\n${registered}`;
+export const name = "Reward form";
+export const date = "job";
+export const hasStory = false;
 ---
 
 <Fragment set:html={frame(page, sheet)} />
 <script>
-  const host = document.querySelector<HTMLElement>(".kickstarter-real")!;
+  const host = document.querySelector<HTMLElement>(".family-window")!;
   const near = new IntersectionObserver(
     async (seen, watch) => {
       if (!seen.some(({ isIntersecting }) => isIntersecting)) return;

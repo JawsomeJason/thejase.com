@@ -1,0 +1,168 @@
+.cards,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--family-near);
+}
+.pick,
+.thumb,
+.chip,
+.tick {
+  position: relative;
+  cursor: pointer;
+}
+.pick {
+  flex: 1 1 calc(140 * var(--family-size));
+  display: flex;
+  align-items: center;
+  gap: var(--family-near);
+  min-height: calc(36 * var(--family-unit) + 20 * var(--family-size));
+  padding: var(--family-near) calc(1.5 * var(--family-near));
+  line-height: 1.3;
+}
+.pick,
+.chip {
+  background: var(--family-paper);
+  border: var(--family-hair) solid var(--family-edge);
+  border-radius: var(--family-corner);
+  &:hover {
+    border-color: var(--family-ink);
+  }
+  &:has(:checked) {
+    background: var(--family-pick-ground);
+    border-color: var(--family-pick);
+    box-shadow: inset 0 0 0 var(--family-hair) var(--family-pick);
+  }
+}
+.pick input,
+.tick input {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(20 * var(--family-size));
+  height: calc(20 * var(--family-size));
+  background: var(--family-paper);
+  border: var(--family-hair) solid var(--family-edge);
+  &::before {
+    content: '';
+    scale: 0;
+    transition: scale var(--family-quick) var(--family-ease);
+  }
+  &:checked::before {
+    scale: 1;
+  }
+}
+.pick input {
+  outline: 0;
+  border-radius: 50%;
+  &::before {
+    width: 50%;
+    height: 50%;
+    border-radius: 50%;
+    background: var(--family-pick);
+  }
+  &:checked {
+    border-color: var(--family-pick);
+  }
+}
+.tick {
+  justify-self: start;
+  display: flex;
+  gap: calc(1.5 * var(--family-near));
+  min-height: 44px;
+  align-items: center;
+  font-weight: 500;
+  small {
+    display: block;
+    font-weight: 400;
+    font-size: var(--family-font-small);
+    color: var(--family-soft);
+  }
+  input {
+    border-radius: var(--family-corner);
+    cursor: pointer;
+    &::before {
+      width: 30%;
+      height: 60%;
+      margin-top: -15%;
+      border: solid var(--family-on-strong);
+      border-width: 0 calc(2 * var(--family-size)) calc(2 * var(--family-size)) 0;
+      rotate: 45deg;
+    }
+    &:checked {
+      background: var(--family-strong);
+      border-color: var(--family-strong);
+    }
+  }
+}
+.chip input,
+.thumb input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.chip {
+  display: flex;
+  align-items: center;
+  gap: var(--family-near);
+  min-height: calc(24 * var(--family-unit) + 20 * var(--family-size));
+  padding: 0 calc(1.75 * var(--family-near)) 0 calc(1.25 * var(--family-near));
+  border-radius: 999px;
+  line-height: 1.2;
+  .mark {
+    display: grid;
+    svg {
+      grid-area: 1 / 1;
+      width: calc(12 * var(--family-size));
+      height: calc(12 * var(--family-size));
+      transition: var(--family-quick) var(--family-ease);
+      transition-property: opacity, scale;
+    }
+  }
+  &:not(:has(:checked)) .mark svg:last-child,
+  &:has(:checked) .mark svg:first-child {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--family-near);
+}
+.thumb {
+  height: var(--family-height);
+  border-radius: var(--family-corner);
+  img {
+    border-radius: inherit;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: var(--family-hair) solid var(--family-line);
+    border-radius: inherit;
+  }
+  &:hover::after {
+    border-color: var(--family-ink);
+  }
+  &:has(:checked)::after {
+    border: calc(2.5 * var(--family-unit)) solid var(--family-pick);
+    box-shadow: inset 0 0 0 var(--family-ring) var(--family-paper);
+  }
+}
+@media (forced-colors: active) {
+  .pick input,
+  .tick input {
+    appearance: auto;
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+  :is(.pick, .chip, .thumb):has(:checked) {
+    outline: 2px solid Highlight;
+  }
+}

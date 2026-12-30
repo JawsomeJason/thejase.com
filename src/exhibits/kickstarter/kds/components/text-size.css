@@ -1,0 +1,53 @@
+/* The rail keeps its place and its length, so the thumb stays under the finger while all else grows. */
+.text-size {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 500;
+  span {
+    width: 12px;
+    font-size: 14px;
+    text-align: center;
+    &:last-child {
+      width: 22px;
+      font-size: 28px;
+      line-height: 1;
+    }
+  }
+  input {
+    --_thumb: calc(12 * var(--family-unit) + 16 * var(--family-size));
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    width: calc(280 * var(--family-unit));
+    height: var(--family-height);
+    background: linear-gradient(to bottom right, #0000 calc(50% - 0.5px), var(--family-edge) calc(50% + 0.5px)) center / 100% calc(14 * var(--family-unit)) no-repeat;
+    border-radius: var(--family-corner);
+    cursor: grab;
+    touch-action: pan-y;
+    &:active {
+      cursor: grabbing;
+    }
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: var(--_thumb);
+      height: var(--_thumb);
+      border: calc(2 * var(--family-unit)) solid var(--family-ground);
+      border-radius: 50%;
+      background: var(--family-strong);
+    }
+    &::-moz-range-thumb {
+      width: var(--_thumb);
+      height: var(--_thumb);
+      border: calc(2 * var(--family-unit)) solid var(--family-ground);
+      box-sizing: border-box;
+      border-radius: 50%;
+      background: var(--family-strong);
+    }
+  }
+}
+@media (forced-colors: active) {
+  .text-size input {
+    border-bottom: 1px solid;
+  }
+}
