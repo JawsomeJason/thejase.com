@@ -311,12 +311,12 @@
       "shortName": "Hunters Alley",
       "years": "2013 to 2014",
       "role": "Lead Front-End Engineer",
-      "job": "I built all of its front end.",
+      "job": "I led its front end and wrote most of its CSS.",
       "projects": [
         {
           "id": "marketplace",
           "title": "The marketplace",
-          "text": "Hunters Alley was a peer-to-peer marketplace for vintage, antique and lovingly used things for the home. I built it with AngularJS, from the first page of finds to the cart. I named and ordered its CSS so that a part could change without breaking its neighbors.",
+          "text": "Hunters Alley was a peer-to-peer marketplace for vintage, antique and lovingly used things for the home. It ran on AngularJS, from the first page of finds to the cart. I named and ordered its CSS so that a part could change without breaking its neighbors.",
           "caption": "Buying a thing on Hunters Alley, March 2014."
         },
         {
