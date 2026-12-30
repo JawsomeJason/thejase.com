@@ -58,6 +58,19 @@ for (const other of ["B.S., Computer Science", "Bachelor of Science"])
     }
   });
 
+for (const [job, write] of [
+  ["Conversion rose about 340%.", "Conversion for mobile visitors rose 144%."],
+  ["I built all of its front end.", "I led its front end and wrote most of its CSS."],
+  ["I led the slash commands.", "I led a later version of the slash commands in Unicycle Inbox."],
+  ["I built one rulebook of user roles. It helped.", "I helped build one rulebook of user roles and a parser for it."],
+])
+  test(`"${job}" fails, and the message names the sentence to write`, () => {
+    const { problems } = factProblems({ markdown, deck: deck({ job }), lcars: lcars() });
+    assert.equal(problems.length, 1);
+    assert.ok(problems[0].endsWith(`Write "${write}"`), problems[0]);
+    assert.deepEqual(factProblems({ markdown, deck: deck({ job: write }), lcars: lcars() }).problems, []);
+  });
+
 test("another figure is a warning with both values", () => {
   const { problems, warnings } = factProblems({ markdown, deck: deck({ job: "I built 45 components." }), lcars: lcars() });
   assert.deepEqual(problems, []);
