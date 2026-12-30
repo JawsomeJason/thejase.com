@@ -1,6 +1,5 @@
 ---
 import Strip from "./Strip.astro";
-import { logoOf } from "../site/logos.ts";
 import { CONTACT, HOME, addressOf } from "../site/pages.ts";
 import { COMPANIES, deck, labels, typeset, wordsOf, type Company } from "../site/words.ts";
 
@@ -24,10 +23,9 @@ const ways = [
 <nav class="ways" aria-label={labels.chooseCompany}>
   {
     ways.map(({ rel, said, href, name, company }) => (
-      <a rel={rel} href={href} data-brand={company} data-still={rel}>
-        <Strip to={rel}>
-          {company && <Fragment set:html={logoOf(company).drawing} />}
-          <span class={company && "visually-hidden"}><span class="visually-hidden">{said}: </span>{name}</span>
+      <a class="parallax" rel={rel} href={href} data-brand={company} data-still={rel}>
+        <Strip to={rel} company={company}>
+          <span class={company ? "visually-hidden" : "said"}><span class="visually-hidden">{said}: </span>{name}</span>
         </Strip>
       </a>
     ))
@@ -37,12 +35,14 @@ const ways = [
 <style is:global>
   @layer components {
     /* A strip without a company keeps the colors of the site, not those of its page. */
-    .ways > a:not([data-brand]) { --thejase-color-brand: var(--thejase-color-text); --thejase-color-on-brand: var(--thejase-color-background) }
+    .ways > a:not([data-brand]) { --thejase-color-brand: var(--thejase-color-text); --thejase-color-on-brand: var(--thejase-color-background); --thejase-color-logo: var(--thejase-color-background) }
+    /* The strips stand at the sides of the window, so the list of them takes no row of the page. */
+    .ways { position: absolute }
     .ways > a {
       --_tall: min(7.5rem, 180px);
       --_strip-width: min(clamp(22px, var(--thejase-spacing-frame) - 0.5rem, 28px), var(--thejase-spacing-frame));
       --_icon: min(var(--thejase-size-icon), var(--_strip-width) - 4px);
-      --_round: var(--thejase-radius-lg);
+      --_outside: 2.5rem;   /* the tile goes on past the edge of the window, so it has no slope and no corner there */
       position: fixed;
       z-index: var(--thejase-z-control);
       inset-block-start: calc(50svh - var(--_tall) / 2);
@@ -53,48 +53,48 @@ const ways = [
       -webkit-tap-highlight-color: transparent;
       &[rel="prev"] { inset-inline-start: 0 }
       &[rel="next"] { inset-inline-end: 0 }
-      &:hover > .strip { transition-delay: 60ms }   /* no-token: the strip waits, so that a pointer that passes does not open it */
       &:focus-visible > .strip { outline: var(--thejase-focus-ring); outline-offset: var(--thejase-focus-inside); @media (forced-colors: active) { outline-color: Highlight } }
 
       > .strip {
         inset-block: 0;
         justify-content: space-between;
-        inline-size: var(--_tall);
-        padding-inline: calc((var(--_strip-width) - var(--_icon)) / 2);
+        inline-size: calc(var(--_tall) + var(--_outside));
+        --_rest: calc((1 - clamp(0, var(--thejase-pull), 1)) * (var(--_tall) - var(--_strip-width)));
+        --_near: calc((var(--_strip-width) - var(--_icon)) / 2);
         font: var(--thejase-font-control);
         > .lucide { inline-size: var(--_icon); block-size: var(--_icon) }
-        > svg:not(.lucide) { flex: none; inline-size: calc(min(var(--_tall) * 0.42, var(--_tall) * 0.6 / var(--thejase-aspect-logo)) * var(--thejase-aspect-logo)); aspect-ratio: var(--thejase-aspect-logo); margin-inline: auto; overflow: visible }
-        > span:not(.visually-hidden) { flex: 1; text-align: center }
+        > svg:not(.lucide) { flex: none; inline-size: calc(min(var(--_tall) * 0.5, var(--_tall) * 0.7 / var(--thejase-aspect-logo)) * var(--thejase-aspect-logo)); aspect-ratio: var(--thejase-aspect-logo); margin-inline: auto; overflow: visible }
+        > .said { flex: 1; text-align: center }
       }
-      &[rel="prev"] > .strip { inset-inline-start: 0; flex-direction: row-reverse; border-radius: 0 var(--_round) var(--_round) 0; translate: calc(var(--_strip-width) - 100%) }
-      &[rel="next"] > .strip { inset-inline-end: 0; border-radius: var(--_round) 0 0 var(--_round); translate: calc(100% - var(--_strip-width)) }
-      &:is(:hover, :focus-visible) { z-index: var(--thejase-z-header); > .strip { translate: 0 } }
+      &[rel="prev"] > .strip { inset-inline-start: calc(-1 * var(--_outside)); padding-inline: var(--_outside) var(--_near); > .lucide { order: 1 } translate: calc(-1 * var(--_rest)) }
+      &[rel="next"] > .strip { inset-inline-end: calc(-1 * var(--_outside)); padding-inline: var(--_near) var(--_outside); > .lucide { order: -1 } translate: var(--_rest) }
+      &:is(:hover, :focus-visible) { z-index: var(--thejase-z-header) }
     }
 
-    /* A phone has no sides to point at: the strips stand open at the foot. */
+    /* A phone has no sides to point at: the pair stands open at the foot of the page. */
     @media (width < 900px), (pointer: coarse) {
-      :root { --_strips: calc(4rem + env(safe-area-inset-bottom, 0px)) }
-      html:has(> body > .top) { scroll-padding-block-end: calc(var(--_strips) + var(--thejase-spacing-xs)) !important }
-      main:has(> .ways) { position: relative; margin-block-end: var(--_strips) }
+      :root { --thejase-pager-strips: calc(4rem + env(safe-area-inset-bottom, 0px)) }
+      html:has(> body > .top) { scroll-padding-block-end: calc(var(--thejase-pager-strips) + var(--thejase-spacing-xs)) !important }
+      main:has(> .ways) { position: relative; margin-block-end: var(--thejase-pager-strips) }
       /* The layer ends where the footer begins, so the strips stop above it. */
       .ways {
         position: absolute;
-        inset: 0 calc(50% - 50vw) calc(-1 * var(--_strips));
+        inset: 0 calc(50% - 50vw) calc(-1 * var(--thejase-pager-strips));
         display: flex;
         align-items: end;
         padding-block-end: calc(var(--thejase-spacing-xs) + env(safe-area-inset-bottom, 0px));
         pointer-events: none;
+        overflow-x: clip;   /* the strips go on past both edges of the window */
       }
       .ways > a {
         --_icon: var(--thejase-size-icon);
-        position: sticky;
-        inset-block: auto calc(0.5rem + env(safe-area-inset-bottom, 0px));
+        position: relative;
+        inset-block: auto;
         pointer-events: auto;
         &[rel="next"] { margin-inline-start: auto }
         inline-size: 9rem;
         block-size: 3rem;
-        > .strip { inline-size: 100%; padding-inline: var(--thejase-spacing-sm); transition: none; > svg:not(.lucide) { inline-size: calc(min(2rem, 5.5rem / var(--thejase-aspect-logo)) * var(--thejase-aspect-logo)) } }
-        &[rel] > .strip { translate: 0 }
+        > .strip { --_rest: 0px; --_near: var(--thejase-spacing-sm); inline-size: calc(100% + var(--_outside)); > svg:not(.lucide) { inline-size: calc(min(2rem, 5.5rem / var(--thejase-aspect-logo)) * var(--thejase-aspect-logo)) } }
       }
     }
     @media print { .ways { display: none } }
@@ -107,16 +107,16 @@ const ways = [
     ::view-transition-group(still-prev), ::view-transition-group(still-next) { z-index: 5; animation: none }
 
     html:active-view-transition-type(_way) {
-      --_move: var(--thejase-duration-slow);
+      --thejase-move-time: var(--thejase-duration-slow);
 
-      &::view-transition-group(_color) { z-index: 2; animation: _color-moves var(--_move) linear both }
-      &::view-transition-image-pair(_color) { background: var(--_color); animation: _color-rounds var(--_move) linear both }
-      &::view-transition-old(_color) { object-fit: none; object-position: var(--_from) 50%; animation: move-out calc(120 / 450 * var(--_move)) both }
-      &::view-transition-new(_color) { object-fit: fill; animation: move-in calc(130 / 450 * var(--_move)) calc(320 / 450 * var(--_move)) both }
-      &::view-transition-group(_logo) { z-index: 3; animation: _logo-moves var(--_move) linear both }
+      &::view-transition-group(_color) { z-index: 2; animation: _color-moves var(--thejase-move-time) linear both }
+      &::view-transition-image-pair(_color) { background: var(--thejase-pager-color); animation: _color-rounds var(--thejase-move-time) linear both }
+      &::view-transition-old(_color) { object-fit: none; object-position: var(--thejase-pager-from) 50%; animation: move-out calc(120 / 450 * var(--thejase-move-time)) both }
+      &::view-transition-new(_color) { object-fit: fill; animation: move-in calc(130 / 450 * var(--thejase-move-time)) calc(320 / 450 * var(--thejase-move-time)) both }
+      &::view-transition-group(_logo) { z-index: 3; animation: _logo-moves var(--thejase-move-time) linear both }
       &::view-transition-old(_logo) { display: none }
       &::view-transition-new(_logo) { object-fit: fill; animation: none }
-      &::view-transition-new(root) { animation: move-in calc(240 / 450 * var(--_move)) both }
+      &::view-transition-new(root) { animation: move-in calc(240 / 450 * var(--thejase-move-time)) both }
       &::view-transition-new(still-top) { animation: none }
     }
 

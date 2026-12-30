@@ -13,8 +13,8 @@ export const nearestSide = ({ left, right, top, bottom }, [x, y], sides) => {
 
 export const turnToPointer = (tile, box, before, now) => {
   const style = getComputedStyle(tile.querySelector(".face"));
-  if (Number(style.getPropertyValue("--_go")) >= 0.02) return;
-  const sides = style.getPropertyValue("--_sides").trim().split(/\s+/);
+  if (Number(style.getPropertyValue("--thejase-tile-go")) >= 0.02) return;
+  const sides = style.getPropertyValue("--thejase-tile-sides").trim().split(/\s+/);
   const found = nearestSide(box, entryPoint(box, before, now), sides);
   if (found === sides[0]) delete tile.dataset.from;
   else tile.dataset.from = found;

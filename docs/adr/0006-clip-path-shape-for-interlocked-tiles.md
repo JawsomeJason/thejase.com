@@ -13,7 +13,7 @@ On the wall, which is the home page, some tiles cut into their neighbors. A corn
 ## Decision Drivers
 
 - The shape must work in Chrome, Firefox and Safari.
-- Each tile has a thin line inside its edge. The line must follow each cut corner.
+- The ground, the ring of the keyboard and the shade of a tile must follow each cut corner.
 
 ## Considered Options
 
@@ -35,8 +35,7 @@ Browser support, from MDN browser-compat-data 8.1.14 of 2026-12-17, read on 2026
 ### Consequences
 
 - Good, because one shape works in all four browsers.
-- Bad, because a script must write the shape of each cut tile.
-- Bad, because `clip-path` cuts a CSS border off at each cut. The thin line must be a second clipped layer.
+- Bad, because `clip-path` cuts a CSS border off at each cut. A line along a cut must be a second clipped layer.
 - Bad, because a browser without `shape()` can show square tiles that overlap. The CSS removes `border-radius` in the same rule. Nobody tested this.
 
 ### Confirmation
@@ -44,7 +43,7 @@ Browser support, from MDN browser-compat-data 8.1.14 of 2026-12-17, read on 2026
 `node --test scripts/wall.test.mjs` passes. The command prints nothing.
 
 ```sh
-grep -rn 'border-shape' src/wall src/components/wall
+grep -rn 'border-shape' src/wall src/components/wall src/styles/materials
 ```
 
 ## More Information

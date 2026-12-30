@@ -5,113 +5,86 @@ type Way = (biteWidth: string, biteHeight: string) => Record<string, string>;
 export interface Ways {
   /** Where the logo stands on a closed tile. */
   closed: Way;
-  /** Where logo, job and picture stand on an open one. */
+  /** Where logo and picture stand on an open one. */
   open: Way;
-  /** Where the tile is at least 440px wide. */
+  /** Where the tile is wide enough for the logo beside the cut, and from how many px on it is. */
   withRoom?: Way;
-  /** When the picture comes from the top. */
-  fromTop?: Way;
+  roomFrom?: number;
+  /** The picture stands over the bite, from whichever side it comes. */
+  over?: Way;
 }
 
 
-const ACROSS = { "--_lx": "var(--_aside)", "--_ly": "var(--_l)", "--_lw": "var(--_aside)" };
-export const JOB_BESIDE = {
-  "--_sides": "right",
-  "--_sx": "1",
-  "--_sy": "0",
-  "--_x0": "50cqw",
-  "--_pt": "0px",
-  "--_pb": "0px",
-  "--_pl": "calc(46cqw - var(--_inset))",
-  "--_x": "calc(23cqw + 4px)",
-  "--_y": "calc(50cqh - 44px)",
-  "--_w1": "min(46cqw - var(--_from-tile) - var(--_from-page),52cqh*var(--thejase-aspect-logo),200px)",
-  "--_told": "1",
-  "--_ty": "calc(var(--_y) + var(--_h1)/2 + 12px)",
-  "--_role-l": "var(--_from-tile)",
-  "--_role-w": "calc(46cqw - var(--_from-tile) - var(--_from-page))",
-};
-/** The picture of Food Network comes from the left. Where there is room, logo and role stand between it and the bite. */
+const ACROSS = { "--thejase-tile-lx": "var(--thejase-tile-aside)", "--thejase-tile-ly": "var(--thejase-tile-l)", "--thejase-tile-lw": "var(--thejase-tile-aside)" };
+/** The picture of Food Network comes from the left. Where there is room, the logo stands between it and the bite. */
 const BEFORE_BITE: Way = (w) => ({
-  "--_told": "1",
-  "--_words": "130px",
-  "--_pr": `calc(${w} + var(--_from-tile) + var(--_words) + var(--_from-page) - var(--_inset))`,
-  "--_x": `calc(100cqw - ${w} - var(--_from-tile) - var(--_words)/2)`,
-  "--_y": "calc(50cqh - 24px)",
-  "--_w1": "min(var(--_words),100cqh - 2*var(--_from-tile) - 50px)",
-  "--_ty": "calc(var(--_y) + var(--_h1)/2 + 10px)",
-  "--_role-l": `calc(100cqw - ${w} - var(--_from-tile) - var(--_words))`,
-  "--_role-w": "var(--_words)",
-  "--_reach": "calc(100cqw - var(--_inset) - var(--_pr))",
+  "--thejase-tile-between": "126px",
+  "--thejase-tile-pr": `calc(${w} + var(--thejase-tile-between) + 34px - var(--thejase-tile-inset))`,
+  "--thejase-tile-x": `calc(100cqw - ${w} - 20px - var(--thejase-tile-between)/2)`,
+  "--thejase-tile-y": "50cqh",
+  "--thejase-tile-own-logo": "none",
+  "--thejase-tile-logo-small": "min(var(--thejase-tile-between),100cqh - 56px)",
+  "--thejase-tile-reach": "calc(100cqw - var(--thejase-tile-inset) - var(--thejase-tile-pr))",
 });
-const FROM_TOP: Way = (w, h) => ({
-  "--_words": "200px",
-  "--_pl": "0px",
-  "--_pb": h,
-  "--_x": `calc(${w} + var(--_from-tile) + var(--_w1)/2)`,
-  "--_y": `calc(100cqh - (${h} + var(--_inset))/2)`,
-  "--_w1": `min(100cqw - ${w} - 2*var(--_from-tile) - var(--_words) - 24px,(${h} + var(--_inset) - var(--_from-tile) - var(--_from-page))*var(--thejase-aspect-logo))`,
-  "--_ty": "calc(var(--_y) - 1.3*var(--thejase-text-sm))",
-  "--_role-l": "calc(var(--_x) + var(--_w1)/2 + 24px)",
-  "--_role-w": "var(--_words)",
+const UNDER: Way = (_, h) => ({ "--thejase-tile-pl": "0px", "--thejase-tile-pb": h, "--thejase-tile-y": `calc(100cqh - (${h} + var(--thejase-tile-inset))/2)` });
+const tallest = (h: string) => `(${h} + var(--thejase-tile-inset) - 40px)*var(--thejase-aspect-logo)`;
+const OVER: Way = (w, h) => ({
+  ...UNDER(w, h),
+  "--thejase-tile-x": `calc(${w} + (100cqw - ${w})/2)`,
+  "--thejase-tile-own-logo": "none",
+  "--thejase-tile-logo-small": `min(100cqw - ${w} - 84px,0.86*${tallest(h)})`,
 });
-
 export const WAYS: Partial<Record<TileName, Ways>> = {
   kickstarter: {
     closed: (w) => ({
-      "--_x0": `calc(${w} + (100cqw - ${w})/2)`,
-      "--_w0": `min(100cqw - ${w} - 84px,(100cqh - 100px)*var(--thejase-aspect-logo),var(--_most))`,
+      "--thejase-tile-logo-x": `calc(${w} + (100cqw - ${w})/2)`,
+      "--thejase-tile-logo-wide": `min(100cqw - ${w} - 84px,(100cqh - 100px)*var(--thejase-aspect-logo),var(--thejase-tile-most))`,
     }),
     open: (w, h) => ({
-      "--_pale": "0.945",
-      "--_sides": "right top",
-      "--_panel": `calc(100cqh - ${h})`,
+      "--thejase-tile-sides": "right top",
     }),
-    fromTop: FROM_TOP,
+    over: OVER,
   },
   "food-network": {
     closed: (w) => ({
-      "--_x0": `calc((100cqw - ${w})/2)`,
-      "--_y0": "50cqh",
+      "--thejase-tile-logo-x": `calc((100cqw - ${w})/2)`,
+      "--thejase-tile-logo-y": "50cqh",
     }),
     /* In a small tile the logo goes over the bite. */
     open: (w, h) => ({
-      "--_sides": "left",
-      "--_told": "0",
-      "--_sx": "-1",
-      "--_sy": "0",
-      "--_pl": "0px",
-      "--_pr": w,
-      "--_x": `calc(100cqw - (${w} + var(--_inset))/2)`,
-      "--_y": `calc((100cqh - ${h})/2)`,
-      "--_w1": `min(${w} - 2*var(--_inset) - 4px,100cqh - ${h} - 2*var(--_inset) - 4px)`,
-      "--_reach": `calc(100cqw - var(--_inset) - ${w})`,
-      "--_room": "calc(var(--_x0) - var(--_w0)/2)",
-      "--_way": "calc(var(--_x) - var(--_x0) + (var(--_w0) - var(--_w1))/2)",
+      "--thejase-tile-sides": "left",
+          "--thejase-tile-sx": "-1",
+      "--thejase-tile-sy": "0",
+      "--thejase-tile-pl": "0px",
+      "--thejase-tile-pr": w,
+      "--thejase-tile-x": `calc(100cqw - (${w} + var(--thejase-tile-inset))/2)`,
+      "--thejase-tile-y": `calc((100cqh - ${h})/2)`,
+      "--thejase-tile-own-logo": "none",
+      "--thejase-tile-logo-small": `min(${w} - 2*var(--thejase-tile-inset) - 4px,100cqh - ${h} - 2*var(--thejase-tile-inset) - 4px)`,
+      "--thejase-tile-reach": `calc(100cqw - var(--thejase-tile-inset) - ${w})`,
+      "--thejase-tile-room": "calc(var(--thejase-tile-logo-x) - var(--thejase-tile-logo-wide)/2)",
+      "--thejase-tile-way": "calc(var(--thejase-tile-x) - var(--thejase-tile-logo-x) + (var(--thejase-tile-logo-wide) - var(--thejase-tile-logo-small))/2)",
     }),
     withRoom: BEFORE_BITE,
+    roomFrom: 440,
   },
   pagerduty: {
     closed: (_, h) => ({
-      "--_y0": `calc((100cqh - ${h})/2)`,
-      "--_w0": `min(100cqw - 84px,(100cqh - ${h} - 90px)*var(--thejase-aspect-logo),var(--_most))`,
+      "--thejase-tile-logo-y": `calc((100cqh - ${h})/2)`,
+      "--thejase-tile-logo-wide": `min(100cqw - 84px,(100cqh - ${h} - 90px)*var(--thejase-aspect-logo),var(--thejase-tile-most))`,
     }),
     open: (w, h) => ({
-      "--_sides": "top",
+      "--thejase-tile-sides": "top",
       ...ACROSS,
-      "--_told": "1",
-      "--_pl": "0px",
-      "--_pb": h,
-      "--_sx": "0",
-      "--_sy": "-1",
-      "--_free": `calc(100cqh - ${h} - var(--_y0) - var(--_h0)/2)`,
-      "--_far": "calc(var(--_y) + var(--_h1)/2 - var(--_y0) - var(--_h0)/2)",
-      "--_x": "calc(var(--_from-tile) + var(--_w1)/2)",
-      "--_y": `calc(100cqh - (${h} + var(--_inset))/2)`,
-      "--_ty": "calc(var(--_y) - 1.3*var(--thejase-text-sm))",
-      "--_role-l": "calc(var(--_x) + var(--_w1)/2 + 12px)",
-      "--_role-w": "112px",
-      "--_w1": `min(100cqw - ${w} - 2*var(--_from-tile) - 124px,(${h} + var(--_inset) - var(--_from-tile) - var(--_from-page))*var(--thejase-aspect-logo))`,
+      ...UNDER(w, h),
+          "--thejase-tile-pt": "0px",
+      "--thejase-tile-sx": "0",
+      "--thejase-tile-sy": "-1",
+      "--thejase-tile-free": `calc(100cqh - ${h} - var(--thejase-tile-logo-y) - var(--thejase-tile-logo-high)/2)`,
+      "--thejase-tile-far": "calc(var(--thejase-tile-y) + var(--thejase-tile-h1)/2 - var(--thejase-tile-logo-y) - var(--thejase-tile-logo-high)/2)",
+      "--thejase-tile-x": `calc((100cqw - ${w})/2)`,
+      "--thejase-tile-own-logo": "none",
+      "--thejase-tile-logo-small": `min(100cqw - ${w} - 84px,0.86*${tallest(h)})`,
     }),
   },
 };

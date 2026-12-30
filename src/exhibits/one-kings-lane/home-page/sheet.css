@@ -12,7 +12,7 @@ header{position:relative;padding:0 12px;border-bottom:1px solid #ebebeb;text-tra
 .day{margin:12px 12px 7px;color:#555} .day b{font-weight:400;font-size:16px;line-height:20px;letter-spacing:.7px;color:#f96b42}
 .sales{display:grid;gap:38px;padding:0 12px 20px}
 .film{display:flex;width:200%;height:100%;transform:translateX(calc(var(--thejase-turn,0)*-50%));transition:transform .45s cubic-bezier(.3,.7,.2,1)} .film>*{position:relative;width:50%}
-.caps{display:grid} .caps>*{grid-area:1/1;background:#fff} .caps>*{--_t:var(--thejase-turn,0)} .caps>:first-child{opacity:calc(1 - var(--_t));transition:opacity calc(.14s*var(--_t)) calc(.6s*(1 - var(--_t)))} .next{opacity:var(--_t);transition:opacity calc(.2s*var(--_t)) calc(.6s - .46s*var(--_t))}
+.caps{display:grid} .caps>*{grid-area:1/1;background:#fff} .caps{transition:--thejase-turn .3s} .caps>*{--_t:var(--thejase-turn,0);background:none} .caps>:first-child .buy{opacity:calc(1 - round(var(--_t),1))} .next .buy{opacity:round(var(--_t),1)} .caps>:first-child :not(.buy){opacity:clamp(0,1 - 2*var(--_t),1)} .next :not(.buy){opacity:clamp(0,2*var(--_t) - 1,1)}
 figure{position:relative;min-width:0} .sale .pic{max-height:max(170px,100cqh - 215px)} .pic{position:relative;width:100%;aspect-ratio:611/415;border:1px solid #ccc;overflow:hidden}
 figcaption{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding-top:10px;color:#888} figcaption>*{grid-column:1}
 h4{font-weight:400;font-size:11px;line-height:16px;letter-spacing:.9px;text-transform:uppercase} h3{font-weight:400;font-size:16px;line-height:20px;color:#333;text-wrap:balance}
@@ -22,6 +22,7 @@ h4{font-weight:400;font-size:11px;line-height:16px;letter-spacing:.9px;text-tran
 .guest{border:1px solid #ddd;text-align:center;color:#2dab9f;display:grid;align-content:start;font-family:'Bodoni 72',Didot,'Playfair Display',Georgia,serif}
 .guest p{font-size:14px;line-height:16px;letter-spacing:.5px;padding-top:7px} .guest h2{font-size:33px;line-height:35px;font-weight:700;padding-bottom:8px} .guest h5{background:#2dab9f;color:#fff;font:14px/21px 'Helvetica Neue',Arial,sans-serif;letter-spacing:.5px}
 .finds{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;height:262px} .finds img{height:122px} .finds b{position:absolute;color:#fff} .ribbon{left:0;top:16px;background:#2dab9f;font-size:15px;line-height:24px;padding:0 14px 0 8px;letter-spacing:.5px} .peek{right:10px;bottom:10px;width:68px;height:65px;background:#2a6530;font:700 16px/17px 'Helvetica Neue',Arial,sans-serif;padding-top:16px}
+.logo{display:var(--thejase-tile-own-logo, block)}
 @container site (max-width:299px){
   .top b,.end{display:none} .top{justify-content:center} .logo{width:124px} header{padding:0 8px} .day{margin-inline:8px} .day span{display:block} .sales{padding-inline:8px} figcaption{display:block} .sales{gap:20px} .buy{display:block;justify-self:start;width:fit-content;margin-top:7px} .guest h2{font-size:23px;line-height:26px} .finds{height:176px} .finds img{height:79px} .ribbon{font-size:13px}
 }
@@ -29,7 +30,7 @@ h4{font-weight:400;font-size:11px;line-height:16px;letter-spacing:.9px;text-tran
   .page{--w:min(940px,100cqw - 28px)} header{height:101px;padding:0 calc(50% - var(--w)/2)} .top{height:48px;font-size:11px;letter-spacing:1px} .top u{display:inline} .logo{position:absolute;left:50%;top:14px;width:192px;margin-left:-96px}
   .nav{justify-content:start;gap:0 20px;height:36px;margin-top:17px;font-size:15px;letter-spacing:.8px} .nav span:nth-of-type(3){margin-left:auto} .nav .far{display:none}
   .day{width:var(--w);margin:33px auto 9px;padding-left:min(10px,1cqw)} .sales{grid-template-columns:1fr 1fr;gap:38px 19px;width:var(--w);margin:auto;padding:0 0 20px min(10px,1cqw)}
-  .sale{grid-column:1/-1} .guest{display:none} .nav em{margin-left:auto} .page{--p:clamp(180px,100cqh - 220px,50cqw)} .sale .pic{aspect-ratio:auto;max-height:none;height:var(--p)}
+  .sale{grid-column:1/-1} .guest{display:none} .nav em{margin-left:auto} .page{--p:clamp(180px,100cqh - 220px,max(50cqw,100cqh - 520px))} .sale .pic{aspect-ratio:auto;max-height:none;height:var(--p)}
 }
 @container site (600px <= width < 760px){.top u,.nav i+span{display:none}}
 @container site (min-width:900px){
@@ -46,9 +47,17 @@ h4{font-weight:400;font-size:11px;line-height:16px;letter-spacing:.9px;text-tran
 }
 @container site (max-height:130px) and (max-width:449px){.logo{width:108px} header{padding:0 8px} h3{font-size:14px;line-height:16px} figcaption{padding:0 4px 0 9px} .sale{grid-template-columns:40% 1fr}}
 @container site (max-height:130px) and (max-width:330px){header{display:none} h3{font-size:14px;line-height:16px} .sale{grid-template-columns:44% 1fr}}
+@container site (110px <= height <= 130px) and (max-width:330px){.page{flex-direction:column} header{display:flex;justify-content:center;height:38px;border-bottom:1px solid #ebebeb} .logo{width:68px}}
 @container site (max-height:130px) and (max-width:200px){.sale{grid-template-columns:38% 1fr} h3{font-size:13px;line-height:15px}}
 @container site (max-height:55px) and (max-width:330px){.buy{display:none}}
 @container site (max-height:50px) and (max-width:200px){h3{font-size:11px;line-height:13px}}
-@container site (max-width:299px) and (131px <= height <= 230px){.top,h4,.end{display:none} header{height:44px;justify-content:center} .logo{width:96px} h3{font-size:16px;line-height:18px}}
-@container site (300px <= width < 600px) and (131px <= height <= 200px){h4,.end{display:none} header{height:46px} .logo{width:100px} h3{font-size:17px;line-height:19px}}
+@container site (max-width:299px) and (131px <= height <= 230px){.top,h4,.end{display:none} header{height:46px;justify-content:center} .logo{width:84px} h3{font-size:16px;line-height:18px}}
+@container site (300px <= width < 600px) and (131px <= height <= 200px){h4,.end{display:none} header{height:46px} .logo{width:84px} h3{font-size:17px;line-height:19px}}
 @container site (max-width:239px) and (131px <= height <= 150px){.buy{display:none}}
+@container site (max-width:145px) and (max-height:200px){h3,h4,.end{display:none} .sale{grid-template:minmax(0,1fr) auto/100%} .sale .pic{min-height:0} figcaption{justify-items:center;padding:8px 0} .buy{display:block;justify-self:center;margin:0}}
+@container site (max-width:239px) and (131px <= height <= 170px){h3{font-size:14px;line-height:16px}}
+/* The logo stands beside the picture, so the picture shows the page without its bar. */
+@container site style(--thejase-tile-own-logo: none){
+header{display:none}
+  .sale{grid-template:100%/50% 1fr} h3{display:block;font-size:clamp(16px,min(6.9cqw,15cqh),28px);line-height:1.15} figcaption{padding:0 4cqw} .buy{display:block;height:auto;margin-top:.8em;padding:0 1em;font-size:clamp(10px,3.6cqw,14px);line-height:2.1}
+}

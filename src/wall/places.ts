@@ -10,17 +10,9 @@ export interface Place {
   hasWideLogo?: boolean;
   /** The width of the logo on a closed tile, where the common one does not suit it. */
   logoWidth?: string;
-  /** Room for the logo and the job beside the picture, on a tile that is nearly square. */
-  hasJobBeside?: boolean;
-  /** How strong the hologram is on a ground that takes less light than the others. */
-  hologram?: number;
-  /** Logo and words need the plain ground round them when the hologram shines. */
-  keepsGround?: boolean;
-  /** The job stands under the logo, on a ground of its own. */
-  hasJobUnderLogo?: boolean;
 }
 
-const at = (row: number, column: number, wide: number, high: number, more?: Pick<Place, "hasWideLogo" | "logoWidth" | "hasJobBeside" | "hologram" | "keepsGround" | "hasJobUnderLogo">): Place => ({ row, column, wide, high, ...more });
+const at = (row: number, column: number, wide: number, high: number, more?: Pick<Place, "hasWideLogo" | "logoWidth">): Place => ({ row, column, wide, high, ...more });
 
 /** In the order in which somebody reads them, which is also the order of the Tab key. */
 export const PLACES = {
@@ -28,16 +20,16 @@ export const PLACES = {
   unicycle: at(1, 3, 3, 2),
   kickstarter: at(1, 6, 7, 3),
   nerdwallet: at(3, 1, 6, 1),
-  brightwheel: at(4, 9, 4, 2, { hasWideLogo: true, keepsGround: true }),
-  "clover-health": at(6, 9, 4, 2, { hasWideLogo: true, keepsGround: true }),
+  brightwheel: at(4, 9, 4, 2, { hasWideLogo: true }),
+  "clover-health": at(6, 9, 4, 2, { hasWideLogo: true }),
   pagerduty: at(8, 1, 5, 4),
-  "one-kings-lane": at(8, 6, 4, 2, { keepsGround: true }),
-  "hunters-alley": at(8, 10, 3, 3, { hasJobBeside: true, hologram: 0.62, keepsGround: true }),
+  "one-kings-lane": at(8, 6, 4, 2),
+  "hunters-alley": at(8, 10, 3, 3),
   "food-network": at(10, 6, 4, 2, { logoWidth: "72cqh" }),
   "travel-channel": at(11, 4, 2, 3, { logoWidth: "min(72cqw,64cqh*var(--thejase-aspect-logo))" }),
-  hgtv: at(11, 9, 4, 2, { keepsGround: true, hasJobUnderLogo: true }),
-  "diy-network": at(12, 1, 3, 3, { logoWidth: "min(57cqw,62cqh*var(--thejase-aspect-logo))", hasJobBeside: true }),
-  "great-american-country": at(12, 6, 3, 2, { logoWidth: "min(60cqw,62cqh*var(--thejase-aspect-logo))", hasJobBeside: true }),
+  hgtv: at(11, 9, 4, 2),
+  "diy-network": at(12, 1, 3, 3, { logoWidth: "min(57cqw,62cqh*var(--thejase-aspect-logo))" }),
+  "great-american-country": at(12, 6, 3, 2, { logoWidth: "min(60cqw,62cqh*var(--thejase-aspect-logo))" }),
   "cooking-channel": at(13, 9, 4, 1),
   yours: at(14, 1, 12, 2),
 } satisfies Record<Company | "yours", Place>;
@@ -90,3 +82,7 @@ export function bitesOf(name: TileName, places: Record<string, Place> = PLACES):
   }
   return bites;
 }
+
+const CORNER_NAMES: Record<Corner, string> = { tl: "top-left", tr: "top-right", br: "bottom-right", bl: "bottom-left" };
+/** The classes that tell the material `tiled` which corner of a tile is cut out. */
+export const cutOf = (name: TileName) => (Object.keys(bitesOf(name)) as Corner[]).slice(0, 1).flatMap((corner) => ["cut", `cut-${CORNER_NAMES[corner]}`]);

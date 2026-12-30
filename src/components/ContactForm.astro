@@ -1,4 +1,5 @@
 ---
+import { cutOf } from "../wall/places.ts";
 import X from "@lucide/astro/icons/x";
 import Button from "./Button.astro";
 import { HONEYPOT_FIELD, LONGEST, MAIL } from "../site/contact.ts";
@@ -15,14 +16,14 @@ const { form, buttons, home } = deck;
 const Title = isTile ? "h2" : "h1";
 ---
 
-<form class:list={["ask", isTile && "tile yours"]} id="ask" action="/api/contact" method="post" data-open={!isTile || undefined}>
+<form class:list={["ask", isTile && ["tile tiled formed formed-inside yours", cutOf("yours")]]} id="ask" action="/api/contact" method="post" data-open={!isTile || undefined}>
+  {isTile && cutOf("yours").length > 0 && <><i class="formed-foot"><i /><i /><i /><i /><i /></i><i class="formed-notch" /></>}
   {isTile && <p class="blank">{typeset(home.ending)}</p>}
-  {isTile && <i class="bite" />}
   <div class="fields" tabindex={isTile ? -1 : undefined}>
     <Title><label for="idea">{typeset(form.message)}</label></Title>
-    <textarea id="idea" name="message" rows="1" required maxlength={LONGEST.message} placeholder={form.placeholder}></textarea>
-    <label>{form.name}<input name="name" autocomplete="name" required maxlength={LONGEST.name} /></label>
-    <label>{form.email}<input name="email" type="email" autocomplete="email" required maxlength={LONGEST.email} /></label>
+    <textarea class="formed formed-inside" id="idea" name="message" rows="1" required maxlength={LONGEST.message} placeholder={form.placeholder}></textarea>
+    <label>{form.name}<input class="formed formed-inside" name="name" autocomplete="name" required maxlength={LONGEST.name} /></label>
+    <label>{form.email}<input class="formed formed-inside" name="email" type="email" autocomplete="email" required maxlength={LONGEST.email} /></label>
     <input name={HONEYPOT_FIELD} hidden />
     <Button variant="solid" type="submit">{buttons.send}</Button>
   </div>
@@ -45,18 +46,17 @@ const Title = isTile ? "h2" : "h1";
     .ask {
       --_title: max(var(--thejase-text-base), 2.85cqi);
       container-type: inline-size;
-      background: var(--thejase-color-background);
       color: var(--thejase-color-text);
 
+      .fields, label { position: relative; isolation: isolate }
       .fields { display: flex; flex-direction: column; gap: var(--thejase-spacing-sm) }
       :is(h1, h2) { font-size: var(--_title); font-weight: var(--thejase-font-weight-medium); line-height: inherit }
       :is(textarea, input) {
         display: block;
         inline-size: 100%;
-        padding: var(--thejase-spacing-sm) var(--thejase-spacing-sm);
-        border: var(--thejase-line-thin) solid var(--thejase-color-border-strong);
-        border-radius: var(--thejase-radius-md);
-        background: var(--thejase-color-background);
+        --thejase-formed-height: -3;
+        padding: var(--thejase-spacing-sm) var(--thejase-spacing-md);
+        border-radius: var(--thejase-radius-lg);
         resize: none;
       }
       ::placeholder { color: var(--thejase-color-text-muted); opacity: 1 }
@@ -92,8 +92,7 @@ const Title = isTile ? "h2" : "h1";
       display: grid;
       grid-template-rows: minmax(0, 1fr);
       place-items: center;
-      --_ink: #8a8a8a;
-      border: var(--thejase-line-outline) dashed var(--_ink);
+      --thejase-formed-height: 2.5;   /* as high as every tile */
       cursor: text;
       outline: 0;
 
@@ -105,6 +104,7 @@ const Title = isTile ? "h2" : "h1";
         textarea { block-size: max(2.85rem, 1.4em + 24px); overflow: hidden; font-size: max(var(--thejase-text-base), 2.2cqi); line-height: var(--thejase-leading-snug); &::placeholder { white-space: nowrap } }
         @media not (scripting: none) { &:is(:hover, .pointed, :focus-within, :has(textarea:not(:placeholder-shown))) { .fields { opacity: 1 } .blank { opacity: 0 } } }
         @media (scripting: none) {
+          grid-template-rows: auto auto;
           align-content: center;
           .blank { opacity: 1 }
           .fields { grid-area: 2 / 1; block-size: auto; padding-block: 0; text-align: center; opacity: 1 }
@@ -112,26 +112,17 @@ const Title = isTile ? "h2" : "h1";
         }
         @container (max-width: 480px) { .fields { max-inline-size: none } }
       }
-      /* DIY Network stands in its corner. Two pseudo-elements and the edge itself go round it, inside the clip that shapes.ts puts on the tile. */
-      .bite { display: none }
-      &:not([data-open]) {
-        @media (width > 760px) {
-          padding-inline-start: var(--_bite-w);
-          .bite { display: contents }
-          &::before, .bite::before, .bite::after { content: ""; position: absolute; box-sizing: border-box; border: 0 dashed var(--_ink); pointer-events: none }
-          &::before { inset: calc(var(--_bite-h) - var(--thejase-line-outline)) auto auto calc(-1 * var(--thejase-line-outline)); inline-size: calc(var(--_bite-w) - var(--_bite-r)); block-size: var(--thejase-radius-tile); border-width: var(--thejase-line-outline) 0 0 var(--thejase-line-outline); border-start-start-radius: var(--thejase-radius-tile) }
-          .bite::before { inset: calc(-1 * var(--thejase-line-outline)) auto auto calc(var(--_bite-w) - var(--thejase-line-outline)); inline-size: var(--thejase-radius-tile); block-size: calc(var(--_bite-h) - var(--_bite-r)); border-width: var(--thejase-line-outline) 0 0 var(--thejase-line-outline); border-start-start-radius: var(--thejase-radius-tile) }
-          .bite::after { inset: calc(var(--_bite-h) - var(--_bite-r) - var(--thejase-line-outline)) auto auto calc(var(--_bite-w) - var(--_bite-r) - var(--thejase-line-outline)); inline-size: calc(var(--_bite-r) + var(--thejase-line-outline)); block-size: calc(var(--_bite-r) + var(--thejase-line-outline)); border-width: 0 var(--thejase-line-outline) var(--thejase-line-outline) 0; border-end-end-radius: calc(var(--_bite-r) + var(--thejase-line-outline)) }
-        }
-      }
       &[data-open] {
+        --thejase-formed-height: 0;
+        --thejase-tiled-across: 0px;
         position: fixed;
         inset: 16px;
         z-index: var(--thejase-z-open);
         grid-area: auto;
         grid-template-rows: 1fr auto;
         overflow: auto;
-        box-shadow: 0 0 0 16px var(--thejase-color-background);
+        background-color: var(--thejase-color-background);
+        outline: 16px solid var(--thejase-color-background);   /* no-token: as wide as the inset */
         .blank { display: none }
         .fields { inline-size: 100%; padding: var(--thejase-spacing-chapter) clamp(var(--thejase-spacing-lg), 5vw, var(--thejase-spacing-2xl)) var(--thejase-spacing-xl) }
         [role="status"]:not(:empty) { margin-block: 0 var(--thejase-spacing-xl); padding-inline: var(--thejase-spacing-lg) }
@@ -141,21 +132,23 @@ const Title = isTile ? "h2" : "h1";
         inset: 16px 16px auto auto;
       }
       noscript > a { position: absolute; inset: 0; border-radius: inherit; color: transparent; outline-color: var(--thejase-color-text) }
-      &.sent { .fields { display: none } [role="status"] { font: var(--thejase-font-heading) } }
+      /* The answer after a failure has a link to a mail in it, and the thanks have none. */
+      &:has([role="status"]:not(:empty)):not(:has([role="status"] a)) { .fields { display: none } [role="status"] { font: var(--thejase-font-heading) } }
     }
     :root:has(.yours[data-open]) { overflow: hidden }
+    .wall:has(.yours[data-open]) { z-index: var(--thejase-z-open) }
   }
 
   /* In the layer of turn.css, or its rules for every move win over these. */
   @layer page {
-    /* The blank tile grows into the page, and shrinks back. wall.js sets the classes and where it grows from. */
+    /* The blank tile grows into the page, and shrinks back. last-tile.js sets the classes and where it grows from. */
     :root:is(.going-in, .going-out) {
       [data-thing] > div { view-transition-name: none }   /* the small things go away with the wall, and not over the form */
       .yours { view-transition-name: yours }
       .yours h2 { view-transition-name: words }
       .yours textarea { view-transition-name: field }
       &::view-transition-group(*) { animation-duration: var(--thejase-duration-slow); animation-timing-function: var(--thejase-ease-glide) }
-      &::view-transition-old(root), &::view-transition-new(root) { animation-duration: var(--thejase-duration-slow); animation-timing-function: var(--thejase-ease-glide); mix-blend-mode: normal; transform-origin: var(--_from-x, 50%) var(--_from-y, 50%) }
+      &::view-transition-old(root), &::view-transition-new(root) { animation-duration: var(--thejase-duration-slow); animation-timing-function: var(--thejase-ease-glide); mix-blend-mode: normal; transform-origin: var(--thejase-form-from-x, 50%) var(--thejase-form-from-y, 50%) }
       &::view-transition-old(yours), &::view-transition-new(yours) { inline-size: 100%; block-size: 100%; object-fit: fill }
       &::view-transition-old(words), &::view-transition-new(words) { inline-size: auto; block-size: 100% }
       &::view-transition-old(yours), &::view-transition-old(words), &::view-transition-old(field) { animation: move-out calc(0.2 * var(--thejase-duration-slow)) both }

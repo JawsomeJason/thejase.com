@@ -5,6 +5,7 @@
   .front {
     --_turn: var(--thejase-turn, 0);
     --_text: clamp(13px, 7.6cqi, 22px);
+    --_strip: calc(var(--_text) * 3.9 + 12px);
     --_glide: 0.45s cubic-bezier(0.3, 0.7, 0.2, 1);
     --_press: 0.12s calc(0.38s * var(--_turn));
 
@@ -15,10 +16,18 @@
   }
   img {
     position: absolute;
-    inset: 18% 8% 16%;
-    inline-size: 84%;
-    block-size: 66%;
+    inset: calc(var(--_text) * 1.9 + 14px) 18px 16px var(--_strip);
+    inline-size: calc(100% - var(--_strip) - 18px);
+    block-size: calc(100% - var(--_text) * 1.9 - 30px);
     object-fit: contain;
+    z-index: 1;
+  }
+  @container (aspect-ratio < 1.15) {
+    img {
+      inset: calc(var(--_text) * 2.5 + 15px) 5.5% auto;
+      inline-size: 89%;
+      block-size: calc(100% - var(--_text) * 4.4 - 30px);
+    }
   }
   .love {
     position: absolute;
@@ -31,6 +40,7 @@
 
     > b {
       grid-area: 1 / 2;
+      margin-inline-start: 0.35em;
       font-weight: 600;
     }
     > svg {
@@ -42,12 +52,25 @@
       transition: fill var(--_press), stroke var(--_press), scale 0.3s calc(0.38s * var(--_turn)) cubic-bezier(0.3, 2.4, 0.5, 1);
     }
     > b:nth-child(2) {
-      opacity: calc(1 - var(--_turn));
-      transition: opacity var(--_press);
+      opacity: calc(1 - round(var(--_turn), 1));
+      transition: opacity 0s calc(0.44s * var(--_turn));
     }
     > b:last-child {
-      opacity: var(--_turn);
-      transition: opacity var(--_press);
+      opacity: round(var(--_turn), 1);
+      transition: opacity 0s calc(0.44s * var(--_turn));
+    }
+  }
+  /* The name stands across from the heart. */
+  .logo {
+    display: var(--thejase-tile-own-logo, block);
+    position: absolute;
+    inset: calc(var(--_text) * 0.85) 14px auto auto;
+    inline-size: min(48cqi, 170px);
+
+    > svg {
+      display: block;
+      inline-size: 100%;
+      fill: currentcolor;
     }
   }
   .price {
@@ -57,6 +80,7 @@
     font: 700 calc(var(--_text) * 1.1) / 1 var(--hunters-alley-font-sans);
   }
   .hand {
+    z-index: 2;
     position: absolute;
     inset: calc(var(--_text) * 1.7) auto auto calc(var(--_text) * 1.5);
     inline-size: calc(var(--_text) * 1.8);

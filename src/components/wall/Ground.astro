@@ -1,0 +1,33 @@
+---
+import { logoOf } from "../../site/logos.ts";
+import type { Company } from "../../site/words.ts";
+
+/** The shine and the logo of a company, for whatever has the classes `branded tiled formed formed-inside`: a tile of the wall, and a strip at the side of the window. */
+type Props = { company?: Company };
+const { company } = Astro.props;
+const { drawing, foil } = company ? logoOf(company) : { drawing: "", foil: "" };
+const logo = drawing.replace("<svg", `<svg style="--_foil:url(#foil-${company})"`).replace("</svg>", `${foil}</svg>`);
+---
+
+<i class="paint foiled is-over tiled-fade" />
+<Fragment set:html={logo} />
+
+<style is:global>
+  @layer components {
+    /* It waits on paper. Its color comes with the pull of the .parallax link in it or round it. */
+    .branded {
+      --thejase-formed-height: 2.5;
+      /* The ground, the logo and the words keep still. */
+      --thejase-parallax-spread: 0px;
+      --thejase-parallax-lean: 0deg;
+      --thejase-parallax-depth: 0px;
+      --thejase-tile-ground: oklch(from var(--thejase-color-brand) calc(l * (1 - 0.16 * clamp(0.15, (l - 0.45) / 0.3, 1) * var(--thejase-foiled-depth, 1))) c calc(h + 10 * clamp(0, (l - 0.45) / 0.3, 1) * var(--thejase-foiled-depth, 1)));   /* a pale color goes down most, and a little away from yellow, or it gets dull. A deep one is deep already */
+      --thejase-tiled-color: color-mix(in oklab, var(--thejase-tile-ground) calc(100% * clamp(0, 1.6 * var(--thejase-pull), 1)), var(--thejase-color-background));
+      --thejase-foiled-strength: 0.74;
+
+      .paint { --thejase-foiled-ground: var(--thejase-tile-ground); z-index: -1; position: absolute; inset: 0; border-radius: inherit; opacity: clamp(0, 1.6 * var(--thejase-pull), 1); pointer-events: none }
+      .company-logo, > .lucide, > .said { color: color-mix(in oklab, var(--thejase-color-logo) calc(100% * clamp(0, 1.6 * var(--thejase-pull), 1)), oklch(from var(--thejase-color-brand) min(l, 0.6) c h)) }
+    }
+    .is-pulled .company-logo { &[fill="currentColor"], [fill="currentColor"] { fill: var(--_foil) } [stroke="currentColor"] { stroke: var(--_foil) } }
+  }
+</style>

@@ -14,21 +14,23 @@
     const HASH = "#your-idea";
     const text = tile.querySelector("textarea");
     const shut = tile.querySelector(".close");
+    const answer = tile.querySelector("[role=status]");
     const others = document.querySelectorAll("body > header, .wall > :not(.yours), main > :not(.wall), body > footer");
     const title = document.title;
     const isOpen = () => "open" in tile.dataset;
     const turn = (open) => {
       tile.toggleAttribute("data-open", open);
+      tile.classList.toggle("formed", !open);   // open it is a page with a ground of its own, and .formed would take that ground away
       for (const part of others) part.inert = open;
       document.title = open ? tile.querySelector("h2").textContent : title;
-      tile.classList.remove("sent");
+      if (!answer.querySelector("a")) answer.replaceChildren();
       if (open || matchMedia("(hover: hover)").matches) text.focus({ preventScroll: true });
       else tile.querySelector(".fields").focus({ preventScroll: true });
     };
     const aim = () => {
       const { x, y, width, height } = tile.getBoundingClientRect();
-      root.style.setProperty("--_from-x", `${x + width / 2}px`);
-      root.style.setProperty("--_from-y", `${y + height / 2}px`);
+      root.style.setProperty("--thejase-form-from-x", `${x + width / 2}px`);
+      root.style.setProperty("--thejase-form-from-y", `${y + height / 2}px`);
     };
     const show = (open) => {
       if (open === isOpen()) return;
@@ -54,10 +56,7 @@
       event.preventDefault();
       enter();
     });
-    tile.addEventListener("sent", () => {
-      tile.classList.add("sent");
-      shut.focus();
-    });
+    tile.addEventListener("sent", () => shut.focus());
     if (location.hash === HASH) turn(true);
   };
 

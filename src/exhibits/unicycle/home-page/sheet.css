@@ -20,6 +20,7 @@ h2{height:var(--top);padding-top:12px;font:400 19px/24px "Inbox Serif",Georgia,s
 h3{height:var(--head);padding-top:9px;font:500 14px/18px "Inbox Serif",Georgia,serif} h3+.row{border-top:1px solid #ddd} .w2 h3{margin-top:var(--gap)}
 .row{display:grid;grid-template-columns:94px 1fr;white-space:normal;height:var(--row);border-bottom:1px solid #ddd} .row>*{display:flex;flex-direction:column;justify-content:center;padding-left:8px;overflow:hidden} .row>span{white-space:nowrap} .row p{border-left:1px solid #ddd} .row u{color:#2f63dc}
 .more{padding:10px 18px 30px;font-size:14px;color:#333} .more h4{font:400 28px/30px "Old Newsreader",Newsreader,Georgia,serif;letter-spacing:-.03em;color:#054ada;margin-bottom:10px}
+.logo{display:var(--thejase-tile-own-logo, block)}
 @container site (max-width:239px){
   .page{--row:58px} .news{font-size:12px;text-wrap:balance} header{gap:8px;padding:0 10px} .logo{width:66px} .join{padding:5px 8px;font-size:12px}
   .hero{padding:18px 8px 16px} h1{font-size:36px} .app{margin:0 7px} .course{padding:9px 10px;gap:8px;font-size:12px;line-height:15px} .code,.row u{display:none} .main{padding:0 10px;font-size:12px;line-height:15px} .row{grid-template-columns:1fr;align-content:center} .row>*{padding-left:0} .row>span{color:#777} .row p{border:0} .sub{padding:18px 10px 20px;font-size:13px;line-height:19px}
@@ -48,17 +49,39 @@ h3{height:var(--head);padding-top:9px;font:500 14px/18px "Inbox Serif",Georgia,s
   .page{grid-template:1fr/auto 1fr;align-items:center;gap:0 18px;--head:0px;--row:28px;--gap:0px} header{grid-area:1/1;padding:0 0 0 16px} .logo{width:88px} .hero{grid-area:1/2;padding:0 0 29px} h1{font-size:clamp(22px,7.2cqw,36px);line-height:1;white-space:nowrap}
   .app{grid-area:1/2;align-self:end;height:29px;margin:0 14px 9px 0;border-radius:6px} .course,h3{display:none} .main{padding:0 10px;font-size:13px} .film{border-top:0} .row{align-items:center}
 }
-@container site (max-height:130px) and (max-width:330px){
+@container site (max-height:130px) and (max-width:479px){
   .page{display:block;position:relative} header{display:none} .hero{padding:6px 0 0;text-align:center} h1{font-size:22px;line-height:27px} .app{position:absolute;left:7px;right:7px;bottom:6px;margin:0;height:26px} .page{--row:26px} .main{font-size:10.5px;letter-spacing:-.02em;white-space:nowrap;padding:0 7px} .row{grid-template-columns:62px 1fr} .row p{padding-left:6px}
 }
 @container site (min-width:900px) and (min-height:761px){.row>*{justify-content:start;padding-top:12px}}
 @container site (min-width:900px) and (760px < height <= 1000px){.hero{padding-top:124px}}
 @container site (max-height:300px){.r2.row p span{display:block}}
 @container site (130px < height <= 300px){.app{height:auto;align-self:start} .main{height:calc(var(--head) + clamp(35px,round(down,100cqh - var(--used),35px),105px))} .page{--used:104px}}
-@container site (max-width:400px) and (130px < height <= 300px){.page{display:flex;flex-direction:column;gap:0;--used:calc(136px + 8.4cqw)} header{padding:10px 12px 0} .logo{width:80px} .hero{padding:6px 12px 10px} h1{font-size:8.8cqw;white-space:nowrap} .app{align-self:stretch;width:auto;margin:0 10px}}
-@container site (max-width:400px) and (130px < height <= 200px){.course{display:none} .page{--used:calc(82px + 8.4cqw)}}
+@container site (max-width:430px) and (130px < height <= 300px){.page{display:flex;flex-direction:column;gap:0;--used:calc(136px + 8.4cqw)} header{padding:10px 12px 0} .logo{width:80px} .hero{padding:6px 12px 10px} h1{font-size:min(8.6cqw,34px);white-space:nowrap} .app{align-self:stretch;width:auto;margin:0 10px}}
+@container site (max-width:430px) and (130px < height <= 200px){.course{display:none} .page{--used:calc(82px + 8.4cqw)}}
 @container site (max-width:299px) and (130px < height <= 300px){.course{display:none} .page{--used:calc(82px + 8.4cqw)} .main{padding:0 10px;font-size:11px;line-height:13px} .row{grid-template-columns:74px 1fr} .row p{padding-left:6px}}
 @container site (max-width:239px) and (130px < height <= 300px){.row{grid-template-columns:70px 1fr} .row p{padding-left:0}}
-@container site (max-width:229px) and (max-height:130px){.hero{padding:5px 0 0} h1{font-size:min(14cqw,25cqh);line-height:.95;white-space:normal} .row{grid-template-columns:1fr} .row>span{display:none} .row p{padding:0;text-align:center}}
+@container site (max-width:229px) and (max-height:130px){.hero{padding:5px 0 0} h1{font-size:min(12.6cqw,20cqh);line-height:.95;white-space:normal} .row{grid-template-columns:1fr} .row>span{display:none} .row p{padding:0;text-align:center}}
 @container site (max-width:299px) and (min-height:301px){.page{--row:58px} .film{padding-bottom:26px} .main{font-size:12px;line-height:15px} .row u{display:none} .row{grid-template-columns:1fr;align-content:center} .row>*{padding-left:0} .row>span{color:#777} .row p{padding:0;border:0}}
-@container site (401px <= width < 471px) and (130px < height <= 300px){.course{font-size:11px}}
+@container site (431px <= width < 471px) and (130px < height <= 300px){.course{font-size:11px}}
+@container site (max-height:300px){.film{transition:--thejase-turn .3s;transform:translateY(calc(round(var(--thejase-turn,0),1)*(var(--top) + var(--head) + var(--row)*2 + var(--gap))*-1));opacity:max(1 - 2*var(--thejase-turn,0),2*var(--thejase-turn,0) - 1)} .row p{white-space:nowrap}}
+@container site (max-height:130px) and (86px <= height) and (max-width:479px){.page{display:flex;flex-direction:column;justify-content:center;gap:7px} .hero{padding:0} .app{position:static;flex:none;align-self:stretch;width:auto;margin:0 7px}}
+@container site (max-height:85px) and (max-width:150px){.app{display:none} .page{display:grid;grid-template:1fr/1fr;align-items:center} .hero{grid-area:1/1;padding:0}}
+@container site (max-height:130px) and (max-width:479px){.row,h3+.row{border:0}}
+@container site (max-height:85px) and (max-width:229px){h1{font-size:19px;line-height:20px}}
+@container site (max-width:267px) and (130px < height <= 300px){.row{grid-template-columns:1fr} .row>span{display:none} .row p{padding-left:0;border:0}}
+@container site (max-height:85px) and (max-width:229px){.hero{padding-top:3px} .app{bottom:5px}}
+@container site (200px <= width < 240px) and (86px <= height <= 130px){h1{font-size:20px}}
+@container site (105px <= height <= 130px) and (max-width:479px){header{display:flex;justify-content:center;padding:0} header>:not(.logo){display:none} .logo{width:76px;margin:0}}
+@container site (260px <= width <= 430px) and (130px < height <= 160px){header{padding-top:7px} .hero{padding-top:9px}}
+@container site (max-width:160px) and (max-height:80px){.app{display:none}}
+@container site (max-width:479px) and (max-height:85px){.page{display:flex;flex-direction:column;justify-content:center;gap:3px} header{display:flex;padding:0;justify-content:center} header>:not(.logo){display:none} .logo{width:62px;margin:0} .hero{padding:0} .app{display:none;position:static;flex:none;align-self:stretch;width:auto;height:24px;margin:0 7px} .page{--row:24px}}
+@container site (min-width:240px) and (max-width:479px) and (70px <= height <= 85px){.app{display:block} h1{font-size:20px;line-height:20px}}
+@container site (max-width:239px) and (max-height:85px){.page{gap:6px} .logo{width:56px}}
+@container site (max-width:150px) and (max-height:85px){h1{font-size:14px}}
+/* The logo stands beside the picture, so the picture shows the page without its bar. */
+@container site style(--thejase-tile-own-logo: none){
+header{display:none} .app{display:block}
+}
+@container site style(--thejase-tile-own-logo: none) and (max-height:130px){
+.page{display:flex;flex-direction:column;justify-content:center;gap:9px} .hero{padding:0;text-align:center} .app{position:static;align-self:stretch;width:auto;margin:0 10px}
+}

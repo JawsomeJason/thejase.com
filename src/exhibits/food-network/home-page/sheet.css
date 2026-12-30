@@ -26,6 +26,7 @@ nav{white-space:nowrap;color:#fff;font-size:13px;line-height:33px}
 .row{position:relative;margin-top:4px;padding-left:24px;border:1px solid #cfcfcf;border-radius:3px;background:linear-gradient(#f5f5f5,#e9e9e9 45%,#dbdbdb);color:#222;font-size:13px;font-weight:700;line-height:28px;text-shadow:0 1px #fff}
 .row::before{content:"";position:absolute;left:12px;top:9px;border:5px solid #0000;border-left:6px solid #333;border-right:0}
 .side{padding:0 14px 16px}
+.logo{display:var(--thejase-tile-own-logo, block)}
 @container site (max-width:899px){
   header{height:88px} .logo{position:absolute;left:8px;top:6px;z-index:1}
   nav{position:absolute;inset:auto 0 0 112px;height:33px;overflow:hidden;display:flex;flex-wrap:wrap;background:#960508a0} nav a{color:inherit;padding:0 9px}
@@ -58,3 +59,11 @@ nav{white-space:nowrap;color:#fff;font-size:13px;line-height:33px}
   .body{flex:1;width:auto;min-height:0;display:block;border-radius:0} .recipe{height:100%;max-width:none;display:grid;grid-template-columns:44% 1fr;gap:12px;align-items:center;padding:0 8px 0 0} .about{display:none} .player{order:-1;width:auto;height:100%;margin:0;padding:0;border:0} .screen{height:100%;aspect-ratio:auto} h1{height:auto;padding:0;border:0;font-size:16px;line-height:18px}
 }
 @container site (max-height:130px) and (max-width:330px){header{display:none} h1{font-size:15px;line-height:17px}}
+@container site (max-width:259px) and (max-height:300px){.find{display:none}}
+@container site (max-width:175px) and (max-height:300px){.recipe{grid-template:minmax(0,1fr) auto/100%;gap:0;padding:0} .player{min-height:0} h1{padding:6px 10px 8px;font-size:15px;line-height:17px}}
+@container site (100px <= height <= 130px) and (240px <= width <= 330px){header{display:grid;width:70px} .logo{width:60px;height:52px} .recipe{gap:9px}}
+/* The logo stands beside the picture, so the picture shows the page without its bar. */
+@container site style(--thejase-tile-own-logo: none){
+header{display:none}
+  .recipe{grid-template:100%/50% 1fr;gap:4cqw;padding:0 3cqw 0 0} h1{font-size:clamp(15px,min(8.6cqw,18cqh),32px);line-height:1.12;text-wrap:balance}
+}

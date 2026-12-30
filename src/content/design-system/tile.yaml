@@ -11,30 +11,26 @@ needs:
   - Give it a width and a height in the layout of that list.
   - Put the `Page` component around the page. It loads the color, the typeface, and the fonts.
 parts:
-  - name: Company color
-    says: The background of the tile.
-  - name: Inner line
-    says: A line of 1.5 px inside the edge. The picture and the logo are clipped at this line.
+  - name: Ground
+    says: White paper at rest, and foil in the color of the company when the tile is open.
   - name: Cut corner
     says: On the home page, some tiles have a corner cut out for the next tile. The two curves have the same center, so the gap has the same width everywhere.
   - name: Logo
     says: It is in the center at rest, and at the side or the top when the tile is open.
   - name: Picture
-    says: The old home page of the company, which slides in.
-  - name: Caption
-    says: The role and the years. It shows in an open tile that has enough space.
+    says: The home page of the company, which slides in. It keeps the same space to every edge of the tile. Where the logo stands beside it, the picture shows the page without its bar.
 states:
   - name: Rest
-    says: The tile shows the company color, the inner line, and the logo.
+    says: The tile stands a little out of the paper and shows the logo in the color of the company.
   - name: Open
-    says: The picture is visible, and the tile tilts toward the pointer. Hover or keyboard focus opens the tile.
+    says: The picture is visible, and its parts hang over it at different heights. The tile itself stands still. Hover or keyboard focus opens the tile.
 examples:
   - file: company
     title: Default
-    says: The `company` prop sets the color, the logo, the role, the years, and the link.
-narrow: The tile uses container queries. In a wide tile the logo moves to the left, in a tall tile to the top, and in a small tile out of view.
-long: A long role wraps to lines of similar length. Under a height of 170 px the years are hidden.
-noScript: The tile opens on hover and focus. The tilt and the colored shine over an open tile need a script.
+    says: The `company` prop sets the color, the logo, the name, and the link.
+narrow: The tile uses container queries. In a wide tile the logo moves to the left, in a tall tile to the top, and in a small tile out of view. Then the picture keeps its own logo.
+long: A tile shows no text of its own, only the logo and the picture.
+noScript: The tile opens on hover and focus. The color of the company, the shine and the layers of the picture need a script.
 keyboard:
   - keys: Tab
     does: Moves the focus to the tile and opens it.

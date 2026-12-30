@@ -6,13 +6,12 @@ interface Brand {
   color: string;
   /** Text and lines on that color, where the browser cannot work it out by itself. */
   onColor: string;
-  logoColor?: string;
   font: string;
 }
 
 /** What a company changes on our pages. Its places on the wall are in wall/places.ts. */
 export const BRANDS: Record<Company, Brand> = {
-  kickstarter: { color: "#05ce78", onColor: "#000000", logoColor: "#ffffff", font: "Inter Tight" },
+  kickstarter: { color: "#05ce78", onColor: "#000000", font: "Inter Tight" },
   humu: { color: "#fb5607", onColor: "#050530", font: "Barlow" },
   unicycle: { color: "#054ada", onColor: "#ffffff", font: "Newsreader" },
   brightwheel: { color: "#4a58b0", onColor: "#ffffff", font: "Mulish" },
@@ -30,11 +29,11 @@ export const BRANDS: Record<Company, Brand> = {
 };
 
 const ruleFor = (company: Company) => {
-  const { color, onColor, logoColor, font } = BRANDS[company];
+  const { color, onColor, font } = BRANDS[company];
   return `[data-brand="${company}"] {
     --thejase-color-brand: ${color};
     --thejase-color-on-brand: ${onColor};
-    --thejase-color-logo: ${logoColor ?? "var(--thejase-color-on-brand)"};
+    --thejase-color-logo: #fff;
     --thejase-font-brand: "${font}", var(--thejase-font-sans);
     --thejase-aspect-logo: ${logoOf(company).ratio};
   }`;

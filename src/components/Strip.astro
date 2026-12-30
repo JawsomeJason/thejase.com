@@ -1,28 +1,31 @@
 ---
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
+import type { Company } from "../site/words.ts";
+import Ground from "./wall/Ground.astro";
 
 type Props = {
   /** The side of the page its arrow points to. */
   to: "prev" | "next";
+  /** The company whose logo it shows. */
+  company?: Company;
 };
 
-const Arrow = Astro.props.to === "prev" ? ArrowLeft : ArrowRight;
+const { to, company } = Astro.props;
+const Arrow = to === "prev" ? ArrowLeft : ArrowRight;
 ---
 
-<span class="strip"><Arrow />{/* A name, a logo, or nothing. */}<slot /></span>
+<span class="strip branded tiled formed formed-inside parallax"><Ground company={company} /><Arrow />{/* A name, or nothing. */}<slot /></span>
 
 <style is:global>
   @layer components {
-    /* A strip in the color of a company, inside the link to its page. The link says how it opens. */
+    /* A tile that looks round the edge of something, inside the .parallax link to its page. The link says how far it comes out. */
     .strip {
       position: absolute;
       display: flex;
       align-items: center;
-      background: var(--thejase-color-brand);
-      color: var(--thejase-color-on-brand);
-      transition: translate var(--thejase-duration-normal) var(--thejase-ease-glide), inline-size var(--thejase-duration-normal) var(--thejase-ease-glide), border-radius var(--thejase-duration-normal);
-      @media (forced-colors: active) { border: var(--thejase-line-thin) solid }
+      min-block-size: 0;
+      container-type: normal;
       @media print { display: none }
     }
   }

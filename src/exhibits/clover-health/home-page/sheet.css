@@ -11,12 +11,13 @@ nav,.phone{display:none} .phone,.call{border-radius:4px;background:#0d6d5f;color
 .event{padding:9px 14px;background:#ffce82;font-size:14px;line-height:19px;text-align:center;text-wrap:balance} .event u{font-weight:700}
 .main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px 18px 40px;text-align:center}
 .photo{width:100%;height:auto;aspect-ratio:772/512;object-fit:cover;object-position:30% 60%}
-.say{display:grid;overflow:hidden;color:#173c33} .say>*{display:grid;align-content:center;grid-area:1/1;transform:translateY(calc(var(--thejase-turn,0)*-100%));transition:transform .45s cubic-bezier(.3,.7,.2,1)} .say>div{transform:translateY(calc((1 - var(--thejase-turn,0))*100%))}
+.say{display:grid;color:#173c33} .say>*{--_t:var(--thejase-turn,0);display:grid;align-content:center;grid-area:1/1;opacity:clamp(0,1 - 2*var(--_t),1);transition:opacity .15s calc(.15s*(1 - var(--_t)))} .say>div{opacity:clamp(0,2*var(--_t) - 1,1);transition-delay:calc(.15s*var(--_t))}
 .say>*{font-size:29px;line-height:1.26;font-weight:600;letter-spacing:.3px;text-wrap:balance}
 .words p{margin:36px 0 18px;font-size:18px;line-height:24px;font-weight:500;text-wrap:pretty} .call{display:block;font-size:17px;line-height:44px}
 .cards{display:grid;gap:20px;padding:0 18px 40px} .cards li{padding:28px 32px;border:1px solid #c9c9c9;border-radius:4px} .cards svg{height:50px;margin-bottom:34px;fill:#86d3b2} .cards h2{font-size:27px;line-height:36px;font-weight:600;color:#0d6d5f;margin-bottom:12px} .cards p{line-height:30px;color:#333}
 .also-in{display:flex;align-items:center;gap:32px;padding:0 18px;color:#6e4e80;font-size:14px;font-weight:600;white-space:nowrap} .also-in::before,.also-in::after{content:"";flex:1;height:1px;background:#c9c9c9}
 .plan{display:grid;gap:34px 32px;padding:46px 18px} .plan li{display:grid;grid-template-columns:102px 1fr;gap:0 16px;align-items:center} .plan svg{width:102px} .plan h3{grid-column:2;font-size:21px;line-height:28px;font-weight:500} .plan p{line-height:30px;margin-top:8px}
+.logo{display:var(--thejase-tile-own-logo, block)}
 @container site (max-width:299px){
   header{padding:0 10px} .lang{display:none} .burger{margin-left:auto;width:36px;height:34px} .event{display:none} .main{padding:0 0 30px} .photo{aspect-ratio:1.2} .words{padding:0 12px} .say>*{font-size:22px} .words p{margin-top:16px;font-size:16px;line-height:21px} .call{font-size:15px;line-height:20px;padding:10px 4px;white-space:normal;text-wrap:balance} .cards{padding:0 12px 30px} .cards li{padding:20px 16px} .cards h2{font-size:22px;line-height:28px} .plan li{grid-template-columns:1fr} .plan h3{grid-column:1;order:0} .plan svg{width:80px;order:-1}
 }
@@ -37,10 +38,10 @@ nav,.phone{display:none} .phone,.call{border-radius:4px;background:#0d6d5f;color
   .page{height:100%;position:relative;overflow:hidden} nav,.phone,.burger,.event,.words p,.cards,.also-in,.plan{display:none} .words{display:contents}
   header{position:absolute;inset:0 auto auto 0;z-index:1;width:56%;height:auto;padding:7cqh 0 0 3.5cqw} .logo{width:clamp(74px,18cqw,120px)} .lang{margin-right:3cqw}
   .main{height:100%;grid-template:1fr auto/56% 44%;gap:0;padding:0;text-align:left} .photo{grid-area:1/2/3;order:0;height:100%;min-height:0;aspect-ratio:auto}
-  .say{grid-area:1/1;align-self:end;margin:0 2cqw 0 3.5cqw} .say>*{font-size:min(4.7cqw,14cqh);letter-spacing:0;line-height:1.2}
+  .say{grid-area:1/1;align-self:end;margin:0 2cqw 0 3.5cqw} .say>*{font-size:max(14px,min(4.7cqw,14cqh));letter-spacing:0;line-height:1.2}
   .call{grid-area:2/1;width:fit-content;margin:6cqh 3cqw max(8cqh,var(--cut-h,0px) + 8px) 3.5cqw;padding:0 18px;font-size:clamp(13px,3cqw,17px);line-height:clamp(30px,17cqh,44px)}
 }
-@container site (max-height:160px){.call{display:none} .main{grid-template-rows:1fr} .say{margin-bottom:9cqh} .say>*{font-size:min(5.8cqw,17cqh)}}
+@container site (max-height:160px){.call{display:none} .main{grid-template-rows:1fr} .say{margin-bottom:9cqh} .say>*{font-size:max(14px,min(5.8cqw,17cqh))}}
 @container site (max-height:160px) and (min-width:600px){header{height:100%;width:auto;padding:0 0 0 3cqw} .lang{display:none} .logo{width:min(16cqw,150px)} .main{grid-template-columns:1fr 36%} .say{align-self:center;margin:0 2cqw 0 calc(5cqw + min(16cqw,150px))} .say>*{font-size:min(3.3cqw,26cqh)}}
 @container site (max-height:110px) and (max-width:599px){
   .lang{display:none} header{width:auto;height:100%;padding:0 0 0 14px} .logo{width:19cqw} .main{grid-template-columns:1fr 34%} .say{align-self:center;margin:0 6px 0 calc(19cqw + 28px)} .say>*{font-size:clamp(15px,3.4cqw,19px)}
@@ -49,3 +50,10 @@ nav,.phone{display:none} .phone,.call{border-radius:4px;background:#0d6d5f;color
   header{padding:8px 0 0 10px;height:auto} .logo{width:52px} .main{grid-template-columns:1fr 30%} .say{align-self:end;margin:0 4px 7px 10px} .say>*{font-size:min(6.3cqw,22cqh,18px)}
 }
 @container site (max-height:64px){.logo{display:none} .say{align-self:center;margin-bottom:0}}
+/* The logo stands beside the picture, so the picture shows the page without its bar. */
+@container site style(--thejase-tile-own-logo: none){
+header{display:none}
+  .main{display:flex;height:100%} .photo{order:1;flex:1 1 0;min-width:0;height:100%}
+  .words{display:flex;flex:none;width:58%;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(8px,7cqh,16px);padding:0 4cqw} .say{margin:0;align-self:auto} .say>*{font-size:clamp(17px,min(7cqw,16cqh),34px);line-height:1.15}
+  .call{display:block;width:auto;margin:0;padding:0 1.1em;font-size:clamp(13px,4.4cqw,18px);line-height:2.3}
+}

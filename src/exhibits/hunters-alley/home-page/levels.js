@@ -1,1 +1,1 @@
-export default { parts: [[".love, .price", 2, true], [".hand", 4, true]] };
+export default { parts: [["img", 8, "shape"], [".love, .price", 1, true], [".hand", 4, true]] };

@@ -1,7 +1,7 @@
 ---
+import ArrowRight from "@lucide/astro/icons/arrow-right";
 import Download from "@lucide/astro/icons/download";
 import Page from "../components/Page.astro";
-import Strip from "../components/Strip.astro";
 import { BRANDS } from "../site/brands.ts";
 import { logoOf } from "../site/logos.ts";
 import { addressOf } from "../site/pages.ts";
@@ -30,7 +30,7 @@ const sheet = `@layer brand { .networks { --_strip: linear-gradient(${stripes.jo
     {
       jobs.map(({ company, page, role, dates, work }) => (
         <li class={company === PARENT_OF_NETWORKS ? "networks" : undefined} data-brand={page}>
-          <h3>{page ? <a href={addressOf(page)}>{company}<Strip to="next" /></a> : company}</h3>
+          <h3>{page ? <a href={addressOf(page)}>{company}<span class="flap"><ArrowRight /></span></a> : company}</h3>
           <p>{role}</p>
           <p class="dates">
             {dates.map(({ date, machine }, at) => (
@@ -94,11 +94,21 @@ const sheet = `@layer brand { .networks { --_strip: linear-gradient(${stripes.jo
         column-gap: var(--thejase-spacing-xl);
         line-height: var(--thejase-leading-snug);
 
-        /* The six brands share one strip, and it leads nowhere. */
+        /* A flap in the color of the company, beside its name. The six brands share one, and it leads nowhere. */
         &.networks::before { content: ""; position: absolute; background: var(--_strip) }
-        .strip, &::before { inset-block: 0.25rem; inset-inline-end: calc(100% + 14px); inline-size: 6px; border-radius: var(--thejase-radius-full); overflow: clip; @media (width < 760px) { inset-inline-end: calc(100% + 10px); inline-size: 5px } }
-        .strip { justify-content: center; > svg { opacity: 0; transition: opacity var(--thejase-duration-fast) } }
-        @media (width >= 760px) { a:is(:hover, :focus-visible) > .strip { inline-size: 28px; border-radius: var(--thejase-radius-md); > svg { opacity: 1 } } }
+        .flap, &::before { inset-block: 0.25rem; inset-inline-end: calc(100% + 14px); inline-size: 6px; border-radius: var(--thejase-radius-full); overflow: clip; @media (width < 760px) { inset-inline-end: calc(100% + 10px); inline-size: 5px } }
+        .flap {
+          position: absolute;
+          display: grid;
+          place-items: center;
+          background: var(--thejase-color-brand);
+          color: var(--thejase-color-on-brand);
+          transition: inline-size var(--thejase-duration-normal) var(--thejase-ease-glide), border-radius var(--thejase-duration-normal);
+          @media (forced-colors: active) { border: var(--thejase-line-thin) solid }
+          @media print { display: none }
+          > svg { opacity: 0; transition: opacity var(--thejase-duration-fast) }
+        }
+        @media (width >= 760px) { a:is(:hover, :focus-visible) > .flap { inline-size: 28px; border-radius: var(--thejase-radius-md); > svg { opacity: 1 } } }
 
         > :is(h3, p) { grid-column: 1 }
         > h3 {

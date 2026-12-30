@@ -1,1 +1,1 @@
-export default { parts: [[".next .buy", 4]], pictures: [".film > :last-child > img"] };
+export default { parts: [[".next .buy", 2]], pictures: [".film > :last-child > img"] };

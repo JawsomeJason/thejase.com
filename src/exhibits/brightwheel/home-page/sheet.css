@@ -16,7 +16,7 @@ h2,h3{color:#4a58b0;font-weight:700} a{color:#4a58b0;font-weight:700;text-decora
 .burger{position:absolute!important;right:28px;top:40px;width:30px;height:16px;border:solid;border-width:2px 0;background:linear-gradient(#fff,#fff) 0 5px/100% 2px no-repeat}
 h1{margin:46px 0 32px;font-size:36px;line-height:42px;font-weight:700;letter-spacing:-.3px;text-align:center;text-wrap:balance}
 .go{display:flex;justify-content:center;gap:20px} .go .line{display:none}
-.card{position:absolute;right:16px;bottom:10px;display:flex;align-items:center;gap:12px;padding:7px 14px 7px 9px;border-radius:8px;background:#fff;color:#6e6e73;font-size:15px;font-weight:500;line-height:19px;white-space:nowrap;box-shadow:0 6px 20px #0005;transform:translateX(calc((1 - var(--thejase-turn,0))*(100% + 40px)));transition:transform .4s cubic-bezier(.2,.8,.3,1)}
+.card{position:absolute;right:16px;bottom:10px;display:flex;align-items:center;gap:12px;padding:7px 14px 7px 9px;border-radius:8px;background:#fff;color:#6e6e73;font-size:15px;font-weight:500;line-height:19px;white-space:nowrap;box-shadow:0 6px 20px #0005;opacity:var(--thejase-turn,0);transform:translateY(calc((1 - var(--thejase-turn,0))*8px));transition:opacity .3s,transform .3s;}
 .card i{flex:none;width:42px;height:42px;border-radius:50%;background:#ff9f43;color:#26242e;font:700 19px/42px "Old Brightwheel",sans-serif;text-align:center} .card b{display:block;color:#4a58b0;font-size:17px} .card svg{width:26px;height:26px;margin-left:6px}
 .about{padding:54px 20px 50px;text-align:center} .about h2{font-size:22px;line-height:31px;text-wrap:balance} .about p{max-width:560px;margin:12px auto 26px;text-wrap:balance}
 .watch{display:flex;justify-content:center;align-items:center;gap:7px;margin-bottom:34px;color:#4a58b0;font-size:18px;font-weight:700} .watch svg{width:30px;height:30px} .about .btn{margin:auto}
@@ -24,6 +24,7 @@ h1{margin:46px 0 32px;font-size:36px;line-height:42px;font-weight:700;letter-spa
 .why ul{display:grid;gap:34px} .why li{display:grid;grid-template-columns:55px 1fr;gap:0 15px} .why svg{width:55px;height:55px;grid-row:1/4} .why h3{font-size:20px;line-height:26px} .why p{margin:6px 0;font-size:16px}
 .why .btn{margin:34px auto 0}
 .more{display:grid;gap:34px;padding:44px 28px} .more h3{font-size:24px;line-height:32px;margin-bottom:10px}
+.logo{display:var(--thejase-tile-own-logo, block)}
 @container site (max-width:299px){
   .note{display:none} .hero{padding:18px 14px 0} .logo svg{height:22px} .burger{right:14px;top:22px;width:22px;height:14px} h1{margin-top:34px;font-size:26px;line-height:31px} .btn{padding:0 14px;font-size:15px;line-height:36px}
   .why li{display:block} .why h3{margin-top:10px} .why,.more{padding-inline:18px} .about h2{font-size:20px;line-height:27px} .card{right:10px;gap:9px;padding:9px;font-size:13px} .card svg{margin:0;width:20px}
@@ -32,7 +33,7 @@ h1{margin:46px 0 32px;font-size:36px;line-height:42px;font-weight:700;letter-spa
   .hero{height:460px;padding:44px max(20px,50cqw - 530px) 0} .logo svg{height:44px} .burger{display:none}
   nav{display:flex;align-items:center;gap:20px;position:absolute!important;top:45px;right:max(20px,50cqw - 530px);font-size:17px;font-weight:700;color:#fff} nav b{display:none}
   h1{margin:44px 0 26px;font-size:54px;line-height:65px;letter-spacing:-.6px;text-align:left;text-wrap:wrap;max-width:530px} .go{justify-content:flex-start} .go .line{display:block}
-  .card{right:max(20px,50cqw - 530px);bottom:34px;gap:16px;padding:18px 24px 18px 18px;font-size:18px;line-height:24px;transform:translateX(calc((1 - var(--thejase-turn,0))*(100% + 40px + max(20px,50cqw - 530px))))} .card i{width:56px;height:56px;font-size:25px;line-height:56px} .card b{font-size:21px} .card svg{width:32px;height:32px;margin-left:14px}
+  .card{right:max(20px,50cqw - 530px);bottom:34px;gap:16px;padding:18px 24px 18px 18px;font-size:18px;line-height:24px} .card i{width:56px;height:56px;font-size:25px;line-height:56px} .card b{font-size:21px} .card svg{width:32px;height:32px;margin-left:14px}
   .about{padding:76px 20px 60px} .about h2{font-size:36px;line-height:50px;max-width:680px;margin:auto} .about p{font-size:18px;line-height:33px}
   .why{padding:127px max(20px,50cqw - 558px) 140px;clip-path:polygon(0 86px,100% 0,100% calc(100% - 86px),0 100%)} .why ul{grid-template-columns:repeat(3,1fr);gap:0;text-align:center} .why li{display:block;padding:25px 30px 0} .why li+li{border-left:1px solid #8a8a8a} .why svg{width:70px;height:70px;margin:0 auto 14px} .why h3{font-size:31px;line-height:42px;text-wrap:balance} .why p{font-size:18px;line-height:32px}
   .more{padding:10px max(20px,50cqw - 460px) 60px;max-width:none} .more p{max-width:450px;font-size:18px;line-height:32px} .more h3{font-size:37px;line-height:50px}
@@ -45,7 +46,7 @@ h1{margin:46px 0 32px;font-size:36px;line-height:42px;font-weight:700;letter-spa
   .photo{left:auto;right:0;width:max(62%,190px);object-position:92% 50%;mask:linear-gradient(90deg,#0000,#000 35%)}
   .logo svg{height:clamp(24px,15cqh,40px)} nav{top:7cqh;right:4cqw}
   h1{margin:0;font-size:min(6.2cqw,14cqh);line-height:1.15;text-align:left;text-wrap:balance;max-width:12em} .btn{padding:0 16px;font-size:15px;line-height:30px} .go .line{display:none}
-  .card{right:4cqw;bottom:8cqh;transform:translateX(calc((1 - var(--thejase-turn,0))*(100% + 6cqw)))}
+  .card{right:4cqw;bottom:8cqh;}
 }
 @container site (max-height:300px) and (max-width:599px){nav{display:none} .card{gap:9px;padding:8px 10px 8px 8px;font-size:13px;line-height:16px} .card i{width:32px;height:32px;font-size:15px;line-height:32px} .card b{font-size:14px} .card svg{width:18px;height:18px;margin:0}}
 @container site (161px <= height <= 300px) and (600px <= width < 760px){.card{gap:9px;padding:8px 10px 8px 8px;font-size:13px;line-height:16px} .card i{width:32px;height:32px;font-size:15px;line-height:32px} .card b{font-size:14px} .card svg{width:18px;height:18px;margin:0}}
@@ -61,3 +62,11 @@ h1{margin:46px 0 32px;font-size:36px;line-height:42px;font-weight:700;letter-spa
 @container site (max-height:110px) and (max-width:299px){.card{right:6px;padding:4px;gap:3px} .card i{width:20px;height:20px;font-size:11px;line-height:20px} .card svg{width:15px;height:15px}}
 @container site (max-height:110px) and (max-width:215px){.card{display:none} .logo{width:27px} .logo svg{height:30px;width:171px} h1{min-width:0;font-size:14px}}
 @container site (161px <= height <= 300px) and (max-width:349px){.card{gap:4px;padding:5px} .card i{width:24px;height:24px;font-size:12px;line-height:24px} .card span{display:none}}
+@container site (max-height:110px) and (299px < width <= 319px){.card{right:6px;padding:4px;gap:3px} .card i{width:20px;height:20px;font-size:11px;line-height:20px} .card span{display:none}}
+@container site (max-width:226px) and (max-height:130px){.card{display:none}}
+/* The logo stands beside the picture, so the picture shows the page without its bar. */
+@container site style(--thejase-tile-own-logo: none){
+.logo{display:none}
+  .hero{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:clamp(8px,7cqh,18px);padding:0 5cqw} h1{margin:0;width:auto;max-width:62cqw;font-size:clamp(17px,min(6.7cqw,16cqh),32px);line-height:1.15;text-wrap:balance}
+  .go{display:flex;margin:0;position:static} .go .btn{font-size:clamp(13px,4.4cqw,17px);line-height:2.2;padding:0 1em} .go .btn.line{display:none}
+}

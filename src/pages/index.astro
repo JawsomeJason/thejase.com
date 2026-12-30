@@ -29,7 +29,7 @@ const sheet = `${fonts}\n@layer page {\n${wallShapes()}\n}\n${tableSheet()}`;
     <main>
       <div class="wall" id="wall">
         <hgroup>
-          <h1 set:html={stressed(home.opening.line)} />
+          <h1 set:html={stressed(home.opening.line).replace("<em>", '<em class="hologram">')} />
           <p set:html={stressed(home.opening.under)} />
         </hgroup>
         <ul aria-label={labels.companies}>
@@ -43,7 +43,7 @@ const sheet = `${fonts}\n@layer page {\n${wallShapes()}\n}\n${tableSheet()}`;
     <script>
       import "../scripts/hold.js";
       import "../scripts/shows.js";
-      import "../scripts/tilt.js";
+      import "../scripts/tile.js";
     </script>
   </body>
 </html>
