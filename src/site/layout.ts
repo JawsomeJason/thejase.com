@@ -27,7 +27,7 @@ export const LAYOUT: Record<Company, CompanyLayout> = {
   humu: { layout: "turned", tellsOf: { library: "headings" } },
   unicycle: { layout: "high", opens: { exhibit: "slash", leads: "project" }, jobSentence: 1 },
   brightwheel: { layout: "low", opens: { exhibit: "tokens", leads: "project" }, beside: { library: ["changed", "I tested"] } },
-  "clover-health": { layout: "turned", beside: { integrity: ["changed", "Getting buy-in"] } },
+  "clover-health": { layout: "turned", opens: { project: "enrollment" }, beside: { integrity: ["changed"] } },
   nerdwallet: { layout: "high", jobSentence: 1, beside: { grid: ["CSS Grid"] } },
   pagerduty: { layout: "low", opens: { exhibit: "invite", leads: "job" }, jobSentence: 1 },
   "hunters-alley": { layout: "turned", opens: { exhibit: "marketplace", leads: "job" } },

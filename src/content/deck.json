@@ -214,6 +214,12 @@
       "job": "I worked across Clover Health's internal tools and member sites.",
       "projects": [
         {
+          "id": "enrollment",
+          "title": "cloverhealth.com",
+          "text": "I led the front end of cloverhealth.com for the enrollment season of fall 2018. I planned and scoped the work, and built most of the new front page. I also worked on the navigation, the plan comparison and the enrollment form.",
+          "caption": "Clover Health's home page."
+        },
+        {
           "id": "paste",
           "title": "Pasting claims",
           "text": "I built a way for an internal team to paste claims from a spreadsheet, with no file to save, search for and upload. I had watched some of them struggle with files. It was out of scope, so I made a small version and showed it to them. They loved it, design added it, and I coded the rest.",
@@ -222,26 +228,18 @@
         {
           "id": "integrity",
           "title": "Payment Integrity",
-          "text": "I defined the interface requirements. The payment team loaded each day's claims from the warehouse, found payments with a wrong code and offices that used a code too often, and then knew how to talk to each office.",
-          "caption": "Reviewing a billing error."
-        },
-        {
-          "id": "enrollment",
-          "title": "cloverhealth.com",
-          "text": "For public enrollment I planned the front end, scoped it and led it.",
-          "caption": "Clover Health's home page."
+          "text": "I defined the interface requirements. The team found payments with a wrong code, and offices that used a code too often.",
+          "caption": ""
         },
         {
           "id": "system",
           "title": "Design system",
-          "text": "I helped split the interface into components that several Clover products could use.",
-          "caption": "Reusing components across products."
+          "text": "I helped split the interface into components that several products could use. In 2018 I built headings that set their own level, h1 to h6, from where a component stands.",
+          "caption": ""
         }
       ],
-      "facts": [
-        "Getting buy-in was part of the job."
-      ],
-      "changed": "Recovered payments rose more than 300% year over year."
+      "facts": [],
+      "changed": "Across Payment Integrity, recovered payments rose more than 300% year over year."
     },
     "nerdwallet": {
       "name": "NerdWallet",
@@ -569,7 +567,7 @@
     },
     "clover-health": {
       "title": "Clover Health, Jason Featheringham",
-      "description": "Payment recovery and enrollment. Clover Health, 2018 to 2019."
+      "description": "Enrollment, payment recovery and a design system. Clover Health, 2018 to 2019."
     },
     "nerdwallet": {
       "title": "NerdWallet, Jason Featheringham",
