@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import playwright from "playwright";
-import { WIDTHS, sweep } from "./frame-fit.mjs";
+import { WIDTHS, coveredTops, sweep } from "./frame-fit.mjs";
 import { home } from "./in-browser.mjs";
 
 const MANY_PAGES = 250;
@@ -50,3 +50,11 @@ for (const width of [1151, 900, 412])
       await page.close();
     }
   });
+
+test("each window opens at its top, also after a jump to its section", async (t) => {
+  const browser = await playwright.chromium.launch();
+  t.after(() => browser.close());
+  const { covered, looks } = await coveredTops(browser);
+  assert.ok(looks >= 75, `it looked only ${looks} times`);
+  assert.deepEqual(covered, []);
+});

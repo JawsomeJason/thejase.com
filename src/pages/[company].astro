@@ -73,7 +73,7 @@ const brands = COMPANIES.filter((name, index) => Math.abs(index - at) < 2 || (co
     /* What has the focus is never under the edge of a frame or under its foot. */
     :root:has(> body > .sheet) {
       --thejase-company-free: calc(var(--thejase-company-inset) + 1rem);
-      scroll-padding-block: calc(var(--thejase-company-rest) + var(--thejase-company-free)) calc(var(--thejase-company-low) + var(--thejase-company-foot) + var(--thejase-spacing-md)) !important;
+      scroll-padding-block: calc(var(--thejase-company-rest) + var(--thejase-company-free)) calc(var(--thejase-company-low) + var(--thejase-company-foot) + var(--thejase-spacing-md));
       .part { scroll-margin-block-start: calc(-1 * var(--thejase-company-free)) }
     }
 

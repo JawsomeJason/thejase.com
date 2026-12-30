@@ -135,3 +135,32 @@ export async function sweep(browser, { widths = WIDTHS, companies = brands, css 
   await context.close();
   return { found: found.sort((a, b) => a.exhibit.localeCompare(b.exhibit) || a.width - b.width), warnings, sizes };
 }
+
+export const PLACES_TO_LOOK = [[1512, 950], [1151, 1063], [412, 915]];
+
+/** Every window of every company, as somebody sees it who opens the page or follows a link to its section: how much of its top lies under the bar of the frame. */
+export async function coveredTops(browser, { sizes = PLACES_TO_LOOK, companies = brands } = {}) {
+  const covered = [], waiting = companies.flatMap((company) => sizes.map((size) => ({ company, size })));
+  let looks = 0;
+  await Promise.all(Array.from({ length: PAGES_AT_ONCE }, async () => {
+    while (waiting.length) {
+      const { company, size: [width, height] } = waiting.shift();
+      const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
+      await page.goto(`${home}/${company}/`);
+      const parts = await page.locator(".part:has(.window)").evaluateAll((all) => all.map(({ id }) => id));
+      for (const [at, id] of parts.entries()) {
+        await page.goto("about:blank");
+        await page.goto(`${home}/${company}/${at ? `#${id}` : ""}`);
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+        const px = await page.locator(".part:has(.window)").nth(at).evaluate((part) => {
+          const bar = part.querySelector(".control-tabs, .address-bar");
+          return bar ? Math.round(bar.getBoundingClientRect().bottom - part.querySelector(".window").getBoundingClientRect().top) : 0;
+        });
+        looks++;
+        if (px > 1) covered.push(`${company}${id && `#${id}`}: ${px} px at ${width} by ${height}`);
+      }
+      await page.close();
+    }
+  }));
+  return { covered: covered.sort(), looks };
+}

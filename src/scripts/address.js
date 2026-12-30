@@ -15,7 +15,7 @@ export function setAddress(frame) {
     write()
     return true
   }
-  const bring = () => frame.scrollIntoView({ block: "center", behavior: "instant" })
+  const bring = () => frame.closest(".part").scrollIntoView({ behavior: "instant" })
 
   host.addEventListener("screen", () => queueMicrotask(() => {
     if (frame.querySelector(".play")?.dataset.state !== "on") write()

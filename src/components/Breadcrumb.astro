@@ -37,7 +37,7 @@ const { company, title, within } = Astro.props;
 <style is:global>
   @layer components {
     :root { timeline-scope: --_big-logo }
-    html:has(> body > .top) { scroll-padding-block: calc(var(--thejase-spacing-topbar) + clamp(1em, 2.2vw, 2.5em)) 1em !important }
+    html:has(> body > .top) { scroll-padding-block: calc(var(--thejase-spacing-topbar) + clamp(1em, 2.2vw, 2.5em)) 1em }
 
     .top {
       --thejase-color-brand: var(--thejase-color-background);

@@ -66,7 +66,11 @@ for (const engine of ["chromium", "webkit", "firefox"]) for (const start of ["it
   test(`${engine}: from ${start} the countertops lead through the gallery and the how-to back to FrontDoor`, async () => {
     const [path] = await inBrowser(engine, [start], async (page) => {
       const at = async (hash) => { await page.waitForFunction((hash) => location.pathname + location.hash === hash && [...document.querySelectorAll("#mvp *")].find(({ screens }) => screens)?.screens.now() === hash.split("/").at(-1), hash, { timeout: 8000 }); return hash; };
-      const press = (selector) => page.locator(`#mvp .view ${selector}`).last().click();
+      /* A press during the move makes Playwright scroll to look for its link, and a scroll takes the outlines away. */
+      const press = async (selector) => {
+        await page.waitForFunction(() => !document.activeViewTransition);
+        await page.locator(`#mvp .view ${selector}`).last().click();
+      };
       const path = [];
       if (start === "the wall") {
         await page.goto(`${home}/`);
