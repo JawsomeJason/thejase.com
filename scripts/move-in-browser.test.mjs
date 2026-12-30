@@ -35,7 +35,7 @@ test("a tile leads to its page and back, and the arrow keys go through all pages
 
 /** What hangs over the picture of a tile and has no place on the page, so it goes with the picture and fades with it. Everything else has to land on the same thing on the page. */
 const SINKS = {
-  kickstarter: [".btn"],   // the page shows a project and not the home page
+  kickstarter: [".save", ".card"],   // the page shows the whole form
   hgtv: ["h4 (1)"],   // on its way it would cross the words beside it
   "diy-network": ["h4 (1)"],   // the same
   unicycle: ["h1", ".app"],   // the page shows an editor

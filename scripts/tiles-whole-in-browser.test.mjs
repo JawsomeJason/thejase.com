@@ -61,15 +61,15 @@ test("the check itself sees a word, a black word, a button and a drawing that ar
       return (await faultsNow(page, { checkCovered: true })).find(({ brand }) => brand === tile).faults.join("; ");
     };
     assert.equal(await faultsWith(""), "");
-    assert.match(await faultsWith("h3 { white-space: nowrap; font-size: 40px }"), /"Tumble.* is cut/);
-    assert.match(await faultsWith("h3 { color: #000; white-space: nowrap; font-size: 40px }"), /"Tumble.* is cut/);
-    assert.match(await faultsWith(".btn { position: relative; top: 60px }"), /the box \.btn black is cut/);
-    assert.match(await faultsWith(".shot { z-index: 1; margin-right: -150px }"), /"Tumble.* is covered/);
+    assert.match(await faultsWith("h3 { white-space: nowrap; letter-spacing: 60px }"), /"Tumble.* is cut/);
+    assert.match(await faultsWith("h3 { color: #000; white-space: nowrap; letter-spacing: 60px }"), /"Tumble.* is cut/);
+    assert.match(await faultsWith(".save { position: relative; top: 20px }"), /the box \.save is cut/);
+    assert.match(await faultsWith(".card > img { position: relative; z-index: 1; width: 200% }"), /"Tumble.* is covered/);
     assert.match(await faultsWith(".page { display: none }"), /empty hole/);
     await page.setViewportSize({ width: 412, height: 1000 });   // the picture of a phone has a logo
     await setTiles(page, {});
     assert.equal(await faultsWith(""), "");
-    assert.match(await faultsWith(".logo { translate: -40px 0 }"), /the drawing in \.logo is cut/);
+    assert.match(await faultsWith(".logo { translate: -25px 0 }"), /the drawing in \.logo is cut/);
   } finally {
     await browser.close();
   }

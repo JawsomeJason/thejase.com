@@ -1,1 +1,1 @@
-export default { parts: [[".btn", 3], [".search", 4]], pictures: [".shot > img", ".shot > video"] };
+export default { parts: [[".save", 3], [".card", 4]], pictures: [".card > img"] };
