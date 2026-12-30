@@ -120,7 +120,7 @@ legend + .opt {
   box-shadow: var(--kickstarter-shadow-xs);
 }
 .form .field:focus {
-  border-color: var(--kickstarter-color-border-focus-field);
+  border-color: var(--kickstarter-color-border-focus);
   box-shadow: var(--kickstarter-shadow-focus);
   outline: 0;
 }

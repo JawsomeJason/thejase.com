@@ -31,8 +31,8 @@
   color: var(--kickstarter-color-text-accent);
 }
 .tabs mark {
-  background: #ecebff;
-  color: #4327c9;
+  background: #f2f2f2;
+  color: #1a1a1a;
 }
 .free {
   border-color: #d9d9de;

@@ -6,11 +6,10 @@
   --kickstarter-color-accent-funded-deep: #156f5d;
   --kickstarter-color-border: #e3e4e3;
   --kickstarter-color-border-active: #282828;
-  --kickstarter-color-border-focus: #1c4ed8;
-  --kickstarter-color-border-focus-field: #4a90d9;
+  --kickstarter-color-border-focus: #1a1a1a;
   --kickstarter-color-border-heavy: #8f8f8f;
   --kickstarter-color-border-inverse: #fff;
-  --kickstarter-color-border-selected: #d9dafb;
+  --kickstarter-color-border-selected: #1a1a1a;
   --kickstarter-color-border-spinner: #fff6;
   --kickstarter-color-border-strong: #d5d5d5;
   --kickstarter-color-surface: #fff;
@@ -22,7 +21,7 @@
   --kickstarter-color-surface-off: #aaa;
   --kickstarter-color-surface-paper: #fafaf8;
   --kickstarter-color-surface-sand: #f6f1ec;
-  --kickstarter-color-surface-selected: #eeefff;
+  --kickstarter-color-surface-selected: #f2f2f2;
   --kickstarter-color-surface-strong: #1a1a1a;
   --kickstarter-color-surface-strong-hover: #3d3d3d;
   --kickstarter-color-surface-subtle: #f9f9f9;
@@ -37,7 +36,7 @@
   --kickstarter-color-text-inverse: #fff;
   --kickstarter-color-text-muted: #565656;
   --kickstarter-color-text-notice: #5a3f00;
-  --kickstarter-color-text-selected: #4338ca;
+  --kickstarter-color-text-selected: #1a1a1a;
   --kickstarter-color-text-soft: #464646;
   --kickstarter-color-text-strong: #000;
   --kickstarter-color-text-visa: #1a1f71;
@@ -49,7 +48,7 @@
   --kickstarter-radius-xs: 2px;
   --kickstarter-shadow-2xl: 0 6px 24px #0000002e;
   --kickstarter-shadow-bar: 0 1px 4px #0002;
-  --kickstarter-shadow-focus: 0 0 0 3px #4a90d940;
+  --kickstarter-shadow-focus: 0 0 0 1px #1a1a1a;
   --kickstarter-shadow-lg: 0 3px 12px #0000001f;
   --kickstarter-shadow-md: 0 3px 10px #0000001f;
   --kickstarter-shadow-sm: 0 1px 5px #0003;
