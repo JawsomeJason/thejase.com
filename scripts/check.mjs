@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { brotliCompressSync } from "node:zlib";
+import { brotliCompressSync, constants } from "node:zlib";
 import { factProblems, readFacts } from "./check-facts.mjs";
 import { htmlProblems, withoutExhibits } from "./check-html.mjs";
 import { systemFiles, systemProblems, unusedParts } from "./check-design-system.mjs";
@@ -18,6 +18,8 @@ import { pictureProblems } from "./share-picture.mjs";
 export const WEIGHT_GOALS_KIB = { html: 15, css: 20, js: 15, fonts: 70, images: 40, total: 150 };
 
 const SITE = "https://thejase.com";
+/** The highest level needs a minute for all pages, and this one a second. It weighs a page about a tenth heavier. */
+const QUICK = { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } };
 const LOCKFILES = ["pnpm-lock.yaml", "yarn.lock", "package-lock.json", "npm-shrinkwrap.json", "bun.lock", "bun.lockb"];
 const ROOT_FILES = [
   ".gitignore", ".nvmrc", "AGENTS.md", "CLAUDE.md", "CONTEXT.md", "LICENSE", "README.md", "THIRD-PARTY.md",
@@ -113,7 +115,7 @@ export function siteProblems(dist) {
     const file = [rel, path.posix.join(rel, "index.html")].find((f) => files.has(f));
     return file ? { file, hash } : { missing: true };
   };
-  const size = (buffer) => Math.min(buffer.length, brotliCompressSync(buffer).length);
+  const size = (buffer) => Math.min(buffer.length, brotliCompressSync(buffer, QUICK).length);
 
   for (const [file, tags] of pages) {
     const route = `/${file.replace(/(^|\/)index\.html$/, "")}`;
