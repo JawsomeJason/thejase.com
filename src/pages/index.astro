@@ -22,7 +22,7 @@ const sheet = `${fonts}\n@layer page {\n${wallShapes()}\n}\n${tableSheet()}`;
 <!doctype html>
 <html lang="en">
   <head>
-    <SiteHead {...meta.home} waitsFor="wall" brands={COMPANIES} scripts={HEAD_SCRIPTS.wall} sheet={sheet} />
+    <SiteHead {...meta.home} waitsFor="wall" opensWith="brightwheel" brands={COMPANIES} scripts={HEAD_SCRIPTS.wall} sheet={sheet} />
   </head>
   <body class="home">
     <Masthead />

@@ -21,6 +21,8 @@ interface Props {
   description: string;
   /** The element the first paint waits for, so that a move between pages has something to move to. */
   waitsFor?: string;
+  /** The last element in the first window of a phone. A first visit has no move, so on a phone the first paint waits only for this. */
+  opensWith?: string;
   /** The companies whose colors, type and logo this page shows. */
   brands?: Company[];
   /** Styles that are worked out from data. */
@@ -31,7 +33,7 @@ interface Props {
   scripts?: string[];
 }
 
-const { title, description, waitsFor, brands = [], sheet, early, scripts = [] } = Astro.props;
+const { title, description, waitsFor, opensWith, brands = [], sheet, early, scripts = [] } = Astro.props;
 /** The company pages and the resume load ahead, so that they open at once. Nothing else does: some pages act as soon as they open. */
 const ahead = { and: [{ href_matches: [...COMPANIES.map(addressOf), RESUME] }, { not: { selector_matches: "[download]" } }] };
 const rules = { prefetch: [{ where: ahead, eagerness: "eager" }], prerender: [{ where: ahead, eagerness: "moderate" }] };
@@ -45,7 +47,10 @@ const rules = { prefetch: [{ where: ahead, eagerness: "eager" }], prerender: [{ 
 <style is:inline set:html={brandSheet(brands)}></style>
 {sheet && <style is:inline set:html={sheet} />}
 <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
-{waitsFor && <link rel="expect" href={`#${waitsFor}`} blocking="render" />}
+{waitsFor && <link rel="expect" href={`#${waitsFor}`} blocking="render" media={opensWith && "(width > 760px)"} />}
+{opensWith && <link rel="expect" href={`#${opensWith}`} blocking="render" media="(width <= 760px)" />}
+{/* Who comes from a page of this site gets a move, and an address with a section jumps down. Both need the whole element. */}
+{opensWith && <script is:inline set:html={`if(sessionStorage.getItem("transitions:left")||location.hash)document.head.append(Object.assign(document.createElement("link"),{rel:"expect",href:"#${waitsFor}",blocking:"render"}))`} />}
 <script is:inline set:html={`document.documentElement.dataset.order=${JSON.stringify(ORDER.join(" "))}`} />
 {scripts.map((script) => <script is:inline set:html={script} />)}
 <LoadAhead rules={rules} />

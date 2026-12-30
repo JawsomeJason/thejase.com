@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { report, repoProblems, siteProblems } from "./check.mjs";
+import { beforePaint, report, repoProblems, siteProblems } from "./check.mjs";
 
 const page = (body, head = '<title>T</title><link rel="canonical" href="https://thejase.com/">', lang = ' lang="en"') =>
   `<!doctype html><html${lang}><head>${head}</head><body>${body}</body></html>`;
@@ -67,4 +67,20 @@ test("pages over the same weight goal share one warning, which names the heavies
 test("two lockfiles and a stray root file fail", () => {
   assert.equal(repoProblems(["package.json", "pnpm-lock.yaml", "src/a.js"]).length, 0);
   assert.equal(repoProblems(["pnpm-lock.yaml", "yarn.lock", "=5.16.0"]).length, 2);
+});
+
+test("a phone that waits for tiles below its first window fails, and much HTML before the paint only warns", () => {
+  const words = Buffer.from(Array.from({ length: 105 * 1024 }, () => Math.random() * 256)).toString("base64");
+  const head = (waits) => `<title>T</title><link rel="canonical" href="/">${waits}`;
+  const forWall = '<link rel="expect" href="#wall" blocking="render">';
+  const forTile = `<link rel="expect" href="#wall" blocking="render" media="(width > 760px)"><link rel="expect" href="#t5" blocking="render" media="(width &lt;= 760px)">`;
+  const tile = (at) => `<li class="tile a" id="t${at}"><template><ul><li>a<li>b</ul></template></li>`;
+  const body = (first = "") => `<h1>x</h1>${first}<ul id="wall">${[1, 2, 3, 4, 5, 6].map(tile).join("")}</ul>`;
+  assert.match(problems({ "index.html": page(body(), head(forWall)) }).join(), /^\/: a phone waits for 6 tiles before it paints, and its first window shows 5/);
+  const good = page(body(), head(forTile));
+  assert.deepEqual(problems({ "index.html": good }), []);
+  assert.ok(beforePaint(good).endsWith(tile(5)));
+  const heavy = check({ "index.html": page(body(words), head(forTile)) });
+  assert.deepEqual(heavy.problems, []);
+  assert.match(heavy.warnings.join("\n"), /^\/: a phone needs \d+\.\d KB of HTML before it paints, over the 95 KB goal$/m);
 });

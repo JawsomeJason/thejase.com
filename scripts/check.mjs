@@ -17,6 +17,9 @@ import { pictureProblems } from "./share-picture.mjs";
 
 export const WEIGHT_GOALS_KIB = { html: 15, css: 20, js: 15, fonts: 70, images: 40, total: 150 };
 
+export const BEFORE_PAINT_GOAL_KIB = 95;
+const TILES_IN_FIRST_PHONE_WINDOW = 5;
+
 const SITE = "https://thejase.com";
 /** The highest level needs a minute for all pages, and this one a second. It weighs a page about a tenth heavier. */
 const QUICK = { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } };
@@ -89,6 +92,21 @@ export async function newPageProblems(dist, companies) {
   }));
   const missing = ["index.html", ...companies.map((company) => `${company}/index.html`)].filter((file) => !files.includes(file));
   return [...missing.map((file) => `/${file}: was not built`), ...found.flat()];
+}
+
+export function beforePaint(html) {
+  const [, id] = html.match(/<link rel="expect" href="#([\w-]+)"[^>]*media="\(width (?:<|&lt;)= \d+px\)"/) ?? html.match(/<link rel="expect" href="#([\w-]+)"/) ?? [];
+  if (!id) return;
+  const { index, 1: name } = html.match(new RegExp(`<([\\w-]+)(?=\\s)[^>]*\\sid="?${id}(?=["\\s>])`)) ?? {};
+  if (!name) return html;
+  // An exhibit may leave out its closing tags, so it is blank here.
+  const outline = html.slice(index).replace(/<template[\s\S]*?<\/template>/g, (exhibit) => " ".repeat(exhibit.length));
+  let depth = 0;
+  for (const tag of outline.matchAll(new RegExp(`<(/?)${name}(?=[\\s>])[^>]*>`, "g"))) {
+    depth += tag[1] ? -1 : 1;
+    if (!depth) return html.slice(0, index + tag.index + tag[0].length);
+  }
+  return html;
 }
 
 export function siteProblems(dist) {
@@ -190,6 +208,13 @@ export function siteProblems(dist) {
           for (const url of cssUrls(face)) load("fonts", url, base);
       for (const url of cssUrls(css))
         if (/\.(avif|gif|jpe?g|png|svg|webp)([?#]|$)/i.test(url)) load("images", url, base);
+    }
+
+    if (file === "index.html") {
+      const sent = beforePaint(readFileSync(path.join(dist, file), "utf8")) ?? "";
+      const tiles = sent.match(/<li class="tile /g)?.length ?? 0, kib = size(Buffer.from(sent)) / 1024;
+      if (tiles > TILES_IN_FIRST_PHONE_WINDOW) fail(`a phone waits for ${tiles} tiles before it paints, and its first window shows ${TILES_IN_FIRST_PHONE_WINDOW}. See opensWith in src/components/SiteHead.astro`);
+      if (kib > BEFORE_PAINT_GOAL_KIB) warnings.push(`${route}: a phone needs ${kib.toFixed(1)} KB of HTML before it paints, over the ${BEFORE_PAINT_GOAL_KIB} KB goal`);
     }
 
     const bytes = { html: size(readFileSync(path.join(dist, file))) };
