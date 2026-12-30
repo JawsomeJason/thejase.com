@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import path from "node:path";
+import { test } from "node:test";
+import { aspectProblems, contractOf, STILL_NAME_A_LOOK } from "./check-aspects.mjs";
+import { kindOf } from "./css-inventory.mjs";
+import { readSources } from "./read-css.mjs";
+
+const files = readSources(path.join(import.meta.dirname, ".."));
+const CONTRACT = "src/styles/aspects/contract.css", RELIEF = "src/styles/aspects/relief.css", BUTTON = "src/components/Button.astro";
+const after = (file, from, to) => {
+  assert.ok(files[file].includes(from), `${file} no longer has ${from}`);
+  return aspectProblems({ ...files, [file]: files[file].replace(from, to) });
+};
+const added = (css) => aspectProblems({ ...files, "src/styles/new.css": css });
+
+test("the site keeps the contract", () => assert.deepEqual(aspectProblems(files), []));
+
+const page = (markup) => aspectProblems({ ...files, "src/pages/new.astro": markup });
+const LOOK = /the class "raised" says how/, VARIANT = /the variant "(?:raised|ghost)" says how/;
+for (const markup of ["<i class='raised' />", "<i class=raised />", '<i class:list={["tile", "raised"]} />', "<i class:list={{ raised: isOn }} />", '<i class={isOn ? "raised" : ""} />', "<i class={`tile raised ${size}`} />", '<script>tile.classList.add("raised")</script>', '<script>tile.classList.toggle("raised", !isOpen)</script>', '<script>tile.className = "tile raised"</script>', '<script>make("div", { className: "chip raised" })</script>'])
+  test(`red: a class that names a look, as ${markup}`, () => assert.match(page(markup).join("\n"), LOOK));
+for (const code of ['type Variant = "primary" | "ghost";', "type Look = { variant?: 'raised' };", '<Button variant="raised">Play</Button>', '<b data-variant="raised" />', "<style>.card[data-variant='raised'] { color: red }</style>", "<style>.card[data-variant=raised] { color: red }</style>"])
+  test(`red: a variant that names a look, as ${code}`, () => assert.match(page(code).join("\n"), VARIANT));
+test("a word that is compared or read is no class", () => assert.deepEqual(page('<i class={side === "raised" ? "tile" : KINDS["raised"]} />'), []));
+
+const BOX = "position: relative; isolation: isolate";
+for (const css of [
+  `.field:has(> input) { ${BOX}; --thejase-relief: debossed }`, `.tile:not(img) { ${BOX}; --thejase-relief: embossed }`,
+  ".resume .button { --thejase-relief: inherit }", `.a { ${BOX} } .a.is-open { --thejase-relief: embossed }`,
+  `.a, .b { ${BOX} } .a { --thejase-relief: embossed }`, `.a { ${BOX} } .night .a { --thejase-relief: embossed }`,
+  `.a { ${BOX}; &[data-kind="gift"] { --thejase-relief: embossed } }`,
+]) test(`green: ${css}`, () => assert.deepEqual(added(css), []));
+
+for (const [name, problems, message] of [
+  ["a query for a property that nobody registered", () => added("@container style(--thejase-glow: on) { ::before { color: red } }"), /--thejase-glow is no flag/],
+  ["a wrong word in a style attribute", () => page('<i style="--thejase-relief: embosed" />'), /has no word "embosed"/],
+  ["two aspects that write a part of one property", () => after("src/styles/aspects/lit.css", "animation: lit 1ms both", "animation: lit 1ms both; outline-color: red"), /outline(?:-color)? of ::before belongs to/],
+  ["a class that names a look", () => added(".raised { color: red }"), /new\.css:1: the class "raised" says how a thing looks/],
+  ["a class that names a look, in the markup alone", () => after(BUTTON, "<slot />", '<i class="embossed" /><slot />'), /the class "embossed" says how/],
+  ["a variant that names a look, in the type", () => after(BUTTON, '"secondary"', '"outline"'), /the variant "outline" says how/],
+  ["a variant that names a look, in the CSS", () => added('.card[data-variant="solid"] { color: red }'), /the variant "solid" says how/],
+  ["a flag that is not registered", () => after(RELIEF, "style(--thejase-relief: debossed)", "style(--thejase-shiny: yes)"), /--thejase-shiny is no flag/],
+  ["a flag that inherits", () => after(CONTRACT, 'syntax: "unlit | lit"; inherits: false', 'syntax: "unlit | lit"; inherits: true'), /the flag --thejase-lit inherits/],
+  ["a wrong word for a flag", () => after(BUTTON, "--thejase-relief: embossed", "--thejase-relief: embosed"), /has no word "embosed"/],
+  ["a wrong word in a query", () => after(RELIEF, "style(--thejase-relief: debossed)", "style(--thejase-relief: sunken)"), /has no word "sunken"/],
+  ["a component that asks for a flag", () => added("@container style(--thejase-relief: embossed) { ::before { color: red } }"), /only the file of an aspect asks/],
+  ["an aspect that styles a component", () => after(RELIEF, "::before { --_relief-depth: var(--thejase-elevation) }", ".button::before { --_relief-depth: 1 }"), /"\.button::before" is not of this aspect/],
+  ["an aspect that styles what did not ask", () => aspectProblems({ ...files, [RELIEF]: `${files[RELIEF]}\n::before { color: red }` }), /stands outside a style query/],
+  ["two aspects that write one property", () => after("src/styles/aspects/lit.css", "animation: lit 1ms both", "animation: lit 1ms both; box-shadow: none"), /box-shadow of ::before belongs to/],
+  ["a script that writes a flag", () => aspectProblems({ ...files, "src/scripts/x.js": 'tile.style.setProperty("--thejase-relief", "flat")' }), /a script writes the flag --thejase-relief/],
+  ["a flag on an input", () => added(".ask input { position: relative; isolation: isolate; --thejase-relief: debossed }"), /draws no ::before/],
+  ["a thing without the box that a flag needs", () => added(".card { position: relative; --thejase-relief: embossed }"), /has no isolation/],
+]) test(`red: ${name}`, () => assert.match(problems().join("\n"), message));
+
+test("a page may switch a look off without a box, and an exhibit names its classes as it likes", () => {
+  assert.deepEqual(added(".resume .button { --thejase-relief: flat }"), []);
+  assert.deepEqual(added('.card { position: relative; isolation: isolate } .card:is([data-kind="gift"], [data-kind="note"]) { --thejase-relief: embossed }'), []);
+  assert.deepEqual(aspectProblems({ ...files, "src/exhibits/hgtv/x.css": ".raised { color: red }" }), []);
+});
+
+test("the contract has the words of the relief, and the light of the scene inherits", () => {
+  const contract = contractOf(files[CONTRACT]);
+  assert.deepEqual(contract["--thejase-relief"], { values: ["flat", "embossed", "debossed"], inherits: false, initial: "flat" });
+  assert.ok(contract["--thejase-light-azimuth"].inherits && !contract["--thejase-elevation"].inherits);
+});
+
+test("the inventory tells a thing, a look and a state apart", () => {
+  assert.deepEqual([".button > svg", ".button:hover", ".formed:hover", '[aria-pressed="true"]', ".is-open", ".formed-shade"].map(kindOf), ["thing", "state", "look", "state", "state", "thing"]);
+  assert.ok(!STILL_NAME_A_LOOK.has("raised"));
+});
