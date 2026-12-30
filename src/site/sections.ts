@@ -13,6 +13,7 @@ export interface Section {
   lead?: string;
   facts: string[];
   window?: Window;
+  link?: Project["link"];
   /** Work with no window: told in words, on the company's color. */
   told?: Project[];
 }
@@ -41,16 +42,12 @@ const windowOf = (company: Company, { id, caption }: Project): Window => ({
   caption: LAYOUT[company].captions?.[id] ?? caption,
 });
 
-const homePageOf = (company: Company): Window => {
-  const { name, projects, homePageDate: when } = wordsOf(company);
-  const said = projects.find(({ caption }) => caption.includes(when) && caption.includes("page"))?.caption;
-  return { flow: HOME_PAGE, caption: said ?? `${name}'s home page, ${when}.` };
-};
+const homePageOf = (company: Company): Window => ({ flow: HOME_PAGE, caption: `${wordsOf(company).name}'s home page.` });
 
 export function sectionsOf(company: Company): Section[] {
   const { projects: all, job } = wordsOf(company);
-  const { opens, jobSentence = 0 } = LAYOUT[company];
-  const projects = all.filter(({ title, text }) => title && text);
+  const { opens, jobSentence = 0, tellsOf = {} } = LAYOUT[company];
+  const projects = all.filter(({ id, title, text }) => title && text && !Object.values(tellsOf).includes(id));
   const find = (id: string) => projects.find((project) => project.id === id)!;
 
   const exhibit = opens && "exhibit" in opens && hasExhibit(company, opens.exhibit) ? opens : undefined;
@@ -76,7 +73,7 @@ export function sectionsOf(company: Company): Section[] {
     window: exhibit ? windowOf(company, front!) : homePageOf(company),
   };
 
-  const words = under.filter(({ id }) => !hasExhibit(company, id));
+  const words = under.filter(({ id }) => !hasExhibit(company, id) && !(id in tellsOf));
   let large = words.filter(({ text }) => text.length > LARGE);
   if (words.length === under.length && !large.length && words.length > 2) large = words.slice(0, 1);
   const short = words.filter((project) => !large.includes(project));
@@ -88,6 +85,8 @@ export function sectionsOf(company: Company): Section[] {
     told: [project],
   });
   const withWindow = (project: Project): Section => {
+    const second = all.find(({ id }) => id === tellsOf[project.id]);
+    if (second) return { id: project.id, title: project.title, lead: project.text, facts: sentences(second.text), window: windowOf(company, second), link: second.link };
     const [says, ...more] = sentences(project.text);
     return {
       id: project.id,

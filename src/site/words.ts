@@ -10,6 +10,7 @@ export interface Project {
   title: string;
   text: string;
   caption: string;
+  link?: { text: string; href: string };
 }
 
 export interface CompanyWords {
@@ -22,7 +23,6 @@ export interface CompanyWords {
   facts?: string[];
   changed?: string;
   /** The month and year in which its home page looked as it does here. */
-  homePageDate: string;
   link?: { company: Company; project: string };
 }
 
@@ -43,5 +43,3 @@ export const stressed = (words: string) => {
   const stressedWords = labels.strong.reduce((said, part) => said.replace(part, `<em>${part}</em>`), escaped(words));
   return typeset(labels.keepTogether.reduce((said, part) => said.replaceAll(part, part.replace(" ", "&nbsp;")), stressedWords));
 };
-/** A job title that never breaks at its hyphen. */
-export const unbroken = (words: string) => words.replaceAll("-", "‑");

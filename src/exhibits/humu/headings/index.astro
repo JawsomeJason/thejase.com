@@ -1,0 +1,14 @@
+---
+import markup from "./markup.html?raw";
+import sheet from "./sheet.css?inline";
+import fonts from "../shared/fonts.css?inline";
+
+export { fonts };
+export const height = 860;
+const html = markup.replace('<template shadowrootmode="open">', (root) => `${root}<style>${sheet}</style>`);
+
+export const name = "Section and Heading";
+export const date = "none";
+---
+
+<Fragment set:html={html} />

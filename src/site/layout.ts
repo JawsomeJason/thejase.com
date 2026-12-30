@@ -13,6 +13,8 @@ interface CompanyLayout {
   /** Facts that stand beside one project: how each begins, or "changed" for what came of the work. */
   beside?: Record<string, string[]>;
   captions?: Record<string, string>;
+  /** The section of the first project also tells of the second one, and shows its window. */
+  tellsOf?: Record<string, string>;
 }
 
 export const LAYOUT: Record<Company, CompanyLayout> = {
@@ -22,7 +24,7 @@ export const LAYOUT: Record<Company, CompanyLayout> = {
     jobSentence: 1,
     beside: { tokens: ["Design and engineering"], a11y: ["I tested"] },
   },
-  humu: { layout: "turned" },
+  humu: { layout: "turned", tellsOf: { library: "headings" } },
   unicycle: { layout: "high", opens: { exhibit: "slash", leads: "project" }, jobSentence: 1 },
   brightwheel: { layout: "low", opens: { exhibit: "tokens", leads: "project" }, beside: { library: ["changed", "I tested"] } },
   "clover-health": { layout: "turned", beside: { integrity: ["changed", "Getting buy-in"] } },
@@ -34,7 +36,7 @@ export const LAYOUT: Record<Company, CompanyLayout> = {
     layout: "turned",
     opens: { exhibit: "watch", leads: "job" },
     beside: { video: ["Internet Explorer"] },
-    captions: { video: "The six home pages, October and December 2010." },
+    captions: { video: "The six home pages." },
   },
   hgtv: { layout: "high", opens: { project: "front" }, beside: { front: ["I ran the HGTV"] } },
   "travel-channel": { layout: "turned", opens: { exhibit: "map", leads: "project" } },
