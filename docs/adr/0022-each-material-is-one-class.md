@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: superseded by ADR-0025
 date: 2026-12-29
 decision-makers: Jason
 ---
