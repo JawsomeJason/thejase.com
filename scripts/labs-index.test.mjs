@@ -4,6 +4,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import axe from "axe-core";
 import playwright from "playwright";
+import { emptyBandsIn } from "./empty-bands.mjs";
 import { stayHome } from "./in-browser.mjs";
 import { serve } from "./serve.mjs";
 
@@ -61,3 +62,30 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
       });
   });
 }
+
+test("no page of a small thing has an empty band that is higher than the largest space of the site", async (t) => {
+  const browser = await playwright.chromium.launch();
+  t.after(() => browser.close());
+  const names = readdirSync(`${DIST}labs`, { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name !== "live-chat").map(({ name }) => name);
+  const faults = [];
+  for (const [width, height] of [[1151, 1063], [1512, 950], [412, 900]]) {
+    const context = await browser.newContext({ viewport: { width, height } }), page = await context.newPage();
+    await stayHome(context);
+    for (const name of names) {
+      await page.goto(`${site.origin}/labs/${name}/`);
+      const most = await page.evaluate(() => { const probe = document.body.appendChild(Object.assign(document.createElement("i"), { style: "display:block;block-size:var(--thejase-spacing-chapter)" })), { height } = probe.getBoundingClientRect(); probe.remove(); return height; });
+      /* This thing keeps room for the answers, so that the page does not jump. It is looked at with three answers in it. */
+      if (name === "answer-questions") {
+        await page.locator(".answer-question").first().click();
+        for (const answer of ["Yes, at seven, and I bring a friend who cooks", "I can, it is in the car already", "She does, but no shellfish please"]) {
+          await page.keyboard.insertText(answer);
+          if (!answer.startsWith("She")) await page.keyboard.press("Enter");
+          await page.waitForTimeout(400);
+        }
+      }
+      for (const band of await page.evaluate(emptyBandsIn, most + 1)) faults.push(`${name} at ${width}: ${band}`);
+    }
+    await context.close();
+  }
+  assert.deepEqual(faults, []);
+});
