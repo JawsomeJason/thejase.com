@@ -31,7 +31,7 @@ test("what nobody uses is named", () => {
   const button = "src/components/Button.astro";
   const tokens = "src/styles/thejase/tokens.css";
   const cases = [
-    [{ ...sources, [button]: sources[button].replace('"plain" | "outline" | "solid"', '"plain" | "outline" | "solid" | "loud"') }, /uses variant="loud" of Button/],
+    [{ ...sources, [button]: sources[button].replace('"primary" | "secondary" | "tertiary"', '"primary" | "secondary" | "tertiary" | "loud"') }, /uses variant="loud" of Button/],
     [{ ...sources, [button]: sources[button].replace("type Look = {", "type Look = {\n  /** Words. */\n  hint?: string;") }, /passes the prop hint of Button/],
     [{ ...sources, [tokens]: sources[tokens].replace(":root {", ":root {\n    --thejase-color-accent: #c00;") }, /uses the token --thejase-color-accent/],
   ];

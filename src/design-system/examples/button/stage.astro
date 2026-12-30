@@ -9,8 +9,8 @@ type Props = { companies: Company[] };
   {Astro.props.companies.map((company) => (
     <li data-brand={company}>
       <Button>Copy</Button>
-      <Button variant="outline">Save as PDF</Button>
-      <Button variant="solid">Play</Button>
+      <Button variant="secondary">Save as PDF</Button>
+      <Button variant="primary">Play</Button>
     </li>
   ))}
 </ul>

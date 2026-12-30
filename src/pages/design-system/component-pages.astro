@@ -28,11 +28,11 @@ const ORDER = [part.use, part.avoid, part.variants, part.examples, part.states, 
         <li class="card">
           <div>
             {id === "directive" && <ul class="lines-of-text"><li>{button.use[0]}</li></ul>}
-            {id === "variant" && <Fragment><Button variant="solid">Play</Button><p><Terms text={`\`variant="${variant!.value}"\``} /></p></Fragment>}
-            {id === "literal" && <Terms text={'`"solid"`'} />}
+            {id === "variant" && <Fragment><Button variant="primary">Play</Button><p><Terms text={`\`variant="${variant!.value}"\``} /></p></Fragment>}
+            {id === "literal" && <Terms text={'`"primary"`'} />}
             {id === "type" && <Terms text="`string`" />}
             {id === "prop" && <span class="prop"><code>title</code><b>{part.required}</b></span>}
-            {id === "default" && <span class="prop"><Terms text={'`"plain"`'} /> <b>{part.default}</b></span>}
+            {id === "default" && <span class="prop"><Terms text={'`"tertiary"`'} /> <b>{part.default}</b></span>}
             {id === "place" && <a href={button.places[0]!.href}>{button.places[0]!.says}</a>}
           </div>
           <div>

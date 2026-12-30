@@ -20,8 +20,8 @@ const [site, path] = address ? partsOf(address) : [name, ""];
 
 <div class="address-bar" data-loading={labels.browse.loading}>
   <div class="arrows">
-    <Button variant="outline" icon={ArrowLeft} aria-label={labels.browse.back} data-step="-1" hidden />
-    <Button variant="outline" icon={ArrowRight} aria-label={labels.browse.forward} data-step="1" hidden />
+    <Button variant="secondary" icon={ArrowLeft} aria-label={labels.browse.back} data-step="-1" hidden />
+    <Button variant="secondary" icon={ArrowRight} aria-label={labels.browse.forward} data-step="1" hidden />
   </div>
   <output aria-label={address && labels.browse.address}><b>{site}</b><span>{path}</span></output>
   {date && <p class="date">{datesOf(date).map(({ iso, words }, at) => (<Fragment>{at > 0 && " to "}<time datetime={iso}>{words}</time></Fragment>))}</p>}

@@ -24,10 +24,10 @@ const nerdwallet = logoOf("nerdwallet");
       <h2>{typeset(title)}</h2>
       <div>{text.map((paragraph) => <p>{typeset(paragraph)}</p>)}</div>
       <figure data-example={id}>
-        {id === "out-of-the-way" && <div><ul>{TILES.map((company) => <Tile company={company} />)}</ul><Button href={RESUME} variant="outline">{intent.button}</Button></div>}
+        {id === "out-of-the-way" && <div><ul>{TILES.map((company) => <Tile company={company} />)}</ul><Button href={RESUME} variant="secondary">{intent.button}</Button></div>}
         {id === "branding" && <div data-brand="nerdwallet" role="img" aria-label={wordsOf("nerdwallet").name}><Fragment set:html={nerdwallet.drawing} /><Fragment set:html={nerdwallet.copy} /></div>}
         {id === "try-the-work" && <div><Slash /></div>}
-        {id === "my-controls" && <div data-brand="pagerduty"><Button icon={PlayIcon}>{labels.player.watch}</Button><Button variant="outline">Try it yourself</Button></div>}
+        {id === "my-controls" && <div data-brand="pagerduty"><Button icon={PlayIcon}>{labels.player.watch}</Button><Button variant="secondary">Try it yourself</Button></div>}
         <figcaption>{words.part.example}: {examples[id]}</figcaption>
       </figure>
     </section>

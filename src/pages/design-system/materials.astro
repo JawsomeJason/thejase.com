@@ -30,7 +30,7 @@ const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase
           </label>
         ))}
         <p class="line"><span>{say.line}</span> <code aria-live="polite">{say.sliders[0]!.option}: {say.sliders[0]!.start};</code></p>
-        <p class="acts"><Button type="button" variant="outline" class="copies">{say.copy}</Button><Button type="button" variant="outline" class="resets">{say.back}</Button></p>
+        <p class="acts"><Button type="button" variant="secondary" class="copies">{say.copy}</Button><Button type="button" variant="secondary" class="resets">{say.back}</Button></p>
       </form>
     </div>
   </section>

@@ -136,8 +136,10 @@ test("a button with the focus shows a ring that stands out from the page and fro
     const page = await browser.newPage({ viewport: { width: 1512, height: 982 }, ...options });
     await page.goto(new URL("/contact/", home).href);
     await page.keyboard.press("Tab");
-    for (const button of await page.locator(".button:visible:has(> .formed)").all()) {
-      const line = () => button.locator("> .formed").evaluate((node) => { const s = getComputedStyle(node); return { width: s.outlineStyle === "none" ? 0 : parseFloat(s.outlineWidth), color: s.outlineColor, page: getComputedStyle(document.body).backgroundColor }; });
+    const buttons = await page.locator('.button:is([data-variant="primary"], [data-variant="secondary"]):visible').all();
+    assert.ok(buttons.length, "no raised button to look at");
+    for (const button of buttons) {
+      const line = () => button.evaluate((node) => { const s = getComputedStyle(node, "::before"); return { width: s.outlineStyle === "none" ? 0 : parseFloat(s.outlineWidth), color: s.outlineColor, page: getComputedStyle(document.body).backgroundColor }; });
       const rest = await line();
       await button.focus();
       const ring = await line();

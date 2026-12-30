@@ -15,7 +15,7 @@ ${withTile ? `import Tile from "${components}/wall/Tile.astro";\n` : ""}---
 const FILM = 'title="A marble run" src="/film.mp4" poster="/film.jpg"';
 
 const REFUSED_BY_TYPES = [
-  ['<Button variant="loud">Copy</Button>', /"loud".*"plain" \| "outline" \| "solid"/],
+  ['<Button variant="loud">Copy</Button>', /"loud".*"primary" \| "secondary" \| "tertiary"/],
   ['<Button size="large">Copy</Button>', /size/],
   ['<Button color="#c00">Copy</Button>', /Put the button inside an element with data-brand/],
   ['<Button type="link">Copy</Button>', /"link"/],

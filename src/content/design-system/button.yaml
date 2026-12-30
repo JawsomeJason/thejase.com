@@ -10,9 +10,9 @@ avoid:
 variants:
   prop: variant
   values:
-    - { value: plain, says: Use it for most actions. The shape shows on hover. }
-    - { value: outline, says: Use it when the shape must be visible at rest. }
-    - { value: solid, says: "Use it for the main action, once on a page." }
+    - { value: tertiary, says: Use it for a quiet action. The shape shows on hover. }
+    - { value: secondary, says: Use it when the shape must be visible at rest. }
+    - { value: primary, says: "Use it for the main action, once on a page." }
 parts:
   - name: Target
     says: The area that receives the press. It is 44 px high, and 48 px high if the browser is narrower than 900 px.

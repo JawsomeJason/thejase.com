@@ -23,7 +23,7 @@ const code = [exampleOf("page", "words").code, exampleOf("page", "tiles").code];
   <ul class="shelf">
     <li class="of-tile"><ul><Tile company="travel-channel" /></ul><h2><a href={tile.address}>{tile.title}</a></h2></li>
     <li class="of-button">
-      <div data-brand="cooking-channel"><Button>Copy</Button><Button variant="outline">Save as PDF</Button><Button variant="solid">Play</Button></div>
+      <div data-brand="cooking-channel"><Button>Copy</Button><Button variant="secondary">Save as PDF</Button><Button variant="primary">Play</Button></div>
       <h2><a href={button.address}>{button.title}</a></h2>
     </li>
     <li class="of-color"><div aria-hidden="true">{COMPANIES.map((company) => <i data-brand={company}></i>)}</div><h2><a href={color.address}>{color.title}</a></h2></li>

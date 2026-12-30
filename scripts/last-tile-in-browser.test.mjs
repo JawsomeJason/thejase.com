@@ -65,7 +65,7 @@ test("the open form covers the whole page, header and table included", async () 
 test("the fields and the button have the same edge on the wall as on the page of the form", async () => {
   const feet = await inBrowser("chromium", ["/", "/contact/"], async (page, address) => {
     await page.goto(home + address);
-    return page.locator("form.ask .formed").evaluateAll((parts) => parts.map((part) => [part.name || part.className, getComputedStyle(part).boxShadow]));
+    return page.locator("form.ask :is(.formed, .button[type=submit])").evaluateAll((parts) => parts.map((part) => [part.name || part.className, getComputedStyle(part, part.matches(".button") ? "::before" : null).boxShadow]));
   });
   assert.ok(feet[0].length > 3);
   assert.deepEqual(feet[0], feet[1]);

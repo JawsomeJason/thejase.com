@@ -126,5 +126,5 @@ export function setHotspots(host) {
       else if (!shown()) show(host, button)
     }, button ? ANSWER_MS : 0)
   })
-  frame.querySelector('.play [data-variant="outline"]')?.addEventListener("click", () => show(host))
+  frame.querySelector('.play [data-variant="secondary"]')?.addEventListener("click", () => show(host))
 }

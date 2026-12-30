@@ -68,7 +68,7 @@ function setUp(foot) {
     : `<div class="control-steps" role="group" aria-label="${said.steps}">${'<button type="button" class="control-step"></button>'.repeat(last + 1)}</div>`}
 <span class="control-value" aria-hidden="true">${"<span></span>".repeat(last + 1)}</span>`)
   const part = (name) => foot.querySelector(name)
-  const main = part("[data-icon]"), slider = part(".control-slider"), value = part(".control-value"), words = part('[data-variant="outline"]'), pointer = part(".play-pointer")
+  const main = part("[data-icon]"), slider = part(".control-slider"), value = part(".control-value"), words = part('[data-variant="secondary"]'), pointer = part(".play-pointer")
   const bars = [...foot.querySelectorAll(".control-step")]
   const names = [...value.children]
   steps.forEach(({ name }, i) => {

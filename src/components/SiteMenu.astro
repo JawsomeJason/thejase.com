@@ -7,7 +7,7 @@ const { pathname } = Astro.url;
 ---
 
 <nav class="site-menu" aria-label={labels.site}>
-  <Button class="opener" variant="outline" popovertarget="menu">{labels.menu}</Button>
+  <Button class="opener" variant="secondary" popovertarget="menu">{labels.menu}</Button>
   <div id="menu" popover><i class="formed" /><ul>{MENU.map((section) => <li><a href={section.href} aria-current={currentOf(section, pathname)}>{section.name}</a></li>)}</ul></div>
 </nav>
 

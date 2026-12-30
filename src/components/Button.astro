@@ -3,8 +3,8 @@ import type { HTMLAttributes } from "astro/types";
 import type LucideIcon from "@lucide/astro/icons/play";
 
 type Look = {
-  /** How much the button stands out. */
-  variant?: "plain" | "outline" | "solid";
+  /** What the button does for its view: the one main action, another action, or a quiet one. */
+  variant?: "primary" | "secondary" | "tertiary";
   /** A Lucide icon in front of the label. Without a label the button is round. */
   icon?: typeof LucideIcon;
   /** The accessible name. A button without a label needs it. */
@@ -25,14 +25,14 @@ type AsButton = Omit<HTMLAttributes<"button">, "type"> & {
 };
 type Props = Look & (AsLink | AsButton);
 
-const { variant = "plain", icon: Icon, type = "button", class: name, ...native } = Astro.props;
+const { variant = "tertiary", icon: Icon, type = "button", class: name, ...native } = Astro.props;
 const isRound = !Astro.slots.has("default");
 if (isRound && !Icon) throw new Error("Button: it is empty. Put words inside, or give it an icon and an aria-label.");
 if (isRound && !native["aria-label"]) throw new Error('Button: it has an icon and no words, so nobody can hear what it does. Add aria-label="Close", or put the words inside.');
 const Tag = native.href === undefined ? "button" : "a";
 ---
 
-<Tag {...native} type={Tag === "button" ? type : undefined} class:list={["button", { "icon-only": isRound }, name]} data-variant={variant}>{variant !== "plain" && <i class="formed" />}{Icon && <Icon />}{/* The label. It names the action. */}<slot /></Tag>
+<Tag {...native} type={Tag === "button" ? type : undefined} class:list={["button", { "icon-only": isRound }, name]} data-variant={variant}>{Icon && <Icon />}{/* The label. It names the action. */}<slot /></Tag>
 
 <style is:global>
   @layer components {
@@ -60,27 +60,33 @@ const Tag = native.href === undefined ? "button" : "a";
       cursor: pointer;
       touch-action: manipulation;
 
+      &[data-variant="primary"] { --thejase-relief: embossed; --thejase-surface: var(--_ink) }
+      &[data-variant="secondary"] { --thejase-relief: embossed; --thejase-surface: var(--_ground) }
+      --thejase-sheet: var(--thejase-color-brand);
+      --thejase-elevation: var(--thejase-elevation-low);
+      --thejase-lit: lit;
+
       &::before {
+        --thejase-surface: inherit;
         content: "";
         position: absolute;
         z-index: -1;
         inset: calc((var(--thejase-size-target) - var(--_shape)) / 2) 0;
         border-radius: var(--thejase-radius-full);
-        transition: background-color var(--thejase-duration-fast);
+        background-color: var(--thejase-surface, #0000);
       }
       &:focus-visible { outline: 0 }
       &:focus-visible::before { color: var(--_ink); outline: var(--thejase-focus-ring); outline-offset: var(--thejase-focus-outside) }
       > svg { flex: none; inline-size: var(--thejase-size-icon); block-size: var(--thejase-size-icon) }
 
-      &[data-variant="plain"] {
+      &[data-variant="tertiary"] {
+        &::before { transition: background-color var(--thejase-duration-fast) }
         @media (hover: hover) { &:hover::before { background: color-mix(in srgb, var(--_ink) 12%, transparent) } }
         &:active::before { background: color-mix(in srgb, var(--_ink) 20%, transparent) }
       }
-      > .formed { --thejase-formed-height: 3; --thejase-formed-color: var(--_ground); --thejase-formed-sheet: var(--thejase-color-brand); position: absolute; z-index: -1; inset: calc((var(--thejase-size-target) - var(--_shape)) / 2) 0; border-radius: var(--thejase-radius-full) }
-      &:focus-visible > .formed { color: var(--_ink); outline: var(--thejase-focus-ring); outline-offset: var(--thejase-focus-outside) }
-      &[data-variant="outline"] { padding-inline: var(--thejase-spacing-md); &::before { content: none } }
-      &[data-variant="solid"] { padding-inline: var(--thejase-spacing-md); color: var(--_ground); &::before { content: none } > .formed { --thejase-formed-color: var(--_ink) } }
-      &.icon-only { inline-size: var(--thejase-size-target); padding: 0; &::before, > .formed { inset-inline: calc((var(--thejase-size-target) - var(--_shape)) / 2) } }
+      &:not([data-variant="tertiary"]) { padding-inline: var(--thejase-spacing-md) }
+      &[data-variant="primary"] { color: var(--_ground) }
+      &.icon-only { inline-size: var(--thejase-size-target); padding: 0; &::before { inset-inline: calc((var(--thejase-size-target) - var(--_shape)) / 2) } }
 
       /* Without this, the system lays a plate behind the words, in the color of the words on a solid button. */
       @media (forced-colors: active) { --_ink: ButtonText; --_ground: ButtonFace; forced-color-adjust: none }

@@ -25,7 +25,7 @@ const sections = (["moves", "times", "eases", "rules"] as const).map((id) => ({ 
       <article class="card move" data-move={id}>
         <header>
           <h3>{name}</h3>
-          <Button icon={Again} variant="outline" data-run>{say.run}</Button>
+          <Button icon={Again} variant="secondary" data-run>{say.run}</Button>
         </header>
         <div class="move-stage">
           {id === "press" && <ul class="one-tile"><Tile company="humu" /></ul>}
@@ -43,7 +43,7 @@ const sections = (["moves", "times", "eases", "rules"] as const).map((id) => ({ 
 
   <section id="times">
     <h2>{say.times}</h2>
-    <p class="run-times"><Button icon={Again} variant="outline" data-times>{say.runAll}</Button></p>
+    <p class="run-times"><Button icon={Again} variant="secondary" data-times>{say.runAll}</Button></p>
     <ul class="timing">
       {say.timeList.map(({ token, says }) => (
         <li>

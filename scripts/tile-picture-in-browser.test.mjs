@@ -269,13 +269,19 @@ test("a raised thing on a full color takes its light from that color, on every c
   const browser = await playwright.chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1512, height: 900 } });
   const faults = [];
+  let looked = 0;
   for (const company of brands) {
     await page.goto(new URL(`/${company}/`, home).href);
     await page.waitForTimeout(150);
-    for (const thing of await page.locator(".sheet [data-brand] .button:has(> .formed), .sheet .button:has(> .formed)").all()) {
+    for (const thing of await page.locator('.sheet .button:is([data-variant="primary"], [data-variant="secondary"])').all()) {
       if (!(await thing.isVisible())) continue;
+      looked++;
       await thing.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
-      const box = await thing.locator("> .formed").boundingBox();
+      const box = await thing.evaluate((node) => {
+        const { x, y, width, height } = node.getBoundingClientRect(), plate = getComputedStyle(node, "::before");
+        const [wide, high] = [plate.width, plate.height].map(parseFloat);
+        return { x: x + (width - wide) / 2, y: y + (height - high) / 2, width: wide };
+      });
       const [ROUND, AWAY] = [6, 1];
       const { data, info } = await sharp(await page.screenshot({ clip: { x: box.x + box.width * 0.3, y: box.y - ROUND, width: box.width * 0.4, height: ROUND - AWAY } })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
       const light = Array.from({ length: info.width * info.height }, (_, at) => luminance(data[at * 3], data[at * 3 + 1], data[at * 3 + 2]));
@@ -285,6 +291,7 @@ test("a raised thing on a full color takes its light from that color, on every c
     }
   }
   await browser.close();
+  assert.ok(looked, "no raised button to look at");
   assert.deepEqual(faults, []);
 });
 

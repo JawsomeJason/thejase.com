@@ -25,7 +25,7 @@ const Title = isTile ? "h2" : "h1";
     <label>{form.name}<input class="formed formed-inside" name="name" autocomplete="name" required maxlength={LONGEST.name} /></label>
     <label>{form.email}<input class="formed formed-inside" name="email" type="email" autocomplete="email" required maxlength={LONGEST.email} /></label>
     <input name={HONEYPOT_FIELD} hidden />
-    <Button variant="solid" type="submit">{buttons.send}</Button>
+    <Button variant="primary" type="submit">{buttons.send}</Button>
   </div>
   <p role="status" data-sent={typeset(form.sent)}></p>
   <template>{typeset(form.notSent)} {labels.notSent.orMail} <a href={MAIL.href}>{MAIL.label}</a></template>

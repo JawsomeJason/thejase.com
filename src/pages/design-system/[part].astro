@@ -19,14 +19,14 @@ const examples = part.examples.map((example) => ({ ...example, ...exampleOf(slug
 const { Example: Stage, code: stageCode } = exampleOf(slug, "stage");
 const CHOICES: Partial<Record<typeof slug, { companies: Company[]; codeFor: (company: Company) => string }>> = {
   tile: { companies: ["unicycle", "hgtv", "one-kings-lane"], codeFor: (company) => `<Tile company="${company}" />` },
-  button: { companies: ["humu", "travel-channel", "cooking-channel"], codeFor: (company) => `<div data-brand="${company}">\n  <Button>Copy</Button>\n  <Button variant="outline">Save as PDF</Button>\n  <Button variant="solid">Play</Button>\n</div>` },
+  button: { companies: ["humu", "travel-channel", "cooking-channel"], codeFor: (company) => `<div data-brand="${company}">\n  <Button>Copy</Button>\n  <Button variant="secondary">Save as PDF</Button>\n  <Button variant="primary">Play</Button>\n</div>` },
 };
 const { companies: choices, codeFor } = CHOICES[slug] ?? { companies: [], codeFor: () => stageCode };
 const tight = (["narrow", "long", "noScript"] as const).flatMap((name) => part[name] ? [{ name: say[name], text: part[name] }] : []);
 const hasAccessibility = part.keyboard.length + part.names.length > 0;
 const sections = (["variants", "examples", "states", "parts", "api", "tight", "keyboard", "uses"] as const).filter((id) => (id !== "variants" || part.variants) && (id !== "examples" || examples.length) && (id !== "states" || part.states.length) && (id !== "tight" || tight.length) && (id !== "keyboard" || hasAccessibility)).map((id) => ({ id, name: say[id] }));
 const TILE_STATES: Record<string, { company: Company; class?: string }> = { Rest: { company: "diy-network" }, Open: { company: "travel-channel", class: "held" } };
-const VARIANTS = ["plain", "outline", "solid"] as const;
+const VARIANTS = ["tertiary", "secondary", "primary"] as const;
 const frame = part.frame && { ...part.frame, addressOf: (file: string) => part.frame!.pages[file] ?? `/design-system/frames/${slug}/${file}/` };
 const sheet = slug === "button" ? stateSheet() : undefined;
 ---
@@ -65,7 +65,7 @@ const sheet = slug === "button" ? stateSheet() : undefined;
       <ul class="variants">
         {part.variants.values.map(({ value, says }) => (
           <li class="card">
-            <div><Button variant={value as "plain"}>Play</Button></div>
+            <div><Button variant={value as "tertiary"}>Play</Button></div>
             <p><Terms text={`\`${part.variants!.prop}="${value}"\``} />{value === api.props.find(({ name }) => name === part.variants!.prop)?.fallback && <b>{say.default}</b>}</p>
             <p><Terms text={says} /></p>
           </li>

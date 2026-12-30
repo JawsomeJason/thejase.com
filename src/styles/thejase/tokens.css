@@ -84,6 +84,9 @@
     --thejase-focus-outside: 2px;
     --thejase-focus-inside: -4px;
 
+    /* How far a thing stands out of the paper. */
+    --thejase-elevation-low: 3;
+
     --thejase-container-wall: 2200px;
     --thejase-container-form: 60rem;
 
