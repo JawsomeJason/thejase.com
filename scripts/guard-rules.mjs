@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 
-const WALL = ["wall-in-browser", "wall-opens-in-browser", "wall-shows-in-browser", "last-tile-in-browser", "move-in-browser", "pages-in-browser"];
+const WALL = ["lamp-in-browser", "materials-in-browser", "tile-picture-in-browser", "tiles-whole-in-browser", "parallax-in-browser", "wall-opens-in-browser", "wall-shows-in-browser", "last-tile-in-browser", "move-in-browser", "pages-in-browser"];
 const PAGES = ["check-pages", "words-whole-in-browser", "pages-in-browser", "addresses"];
-const COMPANY = ["company-in-browser", "move-in-browser", "load-ahead", "pages-in-browser", "check-pages"];
+const COMPANY = ["company-in-browser", "address-bar-in-browser", "move-in-browser", "load-ahead", "pages-in-browser", "check-pages"];
 const TABLE = ["table-in-browser", "focus-in-browser", "labs-index"];
-const EXHIBITS = ["exhibits-in-browser", "hotspots", "hotspots-tab", "hotspots-phone", "scroll", "scroll-used"];
+const EXHIBITS = ["frame-fit-in-browser", "humu-headings-in-browser", "exhibits-in-browser", "hotspots", "hotspots-tab", "hotspots-phone", "scroll", "scroll-used"];
 const LCARS = ["lcars-list", "lcars-measures", "resume-lcars"];
 
 function thingsWith(part) {
@@ -25,9 +25,13 @@ export const RULES = [
   [/^public\/(?:resume\.pdf|share\.jpg)$|^src\/data\/(?:share-picture|resume-printed)\.json$/, ["check-pages"]],
 
   [/^(?:package\.json|pnpm-lock\.yaml|astro\.config\.mjs|tsconfig\.json|\.nvmrc|src\/content\.config\.ts|src\/env\.d\.ts)$|^src\/assets\/fonts\//, EVERYTHING],
-  [/^src\/styles\/(?:thejase\/|layers\.css|materials\/)|^src\/components\/(?:SiteHead|SiteMenu|Masthead|Page|Footer)\.astro$|^src\/styles\/page\.css$/, EVERYTHING],
+  [/^src\/styles\/(?:thejase\/|layers\.css|materials\/)|^src\/scripts\/materials\/|^src\/components\/(?:SiteHead|SiteMenu|Masthead|Page|Footer)\.astro$|^src\/styles\/page\.css$/, EVERYTHING],
   [/^scripts\/(?:in-browser|serve|guard|guard-rules|browser-part)\.mjs$/, EVERYTHING],
 
+  [/^scripts\/move-(?:parts|way)\.mjs$/, ["move-in-browser"]],
+  [/^scripts\/frame-fit\.mjs$/, ["frame-fit-in-browser"]],
+  [/^scripts\/headings-code\.mjs$/, ["headings-in-browser"]],
+  [/^scripts\/tile-(?:pieces|sheet)\.mjs$/, ["tile-picture-in-browser", "tiles-whole-in-browser"]],
   [/^src\/content\/design-system\//, ["check-pages"]],
   [/^src\/content\/labels\.json$/, ["check-pages", "words-whole-in-browser", "table-in-browser", "labs-index", "last-tile-in-browser"]],
   [/^src\/content\//, [...PAGES, "company-in-browser", "wall-shows-in-browser"]],
@@ -35,7 +39,6 @@ export const RULES = [
   [/^src\/small-things\/code\/([\w-]+)\.html$/, ([, slug]) => [{ file: "small-things", names: `(${slug}|^a )` }, `${slug}-in-browser`, ...TABLE, ...(slug === "lcars" ? LCARS : [])]],
   [/^src\/styles\/lcars\.css$|resume-lcars/, [...LCARS, { file: "small-things", names: "lcars" }]],
   [/^src\/small-things\/shared\/([\w-]+)\.js$/, ([, part]) => [{ file: "small-things", names: thingsWith(part) }, ...TABLE, "check-pages"]],
-  [/^src\/small-things\/react\/([\w-]+)\.tsx$|^scripts\/([\w-]+)-code\.mjs$/, ([, part, code]) => [`${part ?? code}-in-browser`, "check-pages"]],
   [/^src\/small-things\//, ["small-things", ...TABLE, "check-pages"]],
   [/^src\/(?:components\/table|scripts\/table)\/|^src\/pages\/labs\//, [...TABLE, { file: "small-things", names: "^a " }, "pages-in-browser", "check-pages", "words-whole-in-browser"]],
 
@@ -43,7 +46,7 @@ export const RULES = [
   [/^src\/exhibits\/travel-channel\//, ["travel-channel-in-browser", ...EXHIBITS]],
   [/^src\/exhibits\/(?:hgtv|diy-network)\//, ["hgtv-diy-in-browser", ...EXHIBITS]],
   [/^src\/exhibits\//, EXHIBITS],
-  [/^src\/scripts\/(?:hotspots|play|story|sound|wheel|scroll)[\w-]*\.js$/, [...EXHIBITS, "company-in-browser"]],
+  [/^src\/scripts\/(?:address-bar|hotspots|play|story|sound|wheel|scroll)[\w-]*\.js$/, [...EXHIBITS, "company-in-browser"]],
 
   [/^src\/(?:components\/wall|wall)\/|^src\/pages\/index\.astro$|^src\/styles\/wall\.css$|^src\/scripts\/(?:tile|tilt|shows|levels|lean|wall|last-tile|sides)\.js$/, WALL],
   [/^src\/(?:components\/ContactForm\.astro|scripts\/contact\.js|site\/contact\.ts|styles\/contact\.css|pages\/contact\/)|^api\/contact\.ts$/, ["contact-in-browser", "last-tile-in-browser", "check-pages"]],
@@ -60,7 +63,7 @@ export const RULES = [
   [/^(?:public|src\/assets)\//, ["check-pages", "pages-in-browser"]],
 
   [/^scripts\/([\w-]+)\.test\.mjs$/, ([, name]) => [name]],
-  [/^scripts\/(?:check[\w-]*|print-resume|share-picture|record-accessibility|private-page|small-thing-files|dev-pages)\.mjs$|^scripts\/(?:audit|weather)\/|^scripts\/browser-seconds\.json$/, NOTHING],
+  [/^scripts\/(?:read-css|check[\w-]*|print-resume|share-picture|record-accessibility|private-page|small-thing-files|dev-pages)\.mjs$|^scripts\/(?:audit|weather)\/|^scripts\/browser-seconds\.json$/, NOTHING],
 ];
 
 /** The browser tests for these files. `tests` maps a file to the pattern of its tests, or to undefined for all of them. */

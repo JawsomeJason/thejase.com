@@ -10,7 +10,6 @@
   "scripts/company-in-browser.test.mjs": 190,
   "scripts/focus-in-browser.test.mjs": 120,
   "scripts/table-in-browser.test.mjs": 110,
-  "scripts/wall-in-browser.test.mjs": 100,
   "scripts/wall-opens-in-browser.test.mjs": 65,
   "scripts/labs-index.test.mjs": 60,
   "scripts/headings-in-browser.test.mjs": 60,

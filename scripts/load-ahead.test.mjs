@@ -10,16 +10,19 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { serve } from "./serve.mjs";
 
+/* No step is about speed. A limit only ends a run that hangs, and on a busy computer the browser alone can take more than 8 seconds to start. */
+const LIMIT = 30_000;
+
 /** Chromium loads no page ahead while a tool holds the page itself, as Playwright does. A tool that holds its tab may watch. */
 async function holdTab(browser) {
   const [, , , toBrowser, fromBrowser] = browser.stdio;
   const waiting = new Map();
-  const tab = { pages: [], requests: [] };
+  const tab = { pages: [], requests: [], ahead: [] };
   let last = 0;
   const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
     const id = ++last;
     const settle = (act) => (value) => { clearTimeout(limit); waiting.delete(id); act(value); };
-    const limit = setTimeout(() => waiting.get(id).reject(new Error(`${method} got no answer`)), 8000);
+    const limit = setTimeout(() => waiting.get(id).reject(new Error(`${method} got no answer`)), LIMIT);
     waiting.set(id, { method, sessionId, resolve: settle(resolve), reject: settle(reject) });
     toBrowser.write(`${JSON.stringify({ id, method, params, sessionId })}\0`);
   });
@@ -27,11 +30,12 @@ async function holdTab(browser) {
   const hear = ({ id, result, error, method, params }) => {
     if (id) return error ? waiting.get(id)?.reject(new Error(`${waiting.get(id).method}: ${error.message}`)) : waiting.get(id)?.resolve(result);
     if (method === "Network.requestWillBeSent") tab.requests.push(new URL(params.request.url).pathname);
+    if (method === "Preload.prerenderStatusUpdated") tab.ahead.push([params.status, params.prerenderStatus].filter(Boolean).join(" "));
     if (method === "Target.attachedToTarget" && params.targetInfo.type === "page") {
       const session = params.sessionId;
       tab.pages.push({ session, isAhead: params.targetInfo.subtype === "prerender" });
       // A page loaded ahead answers nothing until it may run, so nothing here waits for an answer.
-      const setUp = [["Network.enable"], ["Page.enable"], ["Page.addScriptToEvaluateOnNewDocument", { source: `(${watch})()` }], ["Runtime.runIfWaitingForDebugger"]];
+      const setUp = [["Preload.enable"], ["Network.enable"], ["Page.enable"], ["Page.addScriptToEvaluateOnNewDocument", { source: `(${watch})()` }], ["Runtime.runIfWaitingForDebugger"]];
       for (const [name, more] of setUp) send(name, more, session).catch(() => {});
     }
     if (method === "Target.detachedFromTarget") {
@@ -71,7 +75,7 @@ function watch() {
   addEventListener("pagereveal", ({ viewTransition }) => viewTransition?.ready.then(() => { log.types = [...viewTransition.types]; }).catch(() => {}));
 }
 
-test("a company page loads ahead while somebody points at its tile, and does nothing before the press", { timeout: 26000 }, async (t) => {
+test("a company page loads ahead while somebody points at its tile, and does nothing before the press", { timeout: 120_000 }, async (t) => {
   const folder = mkdtempSync(path.join(tmpdir(), "load-ahead-"));
   const site = await serve(fileURLToPath(new URL("../dist/", import.meta.url)));
   // Over a pipe the browser also stops by itself when this process is killed.
@@ -87,20 +91,26 @@ test("a company page loads ahead while somebody points at its tile, and does not
 
   const tab = await holdTab(browser);
   const until = async (isTrue, message) => {
-    for (const end = Date.now() + 8000; Date.now() < end; await sleep(100, undefined, { signal: t.signal })) if (await isTrue()) return;
-    assert.fail(message);
+    for (const end = Date.now() + LIMIT; Date.now() < end; await sleep(100, undefined, { signal: t.signal })) if (await isTrue()) return;
+    assert.fail(`${message}. What Chromium says about the page ahead: ${tab.ahead.join(", ") || "nothing"}`);
   };
   const shown = () => tab.pages.find(({ isAhead }) => !isAhead)?.session;
   // A page that is being changed for another one cannot answer. The next look asks again.
   const holds = (session, expression) => () => tab.say(session(), expression).catch(() => false);
 
+  await until(holds(shown, "true"), "the tab did not open");
   await tab.send("Page.navigate", { url: `${site.origin}/` }, shown());
   await until(holds(shown, "document.readyState === 'complete' && Boolean(document.querySelector('#kickstarter'))"), "the wall did not open");
   const [x, y] = await tab.say(shown(), "(() => { const { x, y, width } = document.querySelector('#kickstarter > a').getBoundingClientRect(); return [x + width / 2, y + 40]; })()");
   const wall = shown();
   const mouse = (type, more) => tab.send("Input.dispatchMouseEvent", { type, x, y, ...more }, wall);
-  await mouse("mouseMoved");
-  await until(() => tab.pages.some(({ isAhead }) => isAhead), "no page was loaded ahead");
+  /* A hand never rests quite still. One movement alone can come before the browser knows the rules for loading ahead. */
+  let nudge = 0;
+  await until(async () => {
+    await mouse("mouseMoved", { x: x + (nudge++ % 2) });
+    await sleep(300);
+    return tab.pages.some(({ isAhead }) => isAhead);
+  }, "no page was loaded ahead");
   const ahead = tab.pages.find(({ isAhead }) => isAhead).session;
   const page = () => ahead;
   await until(holds(page, "location.pathname === '/kickstarter/' && document.readyState !== 'loading'"), "the page loaded ahead did not finish");
