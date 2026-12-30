@@ -32,6 +32,7 @@ function eyes() {
   const LOOKS_PRESSABLE = "a, button, input, select, textarea, label, summary, video, li, img, h2, h3, [role], [tabindex], [contenteditable]";
   const top = () => document.querySelector("body > .top").getBoundingClientRect().bottom + 24;
   window.eyes = {
+    lit: 0,
     away: [],
     open(at) {
       this.host = [...document.querySelectorAll(".frame")][at].querySelector("[data-ready]");
@@ -65,10 +66,12 @@ function eyes() {
         html: [...this.root.children].map((child) => child.innerHTML).join(),
         field: things.indexOf(this.root.activeElement?.closest("input:not([type=radio], [type=checkbox]), textarea, select, [contenteditable]")),
         look: [this.away.length, things.reduce((sum, { scrollTop, scrollLeft }) => sum + scrollTop + scrollLeft, 0), ...things.filter((thing) => thing.matches("video, input, select")).map(({ paused, muted, value, checked }) => [paused, muted, value, checked])].join(),
-        lines: document.querySelectorAll(".hotspots > i").length,
+        lines: window.eyes.lit,
       };
     },
   };
+  /* The outlines go away by themselves, so a slow look from outside can miss them. */
+  new MutationObserver(() => { window.eyes.lit ||= document.querySelectorAll(".hotspots > i").length; }).observe(document, { childList: true, subtree: true });
   addEventListener("click", (event) => {
     const link = event.composedPath().find((element) => element.localName === "a" && element.href);
     if (!link || (link.origin === location.origin && link.pathname === location.pathname)) return;
@@ -148,7 +151,7 @@ export async function pressAll(page, name, again, press) {
     if (!place) continue;
     /* The scroll event comes with the next frame, and it takes the outlines away. */
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-    await page.evaluate(() => document.querySelector(".hotspots")?.remove());
+    await page.evaluate(async () => { document.querySelector(".hotspots")?.remove(); await null; window.eyes.lit = 0; });
     const was = await page.evaluate(() => window.eyes.state());
     await press(place);
     await page.waitForTimeout(60);
