@@ -289,7 +289,7 @@
         {
           "id": "permissions",
           "title": "Permissions",
-          "text": "I built one rulebook of user roles and a parser for it, so every platform reads the same definitions.",
+          "text": "I helped build one rulebook of user roles and a parser for it, so every platform reads the same definitions.",
           "caption": "Setting user roles."
         },
         {
