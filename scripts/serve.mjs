@@ -2,6 +2,7 @@ import { readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
 import { brotliCompressSync } from "node:zlib";
+import { firstAnswer } from "./weather/answers.mjs";
 
 const TYPES = {
   html: "text/html; charset=utf-8", css: "text/css", js: "text/javascript", mjs: "text/javascript", json: "application/json", svg: "image/svg+xml",
@@ -14,6 +15,7 @@ const COMPRESSED = ["html", "css", "js", "mjs", "json", "svg"];
 export function serve(root) {
   const isFile = (f) => statSync(f, { throwIfNoEntry: false })?.isFile();
   const server = createServer((req, res) => {
+    if (req.url === "/api/weather") return void res.writeHead(200, { "content-type": "application/json" }).end(firstAnswer());
     let file;
     try {
       const wanted = path.join(root, path.posix.normalize(decodeURIComponent(new URL(req.url, "http://localhost").pathname)));

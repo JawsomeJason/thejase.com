@@ -747,6 +747,8 @@ test("a page does not move before somebody touches it", async () => {
     const pages = await Promise.all(Object.keys(USES).map(async (slug) => {
       const page = await browser.newPage({ viewport: SIZES[1] });
       await page.goto(`${site.origin}/labs/${slug}/`);
+      // The first forecast fills the weather card, and that is no movement.
+      if (slug === "weather-card") await page.waitForFunction(() => /\d°/.test(document.querySelector(".weather summary").innerText));
       await page.evaluate(async () => {
         await document.fonts.ready;
         for (let i = 0; i < 2; i++) await new Promise((done) => requestAnimationFrame(done));

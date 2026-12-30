@@ -12,7 +12,7 @@ You need [Node.js](https://nodejs.org/en/) in the version of `.nvmrc`, and [pnpm
 pnpm install --frozen-lockfile
 pnpm dev            # the site with live changes
 pnpm build          # check the tokens, the names and the facts, then build into dist/
-pnpm check          # types, tokens, names, facts, a build, and the HTML, links, margins and pictures of every built page
+pnpm check          # types, tokens, names, facts, a build, and the HTML, links, margins, pictures and rules for a state of every built page
 pnpm test           # the quick tests
 pnpm test:browser   # the pages in Chromium, WebKit and Firefox
 pnpm guard          # what a push needs, see below
@@ -71,6 +71,15 @@ Before `master` moves, `pnpm guard --verify` has to know the full commit.
 ## The contact form
 
 `api/contact.ts` mails the form through [Resend](https://resend.com/). It needs `RESEND_API_KEY`, `CONTACT_TO` and `CONTACT_FROM` in Vercel. Without them the form says that the message was not sent.
+
+`api/weather.ts` gives the weather card the forecast of Chicago before anybody touches it. It needs no key and takes no question. Vercel keeps the answer for 30 minutes, so each of its regions asks at most 48 times a day. With 10,000 views a month from five regions, that is this much of the [free plan](https://vercel.com/docs/plans/hobby), read on 29 December 2026:
+
+| | At most, in a month | Free in a month |
+| --- | --- | --- |
+| Function calls | 7,200 | 1,000,000 |
+| Active CPU | 1 minute | 4 hours |
+| Memory | 4 GB-hours | 360 GB-hours |
+| Data to readers | 10 MB | 100 GB |
 
 ## The resume
 

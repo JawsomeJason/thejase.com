@@ -41,11 +41,14 @@ export interface Thing {
 
 const DOES = labels.table.does;
 
+/** Our own function knows the forecast of the first place. The copied file does without it. */
+export const withFirstWeather = (html: string) => html.replace(/<details(?=[^>]* class="weather")/, '<details data-first="/api/weather"');
+
 /** Small things are little ideas or parts of an interface. */
 export const THINGS: Thing[] = [
   { slug: "thermostat", name: "thermostat", does: DOES.thermostat, size: [24, 24], phoneSize: [70, 70], enlargingStyle: "--thejase-thermostat-size:min(19rem,100vw - 2.5rem)" },
   { slug: "pull-menu", name: "menu", does: DOES.menu, size: [27, 16.1], phoneSize: [90, 53], enlargingStyle: "--thejase-pull-size:min(1.5rem,(100vw - 3rem) / 24.5)" },
-  { slug: "weather-card", name: "weather", does: DOES.weather, size: [27, 16.6], phoneSize: [84, 50], enlargingStyle: "--thejase-weather-size:min(3.6rem,10vw);inline-size:min(38rem,100%);block-size:min(21rem,55vw);font-size:1.5rem" },
+  { slug: "weather-card", name: "weather", does: DOES.weather, size: [27, 16.6], phoneSize: [84, 50], enlargingStyle: "--thejase-weather-size:min(3.6rem,10vw);inline-size:min(38rem,100%);block-size:min(21rem,55vw);font-size:1.5rem", forStage: withFirstWeather },
   { slug: "foil", name: "foil", does: DOES.foil, size: [31, 20.6], phoneSize: [78, 51], enlargingStyle: "inline-size:min(36rem,100%);font-size:6rem" },
   { slug: "task-card", name: "task", does: DOES.task, size: [23, 12.5], phoneSize: [84, 44], enlargingStyle: "font-size:min(1.375rem,4.4vw)" },
   {

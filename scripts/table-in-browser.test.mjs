@@ -36,6 +36,40 @@ for (const engine of ["chromium", "webkit", "firefox"])
     });
   });
 
+for (const engine of ["chromium", "webkit", "firefox"])
+  test(`${engine}: the weather card is full before a touch, and says so when no answer comes`, async () => {
+    await inBrowser(engine, ["/", "/labs/", "/labs/weather-card/"], async (page, address) => {
+      const asked = [];
+      page.on("request", (request) => { if (/weather|nationalmap/.test(new URL(request.url()).host)) asked.push(request.url()); });
+      const says = () => page.evaluate(() => document.querySelector(".weather summary").innerText.replace(/\s+/g, " "));
+      const first = [];
+      page.on("request", (request) => { if (request.url().endsWith("/api/weather")) first.push(request.url()); });
+      await page.goto(new URL(address, home).href);
+      if (address === "/") {
+        await page.waitForTimeout(500);
+        assert.equal(first.length, 0, "the home page asks for the weather while the card is far away");
+        await page.locator(".weather").scrollIntoViewIfNeeded();
+      }
+      await page.waitForFunction(() => /\d°/.test(document.querySelector(".weather summary").innerText));
+      assert.doesNotMatch(await says(), /Checking|Now/);
+      assert.equal(first.length, 1, "it asks for the first forecast more than once");
+      await page.locator(".weather summary").press("Enter");
+      await page.waitForTimeout(300);
+      assert.deepEqual(asked, [], "a look asks the weather service");
+
+      await page.route("**/api/weather", (route) => route.fulfill({ status: 503 }));
+      await page.reload();
+      await page.locator(".weather").scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelector(".weather summary").innerText.includes("No answer right now"));
+      assert.match(await says(), /^–°/);
+      assert.deepEqual(asked, [], "the page asks the weather service by itself when our own answer fails");
+      await page.locator(".weather summary").press("Enter");
+      const opened = Date.now();
+      while (!asked.length && Date.now() - opened < 5000) await page.waitForTimeout(20);
+      assert.notEqual(asked.length, 0, "the card gives up although somebody opened it");
+    });
+  });
+
 test("the color menu on the home page keeps the focus when it shuts", async () => {
   await inBrowser("chromium", ["/"], async (page) => {
     await page.goto(home);

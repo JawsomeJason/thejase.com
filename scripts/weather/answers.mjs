@@ -20,3 +20,12 @@ export function answerTo(address) {
   const forecast = Object.values(answers).find(({ point }) => point.properties.forecastHourly === address);
   return forecast ? [200, forecast.hourly] : [404, {}];
 }
+
+/** What our function answers, from the saved forecast of Chicago, as if it had been given now. */
+export function firstAnswer(now = Date.now()) {
+  const { periods } = answers.chicago.hourly.properties;
+  const later = Math.floor(now / 3_600_000) * 3_600_000 - Date.parse(periods[0].startTime);
+  // The place is six hours behind, as in the saved answer.
+  const move = (time) => `${new Date(Date.parse(time) + later - 6 * 3_600_000).toISOString().slice(0, 19)}-06:00`;
+  return JSON.stringify({ properties: { updateTime: new Date(now).toISOString(), periods: periods.map((period) => ({ ...period, startTime: move(period.startTime), endTime: move(period.endTime) })) } });
+}

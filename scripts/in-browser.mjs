@@ -3,6 +3,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import playwright from "playwright";
+import { firstAnswer } from "./weather/answers.mjs";
 
 export const DIST = path.join(import.meta.dirname, "../dist");
 export const { brands } = JSON.parse(readFileSync(path.join(import.meta.dirname, "../src/content/deck.json"), "utf8"));
@@ -12,6 +13,7 @@ export const LONGEST_STORY = 60_000;
 export const BUSY = 5;
 
 export function answer({ url, headers }, response) {
+  if (url === "/api/weather") return response.writeHead(200, { "content-type": "application/json" }).end(firstAnswer());
   let file = path.join(DIST, decodeURIComponent(new URL(url, "http://site").pathname));
   if (existsSync(file) && statSync(file).isDirectory()) file = path.join(file, "index.html");
   if (!existsSync(file)) return response.writeHead(404).end();

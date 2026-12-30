@@ -7,12 +7,12 @@ import "small-thing:keyboard.css";
 import "small-thing:invite.css";
 import "small-thing:task-card.css";
 import "small-thing:answer-questions.css";
-import { codeOf } from "../../small-things/things.ts";
+import { codeOf, withFirstWeather } from "../../small-things/things.ts";
 import { labels } from "../../site/words.ts";
 
 /** A thing on the table is the file that people copy. Only its size is set here. */
 const { slug } = Astro.props;
-const markup = codeOf(slug).html
+const markup = withFirstWeather(codeOf(slug).html)
   .replace(/<!--[\s\S]*?-->\s*/g, "")
   .replace(/<(input|br)([^>]*?) \/>/g, "<$1$2>")
   .replace(/(?<=<textarea id="invite-people"[^>]*>)(?=<\/textarea>)/, `${labels.table.invite.join("\n").replaceAll("<", "&lt;")}\n`);

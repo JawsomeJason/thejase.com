@@ -410,6 +410,17 @@
     field.readOnly = false;
     list.innerHTML = '<li><b></b><svg viewBox="0 0 24 24" role="img"><path /></svg><time></time></li>'.repeat(3);
     draw();
+    // `data-first` is an address of your own that knows the forecast of the first place, so the card is full before a touch.
+    // Without it, the card asks nobody until somebody opens it or types a town.
+    const { first } = card.dataset;
+    if (first && !place.at) {
+      const near = new IntersectionObserver(([{ isIntersecting }]) => {
+        if (!isIntersecting) return;
+        near.disconnect();
+        ask();
+      }, { rootMargin: "1000px" });
+      near.observe(card);
+    }
 
     // No number stands under a name that it does not belong to.
     function draw() {
@@ -451,14 +462,25 @@
       const name = field.value.trim();
       const isSame = name === place.name;
       const isFresh = isSame && hoursFromNow(answer).length && Date.now() - asked < HALF_HOUR;
+      if (asking === name && card.open && note === START) {
+        note = "Checking\u2026";
+        draw();
+      }
       if (asking === name || isFresh) return;
       asking = name;
-      note = "Checking\u2026";
-      draw();
+      const isFirst = first && isSame && !place.at;
+      // Nobody waits for the first answer, so nothing says that it is on its way.
+      if (!isFirst || card.open) {
+        note = "Checking\u2026";
+        draw();
+      }
       let trouble;
       try {
-        const to = isSame && place.at ? place : await placeOf(name);
-        const next = asking === name && (await weatherAt(to.at));
+        const ours = isFirst && (await get(first).then(read).catch(() => {}));
+        const isAnswered = ours && hoursFromNow(ours).length;
+        if (isFirst && !isAnswered && !card.open) throw new Error("no first answer");
+        const to = isAnswered || (isSame && place.at) ? place : await placeOf(name);
+        const next = isAnswered ? ours : asking === name && (await weatherAt(to.at));
         if (asking !== name) return;
         if (!hoursFromNow(next).length) throw new Trouble("No fresh forecast");
         [place, answer, asked] = [to, next, Date.now()];

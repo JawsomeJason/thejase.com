@@ -64,7 +64,7 @@
       "weather": [
         "Pull faster, and the temperature jumps higher. Pull slowly, and it rides up on the edge.",
         "The bar names the worst weather ahead. If rain and storms are coming, it says storms.",
-        "Your browser asks the National Weather Service after you open the card or type a town. Before an answer comes, it shows no number."
+        "The first forecast comes from my own site. For a town that you type, or if my site has no answer, your browser asks the National Weather Service."
       ],
       "globe": [
         "I built Travel Channel’s world map. It had a globe to spin for anyone who couldn’t decide where to go.",
