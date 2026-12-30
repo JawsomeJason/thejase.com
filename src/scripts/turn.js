@@ -104,6 +104,20 @@
   });
   addEventListener("pagehide", leave);
 
+  /* Chromium copies the pictures of the old page when it draws the window the next time, and takes the page down without waiting for that. Then the move begins on white, on this site in 27 of 176 moves.
+     So the page stays for two frames. This can go when about 200 moves in a row begin without white and without it. */
+  const TWO_FRAMES = 34;
+  let hasMove = false;
+  addEventListener("pageswap", ({ viewTransition }) => {
+    hasMove = Boolean(viewTransition) && "prerendering" in document;   // only Chromium can prerender
+    viewTransition?.ready.catch(() => { hasMove = false; });   // the page itself skips the move, as with less motion
+  });
+  addEventListener("pagehide", () => {
+    const start = performance.now();
+    while (hasMove && performance.now() - start < TWO_FRAMES);
+    hasMove = false;
+  });
+
   const arrive = ({ viewTransition }) => {
     quiet(viewTransition);
     forget();

@@ -64,3 +64,21 @@ test("at every moment between two pages one of them is there at full strength, s
     assert.deepEqual(seen[0], { at: 0, old: 1, new: 0 }, `${types}: the move does not begin with the page somebody leaves`);
   }
 });
+
+test("in Chromium the page that goes stays until its pictures are copied, and only when there is a move", async () => {
+  const [stays] = await inBrowser("chromium", ["/"], async (page) => {
+    await page.addInitScript(() => {
+      addEventListener("pagehide", () => { window.hides = performance.now(); }, true);
+      addEventListener("load", () => addEventListener("pagehide", () => sessionStorage.setItem("stays", performance.now() - window.hides)));
+    });
+    const stays = () => page.evaluate(() => Number(sessionStorage.getItem("stays")));
+    await page.goto(home);
+    await page.reload();
+    const reload = await stays();
+    await page.click(`.tile[data-brand="${brands[0]}"] > a`);
+    await page.waitForURL(`${home}/${brands[0]}/`);
+    return { reload, move: await stays() };
+  });
+  assert.ok(stays.move >= 33, `the page goes after ${stays.move.toFixed(0)} ms. See the wait in src/scripts/turn.js.`);
+  assert.ok(stays.reload < 20, `a reload waits for ${stays.reload.toFixed(0)} ms`);
+});
