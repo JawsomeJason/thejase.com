@@ -53,6 +53,7 @@ The photos in these folders are CC0 or in the public domain:
 - `src/exhibits/cooking-channel/home-page/`
 - `src/exhibits/diy-network/home-page/`
 - `src/exhibits/diy-network/mvp/`
+- `src/exhibits/food-network/cookie-cocktails/`
 - `src/exhibits/food-network/video/cooking-channel/`
 - `src/exhibits/food-network/video/diy-network/`
 - `src/exhibits/food-network/video/great-american-country/`

@@ -382,6 +382,12 @@
           "caption": "Food Network's video page."
         },
         {
+          "id": "cookie-cocktails",
+          "title": "Twelve days for Fine Living",
+          "text": "For the 2009 holidays I built a calendar of cocktails for Fine Living, a sister site of Food Network. Each day an editor added one cocktail, and the page turned that day over. That saved a lot of work for the engineers who usually made such changes.",
+          "caption": "Opening the next day of cocktails on Fine Living."
+        },
+        {
           "id": "front",
           "title": "The site",
           "text": "The home page led with recipes, healthy eating and videos from chefs.",
