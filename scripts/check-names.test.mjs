@@ -71,3 +71,10 @@ test("a name of the tile that nobody reads fails", () => {
   assert.match(nameProblems(files("--thejase-tile-nonsense: 1")).problems.join("\n"), /nobody reads --thejase-tile-nonsense/);
   assert.doesNotMatch(nameProblems(files("--thejase-tile-top: 1px; inset: var(--thejase-tile-top)")).problems.join("\n"), /nobody reads/);
 });
+
+test("a component sets what the contract registers, and no other name of that kind", () => {
+  const contract = { "src/styles/aspects/contract.css": '@property --thejase-relief { syntax: "flat | embossed"; inherits: false; initial-value: flat }' };
+  const set = (name) => nameProblems({ ...TOKENS, ...contract, [TILE]: `<style>@layer components { .tile { ${name}: embossed } }</style>` }).problems;
+  assert.deepEqual(set("--thejase-relief"), []);
+  assert.match(set("--thejase-releif").join("\n"), /--thejase-releif does not exist/);
+});

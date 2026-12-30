@@ -91,7 +91,7 @@ const { names, stop } = labels.table;
         position: absolute;
         inset: round(var(--_down) * var(--thejase-table-unit), 1px) auto auto round(var(--_along) * var(--thejase-table-unit), 1px);
         rotate: var(--_askew, 0deg);   /* a thing and its name turn as one */
-        --thejase-light-direction: calc(330deg - var(--_askew, 0deg));   /* the still light does not turn with them */
+        --thejase-light-azimuth: calc(330deg - var(--_askew, 0deg));   /* the still light does not turn with them */
 
         > .name { margin-block-start: calc(0.9 * var(--thejase-table-unit)); font: var(--thejase-font-weight-medium) max(var(--thejase-text-base), 1.1 * var(--thejase-table-unit)) / var(--thejase-leading-normal) var(--thejase-font-sans) }
         > .name > a { display: inline-block; padding-block: var(--thejase-spacing-xs); color: inherit; text-decoration: underline 1px color-mix(in srgb, currentcolor 35%, transparent); text-underline-offset: 0.1875rem; &:hover { text-decoration-color: currentcolor } }

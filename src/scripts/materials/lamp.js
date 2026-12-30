@@ -12,7 +12,7 @@ const SMALL = "a, button, input, textarea, .strip, .is-pressed-in, :is(a, button
 const DARKEST = 0.3;
 const PALE = 0.4;
 
-const sheets = [], small = new Map(), inView = new Set();
+const sheets = [], small = new Map(), inView = new Set(), lit = new Set();
 let styles;
 const read = (name) => Number(styles.getPropertyValue(name));
 const home = () => [scrollX - innerWidth * 0.6, scrollY - innerHeight * 1.2];
@@ -48,8 +48,9 @@ function turn() {
     const angle = isHome ? undefined : Math.round((Math.atan2(lamp[0] - scrollX - left - width / 2, scrollY + top + height / 2 - lamp[1]) * 180) / Math.PI / STEP) * STEP;
     if (small.get(node) === angle) continue;
     small.set(node, angle);
-    if (angle === undefined) node.style.removeProperty("--thejase-light-direction");
-    else node.style.setProperty("--thejase-light-direction", `${angle}deg`);
+    const light = lit.has(node) ? "--thejase-lamp-azimuth" : "--thejase-light-azimuth";
+    if (angle === undefined) node.style.removeProperty(light);
+    else node.style.setProperty(light, `${angle}deg`);
   }
 }
 function frame(now) {
@@ -91,6 +92,10 @@ async function start() {
   }
   const views = new IntersectionObserver((entries) => { for (const { target, isIntersecting } of entries) inView[isIntersecting ? "add" : "delete"](target); });
   for (const node of document.querySelectorAll(".formed")) if (node.matches(SMALL) && !node.closest(NOT_ON_PAPER)) views.observe(node);
+  /* No selector finds a flag, so aspects/lit.css starts an animation on each lit thing. A thing that comes later says so with an event. */
+  const meet = (name, node) => { if (name !== "lit" || lit.has(node) || node.closest(NOT_ON_PAPER)) return; lit.add(node); views.observe(node); };
+  for (const { animationName, effect } of document.getAnimations()) meet(animationName, effect.target);
+  document.addEventListener("animationstart", ({ animationName, target }) => meet(animationName, target));
   if (!sheets.length) return;   // a page with nothing that stands on its paper
   const [{ canvas }] = sheets;
   styles = getComputedStyle(canvas);

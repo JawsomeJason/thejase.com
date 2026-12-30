@@ -31,8 +31,8 @@
   .formed, .formed.tiled::before, .formed-notch::before {
     /* 1 for what stands out, and -1 for a hollow, where the shade changes sides. */
     --_up: clamp(-1, 99 * var(--thejase-formed-now), 1);
-    --_east: calc(-1 * sin(var(--thejase-light-direction)) * var(--_up) * var(--thejase-light-slant, 1));
-    --_south: calc(cos(var(--thejase-light-direction)) * var(--_up) * var(--thejase-light-slant, 1));
+    --_east: calc(-1 * sin(var(--thejase-light-azimuth)) * var(--_up) * var(--thejase-light-slant, 1));
+    --_south: calc(cos(var(--thejase-light-azimuth)) * var(--_up) * var(--thejase-light-slant, 1));
     --_far: calc(1px * max(var(--thejase-formed-now), -1 * var(--thejase-formed-now)));
   }
 

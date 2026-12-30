@@ -1,0 +1,51 @@
+/* relief: draws --thejase-relief on ::before of the thing. It reads the light of the scene and knows no lamp.
+   contract.css has all the properties with their first values. The layer materials comes after the layer components, so what this file owns wins over the component.
+   The thing gives itself position: relative, isolation: isolate and a radius, because no style query reaches its own element. An input draws no ::before, so the box around it carries the flag.
+   Owns box-shadow, background-color, border, outline and transition of ::before. */
+@property --_relief-depth { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-paint { syntax: "<color>"; inherits: false; initial-value: #0000 }
+
+@layer base {
+  @container not style(--thejase-relief: flat) {
+    ::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none }
+  }
+}
+
+@layer materials {
+  @container not style(--thejase-relief: flat) {
+    ::before {
+      --thejase-elevation: inherit;
+      --thejase-surface: inherit;
+      --thejase-sheet: inherit;
+      --thejase-ambient: inherit;
+      --_sheet: var(--thejase-sheet, var(--thejase-color-background));
+      --_relief-paint: var(--thejase-surface, var(--_sheet));
+      --_local-azimuth: calc(var(--thejase-light-azimuth) - var(--thejase-thing-turn));
+      --_lowest-light: 27deg;
+      --_long: calc(1px * var(--_relief-depth) / tan(clamp(var(--_lowest-light), var(--thejase-light-altitude), 89deg)));
+      --_x: calc(-1 * sin(var(--_local-azimuth)) * var(--_long));
+      --_y: calc(cos(var(--_local-azimuth)) * var(--_long));
+      --_far: calc(1px * abs(var(--_relief-depth)));
+      --_shade: color(from var(--_sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4));
+      --_deep: color(from var(--_sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4) / calc(0.18 + 0.4 * (1 - (r + g + b) / 3)));
+      --_glow: oklch(from var(--_sheet) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h);
+      background-color: var(--_relief-paint);
+      box-shadow:
+        calc(0.3 * var(--_x)) calc(0.3 * var(--_y)) calc(0.5 * var(--_far)) color(from var(--_shade) srgb r g b / 0.12),
+        var(--_x) var(--_y) calc(2.4 * var(--_far)) var(--_deep),
+        0 0 calc(1.4 * var(--_far)) color(from var(--_shade) srgb r g b / var(--thejase-ambient)),
+        calc(-0.7 * var(--_x)) calc(-0.7 * var(--_y)) calc(1.8 * var(--_far)) var(--_glow);
+      transition: --_relief-depth var(--thejase-duration-normal) var(--thejase-ease-glide), --_relief-paint var(--thejase-duration-normal);
+    }
+  }
+  @container style(--thejase-relief: debossed) { ::before { --_relief-depth: calc(-1 * var(--thejase-elevation)) } }
+  @container style(--thejase-relief: embossed) {
+    ::before { --_relief-depth: var(--thejase-elevation) }
+    :where(a, button):focus-visible::before { --_relief-depth: calc(1.5 * var(--thejase-elevation)) }
+    /* A press debosses. :active also matches everything around what is pressed, so it counts on a control alone. */
+    :where(a, button):is(:active, [aria-expanded="true"], [aria-pressed="true"], [aria-checked="true"], :has(+ :popover-open))::before { --_relief-depth: calc(-0.5 * var(--thejase-elevation)) }
+  }
+
+  @media (forced-colors: active) { @container not style(--thejase-relief: flat) { ::before { border: var(--thejase-line-thin) solid ButtonText } } }
+  @media (prefers-contrast: more) { @container not style(--thejase-relief: flat) { :where(:not(:focus-visible))::before { outline: var(--thejase-line-thin) solid var(--thejase-color-text) } } }
+}

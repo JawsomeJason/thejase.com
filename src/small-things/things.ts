@@ -15,10 +15,10 @@ import inter from "../assets/fonts/brands/inter.woff2?url";
 const files = import.meta.glob<string>("./code/*.html", { query: "?raw", import: "default", eager: true });
 const react = import.meta.glob<string>("./react/*.tsx", { query: "?raw", import: "default", eager: true });
 const shared = import.meta.glob<string>("./shared/*.js", { query: "?raw", import: "default", eager: true });
-const materials = import.meta.glob<string>("../styles/materials/*.css", { query: "?raw", import: "default", eager: true });
+const materials = import.meta.glob<string>(["../styles/materials/*.css", "../styles/aspects/*.css"], { query: "?raw", import: "default", eager: true });
 /** A copied file has no script for the materials and no tokens, so the notes stay here and the values go along. The ground has no color: the page of the visitor shows through. */
 const materialOf = (name: string) => {
-  const css = materials[`../styles/materials/${name}`]!.replace(/ *\/\*[\s\S]*?\*\/\n?/g, "\n").replace(/\n{2,}/g, "\n").trim();
+  const css = (materials[`../styles/materials/${name}`] ?? materials[`../styles/aspects/${name}`]!).replace(/ *\/\*[\s\S]*?\*\/\n?/g, "\n").replace(/\n{2,}/g, "\n").trim();
   const values = tokens.match(/^ *--thejase-[\w-]+: [^;]+;/gm)!.map((line) => line.trim()).filter((line, at, all) => {
     const token = line.split(":")[0]!;
     return token !== "--thejase-color-background" && css.includes(`var(${token})`) && all.findIndex((other) => other.startsWith(`${token}:`)) === at;

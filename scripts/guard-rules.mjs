@@ -25,9 +25,10 @@ export const RULES = [
   [/^public\/(?:resume\.pdf|share\.jpg)$|^src\/data\/(?:share-picture|resume-printed)\.json$/, ["check-pages"]],
 
   [/^(?:package\.json|pnpm-lock\.yaml|astro\.config\.mjs|tsconfig\.json|\.nvmrc|src\/content\.config\.ts|src\/env\.d\.ts)$|^src\/assets\/fonts\//, EVERYTHING],
-  [/^src\/styles\/(?:thejase\/|layers\.css|materials\/)|^src\/scripts\/materials\/|^src\/components\/(?:SiteHead|SiteMenu|Masthead|Page|Footer)\.astro$|^src\/styles\/page\.css$/, EVERYTHING],
+  [/^src\/styles\/(?:thejase\/|layers\.css|materials\/|aspects\/)|^src\/scripts\/materials\/|^src\/components\/(?:SiteHead|SiteMenu|Masthead|Page|Footer)\.astro$|^src\/styles\/page\.css$/, EVERYTHING],
   [/^scripts\/(?:in-browser|serve|guard|guard-rules|browser-part)\.mjs$/, EVERYTHING],
 
+  [/^scripts\/(?:aspect-support|css-inventory)\.mjs$/, NOTHING],
   [/^scripts\/move-(?:parts|way)\.mjs$/, ["move-in-browser"]],
   [/^scripts\/frame-fit\.mjs$/, ["frame-fit-in-browser"]],
   [/^scripts\/headings-code\.mjs$/, ["headings-in-browser"]],

@@ -15,6 +15,7 @@ const NAME = /(?<![\w-])--[A-Za-z_][\w-]*/g;
 /** What a component may set again: it turns a part of the page to other colors. */
 const RESET = new Set(["--thejase-color-brand", "--thejase-color-on-brand", "--thejase-color-logo", "--thejase-color-background", "--thejase-turn"]);
 const MATERIALS = /^src\/styles\/materials\//;
+const CONTRACT = "src/styles/aspects/contract.css";
 const OPTION = /--thejase-(?:tiled|formed|foiled|hologram|parallax|pull|light)(?:-[\w-]*\w|\b)/g;
 const SHARED = /(?<![\w-])(--thejase-(?:tile|company|move|pager|control|form|table)-[\w-]*\w)["'`]?\s*[:,]/g;
 const PUBLIC_PIECE_PROPERTIES = new Set(["--film-disc", "--strip-open"]);
@@ -109,6 +110,7 @@ export function nameProblems(files) {
   const open = {};
   const tokens = new Map(readCss(files[TOKENS] ?? "").declarations.filter(({ name }) => name.startsWith("--")).map(({ name, value }) => [name, value]));
   for (const [file, text] of Object.entries(files)) if (MATERIALS.test(file)) for (const [name] of text.matchAll(OPTION)) RESET.add(name), tokens.set(name, "");
+  for (const { name } of registered(files[CONTRACT] ?? "")) RESET.add(name), tokens.set(name, "");
   for (const [file, text] of Object.entries(files)) if (!EXHIBIT.test(file)) for (const [, name] of text.matchAll(SHARED)) RESET.add(name), tokens.set(name, tokens.get(name) ?? "");
   for (const [file, text] of Object.entries(files)) if (file.startsWith("src/small-things/code/")) for (const [, name] of text.matchAll(/(--thejase-[\w-]*\w)\s*:/g)) RESET.add(name), tokens.set(name, tokens.get(name) ?? "");
   problems.push(...privateProblems(files));

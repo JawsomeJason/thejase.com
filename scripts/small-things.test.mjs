@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import playwright from "playwright";
@@ -812,7 +812,7 @@ test("a thing sets no property that the site registers, or it breaks beside the 
   for (const slug of Object.keys(USES)) {
     const code = readFileSync(new URL(`small-things/code/${slug}.html`, src), "utf8");
     // A material that the thing brings along is the same as the one of the site, so its options have the same type.
-    const brought = [...code.matchAll(/shared: ([\w-]+\.css)/g)].map(([, sheet]) => readFileSync(new URL(`styles/materials/${sheet}`, src), "utf8")).join("\n");
+    const brought = [...code.matchAll(/shared: ([\w-]+\.css)/g)].map(([, sheet]) => readFileSync(["materials", "aspects"].map((folder) => new URL(`styles/${folder}/${sheet}`, src)).find(existsSync), "utf8")).join("\n");
     assert.deepEqual([...new Set(code.match(/--[\w-]+/g))].filter((name) => registered.has(name) && !brought.includes(name)), [], slug);
   }
 });

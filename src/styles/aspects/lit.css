@@ -1,0 +1,11 @@
+/* lit: gives ::before of a lit thing the lamp as its light. scripts/materials/lamp.js says where the lamp hangs.
+   Only ::before gets it. On the thing itself the light would inherit, and what lies on the thing and is not lit would get it too.
+   The animation changes nothing. No selector finds a custom property, so it tells the script which things are lit.
+   Owns animation of ::before. */
+@keyframes lit { to { --thejase-lit-found: 1 } }
+
+@layer materials {
+  @container style(--thejase-lit: lit) {
+    ::before { --thejase-lamp-azimuth: inherit; --thejase-light-azimuth: var(--thejase-lamp-azimuth, inherit); animation: lit 1ms both }
+  }
+}

@@ -111,7 +111,7 @@ for (const engine of ["chromium", "webkit", "firefox"])
             return turn;
           };
           const angle = angleOf(thing.querySelector(".sticker"));
-          const light = parseFloat(getComputedStyle(thing.querySelector(".sticker")).getPropertyValue("--thejase-light-direction"));
+          const light = parseFloat(getComputedStyle(thing.querySelector(".sticker")).getPropertyValue("--thejase-light-azimuth"));
           return { name: thing.dataset.thing, angle, ofName: angleOf(thing.querySelector(".name a")), light: light + angle };
         }));
         assert.ok(things.some(({ angle }) => angle), "nothing is turned");

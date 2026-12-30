@@ -1,0 +1,19 @@
+/* The contract between a thing and its look. A class says what a thing is, and these properties say how it looks.
+   A flag switches an aspect on. A component or a page sets it, and only the file of the aspect asks for it. Its first value is off. No flag inherits, or everything inside the thing would get the look too.
+   A parameter gives an aspect a value. What belongs to one surface does not inherit, so a ::before gets it with "inherit". What belongs to the scene or to all that lies on a thing inherits. */
+
+@property --thejase-relief { syntax: "flat | embossed | debossed"; inherits: false; initial-value: flat }   /* it lies in the paper, stands out of it, or is pressed into it */
+@property --thejase-lit { syntax: "unlit | lit"; inherits: false; initial-value: unlit }                     /* it keeps the light of the scene, or answers the lamp at the pointer */
+
+@property --thejase-elevation { syntax: "<number>"; inherits: false; initial-value: 3 }   /* how far it stands out or goes in: one of the tokens --thejase-elevation-* */
+@property --thejase-surface { syntax: "*"; inherits: false }                              /* the color of the surface. The background of the page */
+@property --thejase-sheet { syntax: "*"; inherits: false }                                /* the color that its shade falls on. The background of the page */
+@property --thejase-ambient { syntax: "<number>"; inherits: false; initial-value: 0 }     /* how dark the shade is that lies all round it and does not follow the light, from 0 to 1 */
+@property --thejase-thing-turn { syntax: "<angle>"; inherits: true; initial-value: 0deg } /* how far it is turned. All that lies on it is turned too, so it inherits */
+
+@property --thejase-light-azimuth { syntax: "<angle>"; inherits: true; initial-value: 330deg }   /* the side the light comes from: 0deg is the top, 90deg the right */
+@property --thejase-light-altitude { syntax: "<angle>"; inherits: true; initial-value: 45deg }   /* how high it stands over the paper. At 45deg a shade is as long as the thing is high */
+
+/* Between lit.css and scripts/materials/lamp.js alone: where the lamp hangs, seen from a lit thing, and a number whose animation says that a thing is lit */
+@property --thejase-lamp-azimuth { syntax: "*"; inherits: false }
+@property --thejase-lit-found { syntax: "<number>"; inherits: false; initial-value: 0 }

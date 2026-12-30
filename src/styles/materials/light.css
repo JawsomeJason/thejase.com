@@ -4,12 +4,11 @@
    --thejase-light-over       how far the lamp rises over a thing, in heights of that thing. 0 keeps it level, and at 1 it keeps its distance. 8
    --thejase-light-now        is for reading: the height of this moment, while the lamp rises and sinks
    --thejase-light-reach      how long a shade may get, in px without a unit. 130
-   --thejase-light-direction  the side of the still light, and of the shades in a picture. 330deg */
+   The side and the height of the still light are in aspects/contract.css. */
 @property --thejase-light-height { syntax: "<number>"; inherits: true; initial-value: 130 }
 @property --thejase-light-over { syntax: "<number>"; inherits: true; initial-value: 8 }
 @property --thejase-light-reach { syntax: "<number>"; inherits: true; initial-value: 130 }
 @property --thejase-light-now { syntax: "<number>"; inherits: false; initial-value: 130 }
-@property --thejase-light-direction { syntax: "<angle>"; inherits: true; initial-value: 330deg }
 /* Where the pointer is, seen from the thing that shines, from -1 to 1. They do not inherit, so what stands on a foil is not worked out again when the pointer moves. */
 @property --thejase-light-x { syntax: "<number>"; inherits: false; initial-value: -0.35 }
 @property --thejase-light-y { syntax: "<number>"; inherits: false; initial-value: -0.5 }

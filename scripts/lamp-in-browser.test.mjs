@@ -21,7 +21,7 @@ test("the lamp turns the shades of the page and no shade in a picture", async (t
     await page.waitForTimeout(900);
     const { picture, paper } = await page.evaluate(() => {
       const partsOf = (root) => [...root.querySelectorAll("*")].flatMap((node) => [node, ...(node.shadowRoot ? partsOf(node.shadowRoot) : [])]);
-      const shades = [...document.querySelectorAll(".tile:not(.held, :hover) .screen")].flatMap((screen) => [screen, ...partsOf(screen)]).map((node) => { const { boxShadow, filter } = getComputedStyle(node); return boxShadow + filter + getComputedStyle(node).getPropertyValue("--thejase-light-direction"); });
+      const shades = [...document.querySelectorAll(".tile:not(.held, :hover) .screen")].flatMap((screen) => [screen, ...partsOf(screen)]).map((node) => { const { boxShadow, filter } = getComputedStyle(node); return boxShadow + filter + getComputedStyle(node).getPropertyValue("--thejase-light-azimuth"); });
       const drawing = document.querySelector("body > .formed-shade"), copy = Object.assign(document.createElement("canvas"), { width: 160, height: 100 }).getContext("2d");
       copy.drawImage(drawing, 0, 0, drawing.width, innerHeight * (drawing.width / drawing.offsetWidth), 0, 0, 160, 100);
       return { picture: [...new Set(shades)].sort().join(), paper: copy.getImageData(0, 0, 160, 100).data.join() };
@@ -44,7 +44,7 @@ test("no page breaks under the lamp, and no shade in the interface of a company 
     /* An interface plays by itself, so a part is asked only for the side of its light and not for its place. */
     const sides = () => page.evaluate(() => {
       const partsOf = (root) => [...root.querySelectorAll("*")].flatMap((node) => [node, ...(node.shadowRoot ? partsOf(node.shadowRoot) : [])]);
-      return [...new Set([...document.querySelectorAll("[data-slot]")].flatMap(partsOf).map((node) => getComputedStyle(node).getPropertyValue("--thejase-light-direction")).filter(Boolean))].join();
+      return [...new Set([...document.querySelectorAll("[data-slot]")].flatMap(partsOf).map((node) => getComputedStyle(node).getPropertyValue("--thejase-light-azimuth")).filter(Boolean))].join();
     });
     const seen = new Set();
     for (const [x, y] of PLACES.slice(0, 2)) {
