@@ -61,7 +61,7 @@ export const THINGS: Thing[] = [
     penExtras: { css: "body { place-content: start center; padding-block-end: 60vh }" },
   },
   { slug: "keyboard", name: "keyboard", does: DOES.keyboard, size: [46, 21], phoneSize: [54, 81], enlargingStyle: "inline-size:100%" },
-  { slug: "lcars", name: "lcars", does: DOES.lcars, size: [26, 15.8], phoneSize: [100, 60.6], enlargingStyle: "inline-size:min(40rem,100%)", more: { text: labels.table.lcars, href: "/resume-lcars/" } },
+  { slug: "lcars", name: "lcars", does: DOES.lcars, size: [26, 16.3], phoneSize: [100, 60.6], enlargingStyle: "inline-size:min(40rem,100%)", more: { text: labels.table.lcars, href: "/resume-lcars/" } },
   { slug: "button-color", name: "color", does: DOES.color, size: [20, 14.8], phoneSize: [80, 60], enlargingStyle: "font-size:1.5rem" },
   { slug: "invite", name: "invite", does: DOES.invite, size: [27, 16.2], phoneSize: [88, 62], enlargingStyle: "inline-size:30rem" },
   {
