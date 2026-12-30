@@ -10,6 +10,7 @@ const WIDE_PX = 700;
 const ROW_PX = 60;
 /* The sixteen categories of Kickstarter need 1160 px, and the cut word says that the row slides. */
 const MAY_SLIDE = "[aria-label=Categories] > ul";
+const MOST_EMPTY_IN_A_PIECE_PX = 48;
 const PAGES_AT_ONCE = 6;
 /** What has no script, so it never says that it is ready: the old home pages, and the headings of Humu. */
 const STILL = ".old, .section-headings";
@@ -75,9 +76,8 @@ export function cutIn(host, most, wide, row, maySlide) {
   return [...found].map(([name, how]) => ({ name, how }));
 }
 
-/** Runs in the page: how far above the end of its window an old home page ends. An application may be shorter than its window, a home page may not. */
+/** Runs in the page: how far above the end of its window the page ends. */
 function endsEarlyIn(host) {
-  if (!host.closest(".old")) return 0;
   const parts = [...host.shadowRoot.querySelectorAll("*")].filter((element) => {
     if (element.matches("style, script") || !element.checkVisibility({ visibilityProperty: true })) return false;
     return element.matches("img, svg, video") || [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim()) || (!element.children.length && getComputedStyle(element).backgroundColor !== "rgba(0, 0, 0, 0)");
@@ -85,9 +85,9 @@ function endsEarlyIn(host) {
   return Math.round(host.closest(".slot").getBoundingClientRect().bottom - Math.max(...parts.map((element) => element.getBoundingClientRect().bottom)));
 }
 
-/** Every page of every exhibit at every width: what is cut from the side, and which home page ends too early. */
+/** Every page of every exhibit at every width: what is cut from the side, and which page a window opens with that ends too early. */
 export async function sweep(browser, { widths = WIDTHS, companies = brands, css = "" } = {}) {
-  const found = [], sizes = { pages: 0, looks: 0 };
+  const found = [], warnings = [], sizes = { pages: 0, looks: 0 };
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const first = await context.newPage(), waiting = [];
   for (const company of companies) {
@@ -114,21 +114,24 @@ export async function sweep(browser, { widths = WIDTHS, companies = brands, css 
       for (const width of widths) {
         await page.setViewportSize({ width, height: HEIGHT });
         await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+        const isOld = await frame.locator(".old").count() > 0;
         const cut = await frame.evaluate(async (element, [screens, most, mostEmpty, wide, row, maySlide, ...code]) => {
-          const [cutIn, endsEarlyIn] = code.map((one) => new Function(`return ${one}`)()), host = element.querySelector("[data-slot]").firstElementChild, early = endsEarlyIn(host), all = early > mostEmpty ? [{ name: "the page", how: `ends ${early} px early`, screen: null }] : [];
+          const [cutIn, endsEarlyIn] = code.map((one) => new Function(`return ${one}`)()), host = element.querySelector("[data-slot]").firstElementChild;
+          if (screens[0] !== null && host.screens.now() !== screens[0]) host.screens.show(screens[0]);
+          const early = endsEarlyIn(host), all = early > mostEmpty ? [{ isEarly: true, name: "the page", how: `ends ${early} px early`, screen: null }] : [];
           for (const screen of screens) {
             if (screen !== null && host.screens.now() !== screen) host.screens.show(screen);
             for (let tries = 0; element.querySelector("output").textContent === "Loading…" && tries < 200; tries++) await new Promise((done) => setTimeout(done, 10));
             all.push(...cutIn(host, most, wide, row, maySlide).map((one) => ({ ...one, screen })));
           }
           return all;
-        }, [screens, MOST_CUT_PX, MOST_EMPTY_PX, WIDE_PX, ROW_PX, MAY_SLIDE, cutIn.toString(), endsEarlyIn.toString()]);
+        }, [screens, MOST_CUT_PX, isOld ? MOST_EMPTY_PX : MOST_EMPTY_IN_A_PIECE_PX, WIDE_PX, ROW_PX, MAY_SLIDE, cutIn.toString(), endsEarlyIn.toString()]);
         sizes.looks += screens.length;
-        found.push(...cut.map((one) => ({ ...one, exhibit: `${company}/${name}`, width })));
+        for (const one of cut) (one.isEarly && !isOld ? warnings : found).push({ ...one, exhibit: `${company}/${name}`, width });
       }
       await page.close();
     }
   }));
   await context.close();
-  return { found: found.sort((a, b) => a.exhibit.localeCompare(b.exhibit) || a.width - b.width), sizes };
+  return { found: found.sort((a, b) => a.exhibit.localeCompare(b.exhibit) || a.width - b.width), warnings, sizes };
 }

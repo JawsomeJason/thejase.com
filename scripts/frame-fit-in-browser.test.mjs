@@ -13,7 +13,8 @@ const linesOf = (found) => Object.entries(Object.groupBy(found, ({ exhibit, name
 test(`no page of an exhibit is cut from the side or ends too early, from ${WIDTHS[0]} to ${WIDTHS.at(-1)} px`, async (t) => {
   const browser = await playwright.chromium.launch();
   t.after(() => browser.close());
-  const { found, sizes } = await sweep(browser);
+  const { found, warnings, sizes } = await sweep(browser);
+  for (const { exhibit, width, how } of warnings) t.diagnostic(`warning: ${exhibit} at ${width} px ${how}`);
   assert.ok(sizes.pages >= MANY_PAGES, `it looked at only ${sizes.pages} pages`);
   assert.deepEqual(linesOf(found), []);
 });
