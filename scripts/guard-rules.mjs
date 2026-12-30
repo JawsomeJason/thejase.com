@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 
 const WALL = ["wall-in-browser", "wall-opens-in-browser", "wall-shows-in-browser", "last-tile-in-browser", "move-in-browser", "pages-in-browser"];
-const PAGES = ["check-pages", "pages-in-browser", "addresses"];
+const PAGES = ["check-pages", "words-whole-in-browser", "pages-in-browser", "addresses"];
 const COMPANY = ["company-in-browser", "move-in-browser", "load-ahead", "pages-in-browser", "check-pages"];
 const TABLE = ["table-in-browser", "focus-in-browser", "labs-index"];
 const EXHIBITS = ["exhibits-in-browser", "hotspots", "hotspots-tab", "hotspots-phone", "scroll", "scroll-used"];
@@ -29,7 +29,7 @@ export const RULES = [
   [/^scripts\/(?:in-browser|serve|guard|guard-rules|browser-part)\.mjs$/, EVERYTHING],
 
   [/^src\/content\/design-system\//, ["check-pages"]],
-  [/^src\/content\/labels\.json$/, ["check-pages", "table-in-browser", "labs-index", "last-tile-in-browser"]],
+  [/^src\/content\/labels\.json$/, ["check-pages", "words-whole-in-browser", "table-in-browser", "labs-index", "last-tile-in-browser"]],
   [/^src\/content\//, [...PAGES, "company-in-browser", "wall-shows-in-browser"]],
 
   [/^src\/small-things\/code\/([\w-]+)\.html$/, ([, slug]) => [{ file: "small-things", names: `(${slug}|^a )` }, `${slug}-in-browser`, ...TABLE, ...(slug === "lcars" ? LCARS : [])]],
@@ -37,7 +37,7 @@ export const RULES = [
   [/^src\/small-things\/shared\/([\w-]+)\.js$/, ([, part]) => [{ file: "small-things", names: thingsWith(part) }, ...TABLE, "check-pages"]],
   [/^src\/small-things\/react\/([\w-]+)\.tsx$|^scripts\/([\w-]+)-code\.mjs$/, ([, part, code]) => [`${part ?? code}-in-browser`, "check-pages"]],
   [/^src\/small-things\//, ["small-things", ...TABLE, "check-pages"]],
-  [/^src\/(?:components\/table|scripts\/table)\/|^src\/pages\/labs\//, [...TABLE, { file: "small-things", names: "^a " }, "pages-in-browser", "check-pages"]],
+  [/^src\/(?:components\/table|scripts\/table)\/|^src\/pages\/labs\//, [...TABLE, { file: "small-things", names: "^a " }, "pages-in-browser", "check-pages", "words-whole-in-browser"]],
 
   [/^src\/exhibits\/pagerduty\//, ["pagerduty-in-browser", ...EXHIBITS]],
   [/^src\/exhibits\/travel-channel\//, ["travel-channel-in-browser", ...EXHIBITS]],

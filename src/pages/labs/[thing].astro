@@ -40,7 +40,7 @@ const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.
     <Breadcrumb title={title} within={{ name: deck.links.labs, address: LABS }} />
     <main data-thing={thing.name}>
       <header>
-        <h1 class:list={{ "has-long-word": title.split(" ").some((word) => word.length > 9) }}>{title}</h1>
+        <h1 style={`--_longest-word:${Math.max(...title.split(/[\s-]/).map((word) => word.length))}`}>{title}</h1>
         <p>{thing.does}</p>
         {notes && <ul>{notes.map((note) => <li>{note}</li>)}</ul>}
         {thing.more && <a href={thing.more.href}>{thing.more.text}</a>}
@@ -85,9 +85,10 @@ const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.
       > main > header {
         grid-area: 1 / 1 / 2 / span 3;
         align-self: start;
+        container-type: inline-size;
         padding-inline-end: var(--thejase-spacing-md);
-        > h1 { font: var(--thejase-font-weight-semibold) var(--thejase-text-6xl) / var(--thejase-leading-none) var(--thejase-font-serif); letter-spacing: var(--thejase-tracking-tight); text-wrap: balance }
-        > .has-long-word { font-size: var(--thejase-text-5xl) }
+        --_letter-width: 0.66;
+        > h1 { font: var(--thejase-font-weight-semibold) min(var(--thejase-text-6xl), 100cqi / (var(--_letter-width) * var(--_longest-word))) / var(--thejase-leading-none) var(--thejase-font-serif); letter-spacing: var(--thejase-tracking-tight); text-wrap: balance }
         > p { margin-block-start: var(--thejase-spacing-lg); font-size: var(--thejase-text-xl); line-height: var(--thejase-leading-snug); text-wrap: pretty }
         > ul { display: grid; gap: var(--thejase-spacing-md); margin-block-start: var(--thejase-spacing-xl); padding: 0; list-style: none; color: var(--thejase-color-text-muted); text-wrap: pretty }
         > a { display: inline-block; margin-block-start: var(--thejase-spacing-md); color: inherit; text-underline-offset: 0.1875rem }
@@ -114,6 +115,11 @@ const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.
       pre { overflow-x: auto; margin-block: var(--thejase-spacing-xs) var(--thejase-spacing-lg); background: none !important; font: var(--thejase-font-code) }
       .long-data { display: inline-block; max-inline-size: 28ch; overflow: hidden; vertical-align: bottom; white-space: nowrap; text-overflow: ellipsis }
       section > p { color: var(--thejase-color-text-muted); font-size: var(--thejase-text-sm) }
+
+      @media (900px <= width < 1400px) {
+        > main > header { grid-column-end: span 4 }
+        :is(.stage, section) { grid-column-start: 5 }
+      }
 
       @media (width < 900px) {
         /* The thing comes before its notes, so that it stands on the first screen. */

@@ -73,7 +73,7 @@ const sheet = `@layer brand { .networks { --_strip: linear-gradient(${stripes.jo
       > main a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em }
       > main { max-inline-size: 60rem; margin-inline: auto; padding: clamp(var(--thejase-spacing-xl), 6vw, var(--thejase-spacing-chapter)) clamp(var(--thejase-spacing-lg), 4vw, var(--thejase-spacing-xl)) var(--thejase-spacing-2xl) }
       :is(h1, h2) { font-family: var(--thejase-font-serif); font-weight: var(--thejase-font-weight-semibold) }
-      h1 { font-size: clamp(var(--thejase-text-4xl), 5.4vw, var(--thejase-text-6xl)); line-height: var(--thejase-leading-none); letter-spacing: var(--thejase-tracking-tight) }
+      h1 { font-size: clamp(min(var(--thejase-text-4xl), 10vw), 5.4vw, var(--thejase-text-6xl)); line-height: var(--thejase-leading-none); letter-spacing: var(--thejase-tracking-tight) }
       h2 { margin-block: var(--thejase-spacing-2xl) var(--thejase-spacing-md); font-size: var(--thejase-text-2xl); line-height: var(--thejase-leading-tight); letter-spacing: var(--thejase-tracking-tight) }
 
       .title { margin-block-start: var(--thejase-spacing-xs); font-size: var(--thejase-text-xl); font-weight: var(--thejase-font-weight-medium) }
