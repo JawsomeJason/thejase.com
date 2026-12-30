@@ -521,7 +521,7 @@
         {
           "id": "tours",
           "title": "A tour page that updated itself",
-          "text": "For the Shine All Night tour of Martina McBride and Trace Adkins, I put each show date in the table. A script turned Get Details into Buy Now when the sale opened, and into Photos after the show. Before, editors changed the pages by hand. The script still works. Today every show says Photos.",
+          "text": "For the Shine All Night tour of Martina McBride and Trace Adkins, I put each show date in the table. A script turned Get Details into Buy Now when the sale opened, and into Photos after the show. Without it, somebody would have changed this page 74 times by hand. The script still works. Today every show says Photos.",
           "caption": "Shine All Night tour tickets on GAC, 2009 and 2010."
         },
         {
