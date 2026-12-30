@@ -38,6 +38,29 @@ for (const engine of ["chromium", "webkit", "firefox"])
     });
   });
 
+for (const engine of ["chromium", "webkit"])
+  test(`${engine}: a mouse on an arrow moves each row of photos, and the row stays there while photos arrive`, async () => {
+    const wrong = await inBrowser(engine, [1151, 1512, 1920], async (page, width) => {
+      await page.route("**/*.avif", async (route) => { await new Promise((done) => setTimeout(done, 100)); await route.continue(); });
+      const { site } = await open(page, width);
+      await page.setViewportSize({ width, height: 1200 });
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.waitForTimeout(800);
+      const wrong = [], edge = await page.locator(".window").first().evaluate((window) => window.getBoundingClientRect().bottom);
+      for (const turn of await site.locator(".turn").all()) {
+        const row = turn.locator("+ .pages"), name = await row.getAttribute("aria-label");
+        const next = await turn.locator("button:not(.back)").boundingBox();
+        if (next.y + next.height > edge) continue;   // under the edge of the frame no mouse reaches it
+        await page.mouse.click(next.x + next.width / 2, next.y + next.height / 2);
+        await page.waitForTimeout(1000);
+        const at = await row.evaluate((row) => Math.round(row.scrollLeft / row.clientWidth));
+        if (at !== 1) wrong.push(`${name} at ${width}px shows page ${at + 1} after a press on next`);
+      }
+      return wrong;
+    });
+    assert.deepEqual(wrong.flat(), []);
+  });
+
 test("chromium: a menu comes under the pointer and under its tab", async () => {
   await inBrowser("chromium", ["/hgtv/"], async (page) => {
     const { tab, menu } = await open(page);

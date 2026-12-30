@@ -52,6 +52,8 @@ const html = page
       };
       back.onclick = () => row.scrollBy({ left: -row.clientWidth });
       next.onclick = () => row.scrollBy({ left: row.clientWidth });
+      // A photo that arrives during a scroll makes Chromium snap the row back, so all of them come before the first press.
+      for (const photo of row.querySelectorAll("img")) photo.loading = "eager";
       row.onscroll = show;
       row.before(turn);
       show();
