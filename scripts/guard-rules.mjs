@@ -45,6 +45,7 @@ export const RULES = [
   [/^src\/exhibits\/clover-health\//, ["clover-health-in-browser", ...EXHIBITS]],
   [/^src\/exhibits\/pagerduty\//, ["pagerduty-in-browser", ...EXHIBITS]],
   [/^src\/exhibits\/travel-channel\//, ["travel-channel-in-browser", ...EXHIBITS]],
+  [/^src\/exhibits\/hgtv\/home-page\//, ["hgtv-home-in-browser", ...EXHIBITS]],
   [/^src\/exhibits\/(?:hgtv|diy-network)\//, ["hgtv-diy-in-browser", ...EXHIBITS]],
   [/^src\/exhibits\//, EXHIBITS],
   [/^src\/scripts\/(?:address-bar|hotspots|play|story|sound|wheel|scroll)[\w-]*\.js$/, [...EXHIBITS, "company-in-browser"]],

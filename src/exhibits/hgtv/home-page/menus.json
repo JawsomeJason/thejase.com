@@ -1,107 +1,52 @@
 {
-  "hgtv": {
-    "kind": "bar",
-    "menus": {
-      "Rooms": [
-        "Kitchens",
-        "Bathrooms",
-        "Bedrooms",
-        "Kids' Rooms",
-        "Living Rooms",
-        "Dining Rooms",
-        "Specialty Rooms",
-        "All Rooms"
-      ],
-      "Decorating": [
-        "Basics",
-        "Color",
-        "Painting",
-        "Accessories",
-        "Window Treatments",
-        "Homekeeping",
-        "Handmade",
-        "Entertaining",
-        "All Decorating"
-      ],
-      "Outdoors": [
-        "Gardening",
-        "Landscaping",
-        "Outdoor Rooms",
-        "Decks, Patios, Porches & Pools",
-        "Outdoor Living",
-        "All Outdoors"
-      ],
-      "Blog": [
-        "Design Happens Main",
-        "Featured Authors",
-        "Freebie Fridays",
-        "Color of the Month",
-        "Designers & Shops",
-        "Handmade"
-      ],
-      "Holidays": [
-        "Halloween",
-        "Thanksgiving",
-        "Hanukkah",
-        "Christmas"
-      ],
-      "Dream Home": [
-        "Main",
-        "Tour",
-        "Sweepstakes",
-        "Videos",
-        "Photos",
-        "Blog",
-        "Products",
-        "Green Home"
-      ],
-      "Urban Oasis": [
-        "Main",
-        "Tour",
-        "Sweepstakes",
-        "Videos",
-        "Photos",
-        "Blog",
-        "Shop"
-      ],
-      "Fall": [
-        "Main",
-        "Winterization",
-        "Decoration & Design",
-        "Buying & Selling",
-        "Weekend Projects",
-        "Game On"
-      ],
-      "On TV": [
-        "Program Guide",
-        "All Shows",
-        "All Hosts",
-        "Full Episodes",
-        "Be On HGTV",
-        "Design Star",
-        "Shop Shows"
-      ],
-      "Shop": [
-        "HGTV Shows",
-        "Home Decor",
-        "Bedroom",
-        "Halloween",
-        "Fall Decor",
-        "House Wars",
-        "Editors' Picks",
-        "Target",
-        "All Categories"
-      ],
-      "Services": [
-        "Cleaning",
-        "Handyman Services",
-        "Designers & Decorators",
-        "Landscaping & Decks",
-        "Painting",
-        "Remodeling",
-        "Windows & Doors",
-        "All Services"
-      ]
-    }
-  }
+  "Decorating": [
+    {"title": "Inside Decorating:", "lists": [["Designers’ Portfolio", "Rate My Space", "Blog: Design Happens", "Design Trends"], ["Headboards", "Centerpieces", "Window Treatments"]], "more": "More in: Decorating"},
+    {"title": "TV Shows:", "lists": [["Divine Design", "Sarah's House", "The Antonio Treatment"], ["The Outdoor Room", "Curb Appeal: The Block"]], "more": "More Shows"},
+    {"title": "Popular Features:", "lists": [["HGTV Dream Home", "HGTV Green Home", "Sweepstakes", "Be On HGTV"], ["Shop Decorating", "Videos", "Decorating Newsletter"]]}
+  ],
+  "Home Improvement": [
+    {"title": "Inside Home Improvement:", "lists": [["Designers’ Portfolio", "Rate My Space", "Green Remodeling Tips"], ["Insulation", "Fire Pits", "Drywall"]], "more": "More in: Home Improvement"},
+    {"title": "TV Shows:", "lists": [["Curb Appeal: The Block", "Carter Can", "Don't Sweat It"], ["Over Your Head", "Hammer Heads", "Income Property", "Bang for Your Buck"]], "more": "More Shows"},
+    {"title": "Popular Features:", "lists": [["HGTV Dream Home", "HGTV Green Home", "Sweepstakes", "Be On HGTV"], ["Shop Home Improvement", "How-to Videos", "Free HGTV Newsletter"]]}
+  ],
+  "Landscaping": [
+    {"title": "Inside Landscaping:", "lists": [["Designers’ Portfolio: Outdoor Spaces", "Rate My Space: Gardens", "Patios"], ["Organic Gardening", "Gardening Basics", "Decks"]], "more": "More in: Landscaping"},
+    {"title": "TV Shows:", "lists": [["The Outdoor Room", "Curb Appeal: The Block", "Dig In"], ["Gardening by the Yard", "Take It Outside"]], "more": "More Shows"},
+    {"title": "Popular Features:", "lists": [["HGTV Dream Home", "HGTV Green Home", "Sweepstakes", "Be On HGTV"], ["Shop Outdoor Living", "Videos", "Gardening Newsletter"]]}
+  ],
+  "Crafts": [
+    {"title": "Inside Crafts:", "lists": [["Share My Craft", "Share My Quilt", "Simply Quilts"], ["Kids' Crafts"]], "more": "More in: Crafts"},
+    {"title": "TV Shows:", "lists": [["B. Original", "Scrapbooking", "Creative Juice"], ["Uncommon Threads", "That’s Clever"]], "more": "More Shows"},
+    {"title": "Popular Features:", "lists": [["HGTV Dream Home", "HGTV Green Home", "Sweepstakes", "Be On HGTV"], ["Shop Crafts", "Quilting Videos", "Decorating Newsletter"]]}
+  ],
+  "Organizing": [
+    {"title": "Inside Organizing:", "lists": [["Designers’ Portfolio: Home Offices", "Rate My Space: Closets", "Storage Solutions"], ["House Cleaning Guide", "Declutter", "Green Cleaning Tips"]], "more": "More in: Organizing"},
+    {"title": "TV Shows:", "lists": [["Mission: Organization"], ["Decorating Cents"]], "more": "More Shows"},
+    {"title": "Popular Features:", "lists": [["HGTV Dream Home", "HGTV Green Home", "Sweepstakes", "Be On HGTV"], ["Shop Organizing", "Videos", "Free HGTV Newsletter"]]}
+  ],
+  "Holidays": [
+    {"title": "Inside HGTV Holidays:", "lists": [["Designers’ Portfolio", "Rate My Space: Holidays", "Holiday Decorating"], ["Parties", "Recipes", "Gift Wrapping"]]},
+    {"title": "TV Shows:", "lists": [["HGTV Dream Home 2010", "Million Dollar Rooms"], ["The Outdoor Room"]], "more": "More Shows"},
+    {"title": "Popular Features:", "lists": [["HGTV Dream Home", "HGTV Green Home", "HGTV Design Star", "Shop Gifts"], ["Design Happens Blog", "Sweepstakes", "Be On HGTV"]]}
+  ],
+  "Kitchens": [
+    {"title": "Inside Kitchens:", "lists": [["Designers’ Portfolio: Kitchens", "Rate My Space: Kitchens", "Green Kitchens"], ["Kitchen Tile", "Kitchen Colors", "Kitchen Backsplashes"]], "more": "More in: Kitchens"},
+    {"title": "TV Shows:", "lists": [["Spice Up My Kitchen", "Divine Design"], ["Color Splash", "Bang for Your Buck"]], "more": "More Shows"},
+    {"title": "Popular Features:", "lists": [["HGTV Dream Home", "HGTV Green Home", "Sweepstakes", "Be On HGTV"], ["Shop Kitchens", "Kitchen Videos", "Kitchen Newsletter"]]}
+  ],
+  "Bathrooms": [
+    {"title": "Inside Bathrooms:", "lists": [["Designers’ Portfolio: Bathrooms", "Rate My Space: Bathrooms", "Bathroom Tile"], ["Bathroom Countertops", "Bathroom Colors", "Vanities"]], "more": "More in: Bathrooms"},
+    {"title": "TV Shows:", "lists": [["Divine Design"], ["Color Splash", "Bang for Your Buck"]], "more": "More Shows"},
+    {"title": "Popular Features:", "lists": [["HGTV Dream Home", "HGTV Green Home", "Sweepstakes", "Be On HGTV"], ["Shop Bathrooms", "Videos", "Free Bath Newsletter"]]}
+  ],
+  "On TV": [
+    {"title": "Inside On TV:", "lists": [["TV Program Guide", "Be On HGTV"], ["Watch Full Episodes"]], "more": "More in: On TV"},
+    {"title": "TV Shows:", "lists": [["Design Star", "The Outdoor Room"], ["Curb Appeal: The Block", "The Antonio Treatment", "Property Virgins", "My First Place"]], "more": "What’s On Now"},
+    {"title": "Popular Features:", "lists": [["HGTV Dream Home", "HGTV Green Home", "Sweepstakes", "Be On HGTV"], ["Shop HGTV", "Videos", "Free HGTV Newsletter"]]}
+  ],
+  "Shop": [
+    {"title": "Inside Shop:", "lists": [["Home Decor", "Kitchens", "Gift Guide"], ["Bathrooms", "Gifts", "Gift Wars"]], "more": "More in: Shop"},
+    {"title": "Shop TV Shows:", "lists": [["Deserving Design", "Carter Can"], ["Color Splash", "Rate My Space"]], "more": "More Products from Shows"},
+    {"title": "Popular Features:", "lists": [["HGTV Dream Home", "HGTV Green Home", "Sweepstakes", "Be On HGTV"], ["Videos", "Newsletters"]]}
+  ]
 }

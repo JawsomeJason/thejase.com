@@ -1,5 +1,6 @@
 ---
 import markup from "./markup.html?raw";
+import menus from "./menus.json";
 import sheet from "./sheet.css?inline";
 
 interface Props {
@@ -7,28 +8,28 @@ interface Props {
 }
 
 export const address = "www.hgtv.com";
-export const date = "2010-10";
+export const date = "2010-06";
 const { hasMenus = false } = Astro.props;
 const media = import.meta.glob<string>("./**/*.{avif,webp,png,jpg,svg,woff2,mp4,webm,vtt}", { eager: true, query: "?url", import: "default" });
-const html = markup
+
+const list = (names: string[]) => `<ul>${names.map((name) => `<li>${name}</li>`).join("")}</ul>`;
+/** A tab that opens its menu: under the pointer and by key where the browser knows interestfor, and by a press everywhere. */
+const withMenu = (tab: string, name: string, at: number) => {
+  const groups = (menus as Record<string, { title: string; lists: string[][]; more?: string }[]>)[name];
+  if (!groups) return tab;
+  const inside = groups.map(({ title, lists, more }) => `<section><h3>${title}</h3>${lists.map(list).join("")}${more ? `<p>${more}</p>` : ""}</section>`).join("");
+  return `<b><button type="button" interestfor="menu-${at}" popovertarget="menu-${at}" popovertargetaction="show">${name}</button><div popover id="menu-${at}" class="fly" role="group" aria-label="${name}"><button type="button" class="close" popovertarget="menu-${at}" popovertargetaction="hide" aria-label="Close"></button>${inside}</div></b>`;
+};
+let at = 0;
+const page = hasMenus
+  ? markup
+      .replace('class="old-site"', 'class="old-site" data-ready')
+      .replace('class="page" inert', 'class="page"')
+      .replace(/(?<=<div class="row tabs keep">).*?(?=<\/div>)/, (tabs) => tabs.replace(/<b>(.*?)<\/b>/g, (tab, name) => withMenu(tab, name, at++)))
+  : markup;
+const html = page
   .replace(/\.\/[\w./-]+\.\w+/g, (file) => media[file] ?? file)
   .replace(/<template shadowrootmode="open"[^>]*>/, (root) => `${root}<style>${sheet}</style>`);
 ---
 
 <Fragment set:html={html} />
-{hasMenus && (
-<script>
-  const host = document.querySelector<HTMLElement>(".old-site[data-site=hgtv]")!;
-  const near = new IntersectionObserver(
-    async (seen, watch) => {
-      if (!seen.some(({ isIntersecting }) => isIntersecting)) return;
-      watch.disconnect();
-      const parts = await import("./menus.js");
-      host.dataset.ready = "";
-      host.dispatchEvent(new CustomEvent("exhibit", { bubbles: true, detail: parts }));
-    },
-    { rootMargin: "100% 0px" },
-  );
-  whenShown(() => near.observe(host));
-</script>
-)}
