@@ -28,3 +28,8 @@ nav > .has-menu.open { background: #ac1616 }
 .nav > .open { background: #fff !important; color: #000 }
 
 .fly.travel-channel { width: 300px; border-top: 3px solid #f63f13; color: #0f287c }
+
+@container site (max-width: 599px) {
+  .nav { flex-wrap: nowrap; overflow: auto hidden; scrollbar-width: none; scroll-padding-inline: 10px }
+  .nav > * { flex: none }
+}
