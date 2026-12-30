@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { brands, home, inBrowser } from "./in-browser.mjs";
 
-const NO_WEB_PAGE = ["brightwheel #tokens", "humu #library", "pagerduty #permissions"];
+const NO_WEB_PAGE = ["brightwheel #tokens", "clover-health #paste", "humu #library", "pagerduty #permissions"];
 const NO_DATE = ["humu #library"];
 const DATE = /^(?:(?:January|February|March|April|May|June|July|August|September|October|November|December) )?20\d\d$|^20\d\d to 20\d\d$/;
 const WIDTHS = [1512, 412, 360];

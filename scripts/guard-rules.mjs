@@ -42,6 +42,7 @@ export const RULES = [
   [/^src\/small-things\//, ["small-things", ...TABLE, "check-pages"]],
   [/^src\/(?:components\/table|scripts\/table)\/|^src\/pages\/labs\//, [...TABLE, { file: "small-things", names: "^a " }, "pages-in-browser", "check-pages", "words-whole-in-browser"]],
 
+  [/^src\/exhibits\/clover-health\//, ["clover-health-in-browser", ...EXHIBITS]],
   [/^src\/exhibits\/pagerduty\//, ["pagerduty-in-browser", ...EXHIBITS]],
   [/^src\/exhibits\/travel-channel\//, ["travel-channel-in-browser", ...EXHIBITS]],
   [/^src\/exhibits\/(?:hgtv|diy-network)\//, ["hgtv-diy-in-browser", ...EXHIBITS]],

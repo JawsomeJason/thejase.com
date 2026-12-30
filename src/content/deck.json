@@ -214,6 +214,12 @@
       "job": "I worked across Clover Health's internal tools and member sites.",
       "projects": [
         {
+          "id": "paste",
+          "title": "Pasting claims",
+          "text": "I built a way for an internal team to paste claims from a spreadsheet, with no file to save, search for and upload. I had watched some of them struggle with files. It was out of scope, so I made a small version and showed it to them. They loved it, design added it, and I coded the rest.",
+          "caption": "Pasting claims from a spreadsheet."
+        },
+        {
           "id": "integrity",
           "title": "Payment Integrity",
           "text": "I defined the interface requirements. The payment team loaded each day's claims from the warehouse, found payments with a wrong code and offices that used a code too often, and then knew how to talk to each office.",

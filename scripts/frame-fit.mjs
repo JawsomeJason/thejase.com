@@ -11,7 +11,7 @@ const STILL = ".old, .section-headings";
 
 /** Runs in the page: each thing with words, a picture or a use, against what clips it from the side.
  *  A row that scrolls sideways, a photo in a smaller box, a line that ends in an ellipsis and words that a picture stands for are not cut. */
-function cutIn(host, most) {
+export function cutIn(host, most) {
   const found = new Map(), clips = new Map(), root = host.shadowRoot;
   const frame = host.closest(".window").getBoundingClientRect();
   const styleOf = (element) => {

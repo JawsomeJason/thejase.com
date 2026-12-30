@@ -22,7 +22,7 @@ for (const engine of ["chromium", "webkit", "firefox"])
           if (document.activeElement !== host) return host.closest(".frame").contains(document.activeElement) ? "" : "end";
           const at = root.activeElement;
           if (!at) return "";
-          const isAlive = at.matches("a[href], button, input, select, textarea, summary, video, [contenteditable], [role=link], [role=button], [role=treeitem], [role=option], [role=tab]") && !at.matches(":disabled, [aria-disabled=true]") && !at.closest("[inert]");
+          const isAlive = at.matches("a[href], button, input, select, textarea, summary, video, [contenteditable], [role=link], [role=button], [role=treeitem], [role=grid], [role=option], [role=tab]") && !at.matches(":disabled, [aria-disabled=true]") && !at.closest("[inert]");
           const { overflowX, overflowY } = getComputedStyle(at), scrolls = /auto|scroll/.test(overflowX + overflowY);
           return isAlive || scrolls ? "" : `Tab stops at <${at.localName}> ${at.textContent.trim().slice(0, 30)}`;
         });
