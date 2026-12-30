@@ -8,13 +8,15 @@ const MOST_EMPTY_PX = 160;
 /* From this width on, a window has its wide layout, with room for all tabs of a row. In a narrower one the cut tab says that the row slides. */
 const WIDE_PX = 700;
 const ROW_PX = 60;
+/* The sixteen categories of Kickstarter need 1160 px, and the cut word says that the row slides. */
+const MAY_SLIDE = "[aria-label=Categories] > ul";
 const PAGES_AT_ONCE = 6;
 /** What has no script, so it never says that it is ready: the old home pages, and the headings of Humu. */
 const STILL = ".old, .section-headings";
 
 /** Runs in the page: each thing with words, a picture or a use, against what clips it from the side, and each control that wrapped out of its row.
  *  A row that scrolls sideways, except a row of controls in a wide window, a photo in a smaller box, a line that ends in an ellipsis and words that a picture stands for are not cut. */
-export function cutIn(host, most, wide, row) {
+export function cutIn(host, most, wide, row, maySlide) {
   const found = new Map(), clips = new Map(), root = host.shadowRoot;
   const frame = host.closest(".window").getBoundingClientRect();
   const styleOf = (element) => {
@@ -57,7 +59,7 @@ export function cutIn(host, most, wide, row) {
         break;
       }
       if (/auto|scroll/.test(style.overflowX) && around.scrollWidth > around.clientWidth) {
-        if (frame.width >= wide && clip.height <= row && around.querySelectorAll("a, button").length > 1) [left, right, by] = [clip.left, clip.right, `${around.className || around.localName}, a row that slides`];
+        if (frame.width >= wide && clip.height <= row && !around.matches(maySlide) && around.querySelectorAll("a, button").length > 1) [left, right, by] = [clip.left, clip.right, `${around.className || around.localName}, a row that slides`];
         if (cut() > most) break;
         goOnWith(around);
         continue;
@@ -112,15 +114,15 @@ export async function sweep(browser, { widths = WIDTHS, companies = brands, css 
       for (const width of widths) {
         await page.setViewportSize({ width, height: HEIGHT });
         await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-        const cut = await frame.evaluate(async (element, [screens, most, mostEmpty, wide, row, ...code]) => {
+        const cut = await frame.evaluate(async (element, [screens, most, mostEmpty, wide, row, maySlide, ...code]) => {
           const [cutIn, endsEarlyIn] = code.map((one) => new Function(`return ${one}`)()), host = element.querySelector("[data-slot]").firstElementChild, early = endsEarlyIn(host), all = early > mostEmpty ? [{ name: "the page", how: `ends ${early} px early`, screen: null }] : [];
           for (const screen of screens) {
             if (screen !== null && host.screens.now() !== screen) host.screens.show(screen);
             for (let tries = 0; element.querySelector("output").textContent === "Loading…" && tries < 200; tries++) await new Promise((done) => setTimeout(done, 10));
-            all.push(...cutIn(host, most, wide, row).map((one) => ({ ...one, screen })));
+            all.push(...cutIn(host, most, wide, row, maySlide).map((one) => ({ ...one, screen })));
           }
           return all;
-        }, [screens, MOST_CUT_PX, MOST_EMPTY_PX, WIDE_PX, ROW_PX, cutIn.toString(), endsEarlyIn.toString()]);
+        }, [screens, MOST_CUT_PX, MOST_EMPTY_PX, WIDE_PX, ROW_PX, MAY_SLIDE, cutIn.toString(), endsEarlyIn.toString()]);
         sizes.looks += screens.length;
         found.push(...cut.map((one) => ({ ...one, exhibit: `${company}/${name}`, width })));
       }
