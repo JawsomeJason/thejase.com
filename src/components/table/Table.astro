@@ -1,12 +1,13 @@
 ---
 import "../../styles/materials/light.css";
 import "../../styles/materials/formed.css";
+import "../../styles/materials/hologram.css";
+import "../../styles/materials/foiled.css";
 import Pause from "@lucide/astro/icons/pause";
 import { labels } from "../../site/words.ts";
 import { layOut, type Thing as SmallThing } from "../../small-things/things.ts";
 import ButtonColor from "./ButtonColor.astro";
 import Film from "./Film.astro";
-import Foil from "./Foil.astro";
 import Frame from "./Frame.astro";
 import Lcars from "./Lcars.astro";
 import Sticker from "./Sticker.astro";
@@ -20,7 +21,7 @@ interface Props {
 }
 
 /** Older things that are not the file itself yet. */
-const PARTS: Partial<Record<SmallThing["name"], typeof Foil>> = { foil: Foil, frame: Frame, film: Film, lcars: Lcars, color: ButtonColor, strip: Strip };
+const PARTS: Partial<Record<SmallThing["name"], typeof Frame>> = { frame: Frame, film: Film, lcars: Lcars, color: ButtonColor, strip: Strip };
 const { nameLevel: Name, ...props } = Astro.props;
 const { things, styles, style } = layOut(props.things);
 const { names, stop } = labels.table;
@@ -57,22 +58,19 @@ const { names, stop } = labels.table;
 </script>
 
 <style is:global>
-  /* The angle of the lamp: 0 is up. table.js writes it once for each frame, on the knob and on the vinyl. What stands on the vinyl does not read it, so it is not worked out again. */
-  @property --_light { syntax: "<angle>"; inherits: true; initial-value: 315deg }
   /* A hundredth of the table's width sets each size and place, so the table grows with the wall. It is a length, because a thing that is a container would measure by itself. */
-  @property --_u { syntax: "<length>"; inherits: true; initial-value: 0px }
-
-  @property --_lifted { syntax: "<number>"; inherits: true; initial-value: 0 }
+  @property --thejase-table-unit { syntax: "<length>"; inherits: true; initial-value: 0px }
 
   @layer page {
     .table {
+      --thejase-formed-sheet: #e6e8ea;   /* no-token: the field of the small things */
       position: relative;
       max-inline-size: var(--thejase-container-wall);
       margin-inline: auto;
       padding: var(--thejase-spacing-chapter) var(--thejase-spacing-page) calc(var(--thejase-spacing-chapter) * 0.6);
 
       /* The ground runs to both sides of the window. White vinyl needs it. */
-      &::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--_ground, #e6e8ea) }
+      &::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--thejase-formed-sheet) }
 
       > :is(h2, header) {
         position: absolute;
@@ -85,24 +83,25 @@ const { names, stop } = labels.table;
         letter-spacing: var(--thejase-tracking-tight);
       }
 
-      > ul { --_canvas: 100; container-type: inline-size; position: relative; block-size: 0; padding-block-end: var(--_wide-height) }
+      > ul { --_canvas: 100; container-type: inline-size; position: relative; block-size: 0; padding-block-end: var(--thejase-table-wide-height) }
       > ul > li {
-        --_u: calc(100cqi / var(--_canvas));
-        --_along: var(--_wide-along);
-        --_down: var(--_wide-down);
+        --thejase-table-unit: calc(100cqi / var(--_canvas));
+        --_along: var(--thejase-table-wide-along);
+        --_down: var(--thejase-table-wide-down);
         position: absolute;
-        inset: round(var(--_down) * var(--_u), 1px) auto auto round(var(--_along) * var(--_u), 1px);
-        rotate: var(--_askew, 0deg);
+        inset: round(var(--_down) * var(--thejase-table-unit), 1px) auto auto round(var(--_along) * var(--thejase-table-unit), 1px);
+        rotate: var(--_askew, 0deg);   /* a thing and its name turn as one */
+        --thejase-light-direction: calc(330deg - var(--_askew, 0deg));   /* the still light does not turn with them */
 
-        > .name { margin-block-start: calc(0.9 * var(--_u)); font: var(--thejase-font-weight-medium) max(var(--thejase-text-base), 1.1 * var(--_u)) / var(--thejase-leading-normal) var(--thejase-font-sans) }
+        > .name { margin-block-start: calc(0.9 * var(--thejase-table-unit)); font: var(--thejase-font-weight-medium) max(var(--thejase-text-base), 1.1 * var(--thejase-table-unit)) / var(--thejase-leading-normal) var(--thejase-font-sans) }
         > .name > a { display: inline-block; padding-block: var(--thejase-spacing-xs); color: inherit; text-decoration: underline 1px color-mix(in srgb, currentcolor 35%, transparent); text-underline-offset: 0.1875rem; &:hover { text-decoration-color: currentcolor } }
       }
 
       /* What is round has no left edge for a name to stand at. */
-      :is([data-thing="thermostat"], [data-thing="globe"]) { > .name { text-align: center } > .sticker { --_radius: 50% } }
+      :is([data-thing="thermostat"], [data-thing="globe"]) { > .name { text-align: center } > .sticker { --thejase-table-corner: 50% } }
 
       /* The name of the frame stands under its box, not under the hollow. */
-      [data-thing="frame"] > .name { padding-inline-start: calc(10.5 * var(--_u)); @media (width <= 760px) { padding-inline-start: calc(32 * var(--_u)) } }
+      [data-thing="frame"] > .name { padding-inline-start: calc(10.5 * var(--thejase-table-unit)); @media (width <= 760px) { padding-inline-start: calc(32 * var(--thejase-table-unit)) } }
       [data-thing="thermostat"] > .sticker { view-transition-name: thing-thermostat }
       [data-thing="weather"] { --_askew: 1.5deg; > .sticker { view-transition-name: thing-weather } }
       [data-thing="answer"] { --_askew: 0.6deg; > .sticker { view-transition-name: thing-answer } }
@@ -110,9 +109,10 @@ const { names, stop } = labels.table;
       [data-thing="color"] { --_askew: 2deg; > .sticker { view-transition-name: thing-color } }
       [data-thing="lcars"] > .sticker { view-transition-name: thing-lcars }
       [data-thing="menu"] > .sticker { view-transition-name: thing-menu }
-      [data-thing="film"] { --_askew: 1.5deg; > .sticker { --_radius: calc(1 * var(--_u)); view-transition-name: thing-film } }
+      [data-thing="film"] { --_askew: 1.5deg; > .sticker { --thejase-table-corner: calc(1 * var(--thejase-table-unit)); view-transition-name: thing-film } }
       [data-thing="frame"] > .sticker { view-transition-name: thing-frame }
       [data-thing="foil"] { --_askew: -4deg; > .sticker { view-transition-name: thing-foil } }
+      [data-thing="hologram"] { --_askew: 2.5deg; > .sticker { view-transition-name: thing-hologram } }
       [data-thing="invite"] > .sticker { view-transition-name: thing-invite }
       [data-thing="globe"] > .sticker { view-transition-name: thing-globe }
       [data-thing="keyboard"] > .sticker { view-transition-name: thing-keyboard }
@@ -141,35 +141,35 @@ const { names, stop } = labels.table;
 
       /* The size of each thing. The rest of its look is in its own file. */
       .thermostat {
-        --thejase-thermostat-size: calc(22 * var(--_u));
+        --thejase-thermostat-size: calc(22 * var(--thejase-table-unit));
         --thejase-thermostat-color: var(--thejase-color-background);
         --thejase-formed-drawn: 0;   /* the knob stands on its plate, and a sheet knows only the page */
         place-content: center;
         @media (scripting: none) { > input { display: none } }
-        inline-size: calc(24 * var(--_u));
+        inline-size: calc(24 * var(--thejase-table-unit));
         aspect-ratio: 1;
         .thermostat-dial { touch-action: pan-y }   /* a thumb that goes up or down scrolls the page */
-        @media (width <= 760px) { --thejase-thermostat-size: calc(63 * var(--_u)); inline-size: calc(70 * var(--_u)) }
+        @media (width <= 760px) { --thejase-thermostat-size: calc(63 * var(--thejase-table-unit)); inline-size: calc(70 * var(--thejase-table-unit)) }
       }
 
       .pull-menu {
-        --thejase-pull-size: calc(0.98 * var(--_u));
-        padding: calc(1.2 * var(--_u)) calc(1.5 * var(--_u));
-        @media (width <= 760px) { --thejase-pull-size: calc(3.3 * var(--_u)); padding: calc(3.5 * var(--_u)) calc(4.5 * var(--_u)) }
+        --thejase-pull-size: calc(0.98 * var(--thejase-table-unit));
+        padding: calc(1.2 * var(--thejase-table-unit)) calc(1.5 * var(--thejase-table-unit));
+        @media (width <= 760px) { --thejase-pull-size: calc(3.3 * var(--thejase-table-unit)); padding: calc(3.5 * var(--thejase-table-unit)) calc(4.5 * var(--thejase-table-unit)) }
       }
 
       .weather {
-        --thejase-weather-size: calc(2.9 * var(--_u));
-        --thejase-weather-round: calc(1.2 * var(--_u));
-        inline-size: calc(27 * var(--_u));
-        block-size: calc(16 * var(--_u));
+        --thejase-weather-size: calc(2.9 * var(--thejase-table-unit));
+        --thejase-weather-round: calc(1.2 * var(--thejase-table-unit));
+        inline-size: calc(27 * var(--thejase-table-unit));
+        block-size: calc(16 * var(--thejase-table-unit));
         box-shadow: none;
-        @media (width <= 760px) { --thejase-weather-size: calc(9 * var(--_u)); --thejase-weather-round: calc(4 * var(--_u)); inline-size: calc(84 * var(--_u)); block-size: calc(50 * var(--_u)) }
+        @media (width <= 760px) { --thejase-weather-size: calc(9 * var(--thejase-table-unit)); --thejase-weather-round: calc(4 * var(--thejase-table-unit)); inline-size: calc(84 * var(--thejase-table-unit)); block-size: calc(50 * var(--thejase-table-unit)) }
       }
 
       .globe {
         position: relative;
-        inline-size: calc(18 * var(--_u));
+        inline-size: calc(18 * var(--thejase-table-unit));
         > .globe-ball { box-shadow: none }
         > output {
           position: absolute;
@@ -177,65 +177,83 @@ const { names, stop } = labels.table;
           padding: var(--thejase-spacing-2xs) var(--thejase-spacing-xs);
           border-radius: var(--thejase-radius-full);
           background: var(--thejase-color-background);
-          font: var(--thejase-font-weight-medium) max(var(--thejase-text-sm), 1.1 * var(--_u)) / var(--thejase-leading-normal) var(--thejase-font-sans);
+          font: var(--thejase-font-weight-medium) max(var(--thejase-text-sm), 1.1 * var(--thejase-table-unit)) / var(--thejase-leading-normal) var(--thejase-font-sans);
           white-space: nowrap;
           pointer-events: none;
         }
-        @media (width <= 760px) { inline-size: calc(64 * var(--_u)); > .globe-ball { touch-action: pan-y } }
+        @media (width <= 760px) { inline-size: calc(64 * var(--thejase-table-unit)); > .globe-ball { touch-action: pan-y } }
       }
 
       .keyboard {
         --thejase-formed-drawn: 0;   /* a hundred keys that move keep the plain shadows */
-        --thejase-keyboard-key: max(30px, 2 * var(--_u));   /* no-token: the size of a key, for a finger */
-        inline-size: calc(46 * var(--_u));
-        padding: calc(1.4 * var(--_u)) calc(1.6 * var(--_u));
-        @media (width <= 760px) { --thejase-keyboard-key: calc(10 * var(--_u)); inline-size: calc(54 * var(--_u)); padding: calc(4 * var(--_u)) }
+        --thejase-keyboard-key: max(30px, 2 * var(--thejase-table-unit));   /* no-token: the size of a key, for a finger */
+        inline-size: calc(46 * var(--thejase-table-unit));
+        padding: calc(1.4 * var(--thejase-table-unit)) calc(1.6 * var(--thejase-table-unit));
+        @media (width <= 760px) { --thejase-keyboard-key: calc(10 * var(--thejase-table-unit)); inline-size: calc(54 * var(--thejase-table-unit)); padding: calc(4 * var(--thejase-table-unit)) }
       }
 
       .task {
-        inline-size: calc(23 * var(--_u));
-        min-block-size: calc(12.5 * var(--_u));
-        font-size: calc(1.15 * var(--_u));
-        @media (width <= 760px) { inline-size: calc(84 * var(--_u)); min-block-size: calc(44 * var(--_u)); font-size: calc(4.2 * var(--_u)) }
+        inline-size: calc(23 * var(--thejase-table-unit));
+        min-block-size: calc(12.5 * var(--thejase-table-unit));
+        font-size: calc(1.15 * var(--thejase-table-unit));
+        @media (width <= 760px) { inline-size: calc(84 * var(--thejase-table-unit)); min-block-size: calc(44 * var(--thejase-table-unit)); font-size: calc(4.2 * var(--thejase-table-unit)) }
       }
 
       .answer {
         --thejase-answer-height: 12.5em;
         --thejase-answer-paper: var(--thejase-color-background);
         --thejase-formed-drawn: 0;   /* its parts move and change their size */
-        inline-size: calc(23.4 * var(--_u));
-        margin-inline: calc(1.8 * var(--_u));
-        font-size: calc(0.97 * var(--_u));
-        @media (width <= 760px) { inline-size: calc(80 * var(--_u)); margin-inline: calc(4 * var(--_u)); font-size: calc(3.4 * var(--_u)) }
+        inline-size: calc(23.4 * var(--thejase-table-unit));
+        margin-inline: calc(1.8 * var(--thejase-table-unit));
+        font-size: calc(0.97 * var(--thejase-table-unit));
+        @media (width <= 760px) { inline-size: calc(80 * var(--thejase-table-unit)); margin-inline: calc(4 * var(--thejase-table-unit)); font-size: calc(3.4 * var(--thejase-table-unit)) }
+      }
+
+      .foil-card {
+        inline-size: calc(29 * var(--thejase-table-unit));
+        max-inline-size: none;
+        border-radius: calc(1.2 * var(--thejase-table-unit));
+        font-family: var(--thejase-font-serif);
+        font-size: calc(4.83 * var(--thejase-table-unit));
+        > .foil-kind { font-family: var(--thejase-font-sans); font-size: max(var(--thejase-text-sm), 1.3 * var(--thejase-table-unit)) }
+        @media (width <= 760px) { inline-size: calc(78 * var(--thejase-table-unit)); border-radius: calc(4 * var(--thejase-table-unit)); font-size: calc(13 * var(--thejase-table-unit)) }
+      }
+
+      .hologram-line {
+        box-sizing: border-box;
+        inline-size: calc(29 * var(--thejase-table-unit));
+        padding: calc(1.6 * var(--thejase-table-unit)) calc(1.8 * var(--thejase-table-unit));
+        font-family: var(--thejase-font-serif);
+        font-size: calc(5.6 * var(--thejase-table-unit));
+        @media (width <= 760px) { inline-size: calc(88 * var(--thejase-table-unit)); padding: calc(4 * var(--thejase-table-unit)); font-size: calc(16.5 * var(--thejase-table-unit)) }
       }
 
       .invite {
         --thejase-invite-lines: 3;
-        --thejase-invite-line: calc(2.45 * var(--_u));
-        inline-size: calc(27 * var(--_u));
+        --thejase-invite-line: calc(2.45 * var(--thejase-table-unit));
+        inline-size: calc(27 * var(--thejase-table-unit));
         min-inline-size: 18rem;
         box-shadow: none;
         > .invite-note { flex-basis: 4rem }   /* it stands beside the button, so that the sticker keeps its height */
-        @media (width <= 760px) { --thejase-invite-line: calc(9.6 * var(--_u)); inline-size: calc(88 * var(--_u)); min-inline-size: 0 }
+        @media (width <= 760px) { --thejase-invite-line: calc(9.6 * var(--thejase-table-unit)); inline-size: calc(88 * var(--thejase-table-unit)); min-inline-size: 0 }
       }
 
       /* In a narrow window the same things lie on a narrower table, so they stay large enough. */
       @media (760px < width <= 1100px) {
-        > ul { --_canvas: 64; padding-block-end: var(--_middle-height) }
-        > ul > li { --_along: var(--_middle-along); --_down: var(--_middle-down) }
+        > ul { --_canvas: 64; padding-block-end: var(--thejase-table-middle-height) }
+        > ul > li { --_along: var(--thejase-table-middle-along); --_down: var(--thejase-table-middle-down) }
       }
       /* On a phone it is a tall table: the same things, larger to the hand. */
       @media (width <= 760px) {
         overflow-x: clip;   /* a sticker that leans at the edge would make the page wider */
         > :is(h2, header) { position: static }
-        > ul { padding-block-end: var(--_phone-height); margin-block-start: var(--thejase-spacing-lg) }
+        > ul { padding-block-end: var(--thejase-table-phone-height); margin-block-start: var(--thejase-spacing-lg) }
         > ul > li {
-          --_scale: 2.6;
-          --_along: var(--_phone-along);
-          --_down: var(--_phone-down);
-          > .sticker { --_radius: calc(4 * var(--_u)) !important }
-          > .name { margin-block-start: calc(3.4 * var(--_u)) }
-          &:is([data-thing="thermostat"], [data-thing="globe"]) > .sticker { --_radius: 50% !important }
+          --_along: var(--thejase-table-phone-along);
+          --_down: var(--thejase-table-phone-down);
+          > .sticker { --thejase-table-corner: calc(4 * var(--thejase-table-unit)) !important }
+          > .name { margin-block-start: calc(3.4 * var(--thejase-table-unit)) }
+          &:is([data-thing="thermostat"], [data-thing="globe"]) > .sticker { --thejase-table-corner: 50% !important }
         }
 
       }

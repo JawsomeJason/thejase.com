@@ -1,9 +1,10 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { putIn } from "../src/small-things/shared/put-in.js";
 
 const CODE = path.join(import.meta.dirname, "../src/small-things/code");
 const SHARED = path.join(CODE, "../shared");
+const MATERIALS = path.join(CODE, "../../scripts/materials");
 const BLOCK = { css: /<style>\n([\s\S]*?)<\/style>/, js: /<script type="module">\n([\s\S]*?)<\/script>/ };
 
 export const smallThingFiles = {
@@ -16,8 +17,9 @@ export const smallThingFiles = {
     this.addWatchFile(file);
     const text = putIn(readFileSync(file, "utf8"), (part) => {
       if (part.endsWith(".css")) return "";   // the page of the table has the materials already
-      this.addWatchFile(path.join(SHARED, part));
-      return readFileSync(path.join(SHARED, part), "utf8");
+      const from = [SHARED, MATERIALS].map((folder) => path.join(folder, part)).find(existsSync);
+      this.addWatchFile(from);
+      return readFileSync(from, "utf8").replace(/^export /gm, "");
     });
     const code = text.match(BLOCK[kind])?.[1];
     if (!code) throw new Error(`${file} has no block for ${kind}`);

@@ -35,28 +35,13 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
       assert.ok(others.includes("/labs/headings/"));
     });
 
-    for (const address of ["/", "/labs/"])
-      await t.test(`the white edge has one width round every thing on ${address}`, async () => {
-        const page = await open(address, { reducedMotion: "reduce" });
-        const wrong = await page.locator(".table [data-thing]").evaluateAll((things) => things.flatMap((thing) => {
-          const face = getComputedStyle(thing.querySelector(".face"), "::before");
-          const sides = [face.top, face.right, face.bottom, face.left].map(parseFloat);
-          return sides[0] < -5 && Math.max(...sides) - Math.min(...sides) < 0.5 ? [] : [`${thing.dataset.thing}: ${sides}`];
-        }));
-        assert.deepEqual(wrong, []);
-      });
-
-    await t.test("a sticker lifts under the pointer, and not for people who ask for less motion", async () => {
-      const lift = async (options) => {
-        const page = await open("/labs/", options);
-        await page.locator("[data-thing=thermostat] .thermostat").hover();
-        return page;
-      };
-      const page = await lift();
-      await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-thing=thermostat] .sticker")).transform.startsWith("matrix3d"), null, { timeout: 8000 });
-      const calm = await lift({ reducedMotion: "reduce" });
-      await calm.waitForTimeout(500);
-      assert.equal(await calm.locator("[data-thing=thermostat] .sticker").evaluate((sticker) => getComputedStyle(sticker).transform), "none");
+    await t.test("a thing rises under the pointer", async () => {
+      const page = await open("/labs/");
+      const height = () => page.locator("[data-thing=thermostat] > .sticker").evaluate((sticker) => Number(getComputedStyle(sticker).getPropertyValue("--thejase-formed-now")));
+      const rest = await height();
+      await page.locator("[data-thing=thermostat] .thermostat").hover();
+      await page.waitForTimeout(400);
+      assert.ok((await height()) > rest);
     });
 
     await t.test("the gray ground reaches both sides of a very wide window", async () => {

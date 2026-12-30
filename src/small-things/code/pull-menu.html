@@ -224,7 +224,11 @@
     const [name, value] = card.children;
     const radios = [...menu.querySelectorAll("input")];
     const step = 360 / radios.length;
+    /* The dots begin in their places, and do not fly there while the page opens. */
+    for (const { parentElement } of radios) parentElement.style.transition = "none";
     radios.forEach((radio, i) => radio.parentElement.style.setProperty("--_angle", `${i * step}deg`));
+    menu.getBoundingClientRect();
+    for (const { parentElement } of radios) parentElement.style.transition = "";
 
     const x = { at: 0, speed: 0 };
     const y = { at: 0, speed: 0 };

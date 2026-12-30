@@ -4,7 +4,7 @@ import { labels } from "../../site/words.ts";
 const { tab, lines, region } = labels.table.frame;
 ---
 
-<section class="stay" tabindex="0" aria-label={region}>
+<section class="stay formed-own" tabindex="0" aria-label={region}>
   <div>
     <p>{tab}</p>
     <div>{lines.map((line) => <p>{line}</p>)}</div>
@@ -16,14 +16,14 @@ const { tab, lines, region } = labels.table.frame;
     /* A frame that stays while its page runs through. Only its upper and its lower edge are sticky.
        The tab, the upper edge and the hollow between them are one path, so there is no seam. */
     .stay {
-      --_side: round(10.5 * var(--_u), 1px);
-      --_tab: round(4.6 * var(--_u), 1px);
-      --_line: round(0.8 * var(--_u), 1px);
-      --_inner: round(var(--_u), 1px);
+      --_side: round(10.5 * var(--thejase-table-unit), 1px);
+      --_tab: round(4.6 * var(--thejase-table-unit), 1px);
+      --_line: round(0.8 * var(--thejase-table-unit), 1px);
+      --_inner: round(var(--thejase-table-unit), 1px);
       --_outer: calc(var(--_inner) + var(--_line));
-      --_pad: calc(1.4 * var(--_u));
-      inline-size: round(30 * var(--_u), 1px);
-      block-size: round(14 * var(--_u), 1px);
+      --_pad: calc(1.4 * var(--thejase-table-unit));
+      inline-size: round(30 * var(--thejase-table-unit), 1px);
+      block-size: round(14 * var(--thejase-table-unit), 1px);
       overflow: hidden auto;
       scrollbar-width: none;
       clip-path: shape(from 0 0, hline to calc(100% - var(--_outer)), arc to 100% var(--_outer) of var(--_outer) cw, vline to calc(100% - var(--_outer)), arc to calc(100% - var(--_outer)) 100% of var(--_outer) cw, hline to calc(var(--_side) + var(--_outer)), arc to var(--_side) calc(100% - var(--_outer)) of var(--_outer) cw, vline to calc(var(--_tab) + var(--_inner)), hline to 0, close);
@@ -42,7 +42,7 @@ const { tab, lines, region } = labels.table.frame;
         padding-inline-start: var(--_pad);
         background: var(--thejase-color-text);
         color: var(--thejase-color-background);
-        font: var(--thejase-font-weight-semibold) calc(1.9 * var(--_u)) / var(--_tab) var(--thejase-font-serif);
+        font: var(--thejase-font-weight-semibold) calc(1.9 * var(--thejase-table-unit)) / var(--_tab) var(--thejase-font-serif);
         clip-path: shape(from var(--_outer) 0,
           hline to calc(100% - var(--_outer)),
           arc to 100% var(--_outer) of var(--_outer) cw,
@@ -67,7 +67,7 @@ const { tab, lines, region } = labels.table.frame;
         border: solid var(--thejase-color-text);
         border-width: 0 var(--_line);
         background: var(--thejase-color-background);
-        font-size: calc(1.15 * var(--_u));
+        font-size: calc(1.15 * var(--thejase-table-unit));
         line-height: var(--thejase-leading-snug);
 
         > p { margin-block-end: 0.75em }   /* no-token: the frame counts in its own type size */
@@ -88,27 +88,15 @@ const { tab, lines, region } = labels.table.frame;
       &:focus-visible > div > p::after { content: ""; position: absolute; inset: 0.4rem auto auto 0.4rem; inline-size: calc(var(--_side) - 0.8rem); block-size: calc(var(--_tab) - 0.8rem); border: var(--thejase-line-thick) solid; border-radius: calc(var(--_outer) - 0.4rem) }   /* no-token: the frame counts in its own type size */
 
       @media (width <= 760px) {
-        --_side: round(32 * var(--_u), 1px);
-        --_tab: round(15 * var(--_u), 1px);
-        --_line: round(2.6 * var(--_u), 1px);
-        --_inner: round(3.4 * var(--_u), 1px);
-        --_pad: calc(4.5 * var(--_u));
-        inline-size: round(88 * var(--_u), 1px);
-        block-size: round(46 * var(--_u), 1px);
-        > div > p { font-size: calc(6 * var(--_u)) }
+        --_side: round(32 * var(--thejase-table-unit), 1px);
+        --_tab: round(15 * var(--thejase-table-unit), 1px);
+        --_line: round(2.6 * var(--thejase-table-unit), 1px);
+        --_inner: round(3.4 * var(--thejase-table-unit), 1px);
+        --_pad: calc(4.5 * var(--thejase-table-unit));
+        inline-size: round(88 * var(--thejase-table-unit), 1px);
+        block-size: round(46 * var(--thejase-table-unit), 1px);
+        > div > p { font-size: calc(6 * var(--thejase-table-unit)) }
         > div > div { font-size: var(--thejase-text-base) }
-      }
-    }
-    [data-thing="frame"] .cut {
-      --_side: calc(10.5 * var(--_u));
-      --_tab: calc(4.6 * var(--_u));
-      --_curve: calc(1.8 * var(--_u));
-      @media (width <= 760px) { --_side: calc(32 * var(--_u)); --_tab: calc(15 * var(--_u)); --_curve: calc(6 * var(--_u)) }
-      &::before, &::after {
-        --_r: calc(var(--_curve) + var(--_grown));
-        --_hollow: max(0px, var(--_curve) - var(--_grown));
-        border-radius: 0;
-        --_outline: shape(from var(--_r) 0, hline to calc(100% - var(--_r)), arc to 100% var(--_r) of var(--_r) cw, vline to calc(100% - var(--_r)), arc to calc(100% - var(--_r)) 100% of var(--_r) cw, hline to calc(var(--_side) + var(--_r)), arc to var(--_side) calc(100% - var(--_r)) of var(--_r) cw, vline to calc(var(--_tab) + 2 * var(--_grown) + var(--_hollow)), arc to calc(var(--_side) - var(--_hollow)) calc(var(--_tab) + 2 * var(--_grown)) of var(--_hollow) ccw, hline to var(--_r), arc to 0 calc(var(--_tab) + 2 * var(--_grown) - var(--_r)) of var(--_r) cw, vline to var(--_r), arc to var(--_r) 0 of var(--_r) cw, close);
       }
     }
   }

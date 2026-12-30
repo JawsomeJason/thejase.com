@@ -1,83 +1,16 @@
-<div class="sticker">
-  <span class="vinyl" aria-hidden="true"><i class="cut shadow"></i><i class="cut rim"></i><i class="cut face"></i></span>
+<div class="sticker formed">
   <slot />
-  <i class="cut sheen" aria-hidden="true"></i>
 </div>
 
 <style is:global>
   @layer components {
-    /* A thing on white vinyl, cut along its outline. The same outline is drawn as shadow, edge and face, each at its own distance from the thing.
-       A thing gives --_radius. If it is no rectangle, it gives .cut its --_outline, a shape() that grows by --_grown. */
     .sticker {
-      --_strength: 0.5;
-      --_edge: calc(0.6 * var(--_u) * var(--_scale, 1));
-      --_radius: calc(1.2 * var(--_u));
-      --_lifted: 0;
-      position: relative;
-      isolation: isolate;
+      --thejase-table-corner: calc(1.2 * var(--thejase-table-unit));
       inline-size: fit-content;
-      transition: transform var(--thejase-duration-normal) var(--thejase-ease-glide), --_lifted var(--thejase-duration-normal);
-    }
+      border-radius: var(--thejase-table-corner);
+      @media (hover: hover) { &:hover { --thejase-formed-height: 12 } }
 
-    .cut {
-      --_grown: var(--_edge);
-      position: absolute;
-      inset: 0;
-
-      &::before, &::after {
-        position: absolute;
-        inset: calc(-1 * var(--_grown));
-        border-radius: calc(var(--_radius) + var(--_grown));
-        clip-path: var(--_outline, none);
-      }
-      &::before { content: "" }
-    }
-    /* One faint light over the print and the edge, so that both are one piece. It is smooth, because a grain over words looks like dirt. */
-    .sheen { pointer-events: none; &::before { background: linear-gradient(115deg, transparent 22%, rgb(255 255 255 / calc(var(--_strength) * 12%)) 46%, transparent 72%) } }
-
-    .vinyl {
-      --_light-on-thing: calc(var(--_light) - var(--_askew, 0deg));
-      --_low: calc((1 - cos(var(--_light))) / 2);
-      --_long: calc((0.65 + 1.2 * var(--_low)) * var(--_u) * var(--_scale, 1));
-      --_shadow-x: calc(sin(var(--_light-on-thing)) * -1 * var(--_long));
-      --_shadow-y: calc(cos(var(--_light-on-thing)) * var(--_long));
-      --_shadow-dark: calc(0.5 - 0.22 * var(--_low));
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-
-      > .shadow {
-        --_distance: calc((0.3 + var(--_lifted) * 0.7) * var(--_strength));
-        translate: calc(var(--_shadow-x) * var(--_distance)) calc(var(--_shadow-y) * var(--_distance));
-        filter: blur(calc((0.12 + 0.3 * var(--_lifted) * var(--_strength)) * var(--_u) * var(--_scale, 1)));
-        opacity: calc(var(--_shadow-dark) * (0.6 + 0.6 * var(--_strength)));
-        &::before { background: #000 }
-      }
-      > .rim {
-        --_toward-x: calc(sin(var(--_light-on-thing)) * 1.6px * var(--_strength));
-        --_toward-y: calc(cos(var(--_light-on-thing)) * -1.6px * var(--_strength));
-        &::before { translate: calc(-1 * var(--_toward-x)) calc(-1 * var(--_toward-y)); background: #8b8f94 }
-        &::after { content: ""; translate: calc(0.6 * var(--_toward-x)) calc(0.6 * var(--_toward-y)); background: var(--thejase-color-background) }
-      }
-      > .face::before { background: linear-gradient(calc(var(--_light-on-thing) + 180deg), var(--thejase-color-background) 35%, color-mix(in srgb, var(--thejase-color-background), #aeb3b9 calc(var(--_strength) * 26%))) }
-      > .face::after {
-        content: "";
-        opacity: calc(var(--_strength) * 0.34);
-        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .32 0 0 0 0 .35 0 0 0 .9 -.35'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 90px;
-      }
-    }
-
-    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-      .sticker:hover {
-        --_lifted: 1;
-        transform-origin: calc(50% - var(--_near-side, 1) * 50%) calc(50% - var(--_near-end, -1) * 50%);
-        transform: perspective(60rem) rotateX(calc(var(--_near-end, -1) * 6deg * var(--_strength))) rotateY(calc(var(--_near-side, 1) * -6deg * var(--_strength)));
-      }
-    }
-    @media (forced-colors: active) {
-      .cut { display: none }
-      .vinyl { inset: calc(-1 * var(--_edge)); border: var(--thejase-line-thin) solid CanvasText; border-radius: calc(var(--_radius) + var(--_edge)) }
+      &:has(> .stay) { --thejase-table-corner: calc(1.8 * var(--thejase-table-unit)); --thejase-tiled-across: calc(-10.5 * var(--thejase-table-unit)); --thejase-tiled-down: calc(9.4 * var(--thejase-table-unit)); --thejase-tiled-gap: 0px }
     }
   }
 </style>

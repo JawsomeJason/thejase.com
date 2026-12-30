@@ -16,20 +16,20 @@ const strip = codeOf("strip").html.replace("#next", "/labs/thermostat/").replace
     .strip-window {
       position: relative;
       overflow: clip;
-      inline-size: calc(17 * var(--_u));
-      block-size: calc(9 * var(--_u));
-      border-radius: calc(1.2 * var(--_u));
+      inline-size: calc(17 * var(--thejase-table-unit));
+      block-size: calc(9 * var(--thejase-table-unit));
+      border-radius: calc(1.2 * var(--thejase-table-unit));
       background: #97c3e1;
 
-      > p { padding: calc(1.2 * var(--_u)); font: var(--thejase-font-weight-semibold) calc(1.6 * var(--_u)) / var(--thejase-leading-tight) var(--thejase-font-serif) }
-      > .next-strip { --thejase-strip-open: 8rem; position: absolute; inset: auto 0 calc(1 * var(--_u)) auto; block-size: 4rem; font: var(--thejase-text-base) / var(--thejase-leading-tight) var(--thejase-font-sans) }
+      > p { padding: calc(1.2 * var(--thejase-table-unit)); font: var(--thejase-font-weight-semibold) calc(1.6 * var(--thejase-table-unit)) / var(--thejase-leading-tight) var(--thejase-font-serif) }
+      > .next-strip { --thejase-strip-open: 8rem; position: absolute; inset: auto 0 calc(1 * var(--thejase-table-unit)) auto; block-size: 4rem; font: var(--thejase-text-base) / var(--thejase-leading-tight) var(--thejase-font-sans) }
       > .next-strip.is-open { inline-size: var(--thejase-strip-open); > span { translate: 0 } }
       @media (width <= 760px) {
-        inline-size: calc(88 * var(--_u));
-        block-size: calc(44 * var(--_u));
-        border-radius: calc(4 * var(--_u));
-        > p { padding: calc(5 * var(--_u)); font-size: calc(7 * var(--_u)) }
-        > .next-strip { --thejase-strip-open: 9rem; inset-block-end: calc(6 * var(--_u)) }
+        inline-size: calc(88 * var(--thejase-table-unit));
+        block-size: calc(44 * var(--thejase-table-unit));
+        border-radius: calc(4 * var(--thejase-table-unit));
+        > p { padding: calc(5 * var(--thejase-table-unit)); font-size: calc(7 * var(--thejase-table-unit)) }
+        > .next-strip { --thejase-strip-open: 9rem; inset-block-end: calc(6 * var(--thejase-table-unit)) }
       }
     }
   }

@@ -1,26 +1,14 @@
-// The lamp goes round once. One number, its angle, is written once for each frame. All shadows, the light on the foil and the answers of the things read it in that frame.
-import { foil } from "./foil.js";
+// The things on the table answer one after the other, once, in the order of a hand that goes round the clock.
 import "small-thing:lcars.js";
 
 const ROUND = 11000;
 const table = document.querySelector(".table");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const stopButton = table.querySelector(".stop");
-const lit = table.querySelectorAll(".vinyl");
 const things = [...table.querySelectorAll("[data-thing]")];
 const thingOf = (name) => things.find((thing) => thing.dataset.thing === name);
 
-const card = table.querySelector(".foil-card");
-const mirror = card && foil(card, calm);
-
-// What a thing does when the light meets it, and how it goes back. `stop` leaves it where it is.
-for (const sticker of table.querySelectorAll(".sticker"))
-  sticker.addEventListener("pointerenter", ({ clientX, clientY }) => {
-    const { x, y, width, height } = sticker.getBoundingClientRect();
-    sticker.style.setProperty("--_near-side", clientX < x + width / 2 ? -1 : 1);
-    sticker.style.setProperty("--_near-end", clientY < y + height / 2 ? -1 : 1);
-  });
-
+// What a thing does when its turn comes, and how it goes back. `stop` leaves it where it is.
 const ANSWERS = {
   thermostat(thing) {
     const wish = thing.querySelector("input");
@@ -81,12 +69,7 @@ const seenFromFirst = (thing) => {
 };
 
 let angle = 315;
-let going, foilLies = 0;
-function shine(to) {
-  angle = to;
-  for (const part of lit) part.style.setProperty("--_light", `${angle}deg`);
-  mirror?.shine(angle, going ? Math.max(0, Math.cos(((angle - foilLies) * Math.PI) / 180)) ** 6 : 0);
-}
+let going;
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const active = new Map();
@@ -112,12 +95,10 @@ function stop(his) {
     if (thing !== his || thing.dataset.thing === "menu") made.back();
   }
   active.clear();
-  shine(angle);
 }
 
 function goRound() {
   const from = angle;
-  if (mirror) foilLies = seenFromFirst(thingOf("foil"));
   const queue = things
     .filter((thing) => thing.dataset.thing in ANSWERS)
     .map((thing) => ({ thing, after: (seenFromFirst(thing) - from + 720) % 360 }))
@@ -128,7 +109,7 @@ function goRound() {
     began ??= now;
     const at = Math.min(1, (now - began) / ROUND);
     const turned = 360 * (at - (Math.sin(2 * Math.PI * at) / (2 * Math.PI)) * 0.6);
-    shine(from + turned);
+    angle = from + turned;
     while (queue.length && turned >= queue[0].after) answer(queue.shift().thing);
     if (at < 1 || active.size) going = requestAnimationFrame(frame);
     else stop();
@@ -171,4 +152,3 @@ new IntersectionObserver(
   },
   { threshold: [0, 0.25, 0.5, 0.75] },
 ).observe(table.querySelector("ul"));
-shine(angle);

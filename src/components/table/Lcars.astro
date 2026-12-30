@@ -7,10 +7,14 @@ import { codeOf } from "../../small-things/things.ts";
 <style is:global>
   @layer components {
     .panel {
-      inline-size: round(26 * var(--_u), 1px);
-      @media (width <= 760px) { inline-size: round(100 * var(--_u), 1px) }
+      inline-size: round(26 * var(--thejase-table-unit), 1px);
+      @media (width <= 760px) { inline-size: round(100 * var(--thejase-table-unit), 1px) }
       > .lcars-panel { inline-size: 100% }
     }
-    [data-thing="lcars"] .panel > .lcars-panel { border-radius: var(--_radius) }
+    /* Its black goes to the edge of the sticker. */
+    [data-thing="lcars"] > .sticker {
+      --thejase-formed-color: #000;
+      > .panel > .lcars-panel { border-radius: var(--thejase-table-corner) }
+    }
   }
 </style>

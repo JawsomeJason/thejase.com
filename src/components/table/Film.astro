@@ -12,11 +12,11 @@ const { title, told } = labels.table.film;
 <style is:global>
   @layer components {
     [data-thing="film"] .film-player.film-player {
-      inline-size: calc(19 * var(--_u));
+      inline-size: calc(19 * var(--thejase-table-unit));
       aspect-ratio: 19 / 11.5;
-      --thejase-film-disc: calc(3.4 * var(--_u));
-      border-radius: calc(1 * var(--_u));
-      @media (width <= 760px) { inline-size: calc(66 * var(--_u)); border-radius: calc(4 * var(--_u)); --thejase-film-disc: 3.5rem }
+      --thejase-film-disc: calc(3.4 * var(--thejase-table-unit));
+      border-radius: calc(1 * var(--thejase-table-unit));
+      @media (width <= 760px) { inline-size: calc(66 * var(--thejase-table-unit)); border-radius: calc(4 * var(--thejase-table-unit)); --thejase-film-disc: 3.5rem }
     }
   }
 </style>

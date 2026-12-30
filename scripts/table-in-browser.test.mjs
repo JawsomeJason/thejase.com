@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { before, test } from "node:test";
+import { test } from "node:test";
 import { home, inBrowser } from "./in-browser.mjs";
 
 for (const engine of ["chromium", "webkit", "firefox"])
@@ -10,7 +10,8 @@ for (const engine of ["chromium", "webkit", "firefox"])
       const goNear = async () => {
         await page.goto(home);
         await page.evaluate(() => scrollTo(0, document.querySelector(".table").getBoundingClientRect().top + scrollY));
-        await page.waitForSelector(".table .vinyl[style*='--_light']", { state: "attached" });
+        await page.waitForFunction(() => performance.getEntriesByType("resource").some(({ name }) => /\/table\.[\w-]+\.js$/.test(name)));
+        await page.waitForTimeout(200);
       };
       await goNear();
       await page.waitForSelector(".table .stop:not([hidden])");
@@ -98,7 +99,7 @@ test("the task card on the home page is cut and drawn", async () => {
 });
 
 for (const engine of ["chromium", "webkit", "firefox"])
-  test(`${engine}: a thing and its name turn as one, and the shade falls away from the lamp`, async () => {
+  test(`${engine}: a thing and its name turn as one, and the still light does not turn with them`, async () => {
     await inBrowser(engine, ["/"], async (page) => {
       for (const width of [1512, 412]) {
         await page.setViewportSize({ width, height: 900 });
@@ -110,14 +111,13 @@ for (const engine of ["chromium", "webkit", "firefox"])
             return turn;
           };
           const angle = angleOf(thing.querySelector(".sticker"));
-          const [x, y] = getComputedStyle(thing.querySelector(".shadow")).translate.split(" ").map(parseFloat);
-          const lamp = parseFloat(getComputedStyle(thing.querySelector(".vinyl")).getPropertyValue("--_light"));
-          return { name: thing.dataset.thing, angle, ofName: angleOf(thing.querySelector(".name a")), shade: (Math.atan2(-x, y) * 180) / Math.PI + angle, lamp };
+          const light = parseFloat(getComputedStyle(thing.querySelector(".sticker")).getPropertyValue("--thejase-light-direction"));
+          return { name: thing.dataset.thing, angle, ofName: angleOf(thing.querySelector(".name a")), light: light + angle };
         }));
         assert.ok(things.some(({ angle }) => angle), "nothing is turned");
-        for (const { name, angle, ofName, shade, lamp } of things) {
+        for (const { name, angle, ofName, light } of things) {
           assert.equal(ofName, angle, `${name} at ${width}`);
-          assert.ok(Math.abs(((shade - lamp + 540) % 360) - 180) < 0.5, `the shade of ${name} falls to ${shade}, and the lamp stands at ${lamp}`);
+          assert.ok(Math.abs(light - 330) < 0.1, `the light on ${name} comes from ${light}`);
         }
       }
     });

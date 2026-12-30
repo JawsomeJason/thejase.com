@@ -6,6 +6,8 @@ import license from "../assets/fonts/OFL.txt?raw";
 import { labels } from "../site/words.ts";
 import { byFoot, placeEvenly, placeInOrder, heightOf, type Placed } from "./place.ts";
 import lcars from "../styles/lcars.css?raw";
+import hologramCss from "../styles/materials/hologram.css?raw";
+import hologramScript from "../scripts/materials/hologram.js?raw";
 import tokens from "../styles/thejase/tokens.css?raw";
 import { putIn } from "./shared/put-in.js";
 import inter from "../assets/fonts/brands/inter.woff2?url";
@@ -27,6 +29,9 @@ const fontData = import.meta.glob<string>("../assets/fonts/lcars/*.woff2", { que
 export const fontFiles = import.meta.glob<string>("../assets/fonts/lcars/*.woff2", { query: "?url", import: "default", eager: true });
 const LCARS_FONTS = `Resume Narrow is Antonio, cut down. Copyright (c) 2011-12, vernon adams (vern@newtypography.co.uk), with Reserved Font Names 'Antonio'.
 Resume Text is Lato, cut down. Copyright (c) 2011-2015 by tyPoland Lukasz Dziedzic (http://www.typoland.com/) with Reserved Font Name "Lato".`;
+
+/** The hologram is there to be read, so it keeps its notes. */
+const PARTS: Record<string, string> = { "hologram.css": hologramCss, "hologram.js": hologramScript.replace(/^export /gm, "") };
 
 export interface Thing {
   slug: string;
@@ -52,7 +57,8 @@ export const THINGS: Thing[] = [
   { slug: "thermostat", name: "thermostat", does: DOES.thermostat, size: [24, 24], phoneSize: [70, 70], enlargingStyle: "--thejase-thermostat-size:min(19rem,100vw - 2.5rem)" },
   { slug: "pull-menu", name: "menu", does: DOES.menu, size: [27, 16.1], phoneSize: [90, 53], enlargingStyle: "--thejase-pull-size:min(1.5rem,(100vw - 3rem) / 24.5)" },
   { slug: "weather-card", name: "weather", does: DOES.weather, size: [27, 16.6], phoneSize: [84, 50], enlargingStyle: "--thejase-weather-size:min(3.6rem,10vw);inline-size:min(38rem,100%);block-size:min(21rem,55vw);font-size:1.5rem", forStage: withFirstWeather },
-  { slug: "foil", name: "foil", does: DOES.foil, size: [31, 20.6], phoneSize: [78, 51], enlargingStyle: "inline-size:min(36rem,100%);font-size:6rem" },
+  { slug: "foil", name: "foil", does: DOES.foil, size: [29, 18.8], phoneSize: [78, 51], enlargingStyle: "inline-size:min(36rem,100%);font-size:6rem" },
+  { slug: "hologram", name: "hologram", does: DOES.hologram, size: [29, 13], phoneSize: [88, 38], enlargingStyle: "max-inline-size:100%;font-size:min(9rem,22vw)" },
   { slug: "task-card", name: "task", does: DOES.task, size: [23, 12.5], phoneSize: [84, 44], enlargingStyle: "font-size:min(1.375rem,4.4vw)" },
   { slug: "headings", name: "headings", does: DOES.headings, size: [26, 24.6], phoneSize: [86, 81.4], enlargingStyle: "inline-size:min(32rem,100%)", copiesReact: true },
   {
@@ -77,7 +83,8 @@ export const THINGS: Thing[] = [
   },
 ];
 
-const ON_THE_TABLE: Thing["name"][] = ["thermostat", "menu", "weather", "globe", "keyboard", "invite", "task", "answer", "foil", "lcars"];
+const ON_THE_TABLE: Thing["name"][] = ["thermostat", "menu", "weather", "globe", "keyboard", "invite", "task", "answer", "foil", "hologram", "lcars"];
+const PAIR: [string, string] = ["foil", "hologram"];
 export const TABLE_THINGS = THINGS.filter(({ name }) => ON_THE_TABLE.includes(name));
 export const OTHER_THINGS = THINGS.filter(({ name }) => !ON_THE_TABLE.includes(name));
 
@@ -95,15 +102,15 @@ export function layOut(things: Thing[]) {
 }
 
 function findLayout(things: Thing[]) {
-  const wide = placeEvenly(boxesOf(things), { width: 100, gap: 4.4, nameHeight: NAME_HEIGHT, heading: { width: 29, height: 18 } }).toSorted(byFoot);
+  const wide = placeEvenly(boxesOf(things), { width: 100, gap: 4.4, nameHeight: NAME_HEIGHT, heading: { width: 29, height: 18 }, pair: PAIR }).toSorted(byFoot);
   const inOrder = wide.map(({ name }) => things.find((thing) => thing.name === name)!);
-  const middle = placeEvenly(boxesOf(inOrder), { width: 64, gap: 4, nameHeight: NAME_HEIGHT, heading: { width: 32, height: 20 } }, { isOrdered: true });
+  const middle = placeEvenly(boxesOf(inOrder), { width: 64, gap: 4, nameHeight: NAME_HEIGHT, heading: { width: 32, height: 20 }, pair: PAIR }, { isOrdered: true });
   const phone = placeInOrder(inOrder.map(({ name, phoneSize: [width, height] }) => ({ name, width, height: height + PHONE_NAME_HEIGHT })), { width: 100, gap: 4 });
-  const styleOf = (kind: string, { x, y }: Placed) => `--_${kind}-along:${x.toFixed(1)};--_${kind}-down:${y.toFixed(1)}`;
+  const styleOf = (kind: string, { x, y }: Placed) => `--thejase-table-${kind}-along:${x.toFixed(1)};--thejase-table-${kind}-down:${y.toFixed(1)}`;
   return {
     things: inOrder,
     styles: inOrder.map((_, at) => [styleOf("wide", wide[at]!), styleOf("middle", middle[at]!), styleOf("phone", phone[at]!)].join(";")),
-    style: `--_wide-height:${heightOf(wide).toFixed(1)}%;--_middle-height:${(heightOf(middle) / 0.64).toFixed(1)}%;--_phone-height:${heightOf(phone).toFixed(1)}%`,
+    style: `--thejase-table-wide-height:${heightOf(wide).toFixed(1)}%;--thejase-table-middle-height:${(heightOf(middle) / 0.64).toFixed(1)}%;--thejase-table-phone-height:${heightOf(phone).toFixed(1)}%`,
   };
 }
 
@@ -130,7 +137,7 @@ const lcarsStyleWith = (fonts: Record<string, string>) => {
 };
 
 export function codeOf(slug: string, fonts = fontData) {
-  const file = putIn(files[`./code/${slug}.html`] ?? "", (part) => shared[`./shared/${part}`] ?? materialOf(part)!).trimEnd().replace("marble.mp4", filmData).replace("marble.jpg", coverData).replace('  @import "lcars.css";', () => lcarsStyleWith(fonts));
+  const file = putIn(files[`./code/${slug}.html`] ?? "", (part) => PARTS[part] ?? shared[`./shared/${part}`] ?? materialOf(part)).trimEnd().replace("marble.mp4", filmData).replace("marble.jpg", coverData).replace('  @import "lcars.css";', () => lcarsStyleWith(fonts));
   const [, html, css] = file?.match(/^([\s\S]*?)\n<style>\n([\s\S]*?)<\/style>/) ?? [];
   if (!file || !html || !css) throw new Error(`src/small-things/code/${slug}.html needs markup and a style block`);
   const script = file.match(/<script type="module">\n([\s\S]*?)<\/script>/)?.[1] ?? "";

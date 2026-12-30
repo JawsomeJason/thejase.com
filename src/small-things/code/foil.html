@@ -1,147 +1,107 @@
-<button class="foil-card" type="button"><span>Foil</span></button>
+<!-- A gift card. Somebody types the amount on the card itself, from 0 to 999. For a member card with a name, change the words and take out `inputmode` and the `beforeinput` listener. -->
+<div class="foil-card formed formed-inside">
+  <i class="foiled is-over"></i>
+  <span class="foil-kind">Gift card</span>
+  <div class="foil-colors" role="radiogroup" aria-label="Color">
+    <input type="radio" name="foil-color" aria-label="Blue" value="blue" checked>
+    <input type="radio" name="foil-color" aria-label="Plum" value="plum">
+    <input type="radio" name="foil-color" aria-label="Green" value="green">
+    <input type="radio" name="foil-color" aria-label="Violet" value="violet">
+  </div>
+  <strong class="foiled">$<span role="textbox" aria-label="Amount in dollars" contenteditable="plaintext-only" inputmode="numeric" data-empty="0">25</span></strong>
+</div>
 
 <style>
-  .foil-card {
-    --thejase-foil-strength: 0.9; /* how much color, from 0 to 1 */
-    --thejase-foil-lean: 9deg; /* how far it leans */
-    --thejase-foil-angle: 115deg; /* the way the lines run */
+  /* shared: light.css */
+  /* shared: formed.css */
+  /* shared: foiled.css */
 
-    --_x: 0.2;
-    --_y: -0.4;
+  .foil-card {
+    --_blue: #1d3a8a; /* the colors of the card. Deep ones shine most */
+    --_plum: #7a1450;
+    --_green: #0b5c4a;
+    --_violet: #4a1d8a;
+    --thejase-foiled-ground: var(--_blue);
+    --thejase-foiled-strength: 0.74; /* how much it shines, from 0 to 1 */
+
+    --thejase-formed-color: var(--thejase-foiled-ground);
+    --thejase-pull: 1;
     position: relative;
     isolation: isolate;
-    overflow: hidden;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
     box-sizing: border-box;
-    inline-size: 18rem;
+    inline-size: 6em;
     max-inline-size: 100%;
     aspect-ratio: 8 / 5;
-    padding: 0;
-    border: 0;
-    border-radius: 1rem;
-    background: #cfd1d4;
-    color: #161616;
-    font: inherit;
-    font-size: 3rem;
-    font-family: Rockwell, "Roboto Slab", "DejaVu Serif", serif;
-    font-weight: 600;
-    line-height: 1;
-    cursor: pointer;
+    padding: 0.3em 0.35em 0.25em;
+    border-radius: 0.22em;
+    color: white;
+    font: 600 3.5rem / 1.2 Rockwell, "Roboto Slab", "DejaVu Serif", serif;
     touch-action: pan-y;
-    transform: perspective(900px)
-      rotateX(calc(var(--_y) * var(--_near, 0) * -1 * var(--thejase-foil-lean)))
-      rotateY(calc(var(--_x) * var(--_near, 0) * var(--thejase-foil-lean)));
-    -webkit-tap-highlight-color: transparent;
   }
-  .foil-card:focus-visible {
-    outline: 2px solid #161616;
-    outline-offset: 3px;
-  }
-  .foil-card::before,
-  .foil-card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-  }
-  /* The rainbow slides against the hand, and is strongest where the light falls. */
-  .foil-card::before {
-    --_px: calc(50% + var(--_x) * 50%);
-    --_py: calc(50% + var(--_y) * 50%);
-    background:
-      radial-gradient(
-        circle at var(--_px) var(--_py),
-        rgb(255 255 255 / 0.85),
-        transparent 32%
-      ),
-      linear-gradient(
-          calc(var(--thejase-foil-angle) + var(--_x) * 16deg) in oklch longer hue,
-          oklch(0.8 0.15 20),
-          oklch(0.8 0.15 20)
-        )
-        calc(50% - var(--_x) * 50%) calc(50% - var(--_y) * 50%) / 230% 230%;
-    mask: radial-gradient(
-      circle at var(--_px) var(--_py),
-      #000,
-      rgb(0 0 0 / 0.75) 45%,
-      rgb(0 0 0 / 0.25) 95%
-    );
-    opacity: var(--thejase-foil-strength);
-  }
-  /* Fine grooves, soft at the edges so that they do not flicker when the card leans. */
-  .foil-card::after {
-    background: repeating-linear-gradient(
-      var(--thejase-foil-angle),
-      transparent,
-      rgb(0 0 0 / 0.13) 1px,
-      transparent 2px 4px
-    );
-  }
+  .foil-card > * { --thejase-light-x: inherit; --thejase-light-y: inherit }
+  .foil-card > i { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit }
+  .foil-kind { font: 500 0.27em / 1.3 system-ui, sans-serif }
+  .foil-card > strong { --thejase-foiled-ground: white; grid-column: 1 / -1; place-self: end start; font-size: 1.5em; line-height: 1.15; white-space: nowrap }
+  .foil-card [contenteditable] { outline: 0; caret-color: white }
+  .foil-card [contenteditable]:empty::before { content: attr(data-empty); opacity: 0.5 }
+  .foil-card > strong { border-block-end: 2px solid rgb(255 255 255 / 0.4); &:is(:hover, :focus-within) { border-color: white } }
 
-  @media (prefers-reduced-motion: reduce) {
-    .foil-card {
-      transform: none;
-    }
+  .foil-card:not(.is-by-pointer) [contenteditable]:focus-visible { outline: 2px solid white; outline-offset: 0.02em; border-radius: 0.08em }
+
+  .foil-colors { display: flex }
+  .foil-card input {
+    appearance: none;
+    flex: none;
+    inline-size: 26px; /* room for a finger around the dot, also on a card that is turned */
+    block-size: 26px;
+    margin: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, var(--_dot, var(--_blue)) 50%, white 56% var(--_ring, 62%), #0000 calc(var(--_ring, 62%) + 6%));
+    cursor: pointer;
   }
+  .foil-card input:checked { --_ring: 80% }
+  .foil-card input:focus-visible { outline: 2px solid white }
+  .foil-card [value="plum"] { --_dot: var(--_plum) }
+  .foil-card [value="green"] { --_dot: var(--_green) }
+  .foil-card [value="violet"] { --_dot: var(--_violet) }
+  .foil-card:has([value="plum"]:checked) { --thejase-foiled-ground: var(--_plum) }
+  .foil-card:has([value="green"]:checked) { --thejase-foiled-ground: var(--_green) }
+  .foil-card:has([value="violet"]:checked) { --thejase-foiled-ground: var(--_violet) }
 </style>
 
 <script type="module">
+  // shared: focus.js
+
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  for (const foil of document.querySelectorAll(".foil-card")) {
-    let at = [0.2, -0.4],
-      goal = at,
-      near = 0,
-      wanted = 0,
-      frame,
-      then;
-    const draw = (now) => {
-      const share = calm.matches ? 1 : 1 - Math.exp(Math.min(0, then - now) / 70);
-      then = now;
-      at = at.map((from, i) => from + (goal[i] - from) * share);
-      near += (wanted - near) * share;
-      foil.style.setProperty("--_x", at[0].toFixed(3));
-      foil.style.setProperty("--_y", at[1].toFixed(3));
-      foil.style.setProperty("--_near", near.toFixed(3));
-      const rests =
-        Math.abs(goal[0] - at[0]) +
-          Math.abs(goal[1] - at[1]) +
-          Math.abs(wanted - near) <
-        0.005;
-      frame = rests ? 0 : requestAnimationFrame(draw);
-    };
-    const light = (x, y, lean = 1) => {
-      goal = [x, y].map((n) => Math.max(-1, Math.min(1, n)));
-      wanted = lean;
-      if (frame) return;
-      at = ["--_x", "--_y"].map(
-        (name, i) => parseFloat(foil.style.getPropertyValue(name)) || at[i],
-      );
-      then = performance.now();
-      frame = requestAnimationFrame(draw);
-    };
-    foil.addEventListener("pointermove", ({ clientX, clientY }) => {
-      const box = foil.getBoundingClientRect();
-      light(
-        ((clientX - box.x) / box.width) * 2 - 1,
-        ((clientY - box.y) / box.height) * 2 - 1,
-      );
+  for (const card of document.querySelectorAll(".foil-card")) {
+    noRingByPointer(card);
+    const field = card.querySelector("[contenteditable]");
+    field.addEventListener("beforeinput", (event) => {
+      const isTooLong = field.textContent.length - String(getSelection()).length + (event.data?.length ?? 0) > 4;
+      if (event.inputType.startsWith("insert") && (/\D/.test(event.data ?? "x") || isTooLong)) event.preventDefault();
     });
-    foil.addEventListener("pointerleave", () => light(...goal, 0));
-    foil.addEventListener("blur", () => light(...goal, 0));
-    // By key: arrows move the light, and a press throws it to the other side.
-    foil.addEventListener("keydown", (event) => {
-      const way = {
-        ArrowLeft: [-0.3, 0],
-        ArrowRight: [0.3, 0],
-        ArrowUp: [0, -0.3],
-        ArrowDown: [0, 0.3],
-      }[event.key];
-      if (!way) return;
-      event.preventDefault();
-      light(goal[0] + way[0], goal[1] + way[1]);
-    });
-    foil.addEventListener("click", ({ detail }) => {
-      if (!detail) light(-goal[0] || 1, -goal[1]);
+    field.addEventListener("input", () => { if (!field.textContent) field.replaceChildren(); });
+
+    let light = [-0.35, -0.5], goal = light, isMoving = false, lastTime;
+    const step = (time) => {
+      const share = 1 - Math.exp(-Math.max(0, time - lastTime) / 60);
+      lastTime = time;
+      light = light.map((from, i) => from + (goal[i] - from) * share);
+      card.style.setProperty("--thejase-light-x", light[0].toFixed(3));
+      card.style.setProperty("--thejase-light-y", light[1].toFixed(3));
+      isMoving = Math.hypot(goal[0] - light[0], goal[1] - light[1]) > 0.004;
+      if (isMoving) requestAnimationFrame(step);
+    };
+    addEventListener("pointermove", ({ clientX, clientY }) => {
+      if (calm.matches) return;
+      const { left, top, width, height } = card.getBoundingClientRect();
+      goal = [(2 * (clientX - left)) / width - 1, (2 * (clientY - top)) / height - 1].map((part) => Math.max(-1, Math.min(1, part)));
+      if (isMoving) return;
+      isMoving = true;
+      lastTime = performance.now();
+      requestAnimationFrame(step);
     });
   }
 </script>

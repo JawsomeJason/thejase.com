@@ -330,23 +330,43 @@ const USES = {
     await addsUp();
   },
   async foil(page) {
-    const light = async () => Number(await page.locator(".foil-card").evaluate((card) => card.style.getPropertyValue("--_x")));
-    for (let i = 0; i < 4; i++) await press(page, ".foil-card", "ArrowRight");
+    const light = async () => Number(await page.locator(".foil-card").evaluate((card) => card.style.getPropertyValue("--thejase-light-x")));
+    const { x, y, width } = await page.locator(".foil-card").boundingBox();
+    await page.mouse.move(x + width - 2, y + 20, { steps: 3 });
     await page.waitForTimeout(700);
     assert.ok((await light()) > 0.8, "the light does not move");
     const back = await page.evaluate(async () => {
       const card = document.querySelector(".foil-card");
       const now = performance.now.bind(performance);
       performance.now = () => now() + 40;   // as when an event comes later than the time of the next frame
-      const at = () => Number(card.style.getPropertyValue("--_x"));
+      const at = () => Number(card.style.getPropertyValue("--thejase-light-x"));
       const from = at();
-      card.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+      card.dispatchEvent(new PointerEvent("pointermove", { clientX: 0, clientY: 0, bubbles: true }));
       await new Promise((done) => requestAnimationFrame(done));
       const first = at();
       performance.now = now;
       return first - from;
     });
     assert.ok(back <= 0, `the first frame goes ${back} the wrong way`);
+    const color = () => page.locator(".foil-card > i").evaluate((foil) => getComputedStyle(foil).backgroundColor);
+    const before = await color();
+    await press(page, ".foil-card :checked", "ArrowRight");
+    assert.notEqual(await color(), before, "another choice gives no other color");
+    const amount = page.getByRole("textbox", { name: "Amount in dollars" });
+    await amount.press("ControlOrMeta+a");
+    await page.keyboard.press("Backspace");
+    assert.equal(await amount.evaluate((field) => field.matches(":empty") && getComputedStyle(field, "::before").content), '"0"', "an empty card shows no 0");
+    await page.keyboard.type("1a2.505");
+    await page.keyboard.press("Enter");
+    assert.equal(await amount.textContent(), "1250", "the amount is no number of four digits at most");
+  },
+  async hologram(page) {
+    const field = page.getByRole("textbox", { name: "Your word" });
+    await field.press("ControlOrMeta+a");
+    await page.keyboard.press("Backspace");
+    assert.ok(await field.evaluate((node) => node.matches(":empty")), "an empty word does not show what to type");
+    await page.keyboard.type("Your name");
+    assert.equal((await page.locator(".hologram").textContent()).trim(), "Your name");
   },
   async "film-player"(page) {
     await press(page, ".film-play", "Enter");
@@ -791,7 +811,9 @@ test("a thing sets no property that the site registers, or it breaks beside the 
   const registered = new Set(files.flatMap((file) => [...readFileSync(new URL(encodeURI(file), src), "utf8").matchAll(/@property (--[\w-]+)/g)].map(([, name]) => name)));
   for (const slug of Object.keys(USES)) {
     const code = readFileSync(new URL(`small-things/code/${slug}.html`, src), "utf8");
-    assert.deepEqual([...new Set(code.match(/--[\w-]+/g))].filter((name) => registered.has(name)), [], slug);
+    // A material that the thing brings along is the same as the one of the site, so its options have the same type.
+    const brought = [...code.matchAll(/shared: ([\w-]+\.css)/g)].map(([, sheet]) => readFileSync(new URL(`styles/materials/${sheet}`, src), "utf8")).join("\n");
+    assert.deepEqual([...new Set(code.match(/--[\w-]+/g))].filter((name) => registered.has(name) && !brought.includes(name)), [], slug);
   }
 });
 

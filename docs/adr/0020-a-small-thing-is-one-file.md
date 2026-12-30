@@ -33,6 +33,7 @@ The rules:
 - The LCARS panel is the exception. It has the measures of the LCARS resume, so `things.ts` puts `src/styles/lcars.css` and the fonts of the resume into the code that people copy. The license of the fonts stands beside them.
 - The section headings are the second exception. The thing that people copy is a rule for React, so they copy `src/small-things/react/headings.tsx`. What they play with is `code/headings.html`, which follows the same rule without React, and `scripts/headings-in-browser.test.mjs` compares the two. It stands in a frame, because the headings of a small page are true only in a document of their own. It has no pen.
 - The two to four values that a person wants to change stand first, each with a comment.
+- A thing that wears a material of the site takes the file of the material. A line such as `/* shared: foiled.css */` or `// shared: hologram.js` stands where the build puts it in, so there is one recipe. A test compares the Foil card with a tile.
 - No name of a company stands in the file.
 - Code that several things need, such as following a pointer, is one time in `src/small-things/shared/`. The build puts it into each file, so the copied code still runs alone.
 - The table shows the file itself and sets only its size. A thing sets no property that the site registers, because both stand on the home page. A test checks it.

@@ -1,6 +1,6 @@
 export interface Box { name: string; width: number; height: number }
 export interface Placed extends Box { x: number; y: number }
-export interface Table { width: number; gap: number; nameHeight: number; heading: { width: number; height: number } }
+export interface Table { width: number; gap: number; nameHeight: number; heading: { width: number; height: number }; /** Two things that are read together stand beside each other. */ pair?: [string, string] }
 
 const STARTS = 6;
 const STEPS = 12000;
@@ -20,7 +20,7 @@ export const heightOf = (placed: Placed[]) => Math.max(...placed.map(({ y, heigh
 const jumpsBack = (last: Placed, next: Placed, nameHeight: number) => next.y + next.height * 0.16 < last.y + last.height - nameHeight && next.x < last.x + 10;
 
 /** How uneven the table is: gaps that differ from the wanted one, empty spots, and height. */
-function unevenness(all: Placed[], { width, gap, nameHeight }: Table, isOrdered: boolean) {
+function unevenness(all: Placed[], { width, gap, nameHeight, pair }: Table, isOrdered: boolean) {
   const end = heightOf(all);
   let cost = end * 6;
   // The first two things of the list open the table.
@@ -41,6 +41,11 @@ function unevenness(all: Placed[], { width, gap, nameHeight }: Table, isOrdered:
     cost += right === Infinity ? toEdge ** 2 : (right - gap) ** 2;
     if (isFirstInRow) cost += box.x ** 2;
     if (below < Infinity) cost += (below - gap) ** 2;
+  }
+  const [one, two] = all.filter(({ name }) => pair?.includes(name));
+  if (one && two) {
+    const apart = Math.max(one.x - two.x - two.width, two.x - one.x - one.width), above = Math.max(one.y - two.y - two.height, two.y - one.y - one.height);
+    cost += (Math.max(0, apart - gap) + Math.max(0, above - gap)) ** 2 * 12 + (apart > 0 ? 0 : 400);
   }
   for (let x = SAMPLE / 2; x < width; x += SAMPLE)
     for (let y = SAMPLE / 2; y < end; y += SAMPLE) {
