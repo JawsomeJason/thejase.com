@@ -3,33 +3,26 @@ import { before, test } from "node:test";
 import { home, inBrowser } from "./in-browser.mjs";
 
 for (const engine of ["chromium", "webkit", "firefox"])
-  test(`${engine}: the lamp of the table stops for a hand, the menu gives the focus back, and with reduced motion nothing goes by itself`, async () => {
+  test(`${engine}: the lamp of the table stops for a hand, and with reduced motion nothing goes by itself`, async () => {
     await inBrowser(engine, ["/"], async (page) => {
+      const asked = [];
+      page.on("request", (request) => { if (new URL(request.url()).origin !== new URL(home).origin && request.url().startsWith("http")) asked.push(request.url()); });
       const goNear = async () => {
         await page.goto(home);
         await page.evaluate(() => scrollTo(0, document.querySelector(".table").getBoundingClientRect().top + scrollY));
-        await page.waitForSelector(".table .film-player.is-cover");
+        await page.waitForSelector(".table .vinyl[style*='--_light']", { state: "attached" });
       };
       await goNear();
       await page.waitForSelector(".table .stop:not([hidden])");
-      await page.locator(".pull").focus();
-      await page.waitForSelector(".table .stop", { state: "hidden" });
-      await page.keyboard.press("Enter");
-      await page.waitForSelector(".pull-choices:popover-open");
-      await page.waitForSelector(".pull-choices:focus");
-      await page.keyboard.press("ArrowUp");
-      await page.keyboard.press("Enter");
-      assert.ok(await page.evaluate(() => document.activeElement.matches(".pull")));
-
-      await goNear();
-      await page.waitForSelector(".table .stop:not([hidden])");
+      const { width, height } = await page.locator(".table .stop").boundingBox();
+      assert.ok(Math.min(width, height) >= 44, `the pause button is ${width} by ${height} px`);
       await page.locator(".table .stop").focus();
       await page.keyboard.press("Enter");
-      assert.ok(await page.evaluate(() => document.activeElement.matches(".knob input")), "the pause button took the focus with it");
+      assert.ok(await page.evaluate(() => document.activeElement.matches(".thermostat input")), "the pause button took the focus with it");
 
       for (const come of [goNear, () => page.goto(home)]) {
         await come();
-        await page.locator(".pull").focus();
+        await page.locator(".table .name a").last().focus();
         await page.waitForTimeout(1500);
         assert.ok(await page.locator(".table .stop").isHidden(), "the lamp went round over a hand");
       }
@@ -38,14 +31,60 @@ for (const engine of ["chromium", "webkit", "firefox"])
       await goNear();
       await page.waitForTimeout(1500);
       assert.ok(await page.locator(".table .stop").isHidden());
-      assert.equal(await page.inputValue(".knob input"), "315");
+      assert.equal(await page.inputValue(".thermostat input"), "68");
+      assert.deepEqual(asked, [], "the table asked another site before a touch");
     });
   });
 
-test("the corner card on the home page is cut and drawn", async () => {
+test("the color menu on the home page keeps the focus when it shuts", async () => {
+  await inBrowser("chromium", ["/"], async (page) => {
+    await page.goto(home);
+    await page.locator(".table .pull-menu").scrollIntoViewIfNeeded();
+    await page.waitForSelector(".pull-menu label[style*='--_angle']", { state: "attached" });
+    await page.locator(".pull-menu :checked").focus();
+    await page.waitForSelector(".table .stop", { state: "hidden" });
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(".pull-menu.is-open");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(".pull-menu:not(.is-open)");
+    assert.ok(await page.evaluate(() => document.activeElement.matches(".pull-menu [value=rose]:checked")));
+  });
+});
+
+test("the task card on the home page is cut and drawn", async () => {
   const [cut] = await inBrowser("chromium", ["/"], async (page) => {
     await page.goto(home);
-    return page.locator(".table .corner > p").evaluate((note) => getComputedStyle(note, "::before").clipPath);
+    const note = page.locator(".table .task-text");
+    await note.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    return note.evaluate((text) => getComputedStyle(text, "::before").clipPath);
   });
   assert.match(cut, /^shape\(/);
 });
+
+for (const engine of ["chromium", "webkit", "firefox"])
+  test(`${engine}: a thing and its name turn as one, and the shade falls away from the lamp`, async () => {
+    await inBrowser(engine, ["/"], async (page) => {
+      for (const width of [1512, 412]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(home);
+        const things = await page.locator(".table [data-thing]").evaluateAll((all) => all.map((thing) => {
+          const angleOf = (one) => {
+            let turn = 0;
+            for (let at = one; at; at = at.parentElement) turn += parseFloat(getComputedStyle(at).rotate) || 0;
+            return turn;
+          };
+          const angle = angleOf(thing.querySelector(".sticker"));
+          const [x, y] = getComputedStyle(thing.querySelector(".shadow")).translate.split(" ").map(parseFloat);
+          const lamp = parseFloat(getComputedStyle(thing.querySelector(".vinyl")).getPropertyValue("--_light"));
+          return { name: thing.dataset.thing, angle, ofName: angleOf(thing.querySelector(".name a")), shade: (Math.atan2(-x, y) * 180) / Math.PI + angle, lamp };
+        }));
+        assert.ok(things.some(({ angle }) => angle), "nothing is turned");
+        for (const { name, angle, ofName, shade, lamp } of things) {
+          assert.equal(ofName, angle, `${name} at ${width}`);
+          assert.ok(Math.abs(((shade - lamp + 540) % 360) - 180) < 0.5, `the shade of ${name} falls to ${shade}, and the lamp stands at ${lamp}`);
+        }
+      }
+    });
+  });

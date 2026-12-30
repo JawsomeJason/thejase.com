@@ -13,8 +13,8 @@
 
 <style>
   .small-film {
-    --film-disc: 64px; /* the size of the play button on the poster */
-    --film-time: 450ms; /* the duration of the movement of the title and the button */
+    --thejase-film-disc: 64px; /* the size of the play button on the poster */
+    --_film-time: 450ms; /* the duration of the movement of the title and the button */
 
     position: relative;
     overflow: clip;
@@ -42,7 +42,7 @@
     pointer-events: none;
   }
   .small-film.is-cover::before {
-    background: linear-gradient(transparent, rgb(0 0 0 / 0.65) max(45%, 100% - var(--film-disc) - 6rem), rgb(0 0 0 / 0.8));
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.65) max(45%, 100% - var(--thejase-film-disc) - 6rem), rgb(0 0 0 / 0.8));
   }
   .small-film figcaption {
     position: absolute;
@@ -68,9 +68,12 @@
     column-gap: 2rem;
     max-block-size: calc(100cqh - 4.25rem);
     transform-origin: 0 0;
+  }
+  /* The cover stands at once. Only the way out of it is a movement. */
+  .small-film.is-ready:not(.is-cover) figcaption {
     transition:
-      translate var(--film-time) cubic-bezier(0.3, 0, 0.1, 1),
-      scale var(--film-time) cubic-bezier(0.3, 0, 0.1, 1);
+      translate var(--_film-time) cubic-bezier(0.3, 0, 0.1, 1),
+      scale var(--_film-time) cubic-bezier(0.3, 0, 0.1, 1);
   }
   /* Words that do not fit above the button wrap into a second column, which lies outside the film. */
   .small-film.is-ready figcaption::before {
@@ -79,8 +82,8 @@
   }
   .small-film.is-cover figcaption {
     inline-size: calc((100cqi - 2rem) / var(--_big));
-    max-block-size: calc((100cqh - var(--film-disc) - 2rem) / var(--_big));
-    translate: 0 calc(100cqh - var(--film-disc) - 2.5rem - 100% * var(--_big));
+    max-block-size: calc((100cqh - var(--thejase-film-disc) - 2rem) / var(--_big));
+    translate: 0 calc(100cqh - var(--thejase-film-disc) - 2.5rem - 100% * var(--_big));
     scale: var(--_big);
   }
   .small-film button {
@@ -110,16 +113,18 @@
     z-index: 1;
     inline-size: 44px;
     block-size: 44px;
+  }
+  .small-film:not(.is-cover) .film-play {
     transition:
-      translate var(--film-time) cubic-bezier(0.3, 0, 0.1, 1),
-      scale var(--film-time) cubic-bezier(0.3, 0, 0.1, 1),
-      background-color var(--film-time),
-      color var(--film-time);
+      translate var(--_film-time) cubic-bezier(0.3, 0, 0.1, 1),
+      scale var(--_film-time) cubic-bezier(0.3, 0, 0.1, 1),
+      background-color var(--_film-time),
+      color var(--_film-time);
   }
   .small-film.is-cover .film-play {
-    translate: calc(0.5rem + var(--film-disc) / 2 - 22px)
-      calc(22px - 0.5rem - var(--film-disc) / 2);
-    scale: calc(tan(atan2(var(--film-disc), 44px)));
+    translate: calc(0.5rem + var(--thejase-film-disc) / 2 - 22px)
+      calc(22px - 0.5rem - var(--thejase-film-disc) / 2);
+    scale: calc(tan(atan2(var(--thejase-film-disc), 44px)));
     background: #fff;
     color: #000;
   }
@@ -130,7 +135,7 @@
     align-items: center;
     padding: 2rem 0.5rem 0.5rem calc(0.5rem + 44px);
     background: linear-gradient(transparent, rgb(0 0 0 / 0.6));
-    transition: opacity var(--film-time);
+    transition: opacity var(--_film-time);
   }
   .is-cover .film-row {
     visibility: hidden;
@@ -159,7 +164,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .small-film {
-      --film-time: 0s;
+      --_film-time: 0s;
     }
   }
 </style>

@@ -13,7 +13,7 @@ export function foil(card, calm) {
     style.setProperty("--_near", near.toFixed(4));
   };
   const follow = (now) => {
-    const share = calm.matches ? 1 : 1 - Math.exp((then - now) / 70);
+    const share = calm.matches ? 1 : 1 - Math.exp(Math.min(0, then - now) / 70);
     then = now;
     at = at.map((from, i) => from + (goal[i] - from) * share);
     near += (wanted - near) * share;

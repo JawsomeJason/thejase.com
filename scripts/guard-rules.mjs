@@ -1,9 +1,17 @@
+import { readdirSync, readFileSync } from "node:fs";
+
 const WALL = ["wall-in-browser", "wall-opens-in-browser", "wall-shows-in-browser", "last-tile-in-browser", "move-in-browser", "pages-in-browser"];
 const PAGES = ["check-pages", "pages-in-browser", "addresses"];
 const COMPANY = ["company-in-browser", "move-in-browser", "load-ahead", "pages-in-browser", "check-pages"];
-const TABLE = ["table-in-browser", "labs-index"];
+const TABLE = ["table-in-browser", "focus-in-browser", "labs-index"];
 const EXHIBITS = ["exhibits-in-browser", "hotspots", "hotspots-tab", "hotspots-phone", "scroll", "scroll-used"];
 const LCARS = ["lcars-list", "lcars-measures", "resume-lcars"];
+
+function thingsWith(part) {
+  const code = new URL("../src/small-things/code/", import.meta.url);
+  const users = readdirSync(code).filter((file) => readFileSync(new URL(file, code), "utf8").includes(`// shared: ${part}.js`));
+  return users.length ? `(${users.map((file) => file.replace(".html", "")).join("|")}|^a )` : undefined;
+}
 
 export const NOTHING = [], EVERYTHING = "everything";
 
@@ -21,11 +29,12 @@ export const RULES = [
   [/^scripts\/(?:in-browser|serve|guard|guard-rules|browser-part)\.mjs$/, EVERYTHING],
 
   [/^src\/content\/design-system\//, ["check-pages"]],
-  [/^src\/content\/labels\.json$/, ["check-pages", ...TABLE, "last-tile-in-browser"]],
+  [/^src\/content\/labels\.json$/, ["check-pages", "table-in-browser", "labs-index", "last-tile-in-browser"]],
   [/^src\/content\//, [...PAGES, "company-in-browser", "wall-shows-in-browser"]],
 
   [/^src\/small-things\/code\/([\w-]+)\.html$/, ([, slug]) => [{ file: "small-things", names: `(${slug}|^a )` }, `${slug}-in-browser`, ...TABLE, ...(slug === "lcars" ? LCARS : [])]],
-  [/^src\/small-things\/lcars\.js$|^src\/styles\/lcars\.css$|resume-lcars/, [...LCARS, { file: "small-things", names: "lcars" }]],
+  [/^src\/styles\/lcars\.css$|resume-lcars/, [...LCARS, { file: "small-things", names: "lcars" }]],
+  [/^src\/small-things\/shared\/([\w-]+)\.js$/, ([, part]) => [{ file: "small-things", names: thingsWith(part) }, ...TABLE, "check-pages"]],
   [/^src\/small-things\//, ["small-things", ...TABLE, "check-pages"]],
   [/^src\/(?:components\/table|scripts\/table)\/|^src\/pages\/labs\//, [...TABLE, { file: "small-things", names: "^a " }, "pages-in-browser", "check-pages"]],
 

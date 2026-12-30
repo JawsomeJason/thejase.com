@@ -1,0 +1,424 @@
+<!-- The list is one textarea, one person on each line. Undo and the arrow keys are the browser's own. -->
+<form class="invite">
+  <label for="invite-people">Invite people</label>
+  <div class="invite-sheet">
+    <ol aria-hidden="true"></ol>
+    <textarea id="invite-people" name="people" rows="1" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ana@example.com" aria-describedby="invite-help"></textarea>
+  </div>
+  <p id="invite-help" hidden>One person on each line. You can paste a list.</p>
+  <p class="invite-note" role="status"></p>
+  <button type="submit">Invite</button>
+</form>
+
+<style>
+  .invite {
+    --thejase-invite-lines: 4; /* how many lines are visible. A longer list scrolls */
+    --thejase-invite-line: 2.75rem; /* the height of a line */
+    --thejase-invite-ink: #161616; /* the text and the button */
+    --thejase-invite-time: 220ms; /* how long the marks animate. Typing never waits for them */
+
+    --_mark: 1.375rem;
+    --_gutter: 2.875rem;
+    --_ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    inline-size: 27rem;
+    max-inline-size: 100%;
+    padding: 1.125rem;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 12px 32px -8px rgb(0 0 0 / 0.16);
+    color: var(--thejase-invite-ink);
+    line-height: 1.4;
+  }
+  .invite * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  .invite label {
+    inline-size: 100%;
+    font-weight: 600;
+  }
+  .invite-sheet {
+    direction: ltr; /* an address reads from the left, on an Arabic page too */
+    display: grid;
+    inline-size: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    block-size: calc(var(--thejase-invite-lines) * var(--thejase-invite-line));
+    overflow: hidden auto;
+    border-radius: 0.5rem;
+    outline: 1px solid rgb(0 0 0 / 0.45);
+  }
+  .invite:not(.is-by-pointer) .invite-sheet:focus-within {
+    outline: 2px solid;
+  }
+  .invite-sheet > * {
+    grid-area: 1 / 1;
+    position: relative;
+    padding: 0;
+    font: inherit;
+    font-size: 1rem;
+    line-height: var(--thejase-invite-line);
+    overflow-wrap: anywhere;
+    tab-size: 4;
+  }
+  .invite textarea {
+    block-size: 100%;
+    inline-size: 100%;
+    padding-inline-end: 0.5rem;
+    border: solid transparent;
+    border-width: 0 0 0 var(--_gutter); /* a press next to the text still focuses the field */
+    outline: 0;
+    overflow: hidden;
+    resize: none;
+    background: none;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+  .invite textarea::placeholder {
+    color: #6b6b6b;
+    opacity: 1;
+  }
+  .invite li {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    min-block-size: var(--thejase-invite-line);
+    padding-inline: var(--_gutter) 0.5rem;
+    overflow: clip;
+    box-shadow: inset 0 -1px rgb(0 0 0 / 0.07);
+  }
+  /* The same text as in the field, but invisible. It makes the mark as tall as its line. */
+  .invite li::before {
+    content: attr(data-text);
+    max-inline-size: 100%;
+    white-space: pre-wrap;
+    visibility: hidden;
+  }
+  .invite ol::before,
+  .invite i {
+    position: absolute;
+    inset: calc((var(--thejase-invite-line) - var(--_mark)) / 2) auto auto 0.75rem;
+    inline-size: var(--_mark);
+    block-size: var(--_mark);
+    border-radius: 50%;
+  }
+  .invite ol::before {
+    content: "";
+    box-sizing: border-box;
+    border: 1.5px dashed rgb(0 0 0 / 0.5);
+    translate: 0 var(--_ring, 0);
+    transition: translate var(--thejase-invite-time) var(--_ease);
+  }
+  /* A held key repeats faster than the ring can follow. */
+  .invite.is-repeating ol::before {
+    transition: none;
+  }
+  .invite i {
+    background: oklch(0.9 0.07 var(--_hue, 0));
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 600;
+    line-height: var(--_mark);
+    text-align: center;
+    opacity: 0;
+    scale: 0.4;
+  }
+  .invite li:is(.is-person, .is-wrong, .is-twice) i {
+    opacity: 1;
+    scale: 1;
+    transition: opacity 80ms var(--_wait), scale var(--thejase-invite-time) var(--_wait) var(--_ease);
+  }
+  .invite li.is-wrong i {
+    background: #b3261e;
+    color: #fff;
+  }
+  .invite li.is-twice i {
+    background: #e4e4e4;
+  }
+  /* Next to the text if there is room. If not, it wraps out of view, and the mark says enough. */
+  .invite small {
+    block-size: var(--thejase-invite-line);
+    margin-block-end: calc(-1 * var(--thejase-invite-line));
+    margin-inline-start: auto;
+    padding-inline-start: 0.75rem;
+    color: #5c5c5c;
+    font-size: 0.8125rem;
+  }
+  .invite small::first-letter {
+    text-transform: uppercase;
+  }
+  .invite li.is-wrong small {
+    color: #b3261e;
+  }
+  .invite-note {
+    display: grid;
+    flex: 1 1 12rem;
+    align-items: center;
+    min-block-size: 2.5rem;
+    color: #5c5c5c;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+  .invite button {
+    min-block-size: 2.5rem;
+    margin-inline-start: auto;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--thejase-invite-ink);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .invite button:focus-visible {
+    outline: 2px solid var(--thejase-invite-ink);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .invite ol::before,
+    .invite li i {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script type="module">
+  // shared: focus.js
+
+  const PART = String.raw`(?!')[\p{L}\p{M}\p{N}_%+&=~#$*/^{}'-]+(?<!')`;
+  const LABEL = String.raw`(?!-)[\p{L}\p{M}\p{N}-]+(?<!-)`;
+  const ADDRESS = new RegExp(String.raw`^${PART}(\.${PART})*@(${LABEL}\.)+(?!\d+$)(?=..)${LABEL}$`, "u");
+
+  // A line is a person if it has one address. Anything can come before it. After it, only a tab and more spreadsheet cells.
+  function addressIn(line) {
+    const [, address] = line.trim().match(/^(?:[^@]*[\s<("“])?['‘]?(?:mailto:)?([^\s@]+@[^\s@]+?)["”'’>).!?]*(?: *\t[^@]*)?$/i) ?? [];
+    return ADDRESS.test(address) ? address.toLowerCase() : undefined;
+  }
+
+  const faultOf = (line) => (line.split(/[\s<>]+/).some((word) => ADDRESS.test(word)) ? "more than an address" : "not an address");
+
+  // Splits at line breaks, commas and semicolons, but not inside quotes or <>, and between two addresses. A spreadsheet row stays on one line. No text is changed.
+  const cut = (text) =>
+    text
+      .split(/[\r\n]+/)
+      .flatMap((row) => (row.includes("\t") ? row : (row.match(/("[^"]*"|<[^>]*>|[^,;])+/g) ?? [])))
+      .flatMap((piece) => piece.split(/(?<=@\S+) +(?=.*@)/))
+      .map((piece) => piece.trim())
+      .filter(Boolean);
+
+  for (const form of document.querySelectorAll(".invite")) {
+    const [field, sheet, marks, note, button] = ["textarea", ".invite-sheet", "ol", ".invite-note", "button"].map((part) => form.querySelector(part));
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    noRingByPointer(form);
+    let openLine = -1; // The line being typed. It gets its mark when the caret leaves it.
+    let pasted = { from: 0, count: 0 };
+    let glide, isOurs, isClearing;
+
+    const lines = () => field.value.split("\n");
+    const lineAt = (place) => field.value.slice(0, place).split("\n").length - 1;
+    const caretLine = () => lineAt(field.selectionEnd);
+    const startOf = (line) => lines().slice(0, line).join("\n").length + (line ? 1 : 0);
+    const endOf = (line) => startOf(line) + lines()[line].length;
+    // Chrome undoes one letter at a time if any text on the page is rewritten after every keystroke.
+    const say = (part, text) => part.textContent !== text && (part.textContent = text);
+
+    // execCommand is deprecated, but it is still the only way to change a field that the browser can undo.
+    function write(text, from, to) {
+      // Safari and Chrome undo this together with the typing before it, unless there was an undo in between.
+      if (document.queryCommandEnabled("undo")) ["undo", "redo"].forEach((command) => document.execCommand(command));
+      field.setSelectionRange(from, to);
+      document.execCommand(text ? "insertText" : "delete", false, text);
+    }
+
+    function read() {
+      const first = new Map();
+      return lines().map((line, at) => {
+        const address = addressIn(line);
+        const twin = first.get(address);
+        if (address && twin === undefined) first.set(address, at);
+        const is = !line.trim() ? "" : at === openLine ? "open" : !address ? "wrong" : twin === undefined ? "person" : "twice";
+        return { line, is, twin, address };
+      });
+    }
+    const count = (list, kind) => list.filter(({ is }) => is === kind).length;
+
+    function draw() {
+      const at = caretLine();
+      if (at !== openLine || document.activeElement !== field) openLine = -1;
+      const list = read();
+      const shown = Math.max(list.length + 1, getComputedStyle(form).getPropertyValue("--thejase-invite-lines"));
+      while (marks.children.length > shown) marks.lastChild.remove();
+      while (marks.children.length < shown) marks.insertAdjacentHTML("beforeend", "<li><i></i><small></small></li>");
+      [...marks.children].forEach((mark, line) => { mark.dataset.text = list[line]?.line ?? ""; });
+      // This also draws a new mark without its letter for a moment, or it would not animate.
+      form.style.setProperty("--_ring", `${marks.children[at].offsetTop}px`);
+      [...marks.children].forEach((mark, line) => {
+        const { is, address } = list[line] ?? {};
+        const place = line - pasted.from;
+        const letter = { wrong: "!", twice: "=" }[is] ?? [...(address?.toUpperCase() ?? "")][0] ?? "";
+        mark.className = is ? `is-${is}` : "";
+        mark.style.setProperty("--_wait", place >= 0 && place < pasted.count ? `${Math.floor((place * 3) / pasted.count) * 60}ms` : "0ms");
+        mark.style.setProperty("--_hue", (letter.charCodeAt(0) * 47) % 360 || 0);
+        if (is !== "open") say(mark.firstChild, letter);
+        say(mark.lastChild, is === "wrong" ? faultOf(list[line].line) : is === "twice" ? "twice" : "");
+      });
+      pasted = { from: 0, count: 0 };
+      const [people, wrong] = [count(list, "person"), count(list, "wrong")];
+      say(button, wrong ? `Correct ${wrong} ${wrong === 1 ? "line" : "lines"}` : people ? `Invite ${people} ${people === 1 ? "person" : "people"}` : "Invite");
+    }
+
+    // Keep one empty line below the caret. After a paste the list scrolls there smoothly, and the next key stops that.
+    function showCaret(from) {
+      cancelAnimationFrame(glide);
+      const { offsetTop, offsetHeight } = marks.children[caretLine()];
+      const to = Math.min(Math.max(sheet.scrollTop, offsetTop + offsetHeight + marks.lastChild.offsetHeight - sheet.clientHeight), offsetTop);
+      sheet.scrollTop = calm.matches ? to : from ?? to;
+      if (calm.matches || from === undefined || from === to) return;
+      let began;
+      const frame = (now) => {
+        began ??= now - 16;
+        const left = Math.max(0, 1 - (now - began) / 300);
+        sheet.scrollTop = to - (to - from) * left ** 3;
+        if (left) glide = requestAnimationFrame(frame);
+      };
+      glide = requestAnimationFrame(frame);
+    }
+
+    const answer = (line) => marks.children[line].animate({ backgroundColor: ["#ffd65a66", "#ffd65a66", "#ffd65a00"] }, 900);
+    const removeLine = (at) => write("", startOf(at), at < lines().length - 1 ? startOf(at + 1) : endOf(at));
+
+    function goToFreeLine() {
+      const end = field.value.length;
+      if (lines().at(-1).trim()) write("\n", end, end);
+      else field.setSelectionRange(end, end);
+    }
+
+    // If the line has an @, it can be fixed, so put the caret after the address. If not, select the whole line, so Backspace removes it.
+    function goToWrongLine(after) {
+      const list = read();
+      const wrong = [...list.keys()].filter((at) => list[at].is === "wrong");
+      if (!wrong.length) return goToFreeLine();
+      const at = wrong.find((at) => at > after) ?? wrong[0];
+      const isMistyped = list[at].line.includes("@");
+      const end = startOf(at) + list[at].line.replace(/[>\s]*$/, "").length;
+      field.setSelectionRange(isMistyped ? end : startOf(at), end);
+      note.textContent = isMistyped ? `Line ${at + 1} is ${faultOf(list[at].line)}` : `Line ${at + 1} has no address. Backspace removes it`;
+    }
+
+    function pressEnter() {
+      const at = caretLine();
+      const isTyped = at === openLine;
+      openLine = -1;
+      const { line, is, twin, address } = read()[at];
+      if (is === "twice" && isTyped) {
+        removeLine(at);
+        goToFreeLine();
+        answer(twin);
+        note.textContent = `Already there, on line ${twin + 1}`;
+      } else if (is === "wrong" && cut(line).length > 1) {
+        paste(line, startOf(at), endOf(at));
+        goToWrongLine(at - 1);
+      } else {
+        note.textContent = is === "wrong" ? `Line ${at + 1} is ${faultOf(line)}` : is && isTyped ? `Added ${address}` : "";
+        if (is && at === lines().length - 1) goToFreeLine();
+        else goToWrongLine(at);
+      }
+    }
+
+    function paste(text, from = field.selectionStart, to = field.selectionEnd) {
+      // A pasted list never splits a line. It replaces whole lines or goes after the current one.
+      if (from !== startOf(lineAt(from)) || to !== endOf(lineAt(to))) from = to = endOf(lineAt(to));
+      // Chrome adds an extra line if the last line break is replaced too.
+      if (from < to && to === field.value.length && field.value.endsWith("\n")) to -= 1;
+      const isInside = from > startOf(lineAt(from));
+      pasted = { from: lineAt(from) + (isInside ? 1 : 0), count: cut(text).length };
+      write((isInside ? "\n" : "") + cut(text).join("\n") + (field.value[to] === "\n" ? "" : "\n"), from, to);
+      if (field.value.slice(field.selectionEnd) === "\n") goToFreeLine();
+      openLine = -1;
+      const fresh = read().slice(pasted.from, pasted.from + pasted.count);
+      for (const { twin } of fresh) if (twin !== undefined) answer(twin);
+      const says = { person: "added", twice: "already there", wrong: "to correct, press Enter" };
+      note.textContent = Object.keys(says).filter((kind) => count(fresh, kind)).map((kind) => `${count(fresh, kind)} ${says[kind]}`).join(". ");
+    }
+
+    function change(work) {
+      const from = sheet.scrollTop;
+      isOurs = true;
+      work();
+      isOurs = false;
+      draw();
+      showCaret(from);
+    }
+
+    // The Enter that confirms a Japanese word is not a line break, so it is ignored here.
+    field.addEventListener("beforeinput", (event) => {
+      if (isOurs) return;
+      const { inputType, data } = event;
+      const text = data ?? event.dataTransfer?.getData("text/plain") ?? "";
+      const at = caretLine();
+      const { line, address } = read()[at];
+      const isAtEnd = field.selectionEnd === endOf(at);
+      let work;
+      if (inputType.startsWith("insertFrom") && (cut(text).length > 1 || (text.includes("@") && line.includes("@")))) work = () => paste(text);
+      else if (/^insert(LineBreak|Paragraph)$/.test(inputType) || (/^[,; ]$/.test(text) && address && isAtEnd && /@\S+$/.test(line))) work = pressEnter;
+      else if (inputType === "deleteContentBackward" && line && !line.includes("@") && field.selectionStart === startOf(at) && isAtEnd) {
+        isClearing = true;
+        work = () => {
+          removeLine(at);
+          note.textContent = "";
+          goToWrongLine(at - 1);
+        };
+      } else if (text !== " " || line.trim()) return;
+      event.preventDefault();
+      if (work) change(work);
+    });
+    // Holding Backspace removes all lines without an @ in one step, so one undo brings them back.
+    field.addEventListener("keydown", (event) => {
+      form.classList.toggle("is-repeating", event.repeat);
+      if (!event.repeat || !isClearing) return void (isClearing = false);
+      event.preventDefault();
+      if (isClearing === "all") return;
+      isClearing = "all";
+      change(() => {
+        document.execCommand("undo");
+        const kept = lines().filter((line) => !line.trim() || line.includes("@"));
+        const removed = lines().length - kept.length;
+        const isOpen = !kept.at(-1);
+        write(kept.slice(0, isOpen ? -1 : undefined).join("\n"), 0, field.value.length - (isOpen ? 1 : 0));
+        goToWrongLine(-1);
+        note.textContent = `Removed ${removed} ${removed === 1 ? "line" : "lines"} without an address`;
+      });
+    });
+    field.addEventListener("input", ({ inputType }) => {
+      if (isOurs) return;
+      const isTyped = inputType.startsWith("insert") || (inputType.startsWith("delete") && !addressIn(lines()[caretLine()]));
+      openLine = isTyped ? caretLine() : -1;
+      say(note, "");
+      draw();
+      showCaret();
+    });
+    for (const name of ["focus", "blur"]) field.addEventListener(name, draw);
+    document.addEventListener("selectionchange", () => document.activeElement === field && draw());
+    new ResizeObserver(draw).observe(sheet);
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault(); // Send field.value to your server here.
+      openLine = -1;
+      if (field.value.trim() && !count(read(), "wrong")) {
+        note.textContent = "This is an example. Nothing was sent.";
+        return;
+      }
+      field.focus();
+      note.textContent = "The list is empty";
+      change(() => goToWrongLine(-1));
+    });
+
+    field.setSelectionRange(field.value.length, field.value.length);
+    draw();
+  }
+</script>

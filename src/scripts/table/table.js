@@ -1,23 +1,17 @@
-// The lamp goes round once. One number, its angle, is written once for each frame. The hand of the knob, all shadows, the light on the foil and the answers of the things read it in that frame.
-import { corner } from "./corner.js";
+// The lamp goes round once. One number, its angle, is written once for each frame. All shadows, the light on the foil and the answers of the things read it in that frame.
 import { foil } from "./foil.js";
-import { knob } from "./knob.js";
-import { pullMenu } from "./pull-menu.js";
-import "../../small-things/lcars.js";
+import "small-thing:lcars.js";
 
 const ROUND = 11000;
 const table = document.querySelector(".table");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const lamp = table.querySelector(".knob input");
 const stopButton = table.querySelector(".stop");
-const lit = table.querySelectorAll(".knob, .vinyl");
+const lit = table.querySelectorAll(".vinyl");
 const things = [...table.querySelectorAll("[data-thing]")];
 const thingOf = (name) => things.find((thing) => thing.dataset.thing === name);
 
-knob(table.querySelector(".knob"));
-corner(table.querySelector(".corner"));
-pullMenu(table.querySelector(".pull"));
-const mirror = foil(table.querySelector(".foil-card"), calm);
+const card = table.querySelector(".foil-card");
+const mirror = card && foil(card, calm);
 
 // What a thing does when the light meets it, and how it goes back. `stop` leaves it where it is.
 for (const sticker of table.querySelectorAll(".sticker"))
@@ -28,17 +22,19 @@ for (const sticker of table.querySelectorAll(".sticker"))
   });
 
 const ANSWERS = {
-  bump(thing) {
-    const bump = thing.querySelector(".bump");
-    bump.open = true;
-    return { lasts: 1000, back: () => { bump.open = false; } };
+  thermostat(thing) {
+    const wish = thing.querySelector("input");
+    const from = wish.value;
+    const set = (to) => { wish.value = to; wish.dispatchEvent(new Event("input", { bubbles: true })); };
+    set(Number(from) + 4 * Number(wish.step || 1));
+    return { lasts: 2600, back: () => set(from) };
   },
-  corner(thing) {
-    const input = thing.querySelector("input");
-    const word = input.value;
-    const say = (text) => { input.value = text; input.dispatchEvent(new Event("input")); };
-    say(`${word} here`);
-    return { lasts: 1100, back: () => say(word) };
+  task(thing) {
+    const status = thing.querySelector("select");
+    const from = status.selectedIndex;
+    const choose = (index) => { status.selectedIndex = index; status.dispatchEvent(new Event("change", { bubbles: true })); };
+    choose((from + 1) % status.length);
+    return { lasts: 1100, back: () => choose(from) };
   },
   lcars(thing) {
     const routines = [...thing.querySelectorAll("[type=radio]")];
@@ -53,20 +49,15 @@ const ANSWERS = {
     slide((Number(from) + 210) % 360);
     return { lasts: 1200, back: () => slide(from) };
   },
-  chat(thing) {
-    const plug = thing.querySelector("input");
-    plug.checked = !plug.checked;
-    return { lasts: 1300, back: () => { plug.checked = !plug.checked; } };
-  },
   strip(thing) {
     const strip = thing.querySelector(".next-strip");
     strip.classList.add("is-open");
     return { lasts: 1000, back: () => strip.classList.remove("is-open") };
   },
   menu(thing) {
-    const button = thing.querySelector(".pull");
-    button.classList.add("is-peeking");
-    return { lasts: 600, back: () => button.classList.remove("is-peeking") };
+    const { classList } = thing.querySelector(".pull-menu");
+    classList.add("is-open");
+    return { lasts: 900, back: () => classList.remove("is-open") };
   },
   film(thing) {
     const card = thing.querySelector(".film-player");
@@ -82,40 +73,20 @@ const ANSWERS = {
   },
 };
 
-// Where a thing lies, seen from the knob: 0 is up, and it counts with the clock.
-const seenFromKnob = (thing) => {
-  const [from, to] = [thingOf("knob"), thing].map((one) => one.firstElementChild.getBoundingClientRect());
+const first = thingOf("thermostat") ?? things[0];
+// Where a thing lies, seen from the thermostat: 0 is up, and it counts with the clock.
+const seenFromFirst = (thing) => {
+  const [from, to] = [first, thing].map((one) => one.firstElementChild.getBoundingClientRect());
   return ((Math.atan2(to.x + to.width / 2 - from.x - from.width / 2, from.y + from.height / 2 - to.y - to.height / 2) * 180) / Math.PI + 360) % 360;
 };
 
-let angle = Number(lamp.value);
+let angle = 315;
 let going, foilLies = 0;
 function shine(to) {
   angle = to;
   for (const part of lit) part.style.setProperty("--_light", `${angle}deg`);
-  mirror.shine(angle, going ? Math.max(0, Math.cos(((angle - foilLies) * Math.PI) / 180)) ** 6 : 0);
+  mirror?.shine(angle, going ? Math.max(0, Math.cos(((angle - foilLies) * Math.PI) / 180)) ** 6 : 0);
 }
-
-// From mark to mark: a little past it and back, the short way round.
-let click;
-function turnTo(value) {
-  cancelAnimationFrame(click);
-  const from = angle;
-  const way = (((value - from) % 360) + 540) % 360 - 180;
-  if (calm.matches) return shine(from + way);
-  let began;
-  const frame = (now) => {
-    began ??= now;
-    const t = Math.min(1, (now - began) / 220);
-    shine(from + way * (1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2));
-    if (t < 1) click = requestAnimationFrame(frame);
-  };
-  click = requestAnimationFrame(frame);
-}
-lamp.addEventListener("input", () => {
-  mirror.giveBack(angle);
-  turnTo(Number(lamp.value));
-});
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const active = new Map();
@@ -132,8 +103,8 @@ function stop(his) {
   if (!going) return;
   cancelAnimationFrame(going);
   going = undefined;
-  // A hidden button loses the keyboard, so the lamp gets it.
-  if (document.activeElement === stopButton) lamp.focus({ preventScroll: true });
+  // A hidden button loses the keyboard, so the thermostat gets it.
+  if (document.activeElement === stopButton) first.querySelector("input, select, textarea, button").focus({ preventScroll: true });
   stopButton.hidden = true;
   for (const [thing, made] of active) {
     made.stop?.();
@@ -141,16 +112,15 @@ function stop(his) {
     if (thing !== his || thing.dataset.thing === "menu") made.back();
   }
   active.clear();
-  lamp.value = ((Math.round(angle / 15) * 15) % 360 + 360) % 360;
-  turnTo(Number(lamp.value));
+  shine(angle);
 }
 
 function goRound() {
   const from = angle;
-  foilLies = seenFromKnob(thingOf("foil"));
+  if (mirror) foilLies = seenFromFirst(thingOf("foil"));
   const queue = things
     .filter((thing) => thing.dataset.thing in ANSWERS)
-    .map((thing) => ({ thing, after: (seenFromKnob(thing) - from + 720) % 360 }))
+    .map((thing) => ({ thing, after: (seenFromFirst(thing) - from + 720) % 360 }))
     .toSorted((a, b) => a.after - b.after);
   stopButton.hidden = false;
   let began;

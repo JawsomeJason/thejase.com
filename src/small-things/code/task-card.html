@@ -1,0 +1,173 @@
+<div class="task">
+  <div class="task-text">
+    <strong>Fix sign-in on phones</strong>
+    <p>The keyboard covers the button.</p>
+    <small>Due Friday</small>
+  </div>
+  <div class="task-status">
+    <select aria-label="Status">
+      <option value="todo">To do</option>
+      <option value="doing" selected>In progress</option>
+      <option value="review">In review</option>
+      <option value="done">Done</option>
+    </select>
+  </div>
+</div>
+
+<style>
+  .task {
+    --thejase-task-radius: 1em; /* how round, from 0.4em to 1.1em */
+    --thejase-task-color: #161616; /* the card */
+  }
+  /* A new status needs an option and a line here: the width of its text plus 3em, and a color. The first line is for the first status. */
+  .task { --_width: 5.75em; --_status: #e4e4e4; }
+  .task:has([value="doing"]:checked) { --_width: 8.25em; --_status: #b9d8ff; }
+  .task:has([value="review"]:checked) { --_width: 7.5em; --_status: #ffdf8a; }
+  .task:has([value="done"]:checked) { --_width: 5.5em; --_status: #a9e8b8; }
+
+  .task {
+    /* The larger one wins: the notch opens at once, so it never covers the status, and closes with the transition. */
+    --_closing: var(--_width);
+    --_notch: max(var(--_width), var(--_closing));
+    --_gap: 6px;
+    --_height: 2.25em;
+    --_ring: var(--_status);
+
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    inline-size: 20em;
+    max-inline-size: 100%;
+    padding: calc(var(--_height) + 1.25em) 1.25em 1.25em;
+    color: #fff;
+    line-height: 1.4;
+    transition: --_closing 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @property --_closing {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+  }
+
+  /* One outline, drawn three times: the card, the focus ring inside it, and what the ring leaves free. */
+  .task::before,
+  .task::after,
+  .task-text::before {
+    --_r: calc(var(--thejase-task-radius) + var(--_grow));
+    --_in: calc(var(--thejase-task-radius) - var(--_grow));
+    --_x: calc(100% - var(--_notch) - var(--_gap));
+    --_y: calc(var(--_height) + var(--_gap));
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--_grow));
+    border-radius: var(--_r); /* for a browser without shape() */
+    background: var(--thejase-task-color);
+    clip-path: shape(
+      from var(--_r) 0,
+      hline to calc(var(--_x) - var(--_r)),
+      arc to var(--_x) var(--_r) of var(--_r) cw,
+      vline to calc(var(--_y) - var(--_in)),
+      arc to calc(var(--_x) + var(--_in)) var(--_y) of var(--_in) ccw,
+      hline to calc(100% - var(--_r)),
+      arc to 100% calc(var(--_y) + var(--_r)) of var(--_r) cw,
+      vline to calc(100% - var(--_r)),
+      arc to calc(100% - var(--_r)) 100% of var(--_r) cw,
+      hline to var(--_r),
+      arc to 0 calc(100% - var(--_r)) of var(--_r) cw,
+      vline to var(--_r),
+      arc to var(--_r) 0 of var(--_r) cw,
+      close
+    );
+  }
+  .task-text::before {
+    --_grow: 0px;
+    z-index: -2;
+  }
+  .task::before {
+    --_grow: -3px;
+    z-index: -1;
+    background: var(--_ring);
+  }
+  .task::after {
+    --_grow: -5px;
+    z-index: -1;
+  }
+  .task:is(.is-by-pointer, :not(:has(:focus-visible)))::before,
+  .task:is(.is-by-pointer, :not(:has(:focus-visible)))::after {
+    visibility: hidden;
+  }
+
+  .task-status {
+    position: absolute;
+    inset: 0 0 auto auto;
+    inline-size: var(--_notch);
+    color: #161616;
+  }
+  .task-status::after {
+    content: "";
+    position: absolute;
+    inset: 0.8em 1em auto auto;
+    inline-size: 0.35em;
+    block-size: 0.35em;
+    border: solid;
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    pointer-events: none;
+  }
+  .task select {
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--_height);
+    margin: 0;
+    padding: 0 0 0 0.875em;
+    border: 1.5px solid;
+    border-radius: calc(var(--thejase-task-radius) - 2px);
+    background: var(--_status);
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    outline: 0;
+    cursor: pointer;
+  }
+
+  .task strong {
+    display: block;
+    font-size: 1.25em;
+    line-height: 1.2;
+  }
+  .task:has([value="done"]:checked) strong {
+    text-decoration: line-through;
+  }
+  .task p {
+    margin: 0.25em 0 0.75em;
+  }
+  .task small {
+    color: color-mix(in srgb, currentcolor 75%, var(--thejase-task-color));
+    font-size: 0.875em;
+  }
+
+  @media (forced-colors: active) {
+    .task {
+      --thejase-task-color: CanvasText;
+      --_ring: Canvas;
+      color: Canvas;
+      forced-color-adjust: none;
+    }
+    .task-status {
+      --_status: ButtonFace;
+      color: ButtonText;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .task {
+      transition: none;
+    }
+  }
+</style>
+
+<script type="module">
+  // shared: focus.js
+
+  document.querySelectorAll(".task").forEach(noRingByPointer);
+</script>

@@ -11,7 +11,7 @@ import { HEAD_SCRIPTS } from "../site/inline.ts";
 import { COMPANIES, deck, labels, stressed, typeset, type Company } from "../site/words.ts";
 import { TILE_NAMES } from "../wall/places.ts";
 import { wallShapes } from "../wall/shapes.ts";
-import { HOME_THINGS, tableSheet } from "../small-things/things.ts";
+import { TABLE_THINGS, tableSheet } from "../small-things/things.ts";
 
 const { home, meta } = deck;
 const tiles = TILE_NAMES.filter((name): name is Company => name !== "yours");
@@ -37,7 +37,7 @@ const sheet = `${fonts}\n@layer page {\n${wallShapes()}\n}\n${tableSheet()}`;
         </ul>
         <ContactForm isTile />
       </div>
-      <Table things={HOME_THINGS} nameLevel="h3" isPlacedByHand><h2 class="heading">{typeset(home.labs)}</h2></Table>
+      <Table things={TABLE_THINGS} nameLevel="h3"><h2 class="heading">{typeset(home.labs)}</h2></Table>
     </main>
     <Footer />
     <script>

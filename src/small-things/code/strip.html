@@ -8,9 +8,9 @@
 <style>
   /* It stands at the right of the window. For another place, set position and inset. */
   .next-strip {
-    --strip-width: 28px; /* what one sees of it */
-    --strip-open: 11rem; /* how far it opens */
-    --strip-wait: 60ms; /* so that a hand that only passes does not open it */
+    --thejase-strip-width: 28px; /* what one sees of it */
+    --thejase-strip-open: 11rem; /* how far it opens */
+    --thejase-strip-wait: 60ms; /* so that a hand that only passes does not open it */
 
     position: fixed;
     inset: calc(50vh - 3.5rem) 0 auto auto;
@@ -18,7 +18,7 @@
     display: block;
     overflow: clip;
     /* Wider than it looks, so it is easy to hit. */
-    inline-size: max(var(--strip-width), 44px);
+    inline-size: max(var(--thejase-strip-width), 44px);
     block-size: 7rem;
     color: #fff;
     text-decoration: none;
@@ -32,11 +32,11 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    inline-size: var(--strip-open);
-    padding-inline: calc((var(--strip-width) - 20px) / 2);
+    inline-size: var(--thejase-strip-open);
+    padding-inline: calc((var(--thejase-strip-width) - 20px) / 2);
     border-radius: 12px 0 0 12px;
     background: #161616;
-    translate: calc(100% - var(--strip-width));
+    translate: calc(100% - var(--thejase-strip-width));
     transition: translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .next-strip svg {
@@ -51,7 +51,7 @@
     line-height: 1.2;
   }
   .next-strip:is(:hover, :focus-visible) {
-    inline-size: var(--strip-open);
+    inline-size: var(--thejase-strip-open);
     transition-delay: 0s;
   }
   .next-strip:is(:hover, :focus-visible) > span {
@@ -59,7 +59,7 @@
   }
   /* A hand that only crosses it does not open it. */
   .next-strip:hover > span {
-    transition-delay: var(--strip-wait);
+    transition-delay: var(--thejase-strip-wait);
   }
   .next-strip:focus-visible {
     outline: 0;
@@ -73,7 +73,7 @@
   @media (hover: none) {
     .next-strip {
       inset: auto 0 1rem auto;
-      inline-size: var(--strip-open);
+      inline-size: var(--thejase-strip-open);
       block-size: 3rem;
     }
     .next-strip > span {

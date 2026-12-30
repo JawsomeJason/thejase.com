@@ -3,7 +3,7 @@ import { labels } from "../../site/words.ts";
 import { codeOf } from "../../small-things/things.ts";
 
 const { names, thisPage } = labels.table;
-const strip = codeOf("strip").html.replace("#next", "/labs/knob/").replace("Next page", names.knob);
+const strip = codeOf("strip").html.replace("#next", "/labs/thermostat/").replace("Next page", names.thermostat);
 ---
 
 <div class="strip-window">
@@ -22,14 +22,14 @@ const strip = codeOf("strip").html.replace("#next", "/labs/knob/").replace("Next
       background: #97c3e1;
 
       > p { padding: calc(1.2 * var(--_u)); font: var(--thejase-font-weight-semibold) calc(1.6 * var(--_u)) / var(--thejase-leading-tight) var(--thejase-font-serif) }
-      > .next-strip { --strip-open: 8rem; position: absolute; inset: auto 0 calc(1 * var(--_u)) auto; block-size: 4rem; font: var(--thejase-text-base) / var(--thejase-leading-tight) var(--thejase-font-sans) }
-      > .next-strip.is-open { inline-size: var(--strip-open); > span { translate: 0 } }
+      > .next-strip { --thejase-strip-open: 8rem; position: absolute; inset: auto 0 calc(1 * var(--_u)) auto; block-size: 4rem; font: var(--thejase-text-base) / var(--thejase-leading-tight) var(--thejase-font-sans) }
+      > .next-strip.is-open { inline-size: var(--thejase-strip-open); > span { translate: 0 } }
       @media (width <= 760px) {
         inline-size: calc(88 * var(--_u));
         block-size: calc(44 * var(--_u));
         border-radius: calc(4 * var(--_u));
         > p { padding: calc(5 * var(--_u)); font-size: calc(7 * var(--_u)) }
-        > .next-strip { --strip-open: 9rem; inset-block-end: calc(6 * var(--_u)) }
+        > .next-strip { --thejase-strip-open: 9rem; inset-block-end: calc(6 * var(--_u)) }
       }
     }
   }

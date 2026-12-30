@@ -89,7 +89,7 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
   test(`${engine}: the LCARS resume and the LCARS panel have the measures of the PDF`, async (t) => {
     const browser = await playwright[engine].launch();
     t.after(() => browser.close());
-    for (const address of ["/resume-lcars/", "/labs/lcars/", "/"]) {
+    for (const address of ["/resume-lcars/", "/labs/lcars/"]) {
       await t.test(address, async () => {
         const page = await browser.newPage({ viewport: { width: 1512, height: 900 }, reducedMotion: "reduce" });
         await page.goto(site.origin + address);

@@ -7,6 +7,10 @@
     { "source": "/jason-featheringham-resume.pdf", "destination": "/resume.pdf", "permanent": false },
     { "source": "/contact-form.txt", "destination": "/", "permanent": true },
     { "source": "/resume-lcars/design/", "destination": "/resume-lcars/", "permanent": true },
+    { "source": "/labs/(offline-chat|plug)(.*)", "destination": "/labs/answer-questions/", "permanent": false },
+    { "source": "/labs/knob(.*)", "destination": "/labs/thermostat/", "permanent": false },
+    { "source": "/labs/bump(.*)", "destination": "/labs/weather-card/", "permanent": true },
+    { "source": "/labs/corner(.*)", "destination": "/labs/task-card/", "permanent": true },
     { "source": "/labs/(accordion|anchored-menu|chat-log|dialog|form-errors|growing-textarea|local-time|long-list|page-morph|readable-text|scroll-reveal|theme-switch)(.*)", "destination": "/labs/", "permanent": false }
   ]
 }

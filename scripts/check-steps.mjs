@@ -62,7 +62,7 @@ export function stepProblems(files) {
       if (reason !== undefined) return reason.trim() ? [] : [`${file}:${at}: no-token needs a reason`];
       return rawValues(name, value).filter(({ raw }) => parseFloat(raw) !== 0).map(({ raw, group, value: size }) => {
         const nearest = steps.filter((step) => step.group === group).toSorted((one, other) => Math.abs(one.value - size) - Math.abs(other.value - size))[0];
-        const step = group === "ease" ? "The easings are --thejase-ease-glide and --thejase-ease-overshoot" : `The nearest step is ${nearest?.name}`;
+        const step = group === "ease" ? "The easing is --thejase-ease-glide" : `The nearest step is ${nearest?.name}`;
         return `${file}:${at}: ${name} has the raw value ${raw}. ${step}. Use it, or end the line with /* no-token: the reason */.`;
       });
     }));

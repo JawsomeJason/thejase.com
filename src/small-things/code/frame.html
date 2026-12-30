@@ -15,48 +15,48 @@
 
 <style>
   .stay-frame {
-    --stay-line: 12px; /* how thick */
-    --stay-top: 16px; /* the room above it, or the height of a fixed header */
-    --stay-behind: #fff; /* the page behind it */
+    --thejase-stay-line: 12px; /* how thick */
+    --thejase-stay-top: 16px; /* the room above it, or the height of a fixed header */
+    --thejase-stay-behind: #fff; /* the page behind it */
 
     --_r: 14px;
-    --_out: calc(var(--_r) + var(--stay-line));
+    --_outer: calc(var(--_r) + var(--thejase-stay-line));
     --_tab: 4.5rem;
     --_side: 8rem;
     display: grid;
     grid-template-columns: var(--_side) minmax(0, 1fr);
-    margin-block-start: var(--stay-top);
+    margin-block-start: var(--thejase-stay-top);
   }
   /* The tab, the upper edge and the hollow between them are one piece. */
   .stay-tab {
-    --_from: calc(var(--_side) + var(--stay-line));
+    --_from: calc(var(--_side) + var(--thejase-stay-line));
     grid-area: 1 / 1 / 2 / -1;
     position: sticky;
-    inset-block-start: var(--stay-top);
+    inset-block-start: var(--thejase-stay-top);
     z-index: 2;
     align-self: start;
     box-sizing: border-box;
     block-size: calc(var(--_tab) + var(--_r));
-    margin: 0 0 var(--_out);
+    margin: 0 0 var(--_outer);
     padding-inline: 1.25rem 0;
     background: #161616;
     clip-path: shape(
-      from var(--_out) 0,
-      hline to calc(100% - var(--_out)),
-      arc to 100% var(--_out) of var(--_out) cw,
+      from var(--_outer) 0,
+      hline to calc(100% - var(--_outer)),
+      arc to 100% var(--_outer) of var(--_outer) cw,
       vline to 100%,
-      hline to calc(100% - var(--stay-line)),
-      vline to var(--_out),
-      arc to calc(100% - var(--_out)) var(--stay-line) of var(--_r) ccw,
+      hline to calc(100% - var(--thejase-stay-line)),
+      vline to var(--_outer),
+      arc to calc(100% - var(--_outer)) var(--thejase-stay-line) of var(--_r) ccw,
       hline to calc(var(--_from) + var(--_r)),
-      arc to var(--_from) var(--_out) of var(--_r) ccw,
+      arc to var(--_from) var(--_outer) of var(--_r) ccw,
       vline to 100%,
       hline to var(--_side),
       arc to calc(var(--_side) - var(--_r)) var(--_tab) of var(--_r) ccw,
-      hline to var(--_out),
-      arc to 0 calc(var(--_tab) - var(--_out)) of var(--_out) cw,
-      vline to var(--_out),
-      arc to var(--_out) 0 of var(--_out) cw,
+      hline to var(--_outer),
+      arc to 0 calc(var(--_tab) - var(--_outer)) of var(--_outer) cw,
+      vline to var(--_outer),
+      arc to var(--_outer) 0 of var(--_outer) cw,
       close
     );
     color: #fff;
@@ -69,8 +69,8 @@
     min-inline-size: 0;
     padding-inline: 1.25rem;
     border: solid #161616;
-    border-width: 0 var(--stay-line);
-    background: var(--stay-behind);
+    border-width: 0 var(--thejase-stay-line);
+    background: var(--thejase-stay-behind);
     line-height: 1.4;
   }
   /* Two sticky covers. The upper one hides what has gone past,
@@ -84,25 +84,25 @@
     pointer-events: none;
   }
   .stay-view::before {
-    inset-block-start: var(--stay-top);
-    block-size: calc(var(--_tab) + var(--_r) + var(--_out));
-    margin-inline: calc(-1.25rem - var(--stay-line));
-    border-start-end-radius: var(--_out);
-    box-shadow: 0 0 0 calc(var(--_out) + var(--stay-top)) var(--stay-behind);
+    inset-block-start: var(--thejase-stay-top);
+    block-size: calc(var(--_tab) + var(--_r) + var(--_outer));
+    margin-inline: calc(-1.25rem - var(--thejase-stay-line));
+    border-start-end-radius: var(--_outer);
+    box-shadow: 0 0 0 calc(var(--_outer) + var(--thejase-stay-top)) var(--thejase-stay-behind);
     /* A pixel more at the sides, or a hairline of the border shows past the edge. */
-    clip-path: inset(calc(-1 * var(--stay-top)) -1px 1px);
+    clip-path: inset(calc(-1 * var(--thejase-stay-top)) -1px 1px);
   }
   .stay-view::after {
-    inset-block-end: calc(var(--stay-top) + var(--stay-line));
+    inset-block-end: calc(var(--thejase-stay-top) + var(--thejase-stay-line));
     block-size: var(--_r);
-    margin: 0 -1.25rem var(--stay-line);
+    margin: 0 -1.25rem var(--thejase-stay-line);
     border-radius: 0 0 var(--_r) var(--_r);
     box-shadow:
-      0 0 0 var(--stay-line) #161616,
-      0 0 0 calc(var(--_out) + var(--stay-line) + var(--stay-top))
-        var(--stay-behind);
+      0 0 0 var(--thejase-stay-line) #161616,
+      0 0 0 calc(var(--_outer) + var(--thejase-stay-line) + var(--thejase-stay-top))
+        var(--thejase-stay-behind);
     clip-path: inset(
-      1px calc(-1px - var(--stay-line)) calc(-1 * var(--stay-line) - var(--stay-top))
+      1px calc(-1px - var(--thejase-stay-line)) calc(-1 * var(--thejase-stay-line) - var(--thejase-stay-top))
     );
   }
   .stay-view > * {
@@ -110,7 +110,7 @@
   }
   .stay-view > :first-child {
     margin-block-start: calc(
-      1rem + var(--stay-line) - var(--_tab) - var(--_r) - var(--_out)
+      1rem + var(--thejase-stay-line) - var(--_tab) - var(--_r) - var(--_outer)
     );
   }
   @media (width < 40rem) {
@@ -124,6 +124,6 @@
   }
   /* What gets the focus stops below the edge. */
   .stay-view :is(a, button, input, select, textarea) {
-    scroll-margin-block-start: calc(var(--stay-top) + var(--_tab));
+    scroll-margin-block-start: calc(var(--thejase-stay-top) + var(--_tab));
   }
 </style>

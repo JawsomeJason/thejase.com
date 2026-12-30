@@ -31,11 +31,15 @@ before(async () => {
 });
 after(() => server.close());
 
+/** Closes the way to other sites: the weather card would ask the real service. */
+export const stayHome = (context) => context.route((url) => url.protocol.startsWith("http") && !["127.0.0.1", "localhost"].includes(url.hostname), (route) => route.abort());
+
 /** Runs `visitOne` for each address, a few at a time, in one browser that closes whatever happens. */
 export async function inBrowser(engine, addresses, visitOne) {
   const browser = await playwright[engine].launch();
   try {
     const context = await browser.newContext({ viewport: { width: 1512, height: 830 } });
+    await stayHome(context);
     const waiting = [...addresses];
     const found = [];
     await Promise.all(Array.from({ length: BUSY }, async () => {

@@ -1,0 +1,76 @@
+/* formed: the page itself is pushed up under the element, or pressed in. There is one sheet, and it has no seam.
+   --thejase-formed-height    how far it stands out, in px without a unit. Less than 0 is a hollow. 8
+   --thejase-formed-most      how far it stands out when a .parallax in it is pulled out. The height
+   --thejase-formed-foot      how far the foot runs out. 1
+   --thejase-formed-color     a color that is printed on it, or the paper for a thing that lies over words
+   --thejase-formed-sheet     the color of the sheet around it. The background of the page
+   --thejase-formed-over      1 when it brings its own picture, so that the shade lies over it. 0
+   --thejase-formed-drawn     0 keeps the plain shadows, for many small things that change their size at one time. 1
+   Add .formed-inside when the slope has to stay inside the outline, so that the page around it is flat.
+   Put .formed-together on the parent of things that stand closer than their feet.
+   Owns box-shadow, filter, background-color, and the child or sibling .formed-sheet that scripts/materials/formed.js draws. */
+/* The fields and the button that stand on a formed element have a foot of their own. */
+@property --thejase-formed-foot { syntax: "<number>"; inherits: false; initial-value: 1 }
+@property --thejase-formed-now { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --thejase-formed-print { syntax: "<color>"; inherits: true; initial-value: #0000 }
+
+/* The last bit of a foot may lie past the edge of the window. */
+@layer base { .formed { position: relative } html, body { overflow-x: clip } }
+
+@layer materials {
+  .formed {
+    --_rest: var(--thejase-formed-height, 8);
+    --_height: calc(var(--_rest) + (var(--thejase-formed-most, var(--_rest)) - var(--_rest)) * max(0, var(--thejase-pull)));
+    --_foot: var(--thejase-formed-foot, 1);
+    --_state: 1;
+    --thejase-formed-now: calc(var(--_height) * var(--_state));
+    --thejase-formed-print: var(--thejase-formed-color, var(--thejase-tiled-color, var(--thejase-formed-sheet, var(--thejase-color-background))));
+    transition: --thejase-formed-now var(--thejase-duration-normal) var(--thejase-ease-glide), --thejase-formed-print var(--thejase-duration-normal);
+  }
+  @media (hover: hover) { .formed:is(a, button):hover, .formed:has(> :is(a, button):hover), :is(a, button):hover > .formed { --_state: 1.5 } }
+  .formed:is(a, button):focus-visible, .formed:has(> :is(a, button):focus-visible), :is(a, button):focus-visible > .formed, .formed:is(input, textarea):focus { --_state: 1.5 }
+  .formed:is(a, button):active, .formed:has(> :is(a, button):active), :is(a, button):is(:active, [aria-expanded="true"], :has(+ :popover-open)) > .formed { --_state: -0.5 }
+
+  .formed.formed:has(> .parallax.parallax) { --_state: 1; transition: none }
+
+  .formed:not(.is-drawn) {
+    --_x: calc(sin(var(--thejase-light-direction)) * -1px * var(--thejase-formed-now));
+    --_y: calc(cos(var(--thejase-light-direction)) * 1px * var(--thejase-formed-now));
+    --_soft: calc(max(var(--thejase-formed-now), -1 * var(--thejase-formed-now)) * 1px * var(--_foot));
+    --_shade: rgb(41 51 77 / 0.15);
+    --_glow: rgb(255 255 255 / 0.9);
+    background-color: var(--thejase-formed-print);
+    box-shadow:
+      calc(var(--_x) * 0.7) calc(var(--_y) * 0.7) calc(var(--_soft) * 1.7) var(--_shade),
+      calc(var(--_x) * -0.8) calc(var(--_y) * -0.8) calc(var(--_soft) * 1.7) var(--_glow),
+      inset calc(var(--_x) * -0.7) calc(var(--_y) * -0.7) calc(var(--_soft) * 1.7) var(--_shade),
+      inset calc(var(--_x) * 0.8) calc(var(--_y) * 0.8) calc(var(--_soft) * 1.7) var(--_glow);
+    /* A box-shadow cannot follow a corner that is cut out, and a filter would hold up the first paint. So a tile waits for its sheet, and has the filter only where no sheet comes. */
+    &.tiled { background-color: #0000; box-shadow: none; &::before { background-color: var(--thejase-formed-print) } }
+  }
+  .formed.tiled.is-plain:not(.formed-inside) { --_shade: rgb(41 51 77 / 0.24); filter: drop-shadow(calc(var(--_x) * 0.6) calc(var(--_y) * 0.6) calc(var(--_soft) * 0.6) var(--_shade)) drop-shadow(calc(var(--_x) * -0.5) calc(var(--_y) * -0.5) calc(var(--_soft) * 0.5) var(--_glow)) }
+  .formed.tiled.formed-inside:not(.is-drawn) { box-shadow: inset calc(var(--_x) * -0.7) calc(var(--_y) * -0.7) calc(var(--_soft) * 1.7) rgb(41 51 77 / 0.24), inset calc(var(--_x) * 0.8) calc(var(--_y) * 0.8) calc(var(--_soft) * 1.7) var(--_glow) }
+  @media (scripting: none) { .formed.tiled:not(.formed-inside) { --_shade: rgb(41 51 77 / 0.24); filter: drop-shadow(calc(var(--_x) * 0.6) calc(var(--_y) * 0.6) calc(var(--_soft) * 0.6) var(--_shade)) drop-shadow(calc(var(--_x) * -0.5) calc(var(--_y) * -0.5) calc(var(--_soft) * 0.5) var(--_glow)) } }
+  /* The sheet has a spring of its own. The short change of the height only tells formed.js that a class has set a new one. */
+  .formed.is-drawn { transition: --thejase-formed-now 1ms, --thejase-formed-print var(--thejase-duration-normal); background-color: #0000; &.tiled::before { background-color: #0000 } }
+
+  /* A hollow that somebody types in has no words at rest, so a thin printed line on its shaded side says where it is. The sheet draws the same line. */
+  .formed:is(input, textarea) { border: var(--thejase-line-thin) solid #0000 }
+  .formed:is(input, textarea):not(.is-drawn) {
+    background:
+      linear-gradient(var(--thejase-color-background) 0 0) padding-box,
+      linear-gradient(calc(var(--thejase-light-direction) + 180deg), var(--thejase-color-border-strong) 50%, color-mix(in srgb, var(--thejase-color-border-strong) 25%, #0000) 80%) border-box;
+  }
+
+  .formed-together { position: relative; isolation: isolate }
+  .formed-sheet { position: absolute; z-index: -2; max-inline-size: none; pointer-events: none }
+  .formed-sheet.is-over { z-index: 1 }
+  :is(.formed, :has(> .formed)):where(:not(.formed-together)) { isolation: isolate }
+
+  @media (forced-colors: active) { .formed:not(.tiled) { border: var(--thejase-line-thin) solid ButtonText } }
+  @media (prefers-contrast: more) { .formed:not(.tiled, :focus-visible, :focus-visible > *) { outline: var(--thejase-line-thin) solid var(--thejase-color-text) } }
+  @media (forced-colors: active), (prefers-contrast: more) {
+    .formed.tiled:not(.cut) { outline: var(--thejase-line-thick) solid var(--thejase-color-text); outline-offset: 2px }
+    .formed.tiled:is(:focus-visible, :has(> :focus-visible)) { outline: var(--thejase-line-thick) solid var(--thejase-color-text); outline-offset: 6px }
+  }
+}

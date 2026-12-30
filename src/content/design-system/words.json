@@ -400,10 +400,6 @@
       {
         "token": "ease-glide",
         "says": "For everything that goes to a place. It starts fast and slows down."
-      },
-      {
-        "token": "ease-overshoot",
-        "says": "For the things on the table below the tiles. It goes a little too far and comes back."
       }
     ],
     "moves": "Movements",

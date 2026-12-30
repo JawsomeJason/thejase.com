@@ -1,330 +1,354 @@
-<!-- Good for four to eight choices. Keep the roles and the names. -->
-<button class="pull" type="button" popovertarget="pull-choices" aria-label="Letter">
-  <span>R</span>
-</button>
-<div class="pull-choices" id="pull-choices" popover role="menu" aria-label="Letter">
-  <button type="button" role="menuitem" value="bigger">Bigger</button>
-  <button type="button" role="menuitem" value="right">Turn right</button>
-  <button type="button" role="menuitem" value="invert">Invert</button>
-  <button type="button" role="menuitem" value="smaller">Smaller</button>
-  <button type="button" role="menuitem" value="flip">Flip</button>
-  <button type="button" role="menuitem" value="left">Turn left</button>
+<!-- Any number of colors works. The first one stands at the top, and the rest go clockwise.
+     A choice fires the usual "change" event: event.target.value is the color. -->
+<div class="pull-menu">
+  <fieldset>
+    <legend>Paint color</legend>
+    <label style="--_color: #dba83f"><input type="radio" name="paint" value="honey" /><span>Honey</span></label>
+    <label style="--_color: #c9653f"><input type="radio" name="paint" value="clay" checked /><span>Clay</span></label>
+    <label style="--_color: #d79a96"><input type="radio" name="paint" value="rose" /><span>Rose</span></label>
+    <label style="--_color: #7d4660"><input type="radio" name="paint" value="plum" /><span>Plum</span></label>
+    <label style="--_color: #34496b"><input type="radio" name="paint" value="navy" /><span>Navy</span></label>
+    <label style="--_color: #3f8287"><input type="radio" name="paint" value="teal" /><span>Teal</span></label>
+    <label style="--_color: #8c9f78"><input type="radio" name="paint" value="sage" /><span>Sage</span></label>
+    <label style="--_color: #dccfb8"><input type="radio" name="paint" value="oat" /><span>Oat</span></label>
+    <i class="pull-swatch"></i>
+  </fieldset>
+  <output class="pull-chip">
+    <b>Clay</b>
+    <code>#c9653f</code>
+  </output>
 </div>
 
 <style>
-  .pull,
-  .pull-choices {
-    --pull-size: 19rem; /* how large the ring is */
-    --pull-ink: #161616; /* the ring and the letter */
-    --pull-paper: #fff; /* what is lit, and the words on the ring */
-    --pull-time: 550ms; /* how long it takes to open */
+  .pull-menu {
+    --thejase-pull-size: min(1rem, (100vw - 3rem) / 24.5); /* everything scales with it; the whole is 24.5 times as wide */
+    --thejase-pull-ink: #1d1d1f; /* the words */
+    --thejase-pull-paper: #fff; /* the ground it stands on */
+    --thejase-pull-wait: 80ms; /* a pull faster than this shows no menu */
+    --_swatch: #c9653f; /* until the script runs */
 
-    --_spring: linear(
-      0,
-      0.27 8%,
-      0.74 19%,
-      0.97 28%,
-      1.06 36%,
-      1.07 43%,
-      1.01 62%,
-      0.995 75%,
-      1
-    );
-    -webkit-tap-highlight-color: transparent;
-  }
-  .pull {
-    display: inline-grid;
-    place-items: center;
-    inline-size: 6.5rem;
-    aspect-ratio: 1;
-    padding: 0;
-    border: 1.5px solid var(--pull-ink);
-    border-radius: 50%;
-    background: var(--pull-paper);
-    color: var(--pull-ink);
-    font: inherit;
-    font-family: Rockwell, "Roboto Slab", "DejaVu Serif", serif;
-    font-size: 4rem;
-    font-weight: 600;
-    line-height: 1;
-    cursor: pointer;
+    --_ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    display: grid;
+    grid-template-columns: 11em 12.5em;
+    column-gap: 1em;
+    align-items: center;
+    inline-size: max-content;
+    color: var(--thejase-pull-ink);
+    font: var(--thejase-pull-size) / 1.3 system-ui, sans-serif;
     user-select: none;
     -webkit-user-select: none;
-    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: --_swatch 0.16s ease-out;
   }
-  .pull:focus-visible {
-    outline: 2px solid var(--pull-ink);
-    outline-offset: 3px;
-  }
-  .pull.is-inverted {
-    background: var(--pull-ink);
-    color: var(--pull-paper);
-  }
-  .pull span {
-    transform: scale(var(--_size, 0.85)) rotate(var(--_turn, 0deg))
-      rotateY(var(--_flip, 0deg));
-    transition: transform 0.5s var(--_spring);
+  /* A registered color can have a transition, and the swatch turns with it. */
+  @property --_swatch {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #888;
   }
 
-  .pull-choices {
-    box-sizing: border-box;
-    inline-size: var(--pull-size);
-    aspect-ratio: 1;
-    padding: 0;
+  .pull-chip {
+    order: -1;
+    display: grid;
+    grid-template: 9.5em auto / 1fr auto;
+    align-items: baseline;
+    padding-block-end: 0.75em;
+    border-radius: 0.25em;
+    background: linear-gradient(var(--_color, var(--_swatch)) 9.5em, var(--thejase-pull-paper) 0);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12), 0 0.5em 1.25em rgb(0 0 0 / 0.12);
+    forced-color-adjust: none;
+  }
+  .pull-chip > * {
+    grid-row: 2;
+    padding: 0.75em 0.875em 0;
+  }
+  .pull-chip code {
+    font: max(0.8em, 11px) ui-monospace, monospace;
+  }
+
+  .pull-menu fieldset {
+    position: relative;
+    block-size: 14em;
+    margin: 0;
     border: 0;
+    padding: 0;
+  }
+  .pull-menu legend {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  /* sin() and cos() place the colors around the swatch. */
+  .pull-menu label {
+    --_x: sin(var(--_angle));
+    --_y: cos(var(--_angle)) * -1;
+    --_away: 2.8em;
+    position: absolute;
+    inset: calc(50% - 1.1em) auto auto calc(50% - 1.1em);
+    translate: calc(var(--_x) * var(--_away)) calc(var(--_y) * var(--_away));
+    pointer-events: none;
+    transition: translate 0.2s var(--_ease);
+  }
+  .pull-menu input {
+    appearance: none;
+    display: block;
+    inline-size: 2.2em;
+    block-size: 2.2em;
+    margin: 0;
+    border: 1px solid color-mix(in oklab, var(--_color), #000 40%);
     border-radius: 50%;
-    background: radial-gradient(closest-side, transparent 41.5%, var(--pull-ink) 42%);
-    color: var(--pull-paper);
+    background: var(--_color);
+    font: inherit;
+    scale: 0.34;
+    transition: scale 0.2s var(--_ease);
+    forced-color-adjust: none;
   }
-  @supports (top: anchor(center)) {
-    .pull-choices {
-      position-anchor: auto;
-      inset: auto;
-      margin: 0;
-      top: clamp(
-        var(--pull-size) / 2 + 8px,
-        anchor(center),
-        100vh - var(--pull-size) / 2 - 8px
-      );
-      left: clamp(
-        var(--pull-size) / 2 + 8px,
-        anchor(center),
-        100vw - var(--pull-size) / 2 - 8px
-      );
-      translate: -50% -50%;
-    }
+  .pull-menu label span {
+    position: absolute;
+    inset-inline: -1em;
+    /* Above the dot in the upper part of the ring, else below it. */
+    inset-block-start: calc(1.47em - 0.5lh + clamp(-1, (var(--_y) + 0.1) * 99, 1) * 2.4em);
+    font-size: max(0.75em, 11px);
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.12s;
   }
-  /* The lit wedge. It turns to the choice, the short way round. */
-  .pull-choices::before {
+  :is(.is-held, .is-open).pull-menu label {
+    --_away: 4.8em;
+  }
+  :is(.is-held, .is-open).pull-menu input {
+    scale: 1;
+  }
+  :is(.is-held, .is-open).pull-menu label span {
+    opacity: 1;
+  }
+  .is-held.pull-menu :is(label, label *) {
+    transition-delay: var(--thejase-pull-wait);
+  }
+  .is-open.pull-menu label {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .pull-menu label.is-aimed {
+    --_away: 5em;
+  }
+  .pull-menu .is-aimed span,
+  .pull-menu :checked + span {
+    font-weight: 700;
+  }
+  .is-held.pull-menu :checked,
+  .is-open.pull-menu :checked {
+    background: radial-gradient(circle, var(--thejase-pull-paper) 0.24em, #333 0.27em 0.32em, var(--_color) 0.35em);
+  }
+  /* Safari draws its own ring when a script moves the focus. */
+  .is-by-pointer.pull-menu input {
+    outline: 0;
+  }
+  .pull-menu:not(.is-by-pointer) input:focus-visible,
+  .pull-menu:not(.is-open, .is-by-pointer):has(input:focus-visible) .pull-swatch {
+    outline: 2px solid var(--thejase-pull-ink);
+    outline-offset: 2px;
+  }
+
+  .pull-swatch {
+    position: absolute;
+    inset: calc(50% - 1.75em) auto auto calc(50% - 1.75em);
+    inline-size: 3.5em;
+    block-size: 3.5em;
+    border: 1px solid color-mix(in oklab, var(--_swatch), #000 40%);
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--_swatch);
+    cursor: grab;
+    touch-action: none;
+    transition: scale 0.16s var(--_ease), box-shadow 0.16s;
+    forced-color-adjust: none;
+  }
+  /* A press on the small dots around the swatch takes hold of it too. */
+  .pull-menu:not(.is-held) .pull-swatch::before {
     content: "";
     position: absolute;
-    inset: 4px;
+    inset: -1.2em;
     border-radius: 50%;
-    background: conic-gradient(
-      from calc(var(--_step) / -2),
-      var(--pull-paper) var(--_step),
-      transparent 0
-    );
-    mask: radial-gradient(closest-side, transparent 43.5%, #000 44%);
-    rotate: var(--_aim, 0deg);
-    opacity: 0;
-    transition:
-      rotate 0.28s var(--_spring),
-      opacity 0.1s;
   }
-  .pull-choices:has(:focus)::before {
-    opacity: 1;
+  .is-held .pull-swatch {
+    scale: 0.8;
+    box-shadow: 0 0.4em 0.8em rgb(0 0 0 / 0.3);
+    cursor: grabbing;
+    transition-delay: -20ms; /* the first frame after the press already shows it */
   }
-  .pull-choices button {
-    --_angle: calc(var(--_i) * var(--_step) + var(--_twist));
-    --_far: calc(var(--_reach) * var(--pull-size) * 0.36);
+  /* The place it came from. Back there, nothing changes. */
+  .pull-menu fieldset::before {
+    content: "";
     position: absolute;
-    inset: 0;
-    margin: auto;
-    inline-size: 5rem;
-    block-size: 3rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font-family: inherit;
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1.2;
-    outline: 0;
-    pointer-events: none;
-    translate: calc(sin(var(--_angle)) * var(--_far))
-      calc(cos(var(--_angle)) * var(--_far) * -1);
-  }
-  .pull-choices:focus-visible {
-    outline: 2px solid var(--pull-ink);
-    outline-offset: 3px;
-  }
-  .pull-choices button:focus {
-    color: var(--pull-ink);
+    inset: calc(50% - 1.4em) auto auto calc(50% - 1.4em);
+    inline-size: 2.8em;
+    block-size: 2.8em;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.08);
   }
 
-  .pull-choices {
-    --_reach: 0.55;
-    --_twist: -70deg;
-    opacity: 0;
-    scale: 0.7;
-    transition:
-      opacity 0.12s,
-      scale 0.12s,
-      display 0.12s allow-discrete,
-      overlay 0.12s allow-discrete;
-  }
-  .pull-choices:popover-open {
-    --_reach: 1;
-    --_twist: 0deg;
-    opacity: 1;
-    scale: 1;
-    transition:
-      opacity 0.1s,
-      scale var(--pull-time) var(--_spring),
-      --_reach var(--pull-time) var(--_spring),
-      --_twist var(--pull-time) var(--_spring),
-      display var(--pull-time) allow-discrete,
-      overlay var(--pull-time) allow-discrete;
-  }
-  @starting-style {
-    .pull-choices:popover-open {
-      --_reach: 0.55;
-      --_twist: -70deg;
-      opacity: 0;
-      scale: 0.7;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .pull span,
-    .pull-choices,
-    .pull-choices:popover-open,
-    .pull-choices::before {
-      transition: none;
+    .pull-menu,
+    .pull-menu * {
+      transition: none !important;
     }
   }
-
-  @property --_reach {
-    syntax: "<number>";
-    inherits: true;
-    initial-value: 0;
-  }
-  @property --_twist {
-    syntax: "<angle>";
-    inherits: true;
-    initial-value: 0deg;
+  @media (forced-colors: active) {
+    .pull-menu :is(input, .pull-swatch) {
+      border-color: CanvasText;
+    }
   }
 </style>
 
 <script type="module">
-  const ARROWS = { ArrowUp: 0, ArrowRight: 90, ArrowDown: 180, ArrowLeft: 270 };
+  // shared: drag.js
 
-  for (const button of document.querySelectorAll(".pull")) {
-    const menu = document.getElementById(button.getAttribute("popovertarget"));
-    const items = [...menu.querySelectorAll("[role=menuitem]")];
-    const step = 360 / items.length;
-    const now = () => items.indexOf(document.activeElement);
-    let aim = 0;
-    const point = (index) => {
-      const item = items[(index + items.length) % items.length];
-      aim += ((((items.indexOf(item) * step - aim) % 360) + 540) % 360) - 180;
-      menu.style.setProperty("--_aim", `${aim}deg`);
-      item.focus({ preventScroll: true });
-    };
-    const letGo = () => {
-      if (now() >= 0) menu.focus({ preventScroll: true });
-    };
-    const where = ({ clientX, clientY }) => {
-      const box = menu.matches(":popover-open")
-        ? menu.getBoundingClientRect()
-        : button.getBoundingClientRect();
-      const x = clientX - box.x - box.width / 2;
-      const y = clientY - box.y - box.height / 2;
-      return {
-        far: Math.hypot(x, y),
-        index: Math.round((Math.atan2(x, -y) * 180) / Math.PI / step),
-      };
-    };
-    const hole = () => menu.offsetWidth * 0.2;
-    menu.style.setProperty("--_step", `${step}deg`);
-    items.forEach((item, index) => {
-      item.tabIndex = -1;
-      item.style.setProperty("--_i", index);
-    });
-    menu.tabIndex = -1;
+  // shared: spring.js
 
-    // Press, pull toward a choice, let go.
-    let pulling = false;
-    button.addEventListener("pointerdown", (event) => {
-      pulling = false;
-      if (!event.button) button.setPointerCapture(event.pointerId);
+  // shared: focus.js
+
+  const PRESS = 18; // px: less than this is a press, even if the pointer shakes
+  const AIM = 28; // px of pull until a color is aimed at
+  const BACK = 22; // px from the middle: closer than this, the aim is dropped again
+  const FLICK = 0.11; // px per ms outward: at this speed, a shorter pull counts too
+  const PAST = 8; // degrees past the border before the aim changes, so a shaky pointer keeps it
+  const REACH = 2.2; // how far the swatch follows the hand freely, in its own widths
+  const GIVE = 0.15; // how much it still follows past that
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+  for (const menu of document.querySelectorAll(".pull-menu")) {
+    const swatch = menu.querySelector(".pull-swatch");
+    noRingByPointer(menu);
+    const card = menu.querySelector(".pull-chip");
+    const [name, value] = card.children;
+    const radios = [...menu.querySelectorAll("input")];
+    const step = 360 / radios.length;
+    radios.forEach((radio, i) => radio.parentElement.style.setProperty("--_angle", `${i * step}deg`));
+
+    const x = { at: 0, speed: 0 };
+    const y = { at: 0, speed: 0 };
+    let aimed, from, room, before, wasPulled;
+    let isHeld = false;
+    let isOpen = false;
+
+    const chosen = () => radios.find((radio) => radio.checked);
+    const colorOf = (radio) => radio.parentElement.style.getPropertyValue("--_color").trim();
+    // Shows the way from the chosen color to another one, by a share from 0 to 1.
+    function aim(radio, share = 1) {
+      aimed = radio;
+      for (const one of radios) one.parentElement.classList.toggle("is-aimed", one === aimed);
+      const shown = aimed ?? chosen();
+      name.textContent = shown.parentElement.textContent;
+      value.textContent = colorOf(shown);
+      card.style.setProperty("--_color", colorOf(shown));
+      menu.style.setProperty("--_swatch", `color-mix(in oklab, ${colorOf(aimed ?? chosen())} ${share * 100}%, ${colorOf(chosen())})`);
+    }
+    function choose(radio) {
+      if (radio.checked) return aim();
+      radio.checked = true;
+      radio.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    function open(isShown) {
+      if (isShown && !isOpen) before = chosen();
+      isOpen = isShown;
+      menu.classList.toggle("is-open", isOpen);
+      aim();
+    }
+    function hold(isDown) {
+      isHeld = isDown;
+      menu.classList.toggle("is-held", isHeld);
+      if (!isHeld) goHome();
+    }
+
+    const place = () => (swatch.style.translate = `${x.at}px ${y.at}px`);
+    const goHome = loop((ms) => {
+      if (isHeld) return false;
+      const isMoving = [x, y].map((part) => spring(part, 0, calm.matches ? 1 : 0.022, ms)).some(Boolean);
+      place();
+      return isMoving;
     });
-    button.addEventListener("pointermove", (event) => {
-      if (!button.hasPointerCapture(event.pointerId)) return;
-      const { far, index } = where(event);
-      if (
-        !pulling &&
-        far > button.offsetWidth * 0.35 &&
-        !menu.matches(":popover-open")
-      ) {
-        pulling = true;
-        menu.showPopover({ source: button });
+
+    function toward() {
+      const angle = (Math.atan2(x.at, -y.at) * 180) / Math.PI;
+      const away = Math.abs(((angle - radios.indexOf(aimed) * step + 540) % 360) - 180);
+      return aimed && away < step / 2 + PAST ? aimed : radios.at(Math.round(angle / step) % radios.length);
+    }
+
+    onDrag(swatch, {
+      start() {
+        from = { x: x.at, y: y.at };
+        // It stops at the edge of the window, because past it the page would grow.
+        const { right, bottom } = swatch.getBoundingClientRect();
+        const { clientWidth, clientHeight } = document.documentElement;
+        room = { x: x.at + clientWidth - right, y: y.at + clientHeight - bottom };
+        wasPulled = false;
+        hold(true);
+      },
+      move(hand) {
+        if (!isHeld) return;
+        // Past the colors there is nothing to reach, so it resists there.
+        const [across, down] = [from.x + hand.x, from.y + hand.y];
+        const reach = swatch.offsetWidth * REACH;
+        const past = Math.max(0, Math.hypot(across, down) - reach);
+        const share = (reach + (past * GIVE) / (1 + (past * GIVE) / reach)) / (reach + past);
+        x.at = Math.min(past ? across * share : across, room.x);
+        y.at = Math.min(past ? down * share : down, room.y);
+        place();
+        const far = Math.hypot(x.at, y.at);
+        if (far > PRESS && !wasPulled) {
+          wasPulled = true;
+          open(false);
+        }
+        // The color is there in full once the swatch has gone as far as it is wide.
+        const full = (far - BACK) / (swatch.offsetWidth - BACK);
+        aim(far > (aimed ? BACK : AIM) ? toward() : undefined, Math.max(0, Math.min(1, full)));
+      },
+      end({ speedX, speedY, isCanceled }) {
+        if (!isHeld) return;
+        const isFlick = wasPulled && speedX * x.at + speedY * y.at > FLICK * Math.hypot(x.at, y.at);
+        const choice = aimed ?? (isFlick ? toward() : undefined);
+        x.speed = speedX;
+        y.speed = speedY;
+        hold(false);
+        if (isCanceled) return aim();
+        if (choice) return choose(choice);
+        if (wasPulled) return aim();
+        open(!isOpen);
+        chosen().focus({ preventScroll: true });
+      },
+    });
+    // Without this, the default action of the press moves focus away again.
+    swatch.addEventListener("mousedown", (event) => event.preventDefault());
+
+    menu.addEventListener("change", () => aim());
+    menu.addEventListener("pointermove", ({ target, movementX, movementY }) => {
+      // An open menu can appear under a mouse that rests, and that aims at nothing.
+      if (isOpen && !isHeld && (movementX || movementY)) aim(target.closest("label")?.control);
+    });
+    menu.addEventListener("pointerleave", () => !isHeld && aim());
+    menu.addEventListener("click", ({ target, detail }) => detail && target.closest("label") && open(false));
+    menu.addEventListener("focusout", ({ relatedTarget }) => relatedTarget && !menu.contains(relatedTarget) && open(false));
+    document.addEventListener("pointerdown", ({ target }) => isOpen && !menu.contains(target) && open(false));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && (isHeld || isOpen)) {
+        event.preventDefault();
+        if (isHeld) hold(false);
+        else choose(before);
+        open(false);
+      } else if (menu.contains(event.target)) {
+        const isBack = ["ArrowLeft", "ArrowUp"].includes(event.key);
+        if (isBack || ["ArrowRight", "ArrowDown"].includes(event.key)) {
+          // The browser does this too, but Safari stops at the last color.
+          const next = radios.at((radios.indexOf(chosen()) + (isBack ? -1 : 1)) % radios.length);
+          open(true);
+          choose(next);
+          next.focus({ preventScroll: true });
+        } else if (event.key === "Enter" || event.key === " ") open(!isOpen);
+        else return;
+        event.preventDefault();
       }
-      if (pulling) far > hole() ? point(index) : letGo();
     });
-    button.addEventListener("pointerup", (event) => {
-      if (pulling && where(event).far > hole()) document.activeElement.click();
-    });
-    button.addEventListener("pointercancel", () => {
-      if (pulling) menu.hidePopover();
-    });
-    button.addEventListener("click", (event) => {
-      if (pulling && event.detail) event.preventDefault();
-    });
-
-    // Or press once, point, and press again.
-    menu.addEventListener("pointermove", (event) => {
-      where(event).far > hole() ? point(where(event).index) : letGo();
-    });
-    menu.addEventListener("click", (event) => {
-      if (event.target !== menu) return;
-      if (where(event).far > hole())
-        (point(where(event).index), document.activeElement.click());
-      else menu.hidePopover();
-    });
-
-    // By key an arrow points in its own direction, then walks round.
-    let lastKey,
-      way = 1;
-    menu.addEventListener("toggle", ({ newState }) => {
-      lastKey = undefined;
-      way = 1;
-      if (newState === "open" && now() < 0) menu.focus({ preventScroll: true });
-    });
-    menu.addEventListener("keydown", (event) => {
-      const goal = ARROWS[event.key];
-      if (event.key === "Tab") menu.hidePopover();
-      if (goal === undefined) return;
-      event.preventDefault();
-      const near = (index) => Math.cos(((index * step - goal) * Math.PI) / 180);
-      const at = now();
-      if (at < 0) point(Math.round(goal / step));
-      else {
-        const gain = near(at + 1) - near(at - 1);
-        if (event.key !== lastKey && Math.abs(gain) > 0.01) way = Math.sign(gain);
-        point(at + way);
-      }
-      lastKey = event.key;
-    });
-
-    // What the choices do. The letter is only an example, so put your own here.
-    const letter = { size: 0.85, turn: 0, flip: 0 };
-    const CHOICES = {
-      bigger: () => {
-        letter.size = Math.min(1.25, letter.size + 0.2);
-      },
-      smaller: () => {
-        letter.size = Math.max(0.45, letter.size - 0.2);
-      },
-      right: () => {
-        letter.turn += 45;
-      },
-      left: () => {
-        letter.turn -= 45;
-      },
-      flip: () => {
-        letter.flip += 180;
-      },
-      invert: () => button.classList.toggle("is-inverted"),
-    };
-    for (const item of items)
-      item.addEventListener("click", () => {
-        CHOICES[item.value]?.();
-        button.style.setProperty("--_size", letter.size);
-        button.style.setProperty("--_turn", `${letter.turn}deg`);
-        button.style.setProperty("--_flip", `${letter.flip}deg`);
-        menu.hidePopover();
-      });
+    aim();
   }
 </script>

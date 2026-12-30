@@ -1,0 +1,749 @@
+<div class="globe">
+  <span class="globe-ball">
+    <canvas></canvas>
+    <!-- Keep the slider. It handles the keyboard and screen readers. -->
+    <input type="range" min="0" step="1" aria-label="Globe" />
+    <button type="button" aria-label="Show where I am" title="Show where I am">
+      <svg viewBox="0 0 20 20" width="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="5.25" /><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3" /><circle cx="10" cy="10" r="1" fill="currentColor" /></svg>
+    </button>
+  </span>
+  <output aria-live="off"></output>
+</div>
+
+<style>
+  .globe {
+    --thejase-globe-size: min(26rem, 100vw - 7rem); /* how wide. On a phone, the sides stay free for scrolling */
+    --thejase-globe-ink: #1d1d1f; /* the land */
+    --thejase-globe-mark: #e5391f; /* the point where it lands */
+
+    display: grid;
+    justify-items: center;
+    gap: 1.75rem;
+    inline-size: var(--thejase-globe-size);
+  }
+  .globe-ball {
+    position: relative;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, #fff 20%, #f1f1ef 62%, #dcdcd9);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.1),
+      0 1.5rem 2.5rem -1.25rem rgb(0 0 0 / 0.28);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .globe-ball:active {
+    cursor: grabbing;
+  }
+  .globe-ball canvas {
+    color: var(--thejase-globe-ink);
+    outline-color: var(--thejase-globe-mark);
+    /* This transition tells the script when a color changes. */
+    transition: color 1ms, outline-color 1ms;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: 50%;
+  }
+  .globe-ball input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .globe:not(.is-by-pointer) .globe-ball:has(:focus-visible) {
+    outline: 2px solid;
+    outline-offset: 5px;
+  }
+  /* It stands on the ball, where a hand rarely starts to spin it. */
+  .globe button {
+    position: absolute;
+    inset: auto 11% 11% auto;
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: linear-gradient(#fff, #f3f4f5);
+    box-shadow:
+      0 0 1px rgb(0 0 0 / 0.5),
+      0 1px 3px rgb(0 0 0 / 0.12),
+      0 6px 10px rgb(0 0 0 / 0.1);
+    color: var(--thejase-globe-ink);
+    cursor: pointer;
+  }
+  .globe button:active {
+    background: #eceef0;
+  }
+  .globe button:focus-visible {
+    outline: 2px solid;
+    outline-offset: 2px;
+  }
+  .globe output {
+    min-block-size: 1.3em;
+    font-size: min(1.5rem, 6vw);
+    white-space: nowrap;
+    line-height: 1.3;
+    text-align: center;
+    transition: opacity 200ms ease-out;
+  }
+  .globe.is-away output {
+    opacity: 0.5;
+    transition-duration: 90ms;
+  }
+  @media (scripting: none) {
+    .globe button {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .globe output {
+      transition: none;
+    }
+  }
+</style>
+
+<script type="module">
+  const CARRY = 0.34; // how far a throw goes, in seconds at its release speed
+
+  // Name, latitude, longitude, language, greeting. No two cities can share a position.
+  const CITIES = `Reykjavik 64.1 -21.9 is Halló
+Nuuk 64.2 -51.7 kl Aluu
+London 51.5 -0.1 en Hello
+Paris 48.9 2.4 fr Bonjour
+Ponta Delgada 37.7 -25.7 pt Olá
+Lisbon 38.7 -9.1 pt Olá
+Madrid 40.4 -3.7 es Hola
+Rome 41.9 12.5 it Ciao
+Copenhagen 55.7 12.6 da Hej
+Berlin 52.5 13.4 de Hallo
+Helsinki 60.2 24.9 fi Hei
+Athens 38 23.7 el-Latn Yia sou
+Istanbul 41 29 tr Merhaba
+Moscow 55.8 37.6 ru-Latn Privet
+Marrakesh 31.6 -8 ar-Latn Salam
+Cairo 30 31.2 ar-Latn Ahlan
+Accra 5.6 -0.2 ak Akwaaba
+Kinshasa -4.3 15.3 ln Mbote
+Addis Ababa 9 38.7 am-Latn Selam
+Nairobi -1.3 36.8 sw Jambo
+Luanda -8.8 13.2 pt Olá
+Johannesburg -26.2 28 zu Sawubona
+Cape Town -33.9 18.4 xh Molo
+Antananarivo -18.9 47.5 mg Manao ahoana
+Port Louis -20.2 57.5 fr Bonjour
+Dubai 25.2 55.3 ar-Latn Marhaba
+Tehran 35.7 51.4 fa-Latn Salam
+Tashkent 41.3 69.2 uz Salom
+Novosibirsk 55 82.9 ru-Latn Privet
+Yakutsk 62 129.7 ru-Latn Privet
+Magadan 59.6 150.8 ru-Latn Privet
+Delhi 28.6 77.2 hi-Latn Namaste
+Mumbai 19.1 72.9 mr-Latn Namaskar
+Colombo 6.9 79.9 si-Latn Ayubowan
+Bangkok 13.8 100.5 th-Latn Sawasdee
+Hanoi 21 105.8 vi Xin chào
+Singapore 1.3 103.8 en Hello
+Jakarta -6.2 106.8 id Halo
+Manila 14.6 121 fil Kumusta
+Beijing 39.9 116.4 zh-Latn Nǐ hǎo
+Ulaanbaatar 47.9 106.9 mn-Latn Sain uu
+Seoul 37.6 127 ko-Latn Annyeong
+Tokyo 35.7 139.7 ja-Latn Konnichiwa
+Perth -32 115.9 en Hello
+Darwin -12.5 130.8 en Hello
+Sydney -33.9 151.2 en Hello
+Auckland -36.8 174.8 mi Kia ora
+Nouméa -22.3 166.5 fr Bonjour
+Apia -13.8 -171.8 sm Talofa
+Suva -18.1 178.4 fj Bula
+Papeete -17.5 -149.6 ty Ia ora na
+Honolulu 21.3 -157.9 haw Aloha
+Anchorage 61.2 -149.9 en Hello
+Vancouver 49.3 -123.1 en Hello
+Los Angeles 34 -118.2 en Hello
+Mexico City 19.4 -99.1 es Hola
+Chicago 41.9 -87.6 en Hello
+New York 40.7 -74 en Hello
+Hamilton 32.3 -64.8 en Hello
+St John’s 47.6 -52.7 en Hello
+Montreal 45.5 -73.6 fr Bonjour
+Havana 23.1 -82.4 es Hola
+Bogotá 4.7 -74.1 es Hola
+Lima -12 -77 es Hola
+Manaus -3.1 -60 pt Oi
+Rio de Janeiro -22.9 -43.2 pt Oi
+Santiago -33.4 -70.7 es Hola
+Buenos Aires -34.6 -58.4 es Hola
+Ushuaia -54.8 -68.3 es Hola
+Hanga Roa -27.1 -109.4 rap Iorana
+Puerto Ayora -0.7 -90.3 es Hola
+Praia 14.9 -23.5 pt Olá
+Jamestown -15.9 -5.7 en Hello
+Stanley -51.7 -57.9 en Hello
+Port-aux-Français -49.4 70.2 fr Bonjour
+Rothera -67.6 -68.1 en Hello
+McMurdo -77.8 166.7 en Hello
+Vostok -78.5 106.8 ru-Latn Privet
+Syowa -69 39.6 ja-Latn Konnichiwa
+Longyearbyen 78.2 15.6 no Hei
+Alert 82.5 -62.3 en Hello
+Tiksi 71.6 128.9 ru-Latn Privet
+Utqiagvik 71.3 -156.8 en Hello`;
+
+  // The land, sliced along the parallels from north to south, one every 1.5 degrees. Each pair of characters
+  // is a base 36 number, in half degrees east of 180 west. They alternate: land starts, land ends.
+  // Made from Natural Earth, 1:110m, which is in the public domain.
+  const LAND = "....7t8m.4x6b6j8s9099.4n555e64698zazbhclcqf4fi.3s3v474f4j4n4s54565s638xanb4flfu.3c3j545l658yasazfofv.3i3t3x444b4l4u515d5g6p8xd9dlf5gchni0.323c6u8ud2d9etg3.323f3h3n3o3s3v3x40454b4e4f4m4o4u5058595j6y8rcxd4due1e5e7ehh6hshw.00051a1c35393j474n4u5061728l8m8scyd5dqe0e3e8e9h7hbifjyk0.0y252o2z323336393i4e4i4m4p4v595d5h5i5p696z75768pb2bqbrbtdddfdqe1e3ivjgjt.00050r3n3z464j4o4r54585g5w6a728davc6cgclcuczd2dsdte3e5k0.000a0b0h0z5f5x6k7184arcachckcme0e4k0.0001080f0q56585c5o696f6h737s8s98anb7bfbyc8k0.124z565c5f5k606e757q8u91aib4b9jx.0t4u5c5e5k5l5o5t5v5x676b787nabazb7j2j5jt.0t1k1l1s1v4r5o657g7maaazb7iniwixj2jj.101g1l1m294r5o656c6habakalb0bbi1i6iaifimiwj2.191d1g1j2k4v5q6k9o9sanaxbdhsiqj1.13172o555q6l9p9uagamapawb6hninj2.0v0y2r5f5l6t9k9o9r9yahakayb0b4hiinj0.2m2o2u5g5m6w9h9o9ra0aahuhvhyioiw.2w5i5m6v9h9j9qa2a8huhvhyipis.2w6c6h6o6t6v9p9r9s9ta3hthwi0.31353766696g6q719s9v9xhshwhy.3463646e6x6y70729vhqhwhy.346o9ybobvbyc3cpcyhn.34676c6f9xahaiapaublc5cmcthkhvhzi2i3.33629ia6aiajalasb0bkcbcncxhbhsi0.345z9ia4aqaxb3bmbrc2cacqd1h7hthv.345w9ia0ahajavaxb4babhcrczgngrgvgxh3hshw.365r5s5u9i9zavaxb6bcbhcqd0gkgyh5hrhu.385s9n9wa6aaabamb8babjbxbycwcxgrh0h7hlhu.3a5s9o9u9wambbbhbubwc0gnh1h6hdht.3f5n9lambzgph9hahdhhhjhk.3i5j9havb4babygrh9hb.3k3n3q5h9hb0b4gr.3m3o3r4q4y505e5i9gbxbycoctgs.3m3r3v4m5e5j9abvbzcqcwgq.3r3t3x4l5g5k5p5q97bwc1csd4d5d6go.3s3v404l5n5p96byc2cvd1d5dqgmgqgs.3w3x434k94bzc5dadughgogr.454l5k5p92c2c6dbdveyf4g9.454m4z555p5w93c2c8d8e2etf5fx.484p4w555z6794c3cad6e2epf8fwg1g5.4e5393c6cdd3e3elf9fygpgt.4m4o4t53545c93c7cdcwe3ehfafbffg1gogr.4w5e92cbcecqe5egfgg2gpgsgtgu.555d92cecfcie6egfhfkfmg3gqgrgvgw.585c5w60636795cfcocue8egfhfjfqg1gsgugxgz.595a5b5f5t60626l98cte9eefhfifufxglgmgtgv.5f5j5o6p9acsebecefejfgflguh1.5p6s9dcregejfkfnghgjgwgzh0h1.5p739h9zaacpfbfffkfqgegm.5q76ajcnfdfifmfrgbgj.5n77ajckfgflfofsg7gk.5k78ajcffifqg2gkgogxh3h5.5j7b7c7eaiccfkfrg3gjgngpgtgvh4h5hbhg.5i7jajcafmfug4ghgmgshfhhhlhr.5j7vamc8fpfwgdgggngpgqgth1h2h9hahehfhgi0.5i81aoc6fsfwgngpgtguhni4ieig.5j82apc7fvg1g5g8hghhhpi6inioipiq.5m82aqc6g7gfgtguhnhqhshzi4i8iviw.5n81aqc8gngpgvgyi7iciwiy.5p7yarc9hchdhwhy.5q7waqc9cqcrh9hmhwhz.5s7uaoc9cocsgzh4h7hkhvi0.5v7uaoc9clcrcsctgxhmhvi3.617uanc4cgcrgthqhui4.637tapc0cgcqgri5.647raqbxchcpgmi9j4j5.647qasbzcfcogeibj7j9.637katbzcfcngcie.637datbxcgcmgbih.627baubugbii.627bavbtgcij.6179axbrgeij.6177azbpgeii.6173b0bmggh0h1h2hfih.6071b0bggegwhihmhoif.5z6thpidjmjp.5y6uhsicjpjq.5x6shvi1i2i7jpjx.5x6kjpju.5w6ei2i9jkjmjnjojpjs.5w5x5y6gi3i8jijn.5v5w5y6djcjj.5v69j9jh.5v6d.5t6a.5t67.5u666m6s.5w5x5y626368.616e......6p6t.6g6j.6a6gcud7evexflfwg4gigsh5h6hl.696dcgduefi8.6165676jbqc5c6dve7iv.5w67696l9l9p9v9za2dte0jf.494a5152686m99jh.3e3q4e6l95ja.1v6a8vj4.171a1c1h1n5t8bj4.0x141c5o787l80ja.1v5t6l6p707j8fix.1f6i787f7nj0.1hjd.000u22k0.00k0.00k0.00k0";
+
+  // For the greeting where somebody is: language, greeting, then places as latitude and longitude. The cities above count too.
+  const GREETINGS = `en Hello 53.3 -6.3 55.9 -3.2 53.5 -2.2 43.7 -79.4 51 -114.1 44.6 -63.6 47.6 -122.3 39.7 -105 33.4 -112.1 32.8 -117.1 31.8 -106.3 29.4 -98.5 29.8 -95.4 25.8 -80.2 33.7 -84.4 45 -93.3 -27.5 153 -37.8 145 -42.9 147.3 -34.9 138.6 -23.7 133.9 -16.9 145.8 -9.4 147.2 0.3 32.6 -15.4 28.3 -17.8 31 -22.6 17.1 18 -76.8 13.1 -59.6 10.7 -61.5
+fr Bonjour 45.8 4.8 43.3 5.4 43.6 1.4 47.2 -1.6 48.6 7.7 44.8 -0.6 46.2 6.1 50.6 3.1 50.6 5.6 46.8 -71.2 5.3 -4 3.9 11.5 0.4 9.5 12.6 -8 12.4 -1.5 13.5 2.1 6.4 2.4
+es Hola 41.4 2.2 37.4 -6 43.4 -8.4 28.1 -15.4 39.5 -0.4 32.4 -117 31.6 -106.5 25.7 -100.3 20.7 -103.3 21 -89.6 14.6 -90.5 12.1 -86.3 9.9 -84.1 9 -79.5 18.5 -69.9 18.4 -66.1 10.5 -66.9 -0.2 -78.5 -16.5 -68.1 -31.4 -64.2 -34.9 -56.2 -25.3 -57.6
+pt Olá 41.2 -8.6 37 -7.9 -25.9 32.6
+pt Oi -23.6 -46.6 -15.8 -47.9 -8.1 -34.9 -30 -51.2 -12.9 -38.5 -3.7 -38.5 -19.9 -43.9
+it Ciao 45.5 9.2 45.4 12.3 40.9 14.3 38.1 13.4 43.8 11.3
+de Hallo 48.1 11.6 50.1 8.7 53.6 10 48.2 16.4 47.4 8.5 47.1 15.4 51 13.7 49 8.4 50.9 7
+nl Hallo 52.4 4.9 51.2 4.4 53.2 6.6
+sv Hej 59.3 18.1 57.7 12 55.6 13 63.8 20.3
+nb Hei 59.9 10.8 60.4 5.3 63.4 10.4 69.6 19
+fi Hei 65 25.5
+et Tere 59.4 24.8 58.4 26.7
+lv Sveiki 56.9 24.1
+lt Labas 54.7 25.3 55.7 21.1
+pl Cześć 52.2 21 50.1 19.9 51.1 17 54.4 18.6 53.4 14.6
+cs Ahoj 50.1 14.4 49.2 16.6
+sk Ahoj 48.7 19.5 48.2 17.1
+hu Szia 47.5 19 46.3 20.1
+ro Salut 44.4 26.1 46.8 23.6 47.2 27.6 47 28.8
+sl Živjo 46.1 14.5
+hr Bok 45.8 16 43.5 16.4
+sr-Latn Zdravo 44.8 20.5 43.3 21.9
+bs Zdravo 43.9 18.4
+mk-Latn Zdravo 42 21.4
+sq Tungjatjeta 41.3 19.8
+bg-Latn Zdravei 42.7 23.3 43.2 27.9
+el-Latn Yia sou 40.6 22.9 35.3 25.1
+be-Latn Pryvitannie 53.9 27.6
+uk-Latn Pryvit 50.5 30.5 49.8 24 46.5 30.7 48.5 35 50 36.2
+ru-Latn Privet 59.9 30.3 56.8 60.6 43.1 131.9 52.3 104.3 47.2 39.7 55.8 49.1
+tr Merhaba 39.9 32.9 38.4 27.1 37 35.3 41 39.7
+ka-Latn Gamarjoba 41.7 44.8
+hy-Latn Barev 40.2 44.5
+az Salam 40.4 49.9
+he-Latn Shalom 32.1 34.8 31.7 35.1
+ar-Latn Marhaba 33.9 35.5 33.5 36.3 31.9 35.9 33.3 44.4 24.7 46.7 21.5 39.2 29.4 48 15.4 44.2 23.6 58.4
+ar-Latn Salam 33.6 -7.6 36.8 3.1 36.8 10.2 32.9 13.2 15.6 32.5
+kk-Latn Salem 43.2 76.9 51.2 71.4
+ky-Latn Salam 42.9 74.6
+tg-Latn Salom 38.6 68.8
+fa-Latn Salam 34.5 69.2 36.3 59.6 29.6 52.5
+ur-Latn Salam 24.9 67 31.5 74.3 33.7 73.1
+hi-Latn Namaste 26.9 80.9 25.6 85.1 23.3 77.4 26.9 75.8
+pa-Latn Sat sri akal 30.9 75.9 31.6 74.9
+gu-Latn Namaste 23 72.6
+mr-Latn Namaskar 18.5 73.9 21.1 79.1
+bn-Latn Nomoskar 22.6 88.4
+bn-Latn Salam 23.8 90.4
+ne-Latn Namaste 27.7 85.3
+te-Latn Namaskaram 17.4 78.5 16.5 80.6
+kn-Latn Namaskara 13 77.6
+ta-Latn Vanakkam 13.1 80.3 9.9 78.1
+ml-Latn Namaskaram 10 76.3 8.5 77
+my-Latn Mingalaba 16.8 96.2 22 96.1
+th-Latn Sawasdee 18.8 99 7.9 98.4
+lo-Latn Sabaidee 18 102.6
+km-Latn Suosdey 11.6 104.9
+vi Xin chào 10.8 106.6 16 108.2
+ms Helo 3.1 101.7 1.5 110.3 5.4 100.3
+id Halo -7.3 112.7 3.6 98.7 -5.1 119.4 -8.7 115.2
+fil Kumusta 10.3 123.9 7.1 125.6
+yue-Latn Nei hou 22.3 114.2
+zh-Latn Nǐ hǎo 31.2 121.5 23.1 113.3 30.6 104.1 25 121.5 45.8 126.5 34.3 108.9 30.6 114.3 43.8 87.6
+ko-Latn Annyeong 35.2 129.1 39 125.8
+ja-Latn Konnichiwa 34.7 135.5 43.1 141.3 33.6 130.4 26.2 127.7
+mi Kia ora -41.3 174.8 -43.5 172.6
+so Salaan 2 45.3 9.6 44.1
+sw Jambo -6.8 39.3
+rw Muraho -1.9 30.1
+ny Moni -14 33.8
+tn Dumela -24.7 25.9
+zu Sawubona -29.9 31
+yo Bawo 6.5 3.4
+ha Sannu 12 8.5
+wo Salaam 14.7 -17.5
+ht Bonjou 18.5 -72.3`;
+  const GREETS_WITHIN = 600 / 6371; // radians. Farther from every place, such as at sea, there is no greeting
+
+  const { PI, sin, cos, asin, acos, atan2, tan, hypot, abs, min, max } = Math;
+  const RAD = PI / 180;
+  const STEP = 1.5 * RAD;
+  const LINE = 0.42; // how much of the land is covered by lines
+  const FRICTION = 2.5; // how the speed fades: 2 stops like a wheel, 5 has a long, slow end
+  const HELD_WITHIN = 0.9; // in radii from the center. Farther out the surface is too steep to track, so the ball just rolls.
+  const CALM = 0.5; // 0 always keeps north up but spins near the poles, 9 lets the ball turn freely
+  const FRAME = 16;
+  const RESISTS_FROM = PI / 2;
+  const OUT_OF_REACH = 10;
+  const STILL = 0.00015; // radians per ms. A release slower than this is not a throw
+  const SWITCH_LEAD = 0.08; // how much closer another city must be, in radians, before the name changes during a drag
+  const EYE = [0, 0, 1];
+  const PAPER = "#f7f7f5";
+  const turnOf = (angle) => angle - 2 * PI * Math.round(angle / (2 * PI));
+  const limit = (low, value, high) => max(low, min(value, high));
+
+  const ARROWS = {
+    ArrowRight: { way: 0, back: "ArrowLeft" },
+    ArrowUp: { way: PI / 2, back: "ArrowDown" },
+    ArrowLeft: { way: PI, back: "ArrowRight" },
+    ArrowDown: { way: -PI / 2, back: "ArrowUp" },
+  };
+  const cross = ([a, b, c], [x, y, z]) => [b * z - c * y, c * x - a * z, a * y - b * x];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  // Returns a function that applies the shortest rotation from one direction to another.
+  const turning = (from, to) => {
+    const axis = cross(from, to);
+    const same = dot(from, to);
+    return (v) => {
+      const aside = cross(axis, v);
+      const along = dot(axis, v) / (1 + same);
+      return v.map((value, i) => value * same + aside[i] + axis[i] * along);
+    };
+  };
+
+  const spun = (v, axis, angle) => {
+    const aside = cross(axis, v);
+    const along = dot(axis, v) * (1 - cos(angle));
+    return v.map((value, i) => value * cos(angle) + aside[i] * sin(angle) + axis[i] * along);
+  };
+
+  const cities = CITIES.split("\n")
+    .map((line) => {
+      const [, name, lat, lon, lang, hello] = line.trim().match(/^(.+?) (-?[\d.]+) (-?[\d.]+) (\S+) (.+)$/);
+      return { name, lat: lat * RAD, lon: lon * RAD, lang, hello };
+    })
+    .sort((a, b) => a.lon - b.lon);
+  const greetings = GREETINGS.split("\n").flatMap((line) => {
+    const [, lang, hello, places] = line.match(/^(\S+) (.+?) (-?\d.*)$/);
+    return places.match(/\S+ \S+/g).map((place) => {
+      const [lat, lon] = place.split(" ");
+      return { lat: lat * RAD, lon: lon * RAD, lang, hello };
+    });
+  });
+  const land = LAND.split(".").map((row, at) => ({
+    lat: PI / 2 - (at + 0.5) * STEP,
+    ends: row.match(/../g)?.map((end) => (parseInt(end, 36) / 2 - 180) * RAD) ?? [],
+  }));
+
+  const apart = (from, to) => {
+    const turn = to.lon - from.lon;
+    const east = cos(to.lat) * sin(turn);
+    const north = sin(to.lat) * cos(from.lat) - cos(to.lat) * sin(from.lat) * cos(turn);
+    const front = sin(to.lat) * sin(from.lat) + cos(to.lat) * cos(from.lat) * cos(turn);
+    return { angle: atan2(hypot(east, north), front), way: atan2(north, east) };
+  };
+  const least = (list, cost) => list.reduce((best, item) => (cost(item) < cost(best) ? item : best));
+  const nearest = (place) => least(cities, (city) => apart(place, city).angle);
+  // Where somebody is, as one more place to fly to.
+  const hereAt = ({ latitude, longitude }) => {
+    const place = { lat: latitude * RAD, lon: longitude * RAD, name: "Your place", isHere: true };
+    const { angle, lang, hello } = least([...greetings, ...cities].map((one) => ({ ...one, ...apart(place, one) })), (one) => one.angle);
+    return angle < GREETS_WITHIN ? { ...place, lang, hello } : place;
+  };
+  const ONLY_IF_NONE = 9;
+  const neighbor = (from, way) =>
+    least(cities, (city) => {
+      const { angle, way: to } = apart(from, city);
+      const off = abs(turnOf(to - way));
+      const isOverPole = sin(way) * (city.lat - from.lat) < 0;
+      if (city === from) return ONLY_IF_NONE;
+      return off > 1.05 || (abs(sin(way)) > 0.5 && isOverPole) ? Infinity : angle / cos(off) ** 2;
+    });
+
+  for (const globe of document.querySelectorAll(".globe")) {
+    const ball = globe.querySelector(".globe-ball");
+    const canvas = globe.querySelector("canvas");
+    const pen = canvas.getContext("2d");
+    const slider = globe.querySelector("input");
+    const says = globe.querySelector("output");
+    const target = globe.querySelector("button");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    slider.max = cities.length - 1;
+
+    let steps = []; // the arrow keys pressed so far, so they can be retraced
+    let city = cities.find(({ name }) => name === "Lisbon");
+    let at = [city.lon, city.lat, 0];
+    let flight;
+    let hold;
+    let frame;
+    let wasAway;
+    let here;
+    let ink;
+    let mark;
+
+    const closest = () => {
+      const middle = { lon: at[0], lat: at[1] };
+      const next = nearest(middle);
+      return apart(middle, next).angle < apart(middle, city).angle - SWITCH_LEAD ? next : city;
+    };
+    // During a drag, show the city closest to the center. In flight, show the city it will land on.
+    // The greeting appears when it gets there.
+    const tell = () => {
+      const isAway = hold ? !hold.isTap : !!flight && !flight.isSure;
+      const next = flight?.to ?? (isAway ? closest() : city);
+      if (next === city && isAway === wasAway) return;
+      city = next;
+      wasAway = isAway;
+      globe.classList.toggle("is-away", isAway);
+      const hello = Object.assign(document.createElement("span"), { lang: city.lang ?? "", textContent: city.hello ?? "" });
+      const rest = !city.isHere ? `, ${city.name}.` : city.hello ? ", you are here." : "You are here.";
+      says.replaceChildren(...(isAway ? [city.name] : [hello, rest]));
+      if (hold) return;
+      slider.value = cities.indexOf(city.isHere ? nearest(city) : city);
+      slider.setAttribute("aria-valuetext", `${city.hello ?? ""}${rest}`);
+    };
+
+    // Seen from the front, a parallel is an ellipse. `seen` is how far east and west its visible part goes.
+    const parallel = (row, lat, radius) => {
+      const edge = -tan(row) * tan(lat);
+      if (edge >= 1) return;
+      const wide = cos(row) * radius;
+      return { seen: edge <= -1 ? PI : acos(edge), middle: -sin(row) * cos(lat) * radius, wide, high: wide * sin(lat) };
+    };
+    const trace = ({ middle, wide, high }, from, to) => {
+      const curves = Math.ceil((abs(to - from) * 2) / PI);
+      const step = (to - from) / curves;
+      const pull = (4 / 3) * tan(step / 4);
+      for (let a = from, i = 0; i < curves; i++) {
+        const b = a + step;
+        pen.bezierCurveTo(
+          wide * (sin(a) + pull * cos(a)), middle + high * (cos(a) - pull * sin(a)),
+          wide * (sin(b) - pull * cos(b)), middle + high * (cos(b) + pull * sin(b)),
+          wide * sin(b), middle + high * cos(b),
+        );
+        a = b;
+      }
+    };
+
+    const draw = () => {
+      frame = 0;
+      if (flight) {
+        const now = performance.now();
+        at = placeAt(now);
+        const { angle } = apart({ lon: at[0], lat: at[1] }, flight.to);
+        if (angle < 0.02 && abs(at[2]) < 0.05) flight.isSure = true;
+        if (now < flight.start + flight.lasts) request();
+        else {
+          tell();
+          flight = undefined;
+        }
+      }
+      tell();
+      const [lon, lat, lean] = at;
+      const size = canvas.width;
+      const radius = size / 2;
+      const isSmall = canvas.clientWidth < 220;
+      pen.setTransform(1, 0, 0, 1, 0, 0);
+      pen.clearRect(0, 0, size, size);
+      pen.translate(radius, radius);
+      pen.rotate(-lean);
+      pen.beginPath();
+      const every = isSmall ? 2 : 1;
+      const half = (STEP * every * LINE) / 2;
+      for (let i = 0; i < land.length; i += every) {
+        const { lat: row, ends } = land[i];
+        const top = parallel(row + half, lat, radius);
+        const foot = parallel(row - half, lat, radius);
+        if (!top || !foot) continue;
+        const seen = min(top.seen, foot.seen);
+        for (let j = 0; j < ends.length; j += 2) {
+          const west = turnOf(ends[j] - lon);
+          const east = west + ends[j + 1] - ends[j];
+          for (let round = 0; round <= 2 * PI; round += 2 * PI) {
+            const from = max(west - round, -seen);
+            const to = min(east - round, seen);
+            if (from >= to) continue;
+            pen.moveTo(top.wide * sin(from), top.middle + top.high * cos(from));
+            trace(top, from, to);
+            pen.lineTo(foot.wide * sin(to), foot.middle + foot.high * cos(to));
+            trace(foot, to, from);
+          }
+        }
+      }
+      pen.fillStyle = ink;
+      pen.fill();
+
+      const pins = (places, size, fill) => {
+        pen.beginPath();
+        for (const place of places) {
+          const { angle, way } = apart({ lon, lat }, place);
+          if (angle > PI / 2) continue;
+          const x = sin(angle) * cos(way) * radius;
+          const y = -sin(angle) * sin(way) * radius;
+          pen.moveTo(x + size * sin(way), y + size * cos(way));
+          pen.ellipse(x, y, size, size * cos(angle), PI / 2 - way, 0, 2 * PI);
+        }
+        pen.fillStyle = fill;
+        pen.fill();
+      };
+      if (!isSmall) {
+        pins(cities, radius * 0.022, PAPER);
+        pins(cities, radius * 0.011, ink);
+      }
+      if (here) {
+        pins([here], radius * 0.065, PAPER);
+        pins([here], radius * 0.055, mark);
+        pins([here], radius * 0.04, PAPER);
+      }
+      pins([city], radius * (city === here ? 0.03 : 0.05), PAPER);
+      pins([city], radius * (city === here ? 0.022 : 0.03), mark);
+    };
+    const request = () => (frame ||= requestAnimationFrame(draw));
+
+    // One formula covers the whole flight. It starts at the release speed and stops on the city.
+    const placeAt = (time) => flight.placeAt(max(0, time - flight.start));
+    const speedNow = () => {
+      if (!flight) return [0, 0, 0];
+      const now = performance.now();
+      const next = placeAt(now + 1);
+      return placeAt(now).map((was, i) => limit(-0.03, turnOf(next[i] - was), 0.03));
+    };
+
+    const fly = (to, next) => {
+      flight = { start: performance.now(), isSure: false, to, ...next };
+      if (calm.matches) {
+        at = placeAt(Infinity);
+        flight = undefined;
+        city = to;
+        wasAway = undefined;
+      }
+      tell();
+      request();
+    };
+    const left = (time, lasts) => (1 - min(1, time / lasts)) ** FRICTION;
+    // Eases in and out over the duration of the throw.
+    const eased = (time, lasts) => 1 - left(time, lasts) * (1 + FRICTION * min(1, time / lasts));
+    const flyTo = (to, speed, lasts, { by = at[0], ...more } = {}) => {
+      const from = at;
+      const end = [by + turnOf(to.lon - by), to.lat, 0];
+      const placeAt = (time) =>
+        from.map((was, i) => was + (end[i] - was) * eased(time, lasts) + (time < lasts ? speed[i] * time * left(time, lasts) : 0));
+      fly(to, { end, lasts, placeAt, ...more });
+    };
+
+    // Where a rotation brings a city closest to the center: how far to rotate, and how far off it still is.
+    const passes = (place, axis, carried) => {
+      const round = atan2(dot(axis, cross(place, EYE)), dot(place, EYE) - dot(axis, place) * dot(axis, EYE));
+      const near = spun(place, axis, round);
+      return { round: carried + turnOf(round - carried), aside: atan2(hypot(near[0], near[1]), near[2]) };
+    };
+    // The ball turns around one axis until friction stops it. Along the way it drifts sideways to its city and brings north up.
+    const glide = (to, turn, lasts, start) => {
+      const from = arrows();
+      const pace = hypot(...turn) || 1;
+      const axis = turn.map((part) => part / pace);
+      const whole = (pace * lasts) / FRICTION;
+      const turned = (angle) => from.map((arrow) => spun(arrow, axis, angle));
+      const near = seen(to, turned(whole));
+      const across = cross(near, EYE);
+      const width = hypot(...across) || 1;
+      const shift = across.map((part) => part / width);
+      const gap = atan2(hypot(...across), near[2]);
+      const lean = lie(turned(whole).map((arrow) => spun(arrow, shift, gap)))[2];
+      const placeAt = (time) => {
+        const done = eased(time, lasts);
+        return lie(
+          turned(whole * (1 - left(time, lasts))).map((arrow) => spun(spun(arrow, shift, gap * done), EYE, -lean * done)),
+        );
+      };
+      fly(to, { start, lasts, placeAt, isThrow: true });
+    };
+
+    const letGo = (turn, start = performance.now()) => {
+      const pace = hypot(...turn);
+      if (hypot(turn[0], turn[1]) < STILL) return flyTo(closest(), [0, 0, 0], 500 + 400 * abs(at[2]), { start });
+      const from = arrows();
+      const axis = turn.map((part) => part / pace);
+      const carried = pace * CARRY * 1000;
+      const [lon, lat] = lie(from.map((arrow) => spun(arrow, axis, carried)));
+      // The city closest to where the throw ends. If none is in reach, the next one ahead.
+      const far = (city) => {
+        const { round, aside } = passes(seen(city, from), axis, carried);
+        const isInReach = round > 0.8 * carried && round < 4 * carried && aside < 1.1 * round;
+        if (isInReach) return apart({ lon, lat }, city).angle;
+        return round > 0 ? OUT_OF_REACH + round + 2 * aside : Infinity;
+      };
+      const to = least(cities, far);
+      const { round } = passes(seen(to, from), axis, carried);
+      glide(to, turn, limit(0.8 * FRICTION * CARRY * 1000, (FRICTION * round) / pace, 2.8 * FRICTION * CARRY * 1000), start);
+    };
+
+    // Where the pointer touches the ball: right, up and toward the viewer.
+    const under = ({ clientX, clientY }) => {
+      const box = canvas.getBoundingClientRect();
+      const x = ((clientX - box.x) / box.width) * 2 - 1;
+      const y = 1 - ((clientY - box.y) / box.height) * 2;
+      const far = hypot(x, y);
+      const isHeld = far < HELD_WITHIN;
+      if (isHeld) return { far, isHeld, point: [x, y, Math.sqrt(1 - far * far)] };
+      const round = asin(HELD_WITHIN) + (far - HELD_WITHIN) / Math.sqrt(1 - HELD_WITHIN ** 2);
+      return { far, isHeld, point: [(x / far) * sin(round), (y / far) * sin(round), cos(round)] };
+    };
+    const placeOf = ([x, y, z]) => {
+      const [lon, lat, lean] = at;
+      const east = x * cos(lean) + y * sin(lean);
+      const up = y * cos(lean) - x * sin(lean);
+      return { lat: asin(limit(-1, up * cos(lat) + z * sin(lat), 1)), lon: lon + atan2(east, z * cos(lat) - up * sin(lat)) };
+    };
+    // Two vectors define the orientation: to the north pole, and to where the equator meets longitude 0.
+    const arrows = ([lon, lat, lean] = at) => {
+      const lay = (east, up, z) => [east * cos(lean) - up * sin(lean), up * cos(lean) + east * sin(lean), z];
+      return [lay(0, cos(lat), sin(lat)), lay(-sin(lon), -sin(lat) * cos(lon), cos(lat) * cos(lon))];
+    };
+    const lie = ([north, zero]) => {
+      const lon = atan2(cross(north, zero)[2], zero[2]);
+      return [at[0] + turnOf(lon - at[0]), asin(limit(-1, north[2], 1)), atan2(-north[0], north[1])];
+    };
+    const seen = ({ lon, lat }, [north, zero]) => {
+      const east = cross(north, zero);
+      return north.map((part, i) => part * sin(lat) + (zero[i] * cos(lon) + east[i] * sin(lon)) * cos(lat));
+    };
+    // It resists past a pole: 100px of drag moves it 15px.
+    const resisted = ([x, y, z]) => {
+      const lat = hold.lat + asin(hold.finger.point[1]) - asin(y);
+      const over = lat - limit(-RESISTS_FROM, lat, RESISTS_FROM);
+      if (!over) return [x, y, z];
+      const most = Math.sqrt(1 - x * x);
+      const up = limit(-most, sin(asin(y) + 0.85 * over), most);
+      return [x, up, Math.sqrt(most * most - up * up) * (z < 0 ? -1 : 1)];
+    };
+    // First, take the shortest rotation that puts the grabbed point under the pointer. The ball can still spin around
+    // that point, so pick the spin that keeps north in place. Only vertical movement then changes the latitude.
+    const follow = (finger) => {
+      const point = resisted(finger.point);
+      const [turned, start] = hold.arrows.map(turning(hold.finger.point, point));
+      const lat = hold.lat + asin(hold.finger.point[1]) - asin(point[1]);
+      const wish = [-sin(hold.lean) * cos(lat), cos(hold.lean) * cos(lat), sin(lat)];
+      const side = dot(point, cross(turned, wish));
+      const front = dot(turned, wish) - dot(point, turned) * dot(point, wish);
+      const spin = atan2(side, max(front, 0) + CALM); // never more than a quarter turn, so it cannot flip
+      const [north, zero] = [turned, start].map((arrow) => spun(arrow, point, spin));
+      at = lie([north, zero]);
+    };
+
+    // The default action of the press would take focus from the slider.
+    ball.addEventListener("mousedown", (event) => target.contains(event.target) || event.preventDefault());
+    ball.addEventListener("pointerdown", (event) => {
+      if (target.contains(event.target)) return;
+      if (event.button || event.ctrlKey || !event.isPrimary) return;
+      const finger = under(event);
+      if (finger.far > 1) return;
+      const wasFlying = !!flight;
+      if (flight) at = placeAt(performance.now());
+      flight = undefined;
+      steps = [];
+      ball.setPointerCapture(event.pointerId);
+      slider.focus({ preventScroll: true });
+      globe.classList.add("is-by-pointer");
+      hold = { id: event.pointerId, finger, arrows: arrows(), lat: at[1], lean: at[2], trail: [{ time: event.timeStamp, at, up: asin(finger.point[1]) }], isTap: !wasFlying, x: event.clientX, y: event.clientY };
+      request();
+    });
+    ball.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== hold?.id) return;
+      if (hypot(event.clientX - hold.x, event.clientY - hold.y) > 3) hold.isTap = false;
+      const finger = under(event);
+      follow(finger);
+      if (!finger.isHeld || !hold.finger.isHeld) Object.assign(hold, { finger, arrows: arrows(), lat: at[1], lean: at[2] });
+      hold.trail.push({ time: event.timeStamp, at, up: asin(finger.point[1]) });
+      request();
+    });
+    const release = (event) => {
+      if (event.pointerId !== hold?.id) return;
+      const { trail, isTap, finger } = hold;
+      hold = undefined;
+      const isUp = event.type === "pointerup";
+      if (isTap && isUp) return flyTo(nearest(placeOf(finger.point)), [0, 0, 0], 700);
+      const last = trail.at(-1);
+      const first = trail.findLast(({ time }) => time <= last.time - 40) ?? trail[0];
+      const time = max(1, last.time - first.time);
+      if (!isUp || event.timeStamp - last.time > 60) return letGo([0, 0, 0]);
+      // Take the vertical speed from the pointer, so a level throw stays level.
+      const [north] = arrows();
+      const east = (last.at[0] - first.at[0]) / time;
+      const turn = north.map((part) => -east * part);
+      turn[0] += (first.up - last.up) / time;
+      const most = min(1, 0.03 / hypot(...turn));
+      letGo(turn.map((part) => part * most), last.time);
+    };
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) ball.addEventListener(type, release);
+
+    const goTo = (next) => {
+      const now = performance.now();
+      if (flight?.isThrow) {
+        const [here, soon] = [arrows(placeAt(now)), arrows(placeAt(now + 1))];
+        const turn = [...here, cross(...here)]
+          .map((arrow, i) => cross(arrow, [...soon, cross(...soon)][i]))
+          .reduce((sum, part) => sum.map((value, i) => value + part[i] / 2), [0, 0, 0]);
+        at = placeAt(now);
+        return glide(next, turn, max(315, flight.start + flight.lasts - now), now);
+      }
+      flyTo(next, speedNow(), 315, { isSure: true, by: flight?.end[0], start: now - FRAME });
+    };
+    slider.addEventListener("keydown", (event) => {
+      globe.classList.remove("is-by-pointer");
+      const arrow = ARROWS[event.key];
+      if (!arrow || hold || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      if (steps.at(-1)?.key === arrow.back) return goTo(steps.pop().from);
+      const from = flight?.to ?? city;
+      const next = neighbor(from, arrow.way);
+      if (next === from) return;
+      steps.push({ key: event.key, from });
+      goTo(next);
+    });
+    slider.addEventListener("blur", () => globe.classList.remove("is-by-pointer"));
+    slider.addEventListener("input", () => {
+      steps = [];
+      goTo(cities[slider.value]);
+    });
+
+    // The browser asks before it tells. The answer stays in this function: nothing is stored or sent.
+    const REASONS = ["", "Your browser did not share your location.", "Your device does not know where it is.", "No answer yet. Try again."];
+    target.hidden = !navigator.geolocation;
+    target.addEventListener("click", () => {
+      says.setAttribute("aria-live", "polite");
+      says.textContent = "Asking your browser…";
+      globe.classList.remove("is-away");
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          here = hereAt(coords);
+          steps = [];
+          wasAway = undefined;
+          if (!hold) flyTo(here, speedNow(), 1100);
+        },
+        ({ code }) => { says.textContent = isSecureContext ? REASONS[code] : "A page without https can’t ask for your location."; },
+        { timeout: 10000, maximumAge: 600000 },
+      );
+    });
+
+    const paint = () => {
+      const style = getComputedStyle(canvas);
+      ink = style.color;
+      mark = style.outlineColor;
+      draw();
+    };
+    canvas.addEventListener("transitionend", paint);
+    new ResizeObserver(() => {
+      canvas.width = canvas.height = Math.round(canvas.clientWidth * devicePixelRatio);
+      paint();
+    }).observe(canvas);
+    tell();
+  }
+</script>

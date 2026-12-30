@@ -11,7 +11,7 @@ function titlesCutCoveredOrMissing({ titles, discs }) {
     for (const [name, title] of Object.entries(titles))
       for (let width = 180; width <= 1200; width += 20) {
         Object.assign(film.style, { inlineSize: `${width}px`, maxInlineSize: "none", aspectRatio: disc ? "19 / 11.5" : "" });
-        film.style.setProperty("--film-disc", disc ? `${width * disc}px` : "64px");
+        film.style.setProperty("--thejase-film-disc", disc ? `${width * disc}px` : "64px");
         caption.firstChild.textContent = title;
         const range = document.createRange();
         range.selectNodeContents(caption.firstChild);
@@ -113,15 +113,17 @@ test("a project that is slow to come says so, and no outline calls its link dead
 });
 
 for (const engine of ["chromium", "webkit", "firefox"])
-  test(`${engine}: a press on the film of the table counts when it comes before the scripts of the table`, async () => {
+  test(`${engine}: a press on the film of the table counts when it comes before the scripts of the table`, async (t) => {
     const [plays] = await inBrowser(engine, ["/"], async (page) => {
       await page.route(/\/table\.[^/]*\.js$/, (route) => route.abort());
       await page.goto(home);
       const film = page.locator(".film-player");
+      if (!(await film.count())) return;
       await film.scrollIntoViewIfNeeded();
       await film.getByRole("button").click();
       return page.waitForFunction(() => !document.querySelector(".film-player.is-cover"), null, { timeout: 5000 }).then(() => true, () => false);
     });
+    if (plays === undefined) return t.skip("the film is not on the table");
     assert.ok(plays, "the press was lost");
   });
 

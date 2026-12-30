@@ -1,0 +1,636 @@
+<!-- A demo that sends nothing. Put your own messages into MESSAGES, and send what `reply` gives you. -->
+<div class="answer">
+  <div class="answer-thread" role="log" aria-label="Messages" tabindex="0"><ol></ol></div>
+  <form class="answer-field formed">
+    <div class="answer-draft"><p dir="auto"></p></div>
+    <div class="answer-now">
+      <div>
+        <output dir="auto"></output>
+        <button class="answer-free" type="button" aria-label="Leave this question"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7" /></svg></button>
+      </div>
+    </div>
+    <textarea rows="1" dir="auto" aria-label="Message" placeholder="Message" autocomplete="off"></textarea>
+    <button class="answer-send is-empty" aria-label="Send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg></button>
+  </form>
+</div>
+
+<style>
+  /* shared: light.css */
+  /* shared: formed.css */
+  .answer {
+    --thejase-answer-height: 15em; /* how much of the chat shows */
+    --thejase-answer-color: #26272a; /* the send button */
+    --thejase-answer-paper: #f7f8f9; /* the field, the questions and your own messages */
+
+    --thejase-formed-color: var(--thejase-answer-paper);
+    --_quiet: #4c4e53;
+
+    position: relative;
+    isolation: isolate;
+    inline-size: 25em;
+    max-inline-size: 100%;
+    min-block-size: calc(var(--thejase-answer-height) + 10em);
+    color: #161616;
+    line-height: 1.45;
+  }
+  .answer * {
+    box-sizing: border-box;
+  }
+  .answer :is(ol, p, blockquote) {
+    margin: 0;
+    padding: 0;
+    list-style: "";
+  }
+  .answer :is(button, textarea) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    color: inherit;
+    font: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* The material paints what is formed. */
+  .answer :is(button, textarea):where(:not(.formed)) {
+    background: none;
+  }
+  .answer button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .answer svg {
+    display: block;
+    inline-size: 1.125em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The chat goes on behind the field, so a new message rises out from behind it. */
+  .answer-thread {
+    display: flex;
+    flex-direction: column;
+    block-size: calc(var(--thejase-answer-height) + 3em);
+    margin: 0 -0.5em -3em;
+    padding: 1.5em 0.5em 4em;
+    overflow: hidden auto;
+    outline: 0;
+    scrollbar-width: none;
+    mask: linear-gradient(transparent, #000 1.5em);
+  }
+  .answer-thread ol {
+    display: grid;
+    gap: 0.5em;
+    margin-block-start: auto;
+  }
+  .answer-thread li {
+    justify-self: end;
+    max-inline-size: 86%;
+    padding: 0.45em 0.95em;
+    border-radius: 1.2em;
+    --thejase-formed-height: 5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .answer-thread .answer-in {
+    justify-self: start;
+    background: rgb(0 0 0 / 0.065);
+  }
+  .answer-thread blockquote {
+    margin-block-start: 0.15em;
+    color: var(--_quiet);
+    font-size: 0.875em;
+  }
+  .answer-thread p + blockquote {
+    margin-block-start: 0.6em;
+  }
+  /* The lines of a message with questions stand further apart. */
+  .answer-in:has(button) {
+    padding-block: 0.6em;
+    line-height: 2;
+  }
+
+  /* A question stands out from its message until it is answered. */
+  .answer .answer-question,
+  .answer output {
+    display: inline-block;
+    max-inline-size: 100%;
+    padding: 0.2em 0.65em;
+    border-radius: 0.9em;
+    line-height: 1.45;
+    text-align: start;
+    overflow-wrap: anywhere;
+    vertical-align: middle;
+  }
+  .answer .answer-question {
+    --thejase-formed-height: 4;
+    margin-inline: -0.1em;
+    padding-block: max(0.2em, 12.5px - 0.7em); /* at least 24 px for a finger */
+  }
+  .answer .answer-question.is-answered {
+    --thejase-formed-height: 0;
+    --thejase-formed-color: transparent;
+  }
+  .answer .answer-question:is(.is-now, .is-away) {
+    --thejase-formed-height: -4;
+    --thejase-formed-color: rgb(0 0 0 / 0.04);
+    color: var(--_quiet);
+  }
+  @media (hover: hover) {
+    .answer .answer-question.is-answered:not(.is-now, .is-away):hover {
+      --thejase-formed-color: rgb(255 255 255 / 0.55);
+    }
+  }
+
+  .answer-field {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    margin: 0;
+    border-radius: 1.45em;
+    --thejase-formed-height: 6;
+  }
+  /* Both rows open and close by their own height. */
+  .answer-draft,
+  .answer-now {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: 0.26s cubic-bezier(0.25, 0.6, 0.2, 1);
+    transition-property: grid-template-rows, visibility;
+  }
+  .answer-field > .is-open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  .answer-draft > *,
+  .answer-now > * {
+    min-block-size: 0;
+    overflow: clip;
+  }
+  .answer-draft p {
+    max-block-size: 8.5em;
+    padding-inline: 1.15em;
+    overflow: hidden auto;
+    scrollbar-width: none;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .answer-draft p::before,
+  .answer-now > *::before {
+    content: "";
+    display: block;
+    block-size: 0.75em;
+  }
+  .answer-now > * {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    overflow-clip-margin: 0.6em;
+    padding-inline: 0.55em 0.375em;
+  }
+  .answer-now > *::before {
+    grid-column: 1 / -1;
+    block-size: 0.55em;
+  }
+  .answer output {
+    justify-self: start;
+    background: rgb(0 0 0 / 0.055);
+  }
+  .answer-now:not(.is-open) output {
+    opacity: 0;
+  }
+  .answer output:empty {
+    visibility: hidden;
+  }
+  /* The message still shows all of a long question. */
+  .answer :is(output, .answer-chip) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .is-moving.answer-now output {
+    background: none;
+    color: transparent;
+  }
+  .answer-field textarea {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 3em;
+    max-block-size: 7.35em;
+    padding: 0.775em 0.4em 0.775em 1.15em;
+    resize: none;
+    scrollbar-width: none;
+    field-sizing: content;
+  }
+  .answer textarea::placeholder {
+    color: var(--_quiet);
+    opacity: 1;
+  }
+  .answer-field button {
+    display: grid;
+    place-items: center;
+    inline-size: 2.25em;
+    block-size: 2.25em;
+    margin: 0.375em;
+    border-radius: 50%;
+  }
+  .answer-field .answer-free {
+    block-size: 1.85em;
+    margin: 0;
+    color: var(--_quiet);
+  }
+  .answer-field .answer-send {
+    background: var(--thejase-answer-color);
+    color: #fff;
+  }
+  .answer-field .answer-send {
+    transition: 0.2s;
+    transition-property: background-color, color;
+  }
+  .answer-field .is-empty.answer-send {
+    background: rgb(0 0 0 / 0.055);
+    color: var(--_quiet);
+  }
+  .answer-send svg {
+    transition: rotate 0.2s;
+  }
+  .is-next.answer-send svg {
+    rotate: 90deg;
+  }
+  .is-next.answer-send:dir(rtl) svg {
+    rotate: -90deg;
+  }
+
+  /* The question on its way between its message and the field. */
+  .answer .answer-chip {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: 3;
+    padding: 0.2em 0.65em;
+    border-radius: 0.9em;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
+
+  /* The ring follows the shape that it marks, and only the keyboard brings it. */
+  .answer:not(.is-by-pointer) button:focus-visible,
+  .answer:not(.is-by-pointer) .answer-field:has(textarea:focus-visible),
+  .answer:not(.is-by-pointer) .answer-thread:focus-visible li:last-child {
+    outline: 2px solid #161616;
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .answer :is(li, .answer-field, .answer-send, .answer-chip, .answer-question:not(.is-answered)) {
+      border: 1px solid;
+    }
+    .answer .answer-question.is-now {
+      border-style: dashed;
+    }
+    .answer-chip {
+      background: Canvas;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .answer * {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script type="module">
+  // Cuts a message into pieces. A piece that asks something is `{ question }`, and all the rest is `{ text }`.
+  // A question ends with its mark and a space, so the mark in an address is none. What has no mark is left alone.
+  function piecesOf(message) {
+    const pieces = [];
+    const add = (kind, text) => {
+      const last = pieces.at(-1);
+      if (!text) return;
+      if (kind === "text" && last?.text) last.text += text;
+      else pieces.push({ [kind]: text });
+    };
+    const END = /[.!…。！]+["'”’»)\]]*(?=\s+(?!\p{Ll})|$)|[。！]+|[?؟？][?!؟？！]*["'”’»)\]]*(?=\s|$)|？[？！]*|\n+/gu;
+    const SHORT = /(?:^|[\s(])(?:Dr|Mr|Mrs|Ms|St|Prof|\p{L}(?:\.\p{L})+)\.$/u;
+    let from = 0;
+    for (const { 0: end, index } of [...message.matchAll(END), { 0: "", index: message.length }]) {
+      const to = index + end.length;
+      const sentence = message.slice(from, to);
+      const next = message.slice(to).trimStart();
+      const isQuoted = /["'”’»)\]]$/.test(end) && /^\p{Ll}/u.test(next);
+      if ((end === "." && SHORT.test(sentence)) || isQuoted) continue;
+      const isQuestion = /[?؟？]/.test(end) && /[\p{L}\p{N}]/u.test(sentence) && !/:\/\/\S*$/.test(sentence);
+      // A Spanish question starts at its own mark, which can stand inside a sentence.
+      const start = isQuestion ? Math.max(sentence.search(/[^\s"'“‘«([\p{Extended_Pictographic}\u{fe0f}\u{200d}]/u), sentence.lastIndexOf("¿")) : 0;
+      if (isQuestion) {
+        add("text", sentence.slice(0, start));
+        add("question", sentence.slice(start));
+      } else add("text", sentence);
+      from = to;
+    }
+    return pieces;
+  }
+
+  // Makes one message out of the answers, in the order of the questions, as a list of `{ quote, text }`.
+  // While other questions stay open, a short answer brings its question along, or nobody knows what "Sure" means.
+  function replyOf(questions, rest = "") {
+    const answered = questions.filter(({ answer }) => answer);
+    const isAll = answered.length === questions.length;
+    const parts = answered.map(({ question, answer }) => ({ quote: isAll || answer.split(/\s+/).length > 3 ? "" : question, text: answer }));
+    if (rest) parts.push({ quote: "", text: rest });
+    return parts.reduce((reply, part) => {
+      const last = reply.at(-1);
+      if (!last || part.quote || last.quote) return [...reply, part];
+      last.text += /[\p{L}\p{N}]$/u.test(last.text) ? `. ${part.text}` : ` ${part.text}`;
+      return reply;
+    }, []);
+  }
+
+  const MESSAGES = [
+    "Hey! Dinner on Friday is on, I can't wait. Are you coming? Can you bring your big speaker? And does Sam eat fish?",
+    "Perfect. Do you need a lift home after? And what should I cook for dessert?",
+    "Lovely, see you on Friday!",
+  ];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // shared: drag.js
+
+  // shared: spring.js
+
+  // shared: focus.js
+
+  // Runs something after a time that only passes while the page is in sight.
+  function whileSeen(time, run) {
+    let timer;
+    let since = performance.now();
+    const turn = () => {
+      clearTimeout(timer);
+      if (document.hidden) time -= performance.now() - since;
+      else {
+        since = performance.now();
+        timer = setTimeout(() => {
+          document.removeEventListener("visibilitychange", turn);
+          run();
+        }, time);
+      }
+    };
+    document.addEventListener("visibilitychange", turn);
+    turn();
+  }
+
+  const make = (tag, props, ...children) => {
+    const made = Object.assign(document.createElement(tag), props);
+    made.append(...children);
+    return made;
+  };
+
+  function setUpAnswer(root) {
+    const [thread, log, form, draft, now, home, free, field, send] = [".answer-thread", "ol", "form", ".answer-draft", ".answer-now", "output", ".answer-free", "textarea", ".answer-send"].map((part) => root.querySelector(part));
+    const EASE = "cubic-bezier(.25, .6, .2, 1)";
+    let questions = []; // Of the last message: { question, answer, button }.
+    let picked;
+    let rest = ""; // What somebody writes without a question.
+    let told = 0;
+
+    // Keeps a part of the chat in sight. What is higher than the chat shows its start.
+    const reveal = (part, isSmooth) => {
+      const em = parseFloat(getComputedStyle(root).fontSize);
+      const [box, spot] = [thread, part].map((one) => one.getBoundingClientRect());
+      const over = spot.bottom - (box.bottom - 4 * em);
+      const under = spot.top - (box.top + 2 * em);
+      const way = Math.min(Math.max(over, 0), Math.max(under, 0)) + Math.min(under, 0);
+      thread.scrollBy({ top: way, behavior: isSmooth && !calm.matches ? "smooth" : "instant" });
+    };
+    // The chat moves up by the height of a new message, which was behind the field until then.
+    const say = (message) => {
+      log.append(message);
+      reveal(message);
+      const height = message.offsetHeight + parseFloat(getComputedStyle(log).rowGap);
+      if (!calm.matches) log.animate({ translate: [`0 ${height}px`, "0 0"] }, { duration: 340, easing: EASE, composite: "add" });
+    };
+    const hear = (text, isFirst) => {
+      const pieces = piecesOf(text);
+      const isMany = pieces.filter(({ question }) => question).length > 1;
+      const message = make("li", { className: "answer-in", dir: "auto" });
+      if (isMany) questions = [];
+      for (const { text, question } of pieces) {
+        if (!question || !isMany) message.append(text ?? question);
+        else {
+          const one = { question, answer: "", button: make("button", { type: "button", className: "answer-question formed", textContent: question }) };
+          questions.push(one);
+          message.append(one.button);
+          listen(one);
+        }
+      }
+      if (isFirst) log.append(message);
+      else say(message);
+    };
+
+    // The next question is the first one after this that has no answer, and then the ones before it. An empty answer skips a question.
+    const nextOne = () => {
+      const i = questions.indexOf(picked);
+      return picked && [...questions.slice(i + 1), ...questions.slice(0, i)].find(({ answer, isSkipped }) => !answer && !isSkipped);
+    };
+    const label = () => {
+      const isOn = Boolean(nextOne());
+      send.classList.toggle("is-next", isOn);
+      send.classList.toggle("is-empty", !isOn && !field.value.trim() && !rest && !questions.some((one) => one !== picked && one.answer));
+      send.ariaLabel = isOn ? "Next question" : "Send";
+      field.enterKeyHint = isOn ? "next" : "send";
+    };
+    const fit = () => {
+      label();
+      if (CSS.supports("field-sizing", "content")) return;
+      field.style.blockSize = "auto";
+      field.style.blockSize = `${field.scrollHeight}px`;
+    };
+    // The answers so far, without the one that is in the field. Outside of a question they show as they will leave.
+    const showDraft = () => {
+      const reply = replyOf(picked ? questions.filter((one) => one !== picked && one.answer) : questions);
+      const text = reply.map(({ quote, text }) => `${quote} ${text}`.trim()).join(" ");
+      const line = draft.firstElementChild;
+      draft.classList.toggle("is-open", Boolean(text));
+      if (text) line.textContent = text;
+      line.scrollTop = line.scrollHeight;
+    };
+
+    // A question that moves is a chip over the page. At rest there is none, and the text in the field or in the message shows.
+    const chips = new Map();
+    const show = ({ part, x, y }) => (part.style.translate = `${x.at}px ${y.at}px`);
+    const placeOf = (one) => {
+      const [box, spot] = [root, one === picked ? home : one.button].map((part) => part.getBoundingClientRect());
+      return { x: spot.x - box.x, y: spot.y - box.y, width: spot.width };
+    };
+    const chipOf = (one) => {
+      let chip = chips.get(one);
+      if (chip) return chip;
+      const { x, y, width } = placeOf(one);
+      chip = { x: { at: x, speed: 0 }, y: { at: y, speed: 0 }, part: make("div", { className: "answer-chip formed", dir: "auto", textContent: one.question, ariaHidden: "true" }) };
+      chip.part.style.inlineSize = `${width}px`;
+      show(chip);
+      chips.set(one, chip);
+      root.append(chip.part);
+      return chip;
+    };
+    // The place takes over the shade of the chip and lets it go down from there.
+    const land = (one, part) => {
+      const { boxShadow, backgroundColor } = getComputedStyle(part);
+      part.remove();
+      chips.delete(one);
+      return () => (one === picked ? home : one.button).animate([{ boxShadow, backgroundColor }, {}], { duration: 200, easing: EASE });
+    };
+    const step = (ms) => {
+      const landed = [];
+      for (const [one, chip] of chips) {
+        if (!chip.hold) {
+          const to = placeOf(one);
+          const time = calm.matches ? 2000 : ms;
+          const isMoving = [spring(chip.x, to.x, 0.027, time), spring(chip.y, to.y, 0.027, time)].some(Boolean);
+          chip.part.style.inlineSize = `${to.width}px`;
+          if (!isMoving) landed.push(land(one, chip.part));
+        }
+        show(chip);
+      }
+      mark();
+      if (!calm.matches) for (const settle of landed) settle();
+      return chips.size > 0;
+    };
+    const start = loop(step);
+    const mark = () => {
+      for (const one of questions) {
+        one.button.classList.toggle("is-now", one === picked);
+        one.button.classList.toggle("is-away", chips.has(one));
+        one.button.classList.toggle("is-answered", Boolean(one.answer));
+        one.button.ariaPressed = String(one === picked);
+      }
+      now.classList.toggle("is-moving", chips.has(picked));
+    };
+    const pick = (one, { isSent } = {}) => {
+      if (one === picked) return;
+      const written = field.value.trim();
+      const from = picked;
+      const isKept = one || isSent || from?.answer;
+      if (from) from.answer = isKept ? written : "";
+      else if (one && !one.answer) one.answer = written;
+      else rest = written;
+      if (one) one.isSkipped = false;
+      if (!isSent) for (const moved of [from, one]) if (moved) chipOf(moved);
+      picked = one;
+      if (one) {
+        home.value = one.question;
+        reveal(one.button, true);
+      }
+      now.classList.toggle("is-open", Boolean(one));
+      // Whoever leaves a question without a stored answer keeps what they wrote, as a message of its own.
+      field.value = one ? one.answer : [rest, isKept ? "" : written].filter(Boolean).join(" ");
+      if (!one) rest = "";
+      field.ariaLabel = one ? one.question : "Message";
+      field.placeholder = one ? "Answer" : "Message";
+      showDraft();
+      fit();
+      mark();
+      if (!isSent) start();
+    };
+    const listen = (one) => {
+      let isPulled;
+      onDrag(one.button, {
+        // A finger that moves over a question scrolls the chat, so a finger presses and does not pull.
+        start({ pointerType }) {
+          isPulled = false;
+          if (one === picked || pointerType === "touch") return false;
+        },
+        move({ x, y }) {
+          if (!isPulled && Math.hypot(x, y) < 5) return;
+          const chip = chipOf(one);
+          if (!isPulled) chip.from = { x: chip.x.at, y: chip.y.at };
+          isPulled = true;
+          chip.hold = true;
+          Object.assign(chip.x, { at: chip.from.x + x, speed: 0 });
+          Object.assign(chip.y, { at: chip.from.y + y, speed: 0 });
+          start();
+        },
+        end({ y, speedX, speedY, isCanceled }) {
+          if (!isPulled) return;
+          const chip = chipOf(one);
+          chip.hold = false;
+          Object.assign(chip.x, { speed: speedX });
+          Object.assign(chip.y, { speed: speedY });
+          const field = form.getBoundingClientRect().top - root.getBoundingClientRect().top;
+          if (!isCanceled && (chip.y.at > field - 40 || (speedY > 0.15 && y > 8))) {
+            pick(one);
+            focus();
+          }
+          start();
+        },
+      });
+      // A pull also ends in a click. The keyboard makes one without a pointer.
+      one.button.addEventListener("click", ({ detail }) => {
+        if (detail && isPulled) return;
+        pick(one === picked ? undefined : one);
+        focus();
+      });
+    };
+    const focus = () => {
+      field.focus({ preventScroll: true });
+      field.setSelectionRange(field.value.length, field.value.length);
+    };
+
+    free.addEventListener("click", () => {
+      pick();
+      focus();
+    });
+    field.addEventListener("input", fit);
+    field.addEventListener("keydown", (event) => {
+      // Safari ends the choice of a Japanese or Chinese word before this key, and marks the key with 229.
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.key === "Escape" && picked) pick();
+      if (event.key !== "Enter" || event.shiftKey) return;
+      event.preventDefault();
+      form.requestSubmit();
+    });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const next = nextOne();
+      if (next) {
+        picked.isSkipped = !field.value.trim();
+        pick(next);
+        return focus();
+      }
+      if (picked) {
+        if (!calm.matches) home.animate({ opacity: [1, 0] }, 120);
+        picked.answer = field.value.trim();
+        pick(undefined, { isSent: true });
+      }
+      for (const { part } of chips.values()) part.remove();
+      chips.clear();
+      const reply = replyOf(questions, field.value.trim());
+      for (const one of questions) one.isSkipped = false;
+      if (!reply.length) return focus();
+      const hadAnswers = questions.some(({ answer }) => answer);
+      // What is answered becomes plain text. What is left still stands out.
+      for (const { answer, button, question } of questions) if (answer) button.replaceWith(question);
+      questions = questions.filter(({ answer }) => !answer);
+      field.value = "";
+      showDraft();
+      fit();
+      say(make("li", { className: "formed", dir: "auto" }, ...reply.flatMap(({ quote, text }) => [quote && make("blockquote", { textContent: quote }), make("p", { textContent: text })].filter(Boolean))));
+      focus();
+      if (hadAnswers && !questions.length && MESSAGES[told + 1]) whileSeen(1100, () => hear(MESSAGES[++told]));
+    });
+
+    hear(MESSAGES[0], true);
+    reveal(log.lastElementChild);
+    fit();
+  }
+
+  for (const root of document.querySelectorAll(".answer")) {
+    noRingByPointer(root);
+    setUpAnswer(root);
+  }
+</script>

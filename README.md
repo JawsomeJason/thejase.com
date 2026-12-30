@@ -12,7 +12,7 @@ You need [Node.js](https://nodejs.org/en/) in the version of `.nvmrc`, and [pnpm
 pnpm install --frozen-lockfile
 pnpm dev            # the site with live changes
 pnpm build          # check the tokens, the names and the facts, then build into dist/
-pnpm check          # types, tokens, names, facts, a build, and the HTML, links, margins, pictures and rules for a state of every built page
+pnpm check          # types, tokens, names, facts, a build, and the HTML, links, margins and pictures of every built page
 pnpm test           # the quick tests
 pnpm test:browser   # the pages in Chromium, WebKit and Firefox
 pnpm guard          # what a push needs, see below
@@ -41,7 +41,7 @@ Before `master` moves, `pnpm guard --verify` has to know the full commit.
 | `/<company>/` | `src/pages/[company].astro`, `src/components/company/`, `src/exhibits/<company>/` |
 | `/contact/`, and the last tile of the wall | `src/components/ContactForm.astro`, `src/scripts/contact.js` in the browser, `api/contact.ts` on the server, `src/site/contact.ts` for both |
 | `/resume/`, `/resume.pdf` | `src/content/resume.md`, `src/pages/resume.astro`, `public/resume.pdf` |
-| `/labs/`, `/labs/knob/` and the other small things | `src/small-things/`, `src/components/table/`, `src/pages/labs/` |
+| `/labs/`, `/labs/thermostat/` and the other small things | `src/small-things/`, `src/components/table/`, `src/pages/labs/` |
 | `/labs/live-chat/`, which `/labs/` does not show | `labs/live-chat/`, `src/pages/labs/live-chat/index.astro` |
 | `/design-system/` | `src/pages/design-system/`, `src/design-system/`, `src/content/design-system/`, `src/components/design-system/` |
 | `/resume-lcars/` | The resume in my LCARS design: `src/content/resume-lcars.ts`, `src/pages/resume-lcars.astro`. Its measures are in `src/styles/lcars.css`, and the small LCARS panel uses the same |
@@ -63,9 +63,9 @@ Before `master` moves, `pnpm guard --verify` has to know the full commit.
 
 ## Add a small thing
 
-1. Write it as one file, `src/small-things/code/<slug>.html`: the markup, then one `<style>`, then one `<script type="module">` if it needs any. This file is what people copy, so it runs alone in an empty page and asks no address for anything. The two to four values that somebody wants to change stand first, each with a comment.
-2. Add a line for it to `THINGS` in `src/small-things/things.ts`, with its size on the table, and its name and what it does to `src/content/labels.json` under `table`. That makes its page, its place in the list and its pen. If it can show itself, say how in `PLAYS` in `src/scripts/small-thing.js`.
-3. For `/labs/`, make a component in `src/components/table/`, and give it a line in `PARTS` in `Table.astro`. The sticker cuts itself round a rectangle. For another shape, give `--_radius` or an `--_outline`, as `Frame.astro` does. What the thing does when the light meets it stands in `ANSWERS` in `src/scripts/table/table.js`. To put it on the home page too, add it to `HOME` in `things.ts` and give it a place in `Table.astro`.
+1. Write it as one file, `src/small-things/code/<slug>.html`: the markup, then one `<style>`, then one `<script type="module">` if it needs any. This file is what people copy, so it runs alone in an empty page and asks no address for anything. Only the weather card asks the weather service, after somebody opens it. The two to four values that somebody wants to change stand first, each with a comment. Code that several things need is in `src/small-things/shared/`. A line `// shared: drag.js` in the script puts it in, also in the code that people copy.
+2. Add a line for it to `THINGS` in `src/small-things/things.ts`, with its size on the table, and its name and what it does to `src/content/labels.json` under `table`. That makes its page, its place in the list and its pen. Why it was made and what was found out stands under `notes`. A page does not move before somebody touches it.
+3. To put it on the table, which is the same on the home page and in Labs, add it to `ON_THE_TABLE` in `things.ts`, import its style and script in `src/components/table/Thing.astro`, and set its size in `Table.astro`. The table shows the same file that people copy. The sticker cuts itself round a rectangle. For another shape, give `--_radius` or an `--_outline`, as `Frame.astro` does. What the thing does when the light meets it stands in `ANSWERS` in `src/scripts/table/table.js`.
 4. Say how it is used in `scripts/small-things.test.mjs`. The test copies the code from the page and uses it in an empty one.
 
 ## The contact form

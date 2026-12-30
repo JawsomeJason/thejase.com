@@ -16,7 +16,6 @@
       position: relative;
       isolation: isolate;
       inline-size: fit-content;
-      rotate: var(--_askew, 0deg);
       transition: transform var(--thejase-duration-normal) var(--thejase-ease-glide), --_lifted var(--thejase-duration-normal);
     }
 
@@ -37,10 +36,11 @@
     .sheen { pointer-events: none; &::before { background: linear-gradient(115deg, transparent 22%, rgb(255 255 255 / calc(var(--_strength) * 12%)) 46%, transparent 72%) } }
 
     .vinyl {
+      --_light-on-thing: calc(var(--_light) - var(--_askew, 0deg));
       --_low: calc((1 - cos(var(--_light))) / 2);
       --_long: calc((0.65 + 1.2 * var(--_low)) * var(--_u) * var(--_scale, 1));
-      --_shadow-x: calc(sin(var(--_light)) * -1 * var(--_long));
-      --_shadow-y: calc(cos(var(--_light)) * var(--_long));
+      --_shadow-x: calc(sin(var(--_light-on-thing)) * -1 * var(--_long));
+      --_shadow-y: calc(cos(var(--_light-on-thing)) * var(--_long));
       --_shadow-dark: calc(0.5 - 0.22 * var(--_low));
       position: absolute;
       inset: 0;
@@ -55,12 +55,12 @@
         &::before { background: #000 }
       }
       > .rim {
-        --_toward-x: calc(sin(var(--_light)) * 1.6px * var(--_strength));
-        --_toward-y: calc(cos(var(--_light)) * -1.6px * var(--_strength));
+        --_toward-x: calc(sin(var(--_light-on-thing)) * 1.6px * var(--_strength));
+        --_toward-y: calc(cos(var(--_light-on-thing)) * -1.6px * var(--_strength));
         &::before { translate: calc(-1 * var(--_toward-x)) calc(-1 * var(--_toward-y)); background: #8b8f94 }
         &::after { content: ""; translate: calc(0.6 * var(--_toward-x)) calc(0.6 * var(--_toward-y)); background: var(--thejase-color-background) }
       }
-      > .face::before { background: linear-gradient(calc(var(--_light) + 180deg), var(--thejase-color-background) 35%, color-mix(in srgb, var(--thejase-color-background), #aeb3b9 calc(var(--_strength) * 26%))) }
+      > .face::before { background: linear-gradient(calc(var(--_light-on-thing) + 180deg), var(--thejase-color-background) 35%, color-mix(in srgb, var(--thejase-color-background), #aeb3b9 calc(var(--_strength) * 26%))) }
       > .face::after {
         content: "";
         opacity: calc(var(--_strength) * 0.34);

@@ -2,9 +2,9 @@
 
 <style>
   .foil-card {
-    --foil-strength: 0.9; /* how much color, from 0 to 1 */
-    --foil-lean: 9deg; /* how far it leans */
-    --foil-angle: 115deg; /* the way the lines run */
+    --thejase-foil-strength: 0.9; /* how much color, from 0 to 1 */
+    --thejase-foil-lean: 9deg; /* how far it leans */
+    --thejase-foil-angle: 115deg; /* the way the lines run */
 
     --_x: 0.2;
     --_y: -0.4;
@@ -28,8 +28,8 @@
     cursor: pointer;
     touch-action: pan-y;
     transform: perspective(900px)
-      rotateX(calc(var(--_y) * var(--_near, 0) * -1 * var(--foil-lean)))
-      rotateY(calc(var(--_x) * var(--_near, 0) * var(--foil-lean)));
+      rotateX(calc(var(--_y) * var(--_near, 0) * -1 * var(--thejase-foil-lean)))
+      rotateY(calc(var(--_x) * var(--_near, 0) * var(--thejase-foil-lean)));
     -webkit-tap-highlight-color: transparent;
   }
   .foil-card:focus-visible {
@@ -55,7 +55,7 @@
         transparent 32%
       ),
       linear-gradient(
-          calc(var(--foil-angle) + var(--_x) * 16deg) in oklch longer hue,
+          calc(var(--thejase-foil-angle) + var(--_x) * 16deg) in oklch longer hue,
           oklch(0.8 0.15 20),
           oklch(0.8 0.15 20)
         )
@@ -66,12 +66,12 @@
       rgb(0 0 0 / 0.75) 45%,
       rgb(0 0 0 / 0.25) 95%
     );
-    opacity: var(--foil-strength);
+    opacity: var(--thejase-foil-strength);
   }
   /* Fine grooves, soft at the edges so that they do not flicker when the card leans. */
   .foil-card::after {
     background: repeating-linear-gradient(
-      var(--foil-angle),
+      var(--thejase-foil-angle),
       transparent,
       rgb(0 0 0 / 0.13) 1px,
       transparent 2px 4px
@@ -95,7 +95,7 @@
       frame,
       then;
     const draw = (now) => {
-      const share = calm.matches ? 1 : 1 - Math.exp((then - now) / 70);
+      const share = calm.matches ? 1 : 1 - Math.exp(Math.min(0, then - now) / 70);
       then = now;
       at = at.map((from, i) => from + (goal[i] - from) * share);
       near += (wanted - near) * share;

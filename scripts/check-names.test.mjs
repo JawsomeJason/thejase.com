@@ -47,7 +47,7 @@ test("a name that one part registers and another part of the page sets is caught
   const page = (imports) => ({
     "src/pages/index.astro": `---\n${imports}\n---\n`,
     "src/components/table/Table.astro": styled(light),
-    "src/components/table/Knob.astro": styled("@layer components { .knob { --_light: 20deg } }"),
+    "src/components/table/Foil.astro": styled("@layer components { .knob { --_light: 20deg } }"),
     "src/components/wall/Tile.astro": styled("@layer components { .tile { --_light: 0.4 } }"),
   });
   const problems = (imports) => nameProblems(page(imports)).problems.join("\n");

@@ -1,0 +1,246 @@
+<!-- A thermostat with a knob. The rim turns around a face that stands still. The groove is lit from the room's own temperature to the one you set. -->
+<div class="thermostat">
+  <!-- The script sets the limits: 58 to 80 where people use Fahrenheit, 15 to 26 in half degrees elsewhere. -->
+  <input type="range" min="58" max="80" value="68" aria-label="Temperature" />
+</div>
+
+<style>
+  /* shared: light.css */
+  /* shared: formed.css */
+  .thermostat {
+    --thejase-thermostat-size: min(19rem, 88vw); /* how large */
+    --thejase-thermostat-color: #f1f2f3; /* the knob and its plate */
+    --thejase-thermostat-warm: #f2a071; /* the light while it heats */
+    --thejase-thermostat-cool: #7fb6de; /* the light while it cools */
+
+    display: grid;
+    justify-items: center;
+  }
+  .thermostat.is-round {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .thermostat-dial {
+    --_unit: calc(var(--thejase-thermostat-size) / 100);
+    --_color: var(--thejase-thermostat-color);
+    --_high: oklch(from var(--_color) calc(l + 0.045) c h); /* where the light falls */
+    --_ink: oklch(from var(--_color) clamp(0.22, (0.62 - l) * 1000, 0.96) 0.005 h); /* dark on light, light on dark */
+
+    /* All shading: the light comes from the upper left. */
+    --_plate: linear-gradient(155deg, var(--_color), color-mix(in oklab, var(--_color), #000 7%));
+    --_groove-bright: var(--_high);
+    --_groove-dark: color-mix(in oklab, var(--_color), #000 17%);
+    --_groove-floor: color-mix(in oklab, var(--_color), #000 8%);
+    --_rim: linear-gradient(155deg, var(--_high), var(--_color) 50%, color-mix(in oklab, var(--_color), #000 16%));
+    --_rim-top: linear-gradient(155deg, var(--_high), color-mix(in oklab, var(--_color), #000 4%));
+    --_dent: linear-gradient(155deg, color-mix(in oklab, var(--_color), #000 20%), var(--_high));
+    --_face: linear-gradient(155deg, color-mix(in oklab, var(--_color), #000 7%), var(--_high));
+
+    position: relative;
+    grid-area: 1 / 1;
+    inline-size: var(--thejase-thermostat-size);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    --thejase-formed-height: 8;
+    background: var(--_plate);
+    color: var(--_ink);
+    font: 600 calc(4.6 * var(--_unit)) / 1 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    cursor: grab;
+    touch-action: none;
+  }
+  .thermostat-dial.is-held {
+    cursor: grabbing;
+  }
+
+  /* The groove runs from the lowest to the highest temperature. Its floor lets light through. */
+  .thermostat-groove {
+    position: absolute;
+    inset: 0;
+    fill: none;
+    stroke-linecap: round;
+  }
+  .thermostat-groove circle {
+    rotate: 105deg;
+    stroke: var(--_groove-floor);
+    stroke-dasharray: 330 360;
+    stroke-width: 8.6;
+    translate: 0.2px 0.35px;
+  }
+  .thermostat-groove .thermostat-bright {
+    stroke: var(--_groove-bright);
+    stroke-width: 10;
+    translate: 0.25px 0.4px;
+  }
+  .thermostat-groove .thermostat-dark {
+    stroke: var(--_groove-dark);
+    stroke-width: 9.6;
+    translate: none;
+  }
+  /* WebKit blurs a whole drawing, but no part of one. So the floor and its light are a drawing of their own. */
+  .thermostat-floor {
+    filter: blur(calc(0.5 * var(--_unit)));
+  }
+  .thermostat-groove .thermostat-light {
+    opacity: var(--_apart);
+    rotate: calc(var(--_from) - 90deg);
+    stroke: color-mix(in oklab, var(--_tint) 70%, var(--_groove-floor));
+    stroke-dasharray: var(--_long) 360;
+    stroke-width: 8;
+  }
+  .thermostat-rim,
+  .thermostat-rim::before,
+  .thermostat-rim::after,
+  .thermostat-face {
+    position: absolute;
+    border-radius: 50%;
+  }
+  .thermostat-rim {
+    inset: 15%;
+    background: var(--_rim);
+    --thejase-formed-height: 10;
+  }
+  /* Pressed down, the knob stands lower. */
+  .is-held .thermostat-rim {
+    --thejase-formed-height: 5;
+  }
+  .thermostat-rim::before {
+    content: "";
+    inset: 2.5%;
+    background: var(--_rim-top);
+  }
+  /* A dent for the fingertip. It goes round with the rim. */
+  .thermostat-rim::after {
+    content: "";
+    inset: calc(50% - 2.6 * var(--_unit));
+    background: var(--_dent);
+    translate: calc(sin(var(--_turn)) * 29.6 * var(--_unit)) calc(cos(var(--_turn)) * -29.6 * var(--_unit));
+  }
+  .thermostat-face {
+    inset: 25%;
+    display: grid;
+    place-content: center;
+    background: var(--_face);
+    --thejase-formed-height: -5;
+    font-size: calc(17 * var(--_unit));
+    letter-spacing: -0.03em;
+  }
+  /* The degree sign hangs, so that the number itself stays near the middle. */
+  .thermostat-face b {
+    position: relative;
+    inset-inline-end: 0.1em;
+    font-weight: inherit;
+  }
+  .thermostat-face i {
+    position: absolute;
+    font-style: normal;
+  }
+  .thermostat-words {
+    position: absolute;
+    inset: 59.5% 28% auto;
+    opacity: var(--_apart);
+    color: color-mix(in oklab, var(--_ink), var(--_color) 30%);
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+    white-space: pre-line;
+  }
+
+  /* The native slider stays for the keyboard and screen readers. */
+  .thermostat.is-round input {
+    grid-area: 1 / 1;
+    place-self: center;
+    inline-size: calc(0.7 * var(--thejase-thermostat-size));
+    block-size: calc(0.7 * var(--thejase-thermostat-size));
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .thermostat:not(.is-by-pointer):has(:focus-visible) .thermostat-rim {
+    outline: 2px solid color-mix(in oklab, var(--_ink) 65%, var(--_color));
+    outline-offset: 3px;
+  }
+
+  @media (forced-colors: active) {
+    .thermostat-dial {
+      --_ink: CanvasText;
+      --_groove-bright: CanvasText;
+      --_groove-dark: CanvasText;
+      --_groove-floor: Canvas;
+    }
+    .thermostat-dial,
+    .thermostat-rim {
+      border: 1px solid;
+      box-sizing: border-box;
+    }
+    .thermostat-rim::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+    .thermostat-floor {
+      filter: none;
+    }
+    .thermostat-groove .thermostat-light {
+      stroke: Highlight;
+    }
+    .thermostat-words {
+      color: CanvasText;
+    }
+  }
+</style>
+
+<script type="module">
+  // shared: focus.js
+
+  // shared: spring.js
+
+  // shared: thermostat.js
+
+  const SLIP = 0.2; // this close to the center, as a share of the radius, dragging turns it less
+
+  for (const thermostat of document.querySelectorAll(".thermostat")) {
+    const dial = document.createElement("span");
+    dial.className = "thermostat-dial formed";
+    dial.ariaHidden = "true";
+    const drawing = (name, ...parts) =>
+      `<svg class="thermostat-groove ${name}" viewBox="-50 -50 100 100">
+        ${parts.map((part) => `<circle class="${part}" r="42.4" pathLength="360" />`).join("")}
+      </svg>`;
+    dial.innerHTML = `
+      ${drawing("", "thermostat-bright", "thermostat-dark")}
+      ${drawing("thermostat-floor", "", "thermostat-light")}
+      <span class="thermostat-rim formed"></span>
+      <span class="thermostat-face formed"><b><span></span><i>°</i></b></span>
+      <span class="thermostat-words"></span>`;
+    const target = dial.querySelector("b span");
+    const words = dial.lastElementChild;
+
+    runThermostat({
+      thermostat,
+      part: dial,
+      step: 330 / STEPS, // degrees of turn
+      placeOf({ clientX, clientY }) {
+        const { x, y, width } = dial.getBoundingClientRect();
+        return [((clientX - x) * 2) / width - 1, ((clientY - y) * 2) / width - 1];
+      },
+      between([x, y], [toX, toY]) {
+        const angle = Math.atan2(x * toY - y * toX, x * toX + y * toY);
+        const lever = (Math.hypot(x, y) * Math.hypot(toX, toY)) / SLIP ** 2;
+        return ((angle * 180) / Math.PI) * Math.min(1, lever);
+      },
+      draw({ at, light: [from, to], apart, isCooling, text, doing, roomText }) {
+        dial.style.cssText = `
+          --_turn: ${at}deg;
+          --_from: ${from}deg;
+          --_long: ${to - from};
+          --_apart: ${apart};
+          --_tint: var(--thejase-thermostat-${isCooling ? "cool" : "warm"});`;
+        target.textContent = text;
+        words.textContent = `${doing}\n${roomText}`;
+      },
+    });
+    thermostat.append(dial);
+    thermostat.classList.add("is-round");
+  }
+</script>

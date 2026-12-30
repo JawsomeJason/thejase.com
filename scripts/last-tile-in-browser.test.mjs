@@ -3,14 +3,14 @@ import { test } from "node:test";
 import playwright from "playwright";
 import { home, inBrowser } from "./in-browser.mjs";
 
-test("without a script the blank tile asks its question and leads to the form, and the knob is no slider", async () => {
+test("without a script the blank tile asks its question and leads to the form, and the thermostat is no slider", async () => {
   const browser = await playwright.chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1512, height: 900 }, javaScriptEnabled: false });
     await page.goto(home);
     assert.equal(await page.locator(".yours .fields").evaluate((fields) => getComputedStyle(fields).opacity), "1");
     assert.ok(await page.locator(".yours h2").isVisible());
-    assert.equal(await page.locator(".knob input").isVisible(), false);
+    assert.equal(await page.locator(".thermostat input").isVisible(), false);
     await page.locator(".yours a").click();
     assert.equal(new URL(page.url()).pathname, "/contact/");
   } finally {

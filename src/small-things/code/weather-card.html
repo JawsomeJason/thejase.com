@@ -1,0 +1,762 @@
+<!-- The forecast comes from api.weather.gov, and the position of a town from the USGS National Map. Both are public domain and need no key. They cover the United States. -->
+<!-- The value of the input is the first place. Keep the details and the summary. They handle the keyboard. -->
+<details class="weather">
+  <summary>
+    <span class="is-word">Now</span>
+    <output><svg viewBox="0 0 24 24" aria-hidden="true"><path /></svg><b>Forecast</b></output>
+  </summary>
+  <input class="weather-place" aria-label="City" value="Chicago, IL" readonly autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" />
+  <ul>
+    <li>It needs JavaScript.</li>
+  </ul>
+</details>
+
+<style>
+  .weather {
+    --thejase-weather-size: 2.25rem; /* the size of the temperature */
+    --thejase-weather-card: #e3e6e9; /* the card */
+    --thejase-weather-panel: #1d5cc2; /* the panel */
+
+    /* The light on the card, and on the two white parts, the tile and the field. */
+    --_shade: 0 0 0 1px #0000000d, 0 1px 2px #0000000f, 0 12px 24px -12px #00000026;
+    --_white: linear-gradient(#fff, #f3f3f1);
+    --_white-shade: 0 0 0 0.5px #0003, 0 1px 1px #0003;
+
+    --thejase-weather-round: 1rem;
+    --_open: 55cqh;
+    --_shut: 21cqh;
+    --_edge: var(--_shut);
+    position: relative;
+    inline-size: 20rem;
+    max-inline-size: 100%;
+    block-size: 12rem;
+    container-type: size;
+    border-radius: var(--thejase-weather-round);
+    background: linear-gradient(165deg, #fffc, #fff0 55%, #0000000d) var(--thejase-weather-card);
+    box-shadow: var(--_shade);
+    color: #161616;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Until the script runs, or without one. */
+  .weather[open]:not(.is-live) {
+    --_edge: var(--_open);
+  }
+  .weather:not(.is-by-pointer):has(summary:focus-visible) {
+    outline: 2px solid;
+    outline-offset: 3px;
+  }
+
+  .weather summary {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: var(--thejase-weather-round);
+    outline: none;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-x pinch-zoom;
+  }
+  .weather-place {
+    position: absolute;
+    inset: 0.375rem auto auto 0.625rem;
+    box-sizing: border-box;
+    field-sizing: content;
+    min-inline-size: 4rem;
+    max-inline-size: calc(100% - 1.25rem);
+    block-size: 1.875em;
+    margin: 0;
+    padding: 0 0.625rem;
+    border: 0;
+    border-radius: 0.5rem;
+    outline: none;
+    background: var(--_white);
+    box-shadow: var(--_white-shade);
+    color: inherit;
+    font: inherit;
+    font-size: clamp(0.875rem, 2.6cqi, 1.125rem);
+    text-overflow: ellipsis;
+    pointer-events: auto;
+  }
+  .weather-place:not(:hover, :focus) {
+    background: #ffffffb3;
+    box-shadow: none;
+  }
+  .weather:not(.is-by-pointer) .weather-place:focus-visible {
+    outline: 2px solid;
+    outline-offset: 1px;
+  }
+  /* The heading of the panel rides on its edge, also while the panel is closed. */
+  .weather output {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+    block-size: var(--_shut);
+    padding-inline: 1.25rem;
+    color: #fff;
+    font-size: clamp(0.9375rem, 2.8cqi, 1.25rem);
+    font-weight: 600;
+    translate: 0 calc(-1 * var(--_edge));
+  }
+  .weather output b {
+    overflow: hidden;
+    font: inherit;
+    line-height: 1.2;
+  }
+  .weather svg {
+    flex: none;
+    inline-size: 1.4em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .weather :is(svg[hidden], svg:not(:has([d]))) {
+    display: none;
+  }
+  .weather output::after {
+    content: "";
+    flex: none;
+    margin-inline-start: auto;
+    inline-size: 0.5em;
+    aspect-ratio: 1;
+    border: solid;
+    border-width: 2px 0 0 2px;
+    rotate: 45deg;
+    translate: 0 20%;
+  }
+  .weather[open] output::after {
+    rotate: 225deg;
+    translate: 0 -20%;
+  }
+  .weather summary::-webkit-details-marker {
+    display: none;
+  }
+  /* The panel is clipped to the shape of the card, so only the tile can leave the card. */
+  .weather summary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--thejase-weather-round);
+    background: linear-gradient(#fff6 0 0) no-repeat 0 calc(100cqh - var(--_edge)) / 100% 1px var(--thejase-weather-panel);
+    clip-path: inset(calc(100% - var(--_edge)) 0 0);
+  }
+  .weather summary span {
+    --_height: 0;
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    min-inline-size: 3em;
+    padding: 0.36em 0.5em;
+    border-radius: 0.26em;
+    background: var(--_white);
+    box-shadow:
+      inset 0 -1.5px #0000001a,
+      var(--_white-shade),
+      calc(var(--_height) * 0.06px) calc(var(--_height) * 0.18px + 1px)
+        calc(var(--_height) * 0.24px + 4px) #0000002e;
+    font-size: var(--thejase-weather-size);
+    font-weight: 650;
+    text-align: center;
+    text-indent: 0.12em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transform-origin: 50% 100%;
+    text-box: trim-both cap alphabetic;
+  }
+  .weather summary .is-word {
+    text-indent: 0;
+  }
+  .weather[open]:not(.is-live) summary span {
+    translate: 0 -20cqh;
+  }
+
+  .weather::details-content {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    border-radius: var(--thejase-weather-round);
+    pointer-events: none;
+    content-visibility: visible; /* the name shows on the closed card too */
+  }
+  .weather ul {
+    position: absolute;
+    inset: calc(100% + var(--_shut)) 0 auto; /* below the heading, or a click would not reach it */
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.25rem 1.25rem 0;
+    color: #fff;
+    font-size: clamp(0.875rem, 2.6cqi, 1.125rem);
+    line-height: 1.35;
+    list-style: none;
+    translate: 0 calc(-1 * var(--_edge));
+    cursor: auto;
+    pointer-events: auto;
+    touch-action: pan-x pinch-zoom;
+  }
+  .weather:not([open]) ul {
+    visibility: hidden;
+    transition: visibility 0.4s; /* until the panel has closed */
+  }
+  .weather li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 0.4em;
+    align-items: center;
+  }
+  .weather li:only-child {
+    grid-column: 1 / -1;
+  }
+  .weather time {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  /* A minus stays before its number on a page that runs from the right. */
+  .weather :is(summary span, li b, time) {
+    unicode-bidi: plaintext;
+  }
+  .weather li b {
+    font-size: clamp(1.25rem, 3.8cqi, 1.75rem);
+    font-weight: 600;
+  }
+  @container (width < 14rem) {
+    .weather ul {
+      gap: 0.25rem;
+      padding-inline: 1rem;
+    }
+    .weather li svg {
+      display: none;
+    }
+  }
+  /* Safari zooms into the page for smaller text. */
+  @media (pointer: coarse) {
+    .weather-place {
+      font-size: max(16px, 1rem);
+    }
+  }
+  @media (forced-colors: active) {
+    .weather,
+    .weather-place,
+    .weather summary :is(span, output) {
+      border: 1px solid;
+    }
+    .weather output {
+      border-width: 1px 0 0;
+    }
+  }
+</style>
+
+<script type="module">
+  const CELSIUS = false; // true shows °C
+  const GRAVITY = 4600; // how fast the tile falls, in px/s² on a card 192px high
+  const RECOIL = 0.35; // how far the panel dips when the tile lands on it
+  const GIVE = 0.15; // how much of a drag the panel follows past its limits
+
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const between = (low, value, high) => Math.min(high, Math.max(low, value));
+
+  // shared: focus.js
+
+  // Cities that people often type, with their position north and west. They win over towns with the same name.
+  const CITIES = "Albuquerque NM 35.08 106.65|Anaheim CA 33.84 117.91|Anchorage AK 61.22 149.90|Arlington TX 32.74 97.11|Atlanta GA 33.75 84.39|Aurora CO 39.73 104.83|Austin TX 30.27 97.74|Bakersfield CA 35.37 119.02|Baltimore MD 39.29 76.61|Boise ID 43.61 116.20|Boston MA 42.36 71.06|Buffalo NY 42.89 78.88|Cape Coral FL 26.56 81.95|Chandler AZ 33.31 111.84|Charlotte NC 35.23 80.84|Chesapeake VA 36.82 76.27|Chicago IL 41.85 87.65|Chula Vista CA 32.64 117.08|Cincinnati OH 39.10 84.52|Cleveland OH 41.50 81.70|Colorado Springs CO 38.83 104.82|Corpus Christi TX 27.80 97.40|Dallas TX 32.78 96.81|Denver CO 39.74 104.98|Detroit MI 42.33 83.05|Durham NC 35.99 78.90|El Paso TX 31.76 106.49|Fort Wayne IN 41.13 85.13|Fresno CA 36.75 119.77|Frisco TX 33.15 96.82|Garland TX 32.91 96.64|Gilbert AZ 33.35 111.79|Glendale AZ 33.54 112.19|Greensboro NC 36.07 79.79|Henderson NV 36.04 114.98|Hialeah FL 25.86 80.28|Honolulu HI 21.31 157.86|Houston TX 29.76 95.36|Irvine CA 33.67 117.82|Irving TX 32.81 96.95|Jersey City NJ 40.73 74.08|Kansas City MO 39.10 94.58|Laredo TX 27.51 99.51|Las Vegas NV 36.17 115.14|Lexington KY 38.05 84.46|Lincoln NE 40.80 96.67|Long Beach CA 33.77 118.19|Los Angeles CA 34.05 118.24|Louisville KY 38.25 85.76|Lubbock TX 33.58 101.86|Madison WI 43.07 89.40|Memphis TN 35.15 90.05|Mesa AZ 33.42 111.82|Miami FL 25.77 80.19|Milwaukee WI 43.04 87.91|Minneapolis MN 44.98 93.26|Nashville TN 36.17 86.78|New Orleans LA 29.95 90.08|New York NY 40.71 74.01|Newark NJ 40.74 74.17|Norfolk VA 36.85 76.29|North Las Vegas NV 36.20 115.12|Oakland CA 37.80 122.27|Oklahoma City OK 35.47 97.52|Omaha NE 41.26 95.94|Orlando FL 28.54 81.38|Phoenix AZ 33.45 112.07|Pittsburgh PA 40.44 80.00|Plano TX 33.02 96.70|Portland OR 45.52 122.68|Raleigh NC 35.77 78.64|Reno NV 39.53 119.81|Richmond VA 37.55 77.46|Riverside CA 33.95 117.40|Sacramento CA 38.58 121.49|Saint Louis MO 38.63 90.20|Saint Paul MN 44.94 93.09|Saint Petersburg FL 27.77 82.68|San Diego CA 32.72 117.16|San Francisco CA 37.78 122.42|Santa Ana CA 33.75 117.87|Scottsdale AZ 33.51 111.90|Seattle WA 47.61 122.33|Stockton CA 37.96 121.29|Tampa FL 27.95 82.46|Toledo OH 41.66 83.56|Tucson AZ 32.22 110.93|Tulsa OK 36.15 95.99|Virginia Beach VA 36.85 75.98|Washington DC 38.90 77.04|Wichita KS 37.69 97.34|Winston-Salem NC 36.10 80.24";
+  const STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR VI GU AS MP";
+  const START = "See the forecast";
+  const HALF_HOUR = 1800000;
+  const DAY = 86400000;
+
+  const CLOUD = "M7 14a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.5-.9 4.5 4.5 0 0 1 .4 8.9z";
+  const ICONS = {
+    sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 3v1M12 20v1M3 12h1M20 12h1M5.6 5.6l.7.7M17.7 17.7l.7.7M18.4 5.6l-.7.7M6.3 17.7l-.7.7",
+    moon: "M20 14.2A8 8 0 1 1 9.8 4 6.3 6.3 0 0 0 20 14.2z",
+    cloud: "M7 18a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.5-.9 4.5 4.5 0 0 1 .4 8.9z",
+    wind: "M3 9h11a2.7 2.7 0 1 0-2.6-3.4M3 13h15.5a2.7 2.7 0 1 1-2.6 3.4M3 17h7.5a2 2 0 1 1-1.9 2.6",
+    rain: `${CLOUD}M8 17.5l-1 3M12.5 17.5l-1 3M17 17.5l-1 3`,
+    snow: `${CLOUD}M7.5 18v.01M12 18v.01M16.5 18v.01M9.8 21v.01M14.2 21v.01`,
+    ice: `${CLOUD}M8 17.5l-1 3M12 19v.01M17 17.5l-1 3`,
+    storm: `${CLOUD}M12.5 16.5l-2 2.5h3l-2 2.5`,
+  };
+
+  // What matters at the door, the worst first. `from` is the lowest chance in percent that counts.
+  const KINDS = [
+    { word: "Storms", icon: "storm", sky: /thunder|tornado|hurricane|tropical/i, from: 20 },
+    { word: "Ice", icon: "ice", sky: /freezing (rain|drizzle)|sleet|ice pellets/i, from: 30 },
+    { word: "Strong wind", icon: "wind", wind: 40 },
+    { word: "Snow", icon: "snow", sky: /snow|flurries|blizzard|wintry/i, from: 30 },
+    { word: "Rain", icon: "rain", sky: /rain|shower|drizzle/i, from: 30 },
+    { word: "Windy", icon: "wind", wind: 25 },
+  ];
+
+  const timeOf = ({ hour }) => `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`;
+
+  // An hour is { ends, hour, degrees, sky, chance, wind, isDay }: `hour` from 0 to 23 in the place, `wind` in miles per hour.
+  function kindOf({ sky, chance, wind, isDay }) {
+    const at = KINDS.findIndex((kind) => (kind.wind ? wind >= kind.wind : kind.sky.test(sky) && chance >= kind.from));
+    if (at < 0) {
+      const isClear = /sunny|clear|partly/i.test(sky);
+      const word = isClear ? (isDay ? "Sunny" : "Clear") : /fog|haze|smoke|dust/i.test(sky) ? sky : "Cloudy";
+      return { rank: 0, word, icon: isClear ? (isDay ? "sun" : "moon") : "cloud" };
+    }
+    const { word, icon, wind: isWind } = KINDS[at];
+    const isLikely = isWind || chance >= 50;
+    const rank = KINDS.length - at;
+    return { rank, weight: rank * 2 + (isLikely ? 1 : 0), word: isLikely ? word : `Maybe ${word.toLowerCase()}`, icon, isWind, isLikely };
+  }
+
+  // Tells what comes next in the hours from now on. A worse thing wins, and one in the next six hours wins over one after them.
+  function peek(hours) {
+    const [now, ...next] = hours.slice(0, 15).map(kindOf);
+    const clock = (at) => ({ 0: "midnight", 12: "noon" })[hours[at].hour] ?? timeOf(hours[at]);
+    const when = (at) => (at === 1 ? "soon" : `around ${clock(at)}`);
+    const worst = (part) => part.reduce((worst, kind) => ((kind.weight ?? 0) > (worst.weight ?? 0) ? kind : worst), now);
+
+    const coming = [next.slice(0, 6), next.slice(0, 11)].map(worst).find((kind) => kind !== now);
+    if (coming) {
+      const at = next.indexOf(coming) + 1;
+      return { words: `${coming.word} ${when(at)}`, icon: coming.icon, at };
+    }
+    if (!now.rank) return { words: "Staying dry", icon: now.icon };
+
+    // It is over when three hours in a row are better.
+    const end = next.slice(0, 11).findIndex((_, i) => next.slice(i, i + 3).every(({ rank }) => rank < now.rank)) + 1;
+    if (!end) return { words: !now.isLikely ? now.word : now.isWind ? "Still windy" : `More ${now.word.toLowerCase()}`, icon: now.icon };
+    return { words: `${now.word} until ${clock(end)}`, icon: now.icon, at: end };
+  }
+
+  function hoursToShow(peeked = 3) {
+    const first = peeked > 9 ? peeked - 6 : peeked % 3 || 3;
+    return [first, first + 3, first + 6];
+  }
+
+  class Trouble extends Error {}
+
+  async function get(url, isLastTry) {
+    const answer = await fetch(url, { signal: AbortSignal.timeout(8000), referrerPolicy: "no-referrer" });
+    if (answer.ok) return answer.json();
+    if (answer.status === 404) throw new Trouble("No forecast for this place");
+    if (isLastTry) throw new Error(answer.status);
+    return get(url, true);
+  }
+
+  async function placeOf(text) {
+    const words = text.trim().replaceAll("\u2019", "'").split(/[\s,]+/);
+    const state = words.length > 1 && STATES.split(" ").find((state) => state === words.at(-1).toUpperCase());
+    if (!state && text.includes(",")) throw new Trouble("Add a state, like CA");
+    const town = (state ? words.slice(0, -1) : words).join(" ").toUpperCase().replace(/^(ST|FT|MT)\.? /, (_, short) => ({ ST: "SAINT ", FT: "FORT ", MT: "MOUNT " })[short]);
+
+    for (const city of CITIES.split("|")) {
+      const [, name, itsState, north, west] = city.match(/(.+) (..) (\S+) (\S+)/);
+      if (name.toUpperCase() === town && (!state || state === itsState)) return { name: `${name}, ${itsState}`, at: `${+north},${-west}` };
+    }
+    const where = `UPPER(gaz_name)='${town.replaceAll("'", "''")}'${state ? ` AND state_alpha='${state}'` : ""}`;
+    const asked = new URLSearchParams({ where, outFields: "gaz_name,state_alpha", orderByFields: "gaz_id", outSR: 4326, f: "json" });
+    const { features } = await get(`https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer/3/query?${asked}`);
+    const found = features.filter(({ geometry }) => geometry?.points);
+    if (!found.length) throw new Trouble("No such place in the US");
+    const states = [...new Set(found.map(({ attributes }) => attributes.state_alpha))].sort();
+    if (states.length > 1) throw new Trouble(`Add a state, like ${states[0]}`);
+    // shortcut: the oldest entry wins when a state has the name twice, show the county once somebody needs the other one
+    const [west, north] = found[0].geometry.points[0];
+    return { name: `${found[0].attributes.gaz_name}, ${states[0]}`, at: `${+north.toFixed(2)},${+west.toFixed(2)}` };
+  }
+
+  async function weatherAt(at) {
+    const { properties: point } = await get(`https://api.weather.gov/points/${at}`);
+    return read(await get(point.forecastHourly));
+  }
+
+  function read({ properties: { updateTime, periods } }) {
+    // Hours after a gap would stand under the wrong time.
+    const gap = periods.findIndex(({ temperature, shortForecast }) => typeof temperature !== "number" || !shortForecast);
+    const hours = periods.slice(0, gap < 0 ? undefined : gap).map((period) => ({
+      ends: Date.parse(period.endTime),
+      hour: Number(period.startTime.slice(11, 13)),
+      degrees: period.temperature,
+      sky: period.shortForecast,
+      chance: period.probabilityOfPrecipitation?.value ?? 40,
+      wind: Math.max(0, ...(period.windSpeed?.match(/\d+/g) ?? [])),
+      isDay: period.isDaytime,
+    }));
+    return { issued: Date.parse(updateTime), hours };
+  }
+
+  // The hours from now on. None if the forecast is a day old, since nobody has looked after it.
+  function hoursFromNow(answer) {
+    if (!answer || Date.now() - answer.issued > DAY) return [];
+    const hours = answer.hours.filter(({ ends }) => ends > Date.now());
+    return hours.length < 15 ? [] : hours;
+  }
+
+  function forecast(card) {
+    const field = card.querySelector("input");
+    const tile = card.querySelector("summary span");
+    const [picture, words] = card.querySelectorAll("output :is(path, b)");
+    const list = card.querySelector("ul");
+    let place = { name: field.value };
+    let answer, asked, asking, timer;
+    let note = START;
+
+    try {
+      const { name, at } = JSON.parse(localStorage.getItem("weather-place"));
+      if (name && at) place = { name, at };
+    } catch {}
+    field.value = place.name;
+    field.readOnly = false;
+    list.innerHTML = '<li><b></b><svg viewBox="0 0 24 24" role="img"><path /></svg><time></time></li>'.repeat(3);
+    draw();
+
+    // No number stands under a name that it does not belong to.
+    function draw() {
+      const hours = field.value === place.name ? hoursFromNow(answer) : [];
+      const degrees = (hour) => {
+        const value = hour && Math.round(CELSIUS ? (hour.degrees - 32) / 1.8 : hour.degrees);
+        return `${value ?? "\u2013"}\xb0`.replace("-", "\u2212");
+      };
+      const says = hours.length ? peek(hours) : { words: note };
+      const isUntouched = !hours.length && note === START;
+      tile.textContent = isUntouched ? "Now" : degrees(hours[0]);
+      tile.classList.toggle("is-word", isUntouched);
+      words.textContent = says.words;
+      if (says.icon) picture.setAttribute("d", ICONS[says.icon]);
+      else picture.removeAttribute("d");
+      for (const [i, at] of hoursToShow(says.at).entries()) {
+        const [warmth, icon, clock] = list.children[i].children;
+        const hour = hours[at];
+        warmth.textContent = degrees(hour);
+        icon.toggleAttribute("hidden", !hour);
+        clock.textContent = hour ? timeOf(hour) : "\xa0";
+        if (!hour) continue;
+        const kind = kindOf(hour);
+        icon.firstChild.setAttribute("d", ICONS[kind.icon]);
+        icon.setAttribute("aria-label", kind.word);
+      }
+
+      clearTimeout(timer);
+      if (hours.length) timer = setTimeout(nextHour, hours[0].ends - Date.now() + 1000);
+    }
+
+    function nextHour() {
+      if (document.hidden) return document.addEventListener("visibilitychange", nextHour, { once: true });
+      draw();
+      ask();
+    }
+
+    async function ask() {
+      const name = field.value.trim();
+      const isSame = name === place.name;
+      const isFresh = isSame && hoursFromNow(answer).length && Date.now() - asked < HALF_HOUR;
+      if (asking === name || isFresh) return;
+      asking = name;
+      note = "Checking\u2026";
+      draw();
+      let trouble;
+      try {
+        const to = isSame && place.at ? place : await placeOf(name);
+        const next = asking === name && (await weatherAt(to.at));
+        if (asking !== name) return;
+        if (!hoursFromNow(next).length) throw new Trouble("No fresh forecast");
+        [place, answer, asked] = [to, next, Date.now()];
+        field.value = place.name;
+      } catch (error) {
+        trouble = error;
+      }
+      if (asking !== name) return;
+      asking = undefined;
+      if (trouble) note = trouble instanceof Trouble ? trouble.message : navigator.onLine ? "No answer right now" : "No connection";
+      else if (!isSame) remember();
+      draw();
+    }
+
+    function remember() {
+      try {
+        localStorage.setItem("weather-place", JSON.stringify(place));
+      } catch {}
+    }
+
+    function goBack() {
+      field.value = place.name;
+      if (asking !== place.name) cancel();
+      if (card.open) ask();
+    }
+
+    function cancel() {
+      asking = undefined;
+      note = START;
+      draw();
+    }
+
+    field.addEventListener("focus", () => field.select());
+    field.addEventListener("input", cancel);
+    field.addEventListener("blur", () => {
+      const name = field.value.trim();
+      if (!name || name === place.name) goBack();
+      else ask();
+    });
+    field.addEventListener("keydown", (event) => {
+      if (event.isComposing) return;
+      if (event.key === "Escape") field.value = place.name;
+      if (event.key === "Enter" || event.key === "Escape") field.blur();
+    });
+    card.addEventListener("toggle", () => {
+      const isTyping = document.activeElement === field;
+      if (card.open && !isTyping) ask();
+    });
+  }
+
+  // Heights are measured up from the bottom of the card. Speeds are in px/s, and `unit` scales them to the card.
+  function weather(card) {
+    card.classList.add("is-live");
+    const summary = card.querySelector("summary");
+    const tile = summary.querySelector("span"); // the temperature
+    let unit, shut, open, home, half, corner;
+    let edge, goal, brake, speed = 0;
+    let foot, floor, fall = 0, lean = 0, spin = 0;
+    let isOpen = card.open;
+    let drag, grip, wasPulled, frame, last;
+
+    function measure() {
+      const size = parseFloat(getComputedStyle(card).height);
+      const { width, height, borderRadius } = getComputedStyle(tile);
+      unit = size / 192;
+      shut = size * 0.21;
+      open = size * 0.55;
+      home = (size - parseFloat(height)) / 2;
+      half = parseFloat(width) / 2;
+      corner = parseFloat(borderRadius);
+    }
+
+    function rest() {
+      edge = goal = isOpen ? open : shut;
+      foot = Math.max(home, edge);
+      floor = isOpen ? "panel" : "home";
+      speed = fall = lean = spin = 0;
+      draw();
+    }
+
+    // `foot` is the lowest point of the tile. A tile tilted onto its rounded corner sits higher.
+    function draw() {
+      const leanOffset = Math.abs(Math.sin(lean)) * (half - corner) + (1 - Math.cos(lean)) * corner;
+      const ground = Math.max(home, edge);
+      card.style.setProperty("--_edge", `${edge}px`);
+      tile.style.setProperty("--_height", (foot - ground) / unit);
+      tile.style.transform = `translateY(${home - foot - leanOffset}px) rotate(${lean}rad)`;
+    }
+
+    function wake() {
+      last ??= performance.now();
+      frame ??= requestAnimationFrame(tick);
+    }
+
+    function tick(now) {
+      const time = between(0.004, (now - last) / 1000, 0.05);
+      last = now;
+      frame = undefined;
+      if (drag?.moves) follow(time);
+      else move(time);
+      draw();
+      if (drag || edge !== goal || speed || !floor || fall || lean) wake();
+      else last = undefined;
+    }
+
+    // The panel is moving by itself. The frame stops where the panel meets the tile, so the contact is always drawn.
+    function move(time) {
+      const steps = Math.ceil(time * 1000);
+      for (let i = 0; i < steps; i++) {
+        push(time / steps);
+        const before = floor;
+        const hit = fly(time / steps, speed);
+        if (hit && edge === goal) speed = -RECOIL * hit;
+        if (!drag && !isBeforeHit()) aim();
+        if (floor === "panel" && before !== "panel") return;
+      }
+    }
+
+    function push(time) {
+      const way = goal - edge;
+      if (!way && !speed) return;
+      const side = Math.sign(way) || -Math.sign(speed);
+      const pull = speed * side < 0 ? 22000 : side > 0 ? 6500 : 8000;
+      speed = side * Math.min(speed * side + pull * unit * time, brake * Math.abs(way));
+      edge += speed * time;
+      if (Math.abs(goal - edge) < 0.1) [edge, speed] = [goal, 0];
+    }
+
+    // Pointer moves arrive unevenly, so a small gap under the tile does not count as a throw yet.
+    function follow(time, speed = speedOf(drag)) {
+      const slack = floor === "panel" ? Math.max(2, Math.abs(fall * time) * 0.4) : 0;
+      fly(time, speed, slack);
+    }
+
+    function fly(time, speed, slack = 0) {
+      const gravity = GRAVITY * unit;
+      foot += fall * time - (gravity * time * time) / 2;
+      fall -= gravity * time;
+      lean += spin * time;
+
+      const ground = Math.max(home, edge);
+      if (foot > ground + slack) {
+        if (floor && fall > 150 * unit) {
+          const landingLean = -grip * 0.1 * Math.min(1, fall / (500 * unit));
+          spin = ((landingLean - lean) * gravity) / (2 * fall);
+        }
+        floor = undefined;
+        return 0;
+      }
+
+      floor = edge >= home ? "panel" : "home";
+      foot = ground;
+      const lift = floor === "panel" ? speed : 0;
+      const hit = lift - fall;
+      const isHard = hit > 300 * unit;
+      const bounce = isHard ? Math.max(0, -fall) * 0.2 : 0;
+      fall = slack ? Math.max(lift, fall) : lift;
+      fall = Math.min(880 * unit, fall + bounce);
+      fallFlat(time, isHard);
+      return isHard && floor === "panel" ? hit : 0;
+    }
+
+    function fallFlat(time, isHard) {
+      if (isHard) spin = 0;
+      const side = Math.sign(lean);
+      spin -= (side * 0.75 * GRAVITY * unit * time) / half;
+      if ((lean + spin * time) * side <= 0) lean = spin = 0;
+    }
+
+    // True while the panel is on its way up to the tile. A press during that time waits for the hit, so rapid presses still bump it.
+    const isBeforeHit = () => goal === open && speed > 0 && edge < home;
+
+    function aim() {
+      const to = isOpen ? open : shut;
+      if (goal === to) return;
+      goal = to;
+      const way = goal - edge;
+      const side = Math.sign(way);
+      const isPastItsEnd = isOpen ? way < 0 : way > 0;
+      if (speed * side >= 0 && !isPastItsEnd) speed = side * Math.max(200 * unit, speed * side);
+      const least = isPastItsEnd ? 12 : isOpen ? 23 : 36;
+      brake = way ? between(least, speed / way, 90) : least;
+    }
+
+    function turn(state) {
+      isOpen = card.open = state;
+      if (calm.matches) return rest();
+      if (!isBeforeHit()) aim();
+      wake();
+    }
+
+    // The panel resists past its limits. Closed, only its heading shows, so it never gives more than a quarter of that. Open, it never gives more than its heading is high.
+    const strip = () => shut / 4;
+    const bend = (at) => {
+      const over = (at - open) * GIVE;
+      if (over > 0) return open + over / (1 + over / shut);
+      if (at >= shut) return at;
+      const past = (shut - at) * GIVE;
+      return shut - past / (1 + past / strip());
+    };
+    const unbend = (at) => {
+      if (at > open) return open + (at - open) / (1 - (at - open) / shut) / GIVE;
+      if (at >= shut) return at;
+      return shut - (shut - at) / (1 - (shut - at) / strip()) / GIVE;
+    };
+
+    function speedOf({ path }) {
+      const now = performance.now();
+      while (path.length > 2 && now - path[1].time > 40) path.shift();
+      const [from, to] = [path[0], path.at(-1)];
+      return now - to.time > 50 || to.time === from.time ? 0 : ((to.way - from.way) / (to.time - from.time)) * 1000;
+    }
+
+    card.addEventListener("pointerdown", (event) => {
+      const { pointerId: id, pointerType, clientX, clientY: y, target } = event;
+      if (target.matches("input")) return;
+      const isText = !summary.contains(target);
+      if (drag || event.button || event.ctrlKey || !event.isPrimary) return;
+      const isForSelection = isText && !frame && (pointerType === "mouse" || target.closest("a"));
+      if (isForSelection) return;
+      wasPulled = isText;
+      drag = { id, y, speed, goal, brake, path: [{ time: event.timeStamp, way: 0 }] };
+      const { left, width } = card.getBoundingClientRect();
+      grip = between(-1, ((clientX - left) / width) * 2 - 1, 1);
+      // At rest, the panel moves a little toward the pointer. Caught in motion, it stops where it is.
+      const nudge = frame || calm.matches ? 0 : 4 * unit;
+      goal = edge + (isOpen ? -nudge : nudge);
+      speed = 0;
+      brake = 60;
+      summary.setPointerCapture(id);
+      wake();
+    });
+
+    card.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== drag?.id) return;
+      if (!(event.buttons & 1)) return letGo(0);
+      const way = drag.y - event.clientY;
+      if (!way && !drag.moves) return;
+      if (!drag.moves) {
+        drag.moves = card.open = true;
+        drag.from = unbend(edge);
+      }
+      wasPulled ||= Math.abs(way) > 3;
+      edge = goal = bend(drag.from + way);
+      drag.path.push({ time: event.timeStamp, way });
+    });
+
+    card.addEventListener("pointerup", (event) => {
+      if (event.pointerId !== drag?.id) return;
+      if (wasPulled) return letGo(speedOf(drag));
+      // This was a press. The click event that follows toggles the panel.
+      ({ speed, goal, brake } = drag);
+      card.open = isOpen;
+      drag = undefined;
+    });
+    const drop = (event) => event.pointerId === drag?.id && letGo(0);
+    card.addEventListener("pointercancel", drop);
+    card.addEventListener("lostpointercapture", drop);
+    card.addEventListener("contextmenu", () => drag && letGo(0));
+
+    const preventSelection = (event) => drag && !summary.contains(event.target) && event.preventDefault();
+    card.addEventListener("mousedown", preventSelection);
+
+    function letGo(pace) {
+      // A whole drag can happen between two frames.
+      if (drag.moves) follow(0, pace);
+      drag = undefined;
+      speed = edge === between(shut, edge, open) ? pace : 0;
+      turn(Math.abs(pace) > 110 * unit ? pace > 0 : edge > (open + shut) / 2);
+    }
+
+    summary.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (event.detail && wasPulled) return;
+      if (!event.detail) grip = 0;
+      turn(!isOpen);
+    });
+    summary.addEventListener("keydown", (event) => {
+      if (event.repeat && event.key === "Enter") event.preventDefault();
+    });
+    const followOtherScripts = () => {
+      if (drag || card.open === isOpen) return;
+      grip = 0;
+      turn(card.open);
+    };
+    card.addEventListener("toggle", followOtherScripts);
+
+    const sizes = new ResizeObserver(() => {
+      measure();
+      if (!frame) rest();
+    });
+    sizes.observe(card);
+    sizes.observe(tile);
+  }
+
+  for (const card of document.querySelectorAll(".weather")) {
+    weather(card);
+    forecast(card);
+    noRingByPointer(card);
+  }
+</script>

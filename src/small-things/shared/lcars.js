@@ -23,7 +23,7 @@ for (const panel of document.querySelectorAll(".lcars-panel")) {
   const isWritten = (line) => textOf(line).value.trim() !== "";
   const written = (list) => [...list.children].filter(isWritten);
   const left = (list) => written(list).filter((line) => !boxOf(line).checked).length;
-  const nameOf = (list) => list.previousElementSibling.querySelector("span").textContent;
+  const nameOf = (list) => list.getAttribute("aria-label");
 
   const write = (text = "", done = false) => {
     const line = document.createElement("li");
@@ -64,12 +64,13 @@ for (const panel of document.querySelectorAll(".lcars-panel")) {
       textOf(line).setAttribute("aria-label", `Line ${i + 1}`);
       boxOf(line).disabled = !text;
       boxOf(line).setAttribute("aria-label", text || "New line");
-      line.querySelector("button").setAttribute("aria-label", `Delete ${text}`);
-      line.querySelector("button").hidden = !text;
+      line.querySelector("button").setAttribute("aria-label", `Del ${text}`.trim());
+      line.querySelector("button").disabled = !text;
     }
-    if (deleted) deleted.list.after(undo);
-    else undo.remove();
-    list.previousElementSibling.querySelector(".lcars-code").firstElementChild.textContent = String(left(list)).padStart(2, "0");
+    undo.disabled = !deleted;
+    const label = list.previousElementSibling, number = label.querySelector("b");
+    label.querySelector("input").setAttribute("aria-label", `${nameOf(list)}, ${left(list)} left`);
+    if (number) number.textContent = `-${String(left(list)).padStart(2, "0")}`;
     save();
   };
 
@@ -105,6 +106,7 @@ for (const panel of document.querySelectorAll(".lcars-panel")) {
     save();
   };
 
+  panel.querySelector("fieldset").append(undo);
   const state = saved();
   if (state) {
     title.value = state.title ?? "";
@@ -120,7 +122,7 @@ for (const panel of document.querySelectorAll(".lcars-panel")) {
   panel.addEventListener("input", ({ target }) => {
     const list = target.closest(".lcars-lines");
     deleted = undefined;
-    undo.remove();
+    undo.disabled = true;
     if (!list) return save();
     const line = target.closest("li");
     if (!isWritten(line)) boxOf(line).checked = false;

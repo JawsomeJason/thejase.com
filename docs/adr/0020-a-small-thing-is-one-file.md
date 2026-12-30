@@ -30,16 +30,19 @@ The rules:
 
 - The file has the markup, one style block and, if necessary, one script.
 - The file uses no token, font or file of the site. It asks no other address for anything. A film goes along as data.
-- The LCARS panel is the exception. It has the measures of the LCARS resume, so `things.ts` puts `src/styles/lcars.css` and the fonts of the resume into the code that people copy. It does the same with `src/small-things/lcars.js`, because the table loads that script too. The license of the fonts stands beside them.
+- The LCARS panel is the exception. It has the measures of the LCARS resume, so `things.ts` puts `src/styles/lcars.css` and the fonts of the resume into the code that people copy. The license of the fonts stands beside them.
 - The two to four values that a person wants to change stand first, each with a comment.
 - No name of a company stands in the file.
+- Code that several things need, such as following a pointer, is one time in `src/small-things/shared/`. The build puts it into each file, so the copied code still runs alone.
+- The table shows the file itself and sets only its size. A thing sets no property that the site registers, because both stand on the home page. A test checks it.
 
 [README.md](../../README.md#add-a-small-thing) says how to add a thing.
 
 ### Consequences
 
 - Good, because one test can use the copied code as a stranger does.
-- Bad, because a thing that also lies on the table exists two times: as this file, and as a component that uses the tokens of the site.
+- Good, because the table and the page of a thing show the same code.
+- Bad, because the copied code of two things holds the shared part two times.
 
 ### Confirmation
 

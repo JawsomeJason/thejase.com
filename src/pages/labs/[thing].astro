@@ -27,6 +27,7 @@ const cutLongData: ComponentProps<typeof Code>["transformers"] = [{
     if (text?.type === "text" && text.value.length > 1000) this.addClassToHast(node, "long-data");
   },
 }];
+const notes = (labels.table.notes as Partial<Record<typeof thing.name, string[]>>)[thing.name];
 const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.page;
 ---
 
@@ -39,8 +40,9 @@ const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.
     <Breadcrumb title={title} within={{ name: deck.links.labs, address: LABS }} />
     <main data-thing={thing.name}>
       <header>
-        <h1>{title}</h1>
+        <h1 class:list={{ "has-long-word": title.split(" ").some((word) => word.length > 9) }}>{title}</h1>
         <p>{thing.does}</p>
+        {notes && <ul>{notes.map((note) => <li>{note}</li>)}</ul>}
         {thing.more && <a href={thing.more.href}>{thing.more.text}</a>}
       </header>
       {thing.slug === "film-player"
@@ -61,7 +63,6 @@ const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.
     <Footer />
     {script && thing.slug !== "film-player" && <script is:inline type="module" set:html={script} />}
     <script>
-      import "../../scripts/small-thing.js";
       import "../../scripts/copy-code.js";
     </script>
   </body>
@@ -86,15 +87,16 @@ const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.
         align-self: start;
         padding-inline-end: var(--thejase-spacing-md);
         > h1 { font: var(--thejase-font-weight-semibold) var(--thejase-text-6xl) / var(--thejase-leading-none) var(--thejase-font-serif); letter-spacing: var(--thejase-tracking-tight); text-wrap: balance }
+        > .has-long-word { font-size: var(--thejase-text-5xl) }
         > p { margin-block-start: var(--thejase-spacing-lg); font-size: var(--thejase-text-xl); line-height: var(--thejase-leading-snug); text-wrap: pretty }
+        > ul { display: grid; gap: var(--thejase-spacing-md); margin-block-start: var(--thejase-spacing-xl); padding: 0; list-style: none; color: var(--thejase-color-text-muted); text-wrap: pretty }
         > a { display: inline-block; margin-block-start: var(--thejase-spacing-md); color: inherit; text-underline-offset: 0.1875rem }
       }
 
       .stage { grid-column: 4 / -1; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-block-size: max(27rem, 60svh); padding-block: var(--thejase-spacing-lg) }
-      .stage :is(.bump summary span, .foil-card, .pull, .stay-tab) { font-family: var(--thejase-font-serif) !important }
-      .stage .dial-name { position: absolute; clip-path: inset(50%) }
+      .stage :is(.foil-card, .stay-tab) { font-family: var(--thejase-font-serif) !important }
       /* The code of a thing stands in no layer, so what the page changes needs its !important. */
-      .stage .next-strip.is-open { inline-size: var(--strip-open) !important; > span { translate: 0 !important } }
+      .stage .next-strip.is-open { inline-size: var(--thejase-strip-open) !important; > span { translate: 0 !important } }
       @media (width >= 900px) { .stage .stay-frame { --_side: 11rem !important } .stage .stay-tab { font-size: var(--thejase-text-4xl) !important } }
       .scrolls { inline-size: 100%; block-size: 16rem; overflow: hidden auto; scrollbar-width: none }
       .window {
@@ -113,9 +115,12 @@ const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.
       section > p { color: var(--thejase-color-text-muted); font-size: var(--thejase-text-sm) }
 
       @media (width < 900px) {
-        > main { display: block }
+        /* The thing comes before its notes, so that it stands on the first screen. */
+        > main { display: flex; flex-direction: column; align-items: stretch }
+        > main > header { display: contents; > ul { order: 1; margin-block-start: 0 } }
         > main > header > h1 { font-size: var(--thejase-text-5xl) }
         .stage { min-block-size: 17rem }
+        section { order: 2; margin-block-start: var(--thejase-spacing-xl) }
         pre { font-size: var(--thejase-text-sm); white-space: pre-wrap; overflow-wrap: anywhere }
       }
       @media (scripting: none) { .row > button { display: none } }

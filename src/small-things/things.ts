@@ -4,11 +4,23 @@ import filmData from "./marble.mp4?inline";
 import film from "./marble.mp4?url";
 import license from "../assets/fonts/OFL.txt?raw";
 import { labels } from "../site/words.ts";
-import { placeForTwoTables, placeInOrder, heightOf, type Placed } from "./place.ts";
+import { byFoot, placeEvenly, placeInOrder, heightOf, type Placed } from "./place.ts";
 import lcars from "../styles/lcars.css?raw";
-import lcarsScript from "./lcars.js?raw";
+import tokens from "../styles/thejase/tokens.css?raw";
+import { putIn } from "./shared/put-in.js";
 
 const files = import.meta.glob<string>("./code/*.html", { query: "?raw", import: "default", eager: true });
+const shared = import.meta.glob<string>("./shared/*.js", { query: "?raw", import: "default", eager: true });
+const materials = import.meta.glob<string>("../styles/materials/*.css", { query: "?raw", import: "default", eager: true });
+/** A copied file has no script for the materials and no tokens, so the notes stay here and the values go along. The ground has no color: the page of the visitor shows through. */
+const materialOf = (name: string) => {
+  const css = materials[`../styles/materials/${name}`]!.replace(/ *\/\*[\s\S]*?\*\/\n?/g, "\n").replace(/\n{2,}/g, "\n").trim();
+  const values = tokens.match(/^ *--thejase-[\w-]+: [^;]+;/gm)!.map((line) => line.trim()).filter((line, at, all) => {
+    const token = line.split(":")[0]!;
+    return token !== "--thejase-color-background" && css.includes(`var(${token})`) && all.findIndex((other) => other.startsWith(`${token}:`)) === at;
+  });
+  return values.length ? `@layer base { :root { ${values.join(" ")} } }\n${css}` : css;
+};
 const fontData = import.meta.glob<string>("../assets/fonts/lcars/*.woff2", { query: "?inline", import: "default", eager: true });
 export const fontFiles = import.meta.glob<string>("../assets/fonts/lcars/*.woff2", { query: "?url", import: "default", eager: true });
 const LCARS_FONTS = `Resume Narrow is Antonio, cut down. Copyright (c) 2011-12, vernon adams (vern@newtypography.co.uk), with Reserved Font Names 'Antonio'.
@@ -31,43 +43,54 @@ const DOES = labels.table.does;
 
 /** Small things are little ideas or parts of an interface. */
 export const THINGS: Thing[] = [
-  { slug: "knob", name: "knob", does: DOES.knob, size: [24, 24], phoneSize: [56, 56], enlargingStyle: "--dial-size:min(21rem,100vw - 2.5rem)" },
-  { slug: "pull-menu", name: "menu", does: DOES.menu, size: [8, 8], phoneSize: [24, 24], enlargingStyle: "inline-size:8rem;font-size:5rem" },
-  { slug: "bump", name: "bump", does: DOES.bump, size: [27, 16.6], phoneSize: [75, 45], enlargingStyle: "--bump-word:min(5.5rem,16vw);inline-size:min(38rem,100%);block-size:min(21rem,55vw);font-size:1.5rem" },
-  { slug: "foil", name: "foil", does: DOES.foil, size: [28, 18.6], phoneSize: [78, 51], enlargingStyle: "inline-size:min(36rem,100%);font-size:6rem" },
-  { slug: "corner", name: "corner", does: DOES.corner, size: [23, 14], phoneSize: [74, 41], enlargingStyle: "inline-size:min(34rem,100%);min-block-size:19rem;font-size:1.125rem" },
+  { slug: "thermostat", name: "thermostat", does: DOES.thermostat, size: [24, 24], phoneSize: [70, 70], enlargingStyle: "--thejase-thermostat-size:min(19rem,100vw - 2.5rem)" },
+  { slug: "pull-menu", name: "menu", does: DOES.menu, size: [27, 16.1], phoneSize: [90, 53], enlargingStyle: "--thejase-pull-size:min(1.5rem,(100vw - 3rem) / 24.5)" },
+  { slug: "weather-card", name: "weather", does: DOES.weather, size: [27, 16.6], phoneSize: [84, 50], enlargingStyle: "--thejase-weather-size:min(3.6rem,10vw);inline-size:min(38rem,100%);block-size:min(21rem,55vw);font-size:1.5rem" },
+  { slug: "foil", name: "foil", does: DOES.foil, size: [31, 20.6], phoneSize: [78, 51], enlargingStyle: "inline-size:min(36rem,100%);font-size:6rem" },
+  { slug: "task-card", name: "task", does: DOES.task, size: [23, 12.5], phoneSize: [84, 44], enlargingStyle: "font-size:min(1.375rem,4.4vw)" },
   {
-    slug: "frame", name: "frame", does: DOES.frame, size: [30, 14], phoneSize: [88, 46], enlargingStyle: "--stay-top:0px;margin:0;font-size:1.125rem",
+    slug: "frame", name: "frame", does: DOES.frame, size: [30, 14], phoneSize: [88, 46], enlargingStyle: "--thejase-stay-top:0px;margin:0;font-size:1.125rem",
     forStage: (html) => `<div class="scrolls" tabindex="0" role="region" aria-label="${labels.table.frame.region}">${html}</div>`,
     penExtras: { css: "body { place-content: start center; padding-block-end: 60vh }" },
   },
-  { slug: "lcars", name: "lcars", does: DOES.lcars, size: [26, 15], phoneSize: [100, 58], enlargingStyle: "inline-size:min(40rem,100%)", more: { text: labels.table.lcars, href: "/resume-lcars/" } },
+  { slug: "keyboard", name: "keyboard", does: DOES.keyboard, size: [46, 21], phoneSize: [54, 81], enlargingStyle: "inline-size:100%" },
+  { slug: "lcars", name: "lcars", does: DOES.lcars, size: [26, 15.8], phoneSize: [100, 60.6], enlargingStyle: "inline-size:min(40rem,100%)", more: { text: labels.table.lcars, href: "/resume-lcars/" } },
   { slug: "button-color", name: "color", does: DOES.color, size: [20, 14.8], phoneSize: [80, 60], enlargingStyle: "font-size:1.5rem" },
-  { slug: "offline-chat", name: "chat", does: DOES.chat, size: [27, 14.4], phoneSize: [98, 51], enlargingStyle: "inline-size:100%", more: { text: labels.table.liveChat, href: "/labs/live-chat/" } },
+  { slug: "invite", name: "invite", does: DOES.invite, size: [27, 16.2], phoneSize: [88, 62], enlargingStyle: "inline-size:30rem" },
   {
     slug: "film-player", name: "film", does: DOES.film, size: [19, 12], phoneSize: [66, 41], enlargingStyle: "inline-size:100%",
     forStage: (html) => html.replace(filmData, film).replace(coverData, cover).replace(/<b>.*?<\/b> <span>.*?<\/span>/, `<b>${labels.table.film.title}</b>`),
   },
+  { slug: "answer-questions", name: "answer", does: DOES.answer, size: [27, 24], phoneSize: [88, 80], enlargingStyle: "font-size:min(1.125rem,4vw)", more: { text: labels.table.liveChat, href: "/labs/live-chat/" } },
+  { slug: "globe", name: "globe", does: DOES.globe, size: [18, 18], phoneSize: [64, 64], enlargingStyle: "--thejase-globe-size:min(26rem,100vw - 7rem)" },
   {
     slug: "strip", name: "strip", does: DOES.strip, size: [17, 9.4], phoneSize: [88, 46], enlargingStyle: "position:absolute;inset:calc(50% - 3.5rem) 0 auto auto",
-    forStage: (html) => `<div class="window"><p>${labels.table.thisPage}</p>${html.replace("#next", "../knob/").replace("Next page", labels.table.names.knob)}</div>`,
+    forStage: (html) => `<div class="window"><p>${labels.table.thisPage}</p>${html.replace("#next", "../thermostat/").replace("Next page", labels.table.names.thermostat)}</div>`,
     penExtras: { html: "<p>The strip waits at the right side.</p>" },
   },
 ];
 
-const HOME: Thing["name"][] = ["knob", "menu", "bump", "foil", "corner", "frame", "lcars", "film"];
-export const HOME_THINGS = THINGS.filter(({ name }) => HOME.includes(name));
+const ON_THE_TABLE: Thing["name"][] = ["thermostat", "menu", "weather", "globe", "keyboard", "invite", "task", "answer", "foil", "lcars"];
+export const TABLE_THINGS = THINGS.filter(({ name }) => ON_THE_TABLE.includes(name));
 
 const NAME_HEIGHT = 4.6;
 const PHONE_NAME_HEIGHT = 15;
 const boxesOf = (things: Thing[]) => things.map(({ name, size: [width, height] }) => ({ name, width, height: height + NAME_HEIGHT }));
 
+const layouts = new Map<string, ReturnType<typeof findLayout>>();
+
+/** The home page and Labs show the same things, so their places are worked out once in a build. */
 export function layOut(things: Thing[]) {
-  const middleTable = { width: 64, gap: 2.2, nameHeight: NAME_HEIGHT, heading: { width: 32, height: 20 } };
-  const wide = placeForTwoTables(boxesOf(things.slice(0, 2)), boxesOf(things.slice(2)), { width: 100, gap: 2.2, nameHeight: NAME_HEIGHT, heading: { width: 29, height: 18 } }, middleTable);
+  const key = things.map(({ name }) => name).join();
+  if (!layouts.has(key)) layouts.set(key, findLayout(things));
+  return layouts.get(key)!;
+}
+
+function findLayout(things: Thing[]) {
+  const wide = placeEvenly(boxesOf(things), { width: 100, gap: 4.4, nameHeight: NAME_HEIGHT, heading: { width: 29, height: 18 } }).toSorted(byFoot);
   const inOrder = wide.map(({ name }) => things.find((thing) => thing.name === name)!);
-  const middle = placeInOrder(boxesOf(inOrder), middleTable);
-  const phone = placeInOrder(inOrder.map(({ name, phoneSize: [width, height] }) => ({ name, width, height: height + PHONE_NAME_HEIGHT })), { width: 100, gap: 4, nameHeight: PHONE_NAME_HEIGHT, heading: { width: 0, height: 0 } });
+  const middle = placeEvenly(boxesOf(inOrder), { width: 64, gap: 4, nameHeight: NAME_HEIGHT, heading: { width: 32, height: 20 } }, { isOrdered: true });
+  const phone = placeInOrder(inOrder.map(({ name, phoneSize: [width, height] }) => ({ name, width, height: height + PHONE_NAME_HEIGHT })), { width: 100, gap: 4 });
   const styleOf = (kind: string, { x, y }: Placed) => `--_${kind}-along:${x.toFixed(1)};--_${kind}-down:${y.toFixed(1)}`;
   return {
     things: inOrder,
@@ -99,7 +122,7 @@ const lcarsStyleWith = (fonts: Record<string, string>) => {
 };
 
 export function codeOf(slug: string, fonts = fontData) {
-  const file = files[`./code/${slug}.html`]?.trimEnd().replace("marble.mp4", filmData).replace("marble.jpg", coverData).replace('  @import "lcars.css";', () => lcarsStyleWith(fonts)).replace("  // lcars.js", () => lcarsScript.trimEnd().replace(/^(?=.)/gm, "  "));
+  const file = putIn(files[`./code/${slug}.html`] ?? "", (part) => shared[`./shared/${part}`] ?? materialOf(part)!).trimEnd().replace("marble.mp4", filmData).replace("marble.jpg", coverData).replace('  @import "lcars.css";', () => lcarsStyleWith(fonts));
   const [, html, css] = file?.match(/^([\s\S]*?)\n<style>\n([\s\S]*?)<\/style>/) ?? [];
   if (!file || !html || !css) throw new Error(`src/small-things/code/${slug}.html needs markup and a style block`);
   const script = file.match(/<script type="module">\n([\s\S]*?)<\/script>/)?.[1] ?? "";

@@ -14,12 +14,18 @@ const ACCEPTED = [
   { topic: "layout", message: /^text is cut off/, target: /^a > span "Kickstarter"$/, reason: "the name stands in a closed strip that opens for a pointer and for the keyboard" },
   { topic: "layout", message: /^text is cut off, perhaps on purpose$/, target: /^figcaption > b "/, reason: "a small film does not show its title, and the name of its play button contains it" },
   { topic: "axe", message: /^video-caption:/, target: /^video\[src\$="marble\./, reason: "the film has no sound, and the words after its title say what it shows" },
-  { topic: "no JavaScript", message: /do nothing/, target: /^(button\.foil-card|div\.corner > div > input|input\.lcars-title|ul\.lcars-lines\S* > li\S* > input\S*)$/, reason: "the results page says that the foil and the tag stand still without JavaScript, and that the list on the panel does not count or keep its lines" },
-  { topic: "no JavaScript", message: /main text is missing: "02", "03"$/, target: /^label\.lcars-label\S* > small\.lcars-code$/, reason: "the results page says that the list does not count its lines without JavaScript" },
+  { topic: "no JavaScript", message: /do nothing/, target: /^(button\.foil-card\S*|input\.lcars-title|ul\.lcars-lines\S* > li\S* > input\S*)$/, reason: "the results page says that the foil and the tag stand still without JavaScript, and that the list on the panel does not count or keep its lines" },
+  { topic: "no JavaScript", message: /may do nothing/, target: /^(((div\.pull-menu > )?fieldset > )?label:nth-child\(\d+\) > input|select|input\.weather-place|div\.keyboard-display\S* > input|input\.lcars-title|ul\.lcars-lines\S* > li\S* > input\S*)$/, reason: "the results page says that the things that need a script do not react, and a color, a status and a text can still be chosen or typed" },
+  { topic: "no JavaScript", message: /main text is missing/, target: /^(div\.globe > output|span\.thermostat-face\S* > b|b > i|li\.answer-in|li\.is-person\S* > i|label\.lcars-label\S*)$/, reason: "the results page says that the things that need a script do not react" },
+  { topic: "keyboard", message: /covered by something else/, target: /^div\.thermostat\S* > input$/, reason: "the dial lies on its slider, and a ring around the knob shows the focus" },
+  { topic: "keyboard", message: /focus mark is small/, target: /^select$/, reason: "the ring runs around the whole task card, and focus-in-browser.test.mjs measures it" },
+  { topic: "keyboard", message: /focus jumps back up/, target: /^select$/, reason: "the things on the table lie beside each other, and the focus goes to them in the order of their lower edges" },
+  { topic: "hit areas", message: /^under 24 px/, target: /^((div\.pull-menu > )?fieldset > )?label:nth-child\(\d+\) > input \(0 x 0 px\)$/, reason: "the dots of a closed color menu lie inside the press area of its swatch, which opens them at 24 px or more" },
+  { topic: "contrast", message: /too low against what is behind it/, target: /^\.lcars-label:nth-child\(6\) > b \(.* 1% of the text too low\)$/, reason: "the empty box of these letters reaches 0.1 px past its block, and the letters do not" },
 ];
 const KINDS = {
   link: "Link", button: "Button", radio: "Radio button", switch: "Switch", checkbox: "Checkbox", slider: "Slider",
-  textbox: "Text field", combobox: "Menu", DisclosureTriangle: "Disclosure", region: "Text that scrolls",
+  textbox: "Text field", combobox: "Menu", DisclosureTriangle: "Disclosure", region: "Text that scrolls", list: "List that scrolls", log: "Messages that scroll",
 };
 
 const isAccepted = ({ topic, message, targets }) =>

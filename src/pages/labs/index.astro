@@ -2,11 +2,11 @@
 import Page from "../../components/Page.astro";
 import Table from "../../components/table/Table.astro";
 import { deck, labels, typeset } from "../../site/words.ts";
-import { tableSheet, THINGS } from "../../small-things/things.ts";
+import { tableSheet, TABLE_THINGS } from "../../small-things/things.ts";
 ---
 
 <Page {...deck.meta.labs} class="labs-page" sheet={tableSheet()}>
-  <Table things={THINGS} nameLevel="h2">
+  <Table things={TABLE_THINGS} nameLevel="h2">
     <header>
       <h1>{typeset(deck.home.labs)}</h1>
       <p>{labels.table.intro}</p>

@@ -1,4 +1,4 @@
-<!-- One label and one list make a block. Take away or add as many as you like. A second panel on a page needs another name for its radio buttons, and it shares the saved lists with the first. -->
+<!-- One label and one list make a block. The code on a label is yours, and the number in <b> counts what is left. You may leave the number out. Take away or add as many as you like. A second panel on a page needs another name for its radio buttons, and it shares the saved lists with the first. -->
 <div class="lcars lcars-panel">
   <div class="lcars-top">
     <input class="lcars-title" aria-label="Title" placeholder="Routine 047" maxlength="24" autocomplete="off" spellcheck="false">
@@ -6,21 +6,21 @@
   <fieldset>
     <legend>Day</legend>
 
-    <label class="lcars-label"><input type="radio" name="lcars" checked><span>Morning</span> <small class="lcars-code"><b>02</b> <i>left</i></small></label>
+    <label class="lcars-label"><input type="radio" name="lcars" aria-label="Morning" checked>MORN<b>-02</b></label>
     <ul class="lcars-lines" aria-label="Morning">
       <li><input type="checkbox" aria-label="Coffee" checked><input type="text" aria-label="Line 1" value="Coffee" autocomplete="off"></li>
       <li><input type="checkbox" aria-label="Find the keys"><input type="text" aria-label="Line 2" value="Find the keys" autocomplete="off"></li>
       <li><input type="checkbox" aria-label="Find them again"><input type="text" aria-label="Line 3" value="Find them again" autocomplete="off"></li>
     </ul>
 
-    <label class="lcars-label"><input type="radio" name="lcars"><span>Noon</span> <small class="lcars-code"><b>03</b> <i>left</i></small></label>
+    <label class="lcars-label"><input type="radio" name="lcars" aria-label="Noon">NOON<b>-03</b></label>
     <ul class="lcars-lines" aria-label="Noon">
       <li><input type="checkbox" aria-label="Soup"><input type="text" aria-label="Line 1" value="Soup" autocomplete="off"></li>
       <li><input type="checkbox" aria-label="A short walk"><input type="text" aria-label="Line 2" value="A short walk" autocomplete="off"></li>
       <li><input type="checkbox" aria-label="Call back"><input type="text" aria-label="Line 3" value="Call back" autocomplete="off"></li>
     </ul>
 
-    <label class="lcars-label"><input type="radio" name="lcars"><span>Night</span> <small class="lcars-code"><b>03</b> <i>left</i></small></label>
+    <label class="lcars-label"><input type="radio" name="lcars" aria-label="Night">NITE<b>-03</b></label>
     <ul class="lcars-lines" aria-label="Night">
       <li><input type="checkbox" aria-label="Water the plants"><input type="text" aria-label="Line 1" value="Water the plants" autocomplete="off"></li>
       <li><input type="checkbox" aria-label="One more page"><input type="text" aria-label="Line 2" value="One more page" autocomplete="off"></li>
@@ -33,17 +33,27 @@
 <style>
   .lcars.lcars-panel {
     inline-size: 24rem; /* everything in it grows with its width */
-    --title: var(--night); /* the title and the lines */
-    background: none; /* for a dark screen take var(--night), a padding of 1rem and the title var(--ice) */
+    --title: var(--ice); /* the title */
+    --lines: var(--pale); /* the lines, their boxes and the ring of the Tab key */
+    padding: 3.5%;
+    border-radius: 0.75rem;
+    background: #000;
     --type: calc(1.9 * var(--pt)); /* how large the labels and the lines are beside the title */
 
     --pt: calc(100cqi / 372);
     container-type: inline-size;
+    box-sizing: border-box;
     max-inline-size: 100%;
-    color: var(--title);
+    color: var(--lines);
+    color-scheme: dark;
+  }
+  /* A printer leaves the black out. */
+  @media print {
+    .lcars.lcars-panel { --title: var(--night); --lines: var(--night); background: none }
   }
 
   .lcars-panel fieldset {
+    --_undo: max(14 * var(--type), 1.5rem); /* how high Undo is */
     position: relative;
     display: grid;
     grid-auto-rows: calc(50 * var(--pt));
@@ -81,9 +91,9 @@
   .lcars-panel .lcars-title:focus {
     outline: 0;
   }
-  .lcars-panel .lcars-top:has(:focus-visible),
-  .lcars-panel label:has(:focus-visible) {
-    outline: 2px solid var(--title);
+  .lcars-panel:not(.is-by-pointer) .lcars-top:has(:focus-visible),
+  .lcars-panel:not(.is-by-pointer) label:has(:focus-visible) {
+    outline: 2px solid var(--lines);
     outline-offset: 2px;
   }
 
@@ -97,22 +107,19 @@
     padding-block-end: calc(3.25 * var(--type));
     cursor: pointer;
   }
-  .lcars-panel label small {
-    background: none;
-    position: absolute;
-    inset-block-end: calc(3.25 * var(--type));
-    inset-inline-start: calc(3.06 * var(--type));
-  }
   .lcars-panel label b {
     font: inherit;
-  }
-  .lcars-panel label i {
-    position: absolute;
-    clip-path: inset(50%);
+    font-variant-numeric: tabular-nums;
   }
   .lcars-panel label:hover,
   .lcars-panel label:has(:checked) {
     --block: var(--ice);
+  }
+  /* All is done: the light of the block goes out. */
+  .lcars-panel label:has(+ ul :checked):not(:has(+ ul [type="checkbox"]:not(:checked, :disabled))) {
+    background: none;
+    box-shadow: inset 0 0 0 max(1px, 0.7 * var(--type)) var(--block);
+    color: var(--block);
   }
   @media (forced-colors: active) {
     .lcars-panel label:has(:checked) {
@@ -128,7 +135,7 @@
 
   .lcars-panel .lcars-lines {
     --_text-start: calc(var(--arm) + 0.101 * 42 * var(--pt) + 7.62 * var(--type));
-    --_row: max(14 * var(--type), 1.54rem);
+    --_row: max(14 * var(--type), 1.65rem);
     --_checkbox: 1.5rem;
 
     position: absolute;
@@ -138,7 +145,7 @@
     align-content: start;
     row-gap: 0;
     margin: 0;
-    padding: 0;
+    padding: 0 0 var(--_undo); /* so that no line stays under Undo */
     overflow: hidden auto;
     scrollbar-width: thin;
     list-style: none;
@@ -174,12 +181,16 @@
   }
   .lcars-lines [type="text"]:focus {
     outline: 0;
-    background: linear-gradient(var(--deep) 0 0) 0 100% / 100% max(2px, 0.7 * var(--type)) no-repeat;
   }
-  .lcars-lines [type="checkbox"]:focus-visible,
-  .lcars-panel button:focus-visible {
-    outline: 2px solid var(--title);
+  .lcars-panel:not(.is-by-pointer) .lcars-lines [type="text"]:focus {
+    background: linear-gradient(var(--ice) 0 0) 0 100% / 100% max(2px, 0.7 * var(--type)) no-repeat;
+  }
+  .lcars-panel:not(.is-by-pointer) .lcars-lines [type="checkbox"]:focus-visible {
+    outline: 2px solid var(--lines);
     outline-offset: -2px;
+  }
+  @media (forced-colors: active) {
+    .lcars-panel:not(.is-by-pointer) .lcars-lines [type="text"]:focus { outline: 2px solid Highlight; outline-offset: -2px }
   }
 
   .lcars-lines [type="checkbox"] {
@@ -204,7 +215,7 @@
     background: currentColor;
     forced-color-adjust: none;
   }
-  .lcars-lines :disabled {
+  .lcars-lines [type="checkbox"]:disabled {
     opacity: 0.5;
     cursor: default;
   }
@@ -213,32 +224,39 @@
     text-decoration: line-through;
   }
 
+  /* A button is like a lamp that stays in its place. Del lights up when its line has the pointer or the focus, and Undo when there is something to undo. */
   .lcars-panel button {
+    --_glow: 20%;
+    --_letters: color-mix(in srgb, var(--ice) 80%, #000);
     box-sizing: border-box;
     align-self: stretch;
-    margin: 0;
+    min-inline-size: 1.5rem;
+    margin: 0 0 max(1px, 0.7 * var(--type));
     padding: 0 calc(3.06 * var(--type));
     border: 0;
     border-radius: 0;
-    background: var(--ice);
+    background: color-mix(in srgb, var(--ice) var(--_glow), #000);
+    color: var(--_letters);
     text-box: normal;
     cursor: pointer;
+
+    @media (pointer: coarse) { --_glow: 30% }
+    @media (prefers-contrast: more) { --_glow: 65%; --_letters: #000 }
+    li:is(:hover, :focus-within) > &:enabled,
+    fieldset > &:enabled { --_glow: 100%; --_letters: #000 }
+    &:disabled { cursor: default }
+    .lcars-panel:not(.is-by-pointer) &:focus-visible { outline: 2px solid #000; outline-offset: -4px }
+    @media print { visibility: hidden }
   }
-  .lcars-panel .lcars-lines + button {
+  .lcars-panel fieldset > button {
     position: absolute;
     inset: auto 0 0 auto;
-    block-size: calc(14 * var(--type));
-    min-block-size: 1.5rem;
+    block-size: var(--_undo);
+    margin: 0;
   }
-  .lcars-panel li:not(:focus-within) button {
-    opacity: 0;
-    pointer-events: none;
-  }
-  @media (hover: hover) {
-    .lcars-panel li:hover button {
-      opacity: 1;
-      pointer-events: auto;
-    }
+  /* In a small panel Undo stands in the place of the last button, which is always off. */
+  @container (inline-size < 22rem) {
+    .lcars-lines li:last-child > button { visibility: hidden }
   }
 
   .lcars-panel[data-ends] .lcars-top::after {
@@ -257,18 +275,19 @@
 
   @media (pointer: coarse) {
     .lcars-panel fieldset {
+      --_undo: 2.75rem;
       grid-auto-rows: max(50 * var(--pt), 3.75rem);
+    }
+    .lcars-lines li:last-child > button {
+      visibility: hidden;
     }
     .lcars-panel .lcars-lines {
       --_row: max(14 * var(--type), 2.75rem);
       --_checkbox: 2.75rem;
     }
-    .lcars-panel .lcars-lines + button {
-      block-size: 2.75rem;
-    }
   }
   @media (scripting: none) {
-    .lcars-panel label small {
+    .lcars-panel label b {
       display: none;
     }
   }
@@ -280,5 +299,8 @@
 </style>
 
 <script type="module">
-  // lcars.js
+  // shared: focus.js
+  for (const panel of document.querySelectorAll(".lcars-panel")) noRingByPointer(panel);
+
+  // shared: lcars.js
 </script>

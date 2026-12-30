@@ -33,33 +33,81 @@
   "table": {
     "intro": "I design parts of interfaces and write their code. Try each one here, and press its name to get the code.",
     "stop": "Stop the movement",
-    "names": { "knob": "Knob", "bump": "Bump", "corner": "Corner", "strip": "Strip", "menu": "Pull menu", "film": "Film player", "frame": "Frame", "foil": "Foil", "lcars": "LCARS", "color": "Button color", "chat": "Offline chat" },
+    "names": { "thermostat": "Thermostat", "weather": "Weather card", "task": "Task card", "strip": "Next-page strip", "menu": "Color menu", "film": "Film player", "keyboard": "Keyboard", "frame": "Scrolling frame", "foil": "Foil card", "lcars": "LCARS list", "color": "Button color", "invite": "Invite form", "globe": "Globe", "answer": "Answer each question" },
     "does": {
-      "knob": "A dial made from a range input. Turn it with a finger, a pointer or the arrow keys.",
-      "bump": "Open it, and the text slides in and tips the word over. It is a details element.",
-      "corner": "The card makes room for the label in its corner while you type. The focus ring follows the shape.",
-      "menu": "A menu that opens in a circle around its button. Its choices change the letter.",
+      "thermostat": "A thermostat. Turn the knob to set the temperature, and the room warms up or cools down.",
+      "weather": "The real forecast for any town in the US. Pull the panel up for the next hours, or press the city to change it.",
+      "answer": "Answer a message that asks more than one thing. Press a question and answer it, and the next one opens. Nothing here is really sent.",
+      "task": "A task card with its status in the corner. Change the status, and the notch around it changes size to fit.",
+      "menu": "A round menu for picking a paint color. Press the round swatch, drag toward a color, and let go.",
+      "keyboard": "A keyboard you can type on, with a mouse or with your own keys. If there’s room, drag its right edge to switch between full size, compact, and number pad.",
       "frame": "A box that scrolls while its whole border stays in view.",
       "foil": "A card that leans toward the pointer. Its colors move with the light.",
       "film": "A video player with large controls. When the film plays, the title moves aside and stays in view.",
+      "globe": "A globe you can spin. Drag it or give it a push, and it says hello from a city. Press the target, and it turns to where you are.",
       "strip": "A link to the next page at the right edge of the window. It opens when you point at it or reach it with the Tab key.",
       "lcars": "A list for each part of the day, inspired by Star Trek’s LCARS.",
       "color": "Move the slider to color the button. Its text turns black or white, whichever is easier to read.",
-      "chat": "Pull the plug and keep writing. When the plug is in again, each message arrives once and in order."
+      "invite": "A form for inviting people by email. Type an address and press Enter, or paste a whole list."
     },
-    "page": { "code": "The code", "copy": "Copy the code", "copied": "Copied", "notCopied": "Not copied", "openPen": "Open in CodePen", "license": "Everybody may use this code. It is under the MIT license.", "filmLicense": "The film and its picture are not. Put in your own." },
+    "notes": {
+      "thermostat": [
+        "Turn it and hold it. Nothing starts until you let go, so you can change your mind.",
+        "One number means that the room is there. While it warms up or cools down, you see both.",
+        "It uses the unit of your region. A real room takes much longer than this one."
+      ],
+      "menu": [
+        "I wanted a radial menu because they’re cool, and pretty easy to put together with some CSS trig.",
+        "The color changes as you drag, so you can look at it before you let go. Go back to the middle to change nothing.",
+        "A plain click opens the menu too. Underneath are radio buttons, so the arrow keys work."
+      ],
+      "weather": [
+        "Pull faster, and the temperature jumps higher. Pull slowly, and it rides up on the edge.",
+        "The bar names the worst weather ahead. If rain and storms are coming, it says storms.",
+        "Your browser asks the National Weather Service after you open the card or type a town. Before an answer comes, it shows no number."
+      ],
+      "globe": [
+        "I built Travel Channel’s world map. It had a globe to spin for anyone who couldn’t decide where to go.",
+        "The harder you push, the farther it goes. You can also turn it with the arrow keys.",
+        "The target asks your browser for your location, and your browser asks you. Your location stays in your browser.",
+        "The land is drawn as lines of latitude on a canvas, from public domain map data. It’s one file with no library."
+      ],
+      "keyboard": [
+        "The three layouts are CSS container queries. When a key has no room, it slides behind the key that does the same job.",
+        "Type 12 * 4 on the number pad and press Enter, and it does the math.",
+        "The proportions are those of a real keyboard: 18 mm caps, one every 19.05 mm."
+      ],
+      "invite": [
+        "I reworked PagerDuty’s invite form, where Enter adds a line for the next person. This is just that part.",
+        "The whole list is one textarea, so undo, copy and the arrow keys are the browser’s own.",
+        "Paste a list, and every word stays. A line without a valid address turns red, so you can fix it."
+      ],
+      "answer": [
+        "Answer all three with Enter. They leave as one reply.",
+        "Leave one out. It keeps standing out in the message, so you see what is left.",
+        "Change your mind while a question is on its way. It turns round."
+      ],
+      "task": [
+        "The status is a normal select, so it works with the keyboard and with a screen reader.",
+        "The card is one CSS shape(). The same outline, a few pixels smaller, is the focus ring.",
+        "Each status sets the width of the notch in one line of CSS. If you use a mouse, there’s no ring."
+      ]
+    },
+    "page": {
+      "code": "The code",
+      "copy": "Copy the code",
+      "copied": "Copied",
+      "notCopied": "Not copied",
+      "openPen": "Open in CodePen",
+      "license": "Everybody may use this code. It is under the MIT license.",
+      "filmLicense": "The film and its picture are not. Put in your own."
+    },
+    "invite": ["Ana Lima <ana@example.com>", "ben@example.com"],
     "liveChat": "The live chat, with a server",
     "turnLamp": "Turn the lamp",
-    "bump": { "word": "Soup", "note": "Onion today, with bread and a pear after." },
-    "corner": { "tag": "Tag", "word": "New", "note": "Type in the corner. The card makes room." },
-    "chat": { "plug": "Plug", "ana": "Ana", "ben": "Ben", "first": "Soup at 7?", "answer": "Yes!", "waits": "Bring bread" },
     "foil": "Foil",
-    "foilCard": "Foil card",
+    "foilCard": "Foil to tilt",
     "lcars": "My resume in LCARS",
-    "menu": {
-      "name": "Change the letter",
-      "choices": { "bigger": "Bigger", "right": "Turn right", "invert": "Invert", "smaller": "Smaller", "flip": "Flip", "left": "Turn left" }
-    },
     "frame": {
       "tab": "Packing",
       "region": "Packing list",
@@ -75,7 +123,14 @@
         "Passport. Look once more."
       ]
     },
-    "film": { "title": "A marble run", "told": "A film without sound. A man lets a marble go on a wooden run on the wall, and it rolls from rail to rail toward a red cup.", "captions": "Captions", "play": "Play", "pause": "Pause", "again": "Play again" },
+    "film": {
+      "title": "A marble run",
+      "told": "A film without sound. A man lets a marble go on a wooden run on the wall, and it rolls from rail to rail toward a red cup.",
+      "captions": "Captions",
+      "play": "Play",
+      "pause": "Pause",
+      "again": "Play again"
+    },
     "thisPage": "This page"
   },
   "close": "Close",

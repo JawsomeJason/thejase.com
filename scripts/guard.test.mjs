@@ -19,6 +19,8 @@ test("each kind of change gets its tests", () => {
   assert.equal(forFiles("src/small-things/code/globe.html").tests.get("small-things"), "(globe|^a )");
   assert.equal(forFiles("src/small-things/code/globe.html", "src/small-things/things.ts").tests.get("small-things"), undefined);
   assert.ok(forFiles("src/small-things/code/globe.html", "src/small-things/things.ts").tests.has("small-things"));
+  assert.equal(forFiles("src/small-things/shared/thermostat.js").tests.get("small-things"), "(thermostat|^a )");
+  assert.equal(forFiles("src/small-things/shared/put-in.js").tests.get("small-things"), undefined);
   assert.ok(forFiles("src/components/wall/Tile.astro").tests.has("wall-in-browser"));
   assert.ok(forFiles("src/exhibits/pagerduty/invite/start.js").tests.has("pagerduty-in-browser"));
   assert.deepEqual([...forFiles("scripts/walk.test.mjs").tests.keys()], ["walk"]);

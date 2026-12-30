@@ -1,0 +1,579 @@
+<!-- Your real keyboard types in the field by itself. The keys on the screen are for a mouse or a finger. -->
+<div class="keyboard">
+  <div class="keyboard-case">
+    <div class="keyboard-display formed">
+      <output></output>
+      <input aria-label="Type here" placeholder="Type here" inputmode="none" autocomplete="off" autocapitalize="none" spellcheck="false" />
+    </div>
+    <div class="keyboard-keys"></div>
+    <label class="keyboard-edge"><i class="formed"></i><input type="range" min="0" max="2" value="2" aria-label="Keyboard size" /></label>
+  </div>
+</div>
+
+<style>
+  /* shared: light.css */
+  /* shared: formed.css */
+  .keyboard {
+    --thejase-keyboard-ink: #23272e; /* the letters */
+    --thejase-keyboard-key: 46px; /* the largest a key gets */
+
+    /* One em is one key with its gap, 19.05 mm on a real keyboard. */
+    --_full: 23.1;
+    --_compact: 16.5;
+    --_pad: 4.6;
+    container-type: inline-size;
+    inline-size: min(66rem, 100vw - 4rem);
+    color: var(--thejase-keyboard-ink);
+    font-family: system-ui, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .keyboard * {
+    box-sizing: border-box;
+  }
+  .keyboard-case {
+    --_edge: calc(var(--_span, var(--_full)) * 1em);
+    --_largest: 2;
+    --_fits: 22.6;
+    --_rows: 6.25;
+    --_tall: 6.25;
+    --_step: tan(atan2(0.07em, 1px)); /* how far a key stands out, in pixels without the unit */
+    position: relative;
+    inline-size: var(--_edge);
+    block-size: calc((var(--_rows) + 2.3) * 1em);
+    margin: 0 auto calc((var(--_tall) - var(--_rows)) * 1em);
+    padding: 0.3em;
+    font-size: min(100cqi / var(--_full), var(--thejase-keyboard-key));
+    transition: 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-property: block-size, margin;
+  }
+  /* A size needs room for 24 px on each key, so that a finger hits the right one. A phone gets the number pad. */
+  @container (width < 555px) {
+    .keyboard-case {
+      --_largest: 1;
+      --_fits: 16;
+      --_rows: 5;
+      --_tall: 5;
+      --_edge: calc(var(--_span, var(--_compact)) * 1em);
+      font-size: min(100cqi / var(--_compact), var(--thejase-keyboard-key));
+    }
+  }
+  @container (width < 396px) {
+    .keyboard-case {
+      --_largest: 0;
+      --_fits: 4.1;
+      --_edge: calc(var(--_span, var(--_pad)) * 1em);
+      font-size: min(100cqi / var(--_pad), var(--thejase-keyboard-key));
+    }
+    .keyboard-case .keyboard-edge {
+      display: none;
+    }
+  }
+
+  .keyboard-display {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    block-size: 1.55em;
+    margin-block-end: 0.12em;
+    border-radius: 0.42em;
+    /* Pressed into the ground */
+    --thejase-formed-height: calc(var(--_step) * -1);
+  }
+  .keyboard:not(.is-by-pointer) .keyboard-display:has(:focus-visible) {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
+  .keyboard-display > * {
+    inline-size: 100%;
+    overflow: hidden;
+    border: 0;
+    padding: 0 max(0.45em, 14px);
+    outline: 0;
+    background: none;
+    color: inherit;
+    font-family: ui-monospace, Menlo, monospace;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .keyboard-display output {
+    padding-block-start: 0.4em;
+    font-size: max(0.32em, 11px);
+    line-height: 1.3;
+    opacity: 0.8;
+  }
+  .keyboard-display output:empty {
+    display: none;
+  }
+  .keyboard-display input {
+    grid-row: 2;
+    min-block-size: 24px;
+    font-size: max(0.5em, 16px);
+    line-height: 1.3;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .keyboard-display input::placeholder {
+    color: inherit;
+    opacity: 0.7;
+  }
+
+  /* The keys ask how wide this box is. The script gives it one of three widths, but any other layout can do that too. */
+  .keyboard-keys {
+    container: keys / inline-size;
+    position: absolute;
+    inset: 2.05em auto 0.2em 0.3em;
+    inline-size: calc(var(--_fits) * 1em);
+    clip-path: inset(-1em calc(var(--_fits) * 1em - var(--_edge) + 0.3em) -1em -1em);
+    touch-action: manipulation;
+  }
+  .keyboard-keys button {
+    --_x: var(--_full-x);
+    --_y: var(--_full-y);
+    --_w: var(--_full-w);
+    --_h: var(--_full-h);
+    --_on: var(--_full-on);
+  }
+  @container keys (width < 20em) {
+    .keyboard-keys button {
+      --_x: var(--_compact-x);
+      --_y: var(--_compact-y);
+      --_w: var(--_compact-w);
+      --_h: var(--_compact-h);
+      --_on: var(--_compact-on);
+    }
+  }
+  @container keys (width < 10em) {
+    .keyboard-keys button {
+      --_x: var(--_pad-x);
+      --_y: var(--_pad-y);
+      --_w: var(--_pad-w);
+      --_h: var(--_pad-h);
+      --_on: var(--_pad-on);
+    }
+  }
+
+  .keyboard-keys button {
+    position: absolute;
+    inset: 0 auto auto 0;
+    translate: calc(var(--_x) * 1em) calc(var(--_y) * 1em);
+    inline-size: calc(var(--_w) * 1em);
+    block-size: calc(var(--_h) * 1em);
+    opacity: var(--_on);
+    visibility: visible;
+    scale: calc(0.6 + 0.4 * var(--_on));
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition:
+      translate 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+      inline-size 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+      block-size 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+      scale 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.16s;
+  }
+  .keyboard-keys .is-away {
+    pointer-events: none;
+  }
+  /* A key has no color. The ground swells up under it. */
+  .keyboard-keys span {
+    position: absolute;
+    inset: 0.075em;
+    --thejase-formed-height: var(--_step);
+    display: grid;
+    align-content: center;
+    padding-inline: 0.03em;
+    border-radius: 0.24em;
+    text-align: center;
+  }
+  .keyboard-keys .is-down span,
+  .keyboard-keys .is-locked span {
+    --thejase-formed-height: calc(var(--_step) * -2.6);
+    --thejase-formed-color: color-mix(in srgb, var(--thejase-keyboard-ink) 9%, transparent);
+  }
+  /* The material turns the height over under a finger. */
+  .keyboard-keys button:active span {
+    --thejase-formed-height: calc(var(--_step) * 5.2);
+    --thejase-formed-color: color-mix(in srgb, var(--thejase-keyboard-ink) 9%, transparent);
+  }
+  .keyboard-keys .is-down b {
+    translate: 0.03em 0.05em;
+  }
+  .keyboard-keys b {
+    overflow: hidden;
+    font-size: var(--_legend, 0.36em);
+    font-weight: 500;
+    line-height: 1.12;
+    white-space: nowrap;
+  }
+  .keyboard-keys small {
+    color: color-mix(in srgb, var(--thejase-keyboard-ink) 75%, transparent);
+    font-size: 0.27em;
+    line-height: 1.1;
+  }
+  .keyboard-keys i {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+  .keyboard-keys .is-word {
+    --_legend: min(0.255em, 12px);
+  }
+
+  .keyboard-edge {
+    position: absolute;
+    inset: 0 -16px 0 auto;
+    inline-size: 16px;
+    padding-block-start: calc(1.075em - 20px); /* beside the display, where it covers no key */
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  .keyboard-edge i {
+    --thejase-formed-height: var(--_step);
+    display: block;
+    inline-size: 14px;
+    block-size: 40px;
+    margin-inline-start: -7px;
+    border-radius: 7px;
+    font: 600 13px / 36px system-ui, sans-serif;
+    text-align: center;
+    transition: scale 0.15s;
+  }
+  .keyboard-edge i::before {
+    content: "‹›" / "";
+  }
+  .keyboard-edge:is(:hover, .is-held) i {
+    scale: 1.12;
+  }
+  .keyboard:not(.is-by-pointer) .keyboard-edge:has(:focus-visible) i {
+    outline: 2px solid;
+    outline-offset: 2px;
+  }
+  .keyboard-edge input {
+    position: absolute;
+    inline-size: 100%;
+    margin: 0;
+    overflow: hidden; /* the thumb is wider than this strip, and the page would scroll sideways */
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (forced-colors: active) {
+    .keyboard-case,
+    .keyboard-display,
+    .keyboard-keys span,
+    .keyboard-edge i {
+      border: 1px solid;
+    }
+    .keyboard-keys .is-down span,
+    .keyboard-keys .is-locked span {
+      outline: 2px solid Highlight;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .keyboard-case,
+    .keyboard-keys :is(button, span) {
+      transition: none;
+    }
+  }
+</style>
+
+<script type="module">
+  // Each row: where it starts, then its keys. "Tab:1.5" is 1.5 keys wide, ":1x2" is two rows tall and "-:.25" is a gap.
+  const LAYOUTS = {
+    full: [
+      [0, 0, "Escape -:1 F1 F2 F3 F4 -:.5 F5 F6 F7 F8 -:.5 F9 F10 F11 F12 -:.25 PrintScreen ScrollLock Pause"],
+      [0, 1.25, "Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal Backspace:2 -:.25 Insert Home PageUp"],
+      [0, 2.25, "Tab:1.5 KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Backslash:1.5 -:.25 Delete End PageDown"],
+      [0, 3.25, "CapsLock:1.75 KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Enter:2.25"],
+      [0, 4.25, "ShiftLeft:2.25 KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash ShiftRight:2.75 -:1.25 ArrowUp"],
+      [0, 5.25, "ControlLeft:1.25 MetaLeft:1.25 AltLeft:1.25 Space:6.25 AltRight:1.25 MetaRight:1.25 ContextMenu:1.25 ControlRight:1.25 -:.25 ArrowLeft ArrowDown ArrowRight"],
+      [18.5, 1.25, "NumLock NumpadDivide NumpadMultiply NumpadSubtract"],
+      [18.5, 2.25, "Numpad7 Numpad8 Numpad9 NumpadAdd:1x2"],
+      [18.5, 3.25, "Numpad4 Numpad5 Numpad6"],
+      [18.5, 4.25, "Numpad1 Numpad2 Numpad3 NumpadEnter:1x2"],
+      [18.5, 5.25, "Numpad0:2 NumpadDecimal"],
+    ],
+    compact: [
+      [0, 0, "Escape Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal Backspace:2 Delete"],
+      [0, 1, "Tab:1.5 KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Backslash:1.5 PageUp"],
+      [0, 2, "CapsLock:1.75 KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Enter:2.25 PageDown"],
+      [0, 3, "ShiftLeft:2.25 KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash ShiftRight:1.75 ArrowUp End"],
+      [0, 4, "ControlLeft:1.25 MetaLeft:1.25 AltLeft:1.25 Space:6.25 AltRight MetaRight ControlRight ArrowLeft ArrowDown ArrowRight"],
+    ],
+    pad: [
+      [0, 0, "NumLock NumpadDivide NumpadMultiply NumpadSubtract"],
+      [0, 1, "Numpad7 Numpad8 Numpad9 NumpadAdd:1x2"],
+      [0, 2, "Numpad4 Numpad5 Numpad6"],
+      [0, 3, "Numpad1 Numpad2 Numpad3 NumpadEnter:1x2"],
+      [0, 4, "Numpad0:2 NumpadDecimal"],
+    ],
+  };
+  // Where a key goes when a layout has no room for it: behind the key that does the same.
+  const TWINS = {
+    Backquote: "Escape", Insert: "Delete", Home: "End", PrintScreen: "Delete", ScrollLock: "PageUp", Pause: "PageDown", ContextMenu: "MetaRight", NumLock: "Backspace",
+    NumpadDivide: "Slash", NumpadMultiply: "Digit8", NumpadSubtract: "Minus", NumpadAdd: "Equal", NumpadEnter: "Enter", NumpadDecimal: "Period",
+  };
+  for (let n = 0; n < 10; n++) TWINS[`Numpad${n}`] = `Digit${n}`;
+  for (let n = 1; n < 13; n++) TWINS[`F${n}`] = ["Minus", "Equal"][n - 11] ?? `Digit${n % 10}`;
+  const PAD_TWINS = Object.fromEntries(Object.entries(TWINS).filter(([code]) => code.startsWith("Numpad")).map(([code, twin]) => [twin, code]));
+
+  // What a key types, without and with Shift. The letters and digits follow below.
+  const SIGNS = {
+    Backquote: "`~", Minus: "-_", Equal: "=+", BracketLeft: "[{", BracketRight: "]}", Backslash: "\\|", Semicolon: ";:", Quote: "'\"", Comma: ",<", Period: ".>", Slash: "/?", Space: "  ",
+    NumpadDivide: "/", NumpadMultiply: "*", NumpadSubtract: "-", NumpadAdd: "+", NumpadDecimal: ".",
+  };
+  [..."!@#$%^&*()"].forEach((sign, i) => (SIGNS[`Digit${(i + 1) % 10}`] = `${(i + 1) % 10}${sign}`));
+  for (const letter of "abcdefghijklmnopqrstuvwxyz") SIGNS[`Key${letter.toUpperCase()}`] = letter + letter.toUpperCase();
+  for (let n = 0; n < 10; n++) SIGNS[`Numpad${n}`] = `${n}`;
+  const LEGENDS = {
+    Escape: "Esc", Backspace: "Backspace", CapsLock: "Caps", ShiftLeft: "Shift", ShiftRight: "Shift", ControlLeft: "Ctrl", ControlRight: "Ctrl", MetaLeft: "Cmd", MetaRight: "Cmd", AltLeft: "Alt", AltRight: "Alt",
+    ContextMenu: "Menu", PrintScreen: "PrtSc", ScrollLock: "ScrLk", Insert: "Ins", Delete: "Del", PageUp: "PgUp", PageDown: "PgDn", ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→",
+    NumLock: "Clear", NumpadMultiply: "×", NumpadDivide: "÷", NumpadSubtract: "−", NumpadEnter: "Enter", Space: "",
+  };
+
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // shared: drag.js
+
+  // shared: spring.js
+
+  // shared: focus.js
+
+  const placesOf = (rows) => {
+    const places = {};
+    for (const [left, y, keys] of rows) {
+      let x = left;
+      for (const key of keys.split(" ")) {
+        const [code, size = "1"] = key.split(":");
+        const [w, h = 1] = size.split("x").map(Number);
+        if (code !== "-") places[code] = { x, y, w, h, on: 1 };
+        x += w;
+      }
+    }
+    return places;
+  };
+
+  // "12 * 4" gives 48. Anything that is not a sum gives nothing.
+  function calculate(text) {
+    if (!/^\s*-?\d*\.?\d+(\s*[-+*/]\s*-?\d*\.?\d+)+\s*$/.test(text)) return;
+    const terms = [];
+    for (const [, sign, number] of text.matchAll(/([-+*/]?)\s*(-?\d*\.?\d+)/g)) {
+      if (sign === "*") terms.push(terms.pop() * number);
+      else if (sign === "/") terms.push(terms.pop() / number);
+      else terms.push(sign === "-" ? -number : +number);
+    }
+    const sum = terms.reduce((a, b) => a + b);
+    return Number.isFinite(sum) ? `${+sum.toPrecision(12)}` : "Can't divide by 0";
+  }
+
+  for (const keyboard of document.querySelectorAll(".keyboard")) {
+    const [box, board, edge] = [".keyboard-case", ".keyboard-keys", ".keyboard-edge"].map((part) => keyboard.querySelector(part));
+    const [field, slider] = keyboard.querySelectorAll("input");
+    const lastLine = keyboard.querySelector("output");
+    noRingByPointer(keyboard);
+
+    const places = Object.fromEntries(Object.entries(LAYOUTS).map(([name, rows]) => [name, placesOf(rows)]));
+    const keys = {};
+    for (const code in places.full) {
+      const key = (keys[code] = document.createElement("button"));
+      const [sign = "", shifted = ""] = SIGNS[code] ?? "";
+      const legend = LEGENDS[code] ?? (shifted && sign.toUpperCase() === shifted ? shifted : sign || code);
+      const isDouble = shifted && shifted !== legend && code !== "Space";
+      Object.assign(key, { type: "button", tabIndex: -1 });
+      // The legend is the name of a key. Two keys with one legend need a longer name.
+      const [, part] = code.match(/^(?:Shift|Control|Meta|Alt)(Left|Right)$/) ?? [];
+      if (part) key.ariaLabel = `${part} ${legend}`;
+      else if (/^Numpad(\d|Enter)|^Space/.test(code)) key.ariaLabel = code.replace("Numpad", "Numpad ");
+      key.innerHTML = `<span class="formed">${isDouble ? '<small aria-hidden="true"></small>' : ""}<b></b></span>`;
+      if (isDouble) key.querySelector("small").textContent = shifted;
+      key.querySelector("b").textContent = legend;
+      // A label needs a word that the key shows, and a point is none. So this word is there, but nobody sees it.
+      if (code === "NumpadDecimal") key.firstChild.append(Object.assign(document.createElement("i"), { textContent: " Numpad" }));
+      key.classList.toggle("is-word", legend.length > 1);
+      key.dataset.code = code;
+      for (const [name, all] of Object.entries(places)) {
+        const twin = all[code] ?? all[TWINS[code]] ?? all[PAD_TWINS[code]] ?? places.compact[code] ?? places.compact[TWINS[code]];
+        // A key that hides stays inside the case, or it would make a narrow page wider.
+        const last = Math.max(...Object.values(all).map(({ x }) => x));
+        const x = Math.min(twin?.x, last);
+        const place = all[code] ?? { ...twin, x, w: Math.min(twin.w, last + 1 - x), on: 0 };
+        for (const side in place) key.style.setProperty(`--_${name}-${side}`, place[side]);
+      }
+      board.append(key);
+    }
+
+    // The size. The edge follows the pointer, and the keys change places once it is past the middle between two sizes.
+    const NAMES = ["pad", "compact", "full"];
+    const WORDS = ["Number pad", "Compact keyboard", "Full keyboard"];
+    const HOLD = 8; // px the pointer goes past the middle, so that a shaky pointer does not switch back and forth
+    const GIVE = 1.2; // how far the edge gives past the smallest and the largest size, in keys
+    const widths = NAMES.map((name) => Number(getComputedStyle(keyboard).getPropertyValue(`--_${name}`)));
+    const unit = () => parseFloat(getComputedStyle(box).fontSize);
+    const largest = () => Number(getComputedStyle(box).getPropertyValue("--_largest"));
+    const wide = { at: 0, speed: 0 };
+    let chosen = 2; // comes back when there is room for it again
+    let size, isHeld;
+
+    const isOn = (code) => code in places[NAMES[size]];
+    function layOut(next) {
+      if (next === size) return;
+      size = next;
+      box.style.setProperty("--_fits", widths[size] - 0.5);
+      box.style.setProperty("--_rows", size === 2 ? 6.25 : 5);
+      slider.value = size;
+      slider.ariaValueText = WORDS[size];
+      for (const [code, key] of Object.entries(keys)) {
+        key.classList.toggle("is-away", !isOn(code));
+        key.ariaHidden = !isOn(code);
+      }
+    }
+    const nearest = (at) => widths.slice(0, largest() + 1).reduce((best, width, i) => (Math.abs(width - at) < Math.abs(widths[best] - at) ? i : best), 0);
+    const showEdge = () => box.style.setProperty("--_span", wide.at);
+    const settle = loop((ms) => {
+      if (isHeld) return false;
+      const isMoving = !calm.matches && spring(wide, widths[size], 0.022, ms);
+      if (!isMoving) Object.assign(wide, { at: widths[size], speed: 0 });
+      showEdge();
+      return isMoving;
+    });
+    function goTo(next) {
+      slider.max = largest();
+      layOut(Math.min(next, largest()));
+      settle();
+    }
+
+    let from;
+    onDrag(edge, {
+      start() {
+        isHeld = true;
+        from = wide.at;
+        edge.classList.add("is-held");
+        slider.focus({ preventScroll: true });
+      },
+      move({ x }) {
+        // The case stands in the middle, so its edge moves half as far as its width grows.
+        const at = from + (2 * x) / unit();
+        const [low, high] = [widths[0], widths[largest()]];
+        const past = at < low ? at - low : Math.max(0, at - high);
+        wide.at = at - past + (GIVE * past) / (GIVE + Math.abs(past));
+        const next = nearest(wide.at);
+        const pastMiddle = (Math.abs(widths[size] - wide.at) - Math.abs(widths[next] - wide.at)) / 4;
+        if (pastMiddle * unit() > HOLD) layOut(next);
+        showEdge();
+      },
+      end({ speedX, isCanceled }) {
+        isHeld = false;
+        edge.classList.remove("is-held");
+        wide.speed = isCanceled ? 0 : (2 * speedX) / unit();
+        goTo((chosen = nearest(wide.at + wide.speed * 160)));
+      },
+    });
+    // Without this, the default action of the press moves focus away again.
+    edge.addEventListener("mousedown", (event) => event.preventDefault());
+    slider.addEventListener("input", () => goTo((chosen = +slider.value)));
+
+    slider.max = largest();
+    layOut(largest());
+    wide.at = widths[size];
+    showEdge();
+    new ResizeObserver(() => !isHeld && goTo(chosen)).observe(keyboard);
+
+    // The keys. A key that this size does not have lights up its twin.
+    const seen = (code) => keys[[code, TWINS[code], PAD_TWINS[code]].find((one) => one in keys && isOn(one))];
+    const press = (code) => seen(code)?.classList.add("is-down");
+    // The size may have changed while the key was down, so its twins come up too.
+    const release = (code) => [code, TWINS[code], PAD_TWINS[code]].forEach((one) => keys[one]?.classList.remove("is-down"));
+    const releaseAll = () => Object.values(keys).forEach((key) => key.classList.remove("is-down"));
+
+    let isShifted = false;
+    let isCaps = false;
+    const lock = () => {
+      for (const code of ["ShiftLeft", "ShiftRight"]) keys[code].classList.toggle("is-locked", isShifted);
+      keys.CapsLock.classList.toggle("is-locked", isCaps);
+    };
+    const replace = (text, from = field.selectionStart, to = field.selectionEnd) => {
+      field.setRangeText(text, from, to, "end");
+    };
+    // Every letter is as wide as the next, so the share of the text before the caret says where it is.
+    const showCaret = () => (field.scrollLeft = (field.selectionEnd / (field.value.length || 1)) * field.scrollWidth - field.clientWidth / 2);
+    const enter = () => {
+      if (!field.value) return;
+      const sum = calculate(field.value);
+      lastLine.value = sum ? `${field.value} =` : field.value;
+      field.value = sum ?? "";
+    };
+    const DOES = {
+      Enter: enter,
+      NumpadEnter: enter,
+      Escape: () => (field.value = lastLine.value = ""),
+      NumLock: () => (field.value = lastLine.value = ""),
+      Backspace: () => {
+        const before = field.value.slice(0, field.selectionStart);
+        replace("", field.selectionStart === field.selectionEnd ? before.length - ([...before].at(-1)?.length ?? 0) : before.length);
+      },
+      Delete: () => replace("", field.selectionStart, field.selectionEnd + (field.selectionStart === field.selectionEnd)),
+      ArrowLeft: () => field.setSelectionRange(field.selectionStart - (field.selectionStart > 0), field.selectionStart - (field.selectionStart > 0)),
+      ArrowRight: () => field.setSelectionRange(field.selectionEnd + 1, field.selectionEnd + 1),
+      Home: () => field.setSelectionRange(0, 0),
+      End: () => field.setSelectionRange(field.value.length, field.value.length),
+      ShiftLeft: () => (isShifted = !isShifted),
+      ShiftRight: () => (isShifted = !isShifted),
+      CapsLock: () => (isCaps = !isCaps),
+    };
+    const type = (code) => {
+      if (code in DOES) DOES[code]();
+      else if (code in SIGNS) {
+        const [sign, shifted = sign] = SIGNS[code];
+        replace((code.startsWith("Key") ? isShifted !== isCaps : isShifted) ? shifted : sign);
+        isShifted = false;
+      }
+      lock();
+      showCaret();
+    };
+
+    // A key that is held down repeats, as on a real keyboard.
+    const pointers = new Map();
+    board.addEventListener("pointerdown", (event) => {
+      const code = event.target.closest("button")?.dataset.code;
+      if (!code || event.button) return;
+      field.focus({ preventScroll: true });
+      press(code);
+      // A finger types when it lifts, because it may be about to scroll the page.
+      const held = { code, timers: [], isTyped: event.pointerType !== "touch" };
+      if (held.isTyped) type(code);
+      const repeats = !/Shift|Caps|Enter/.test(code);
+      const repeat = () => {
+        held.isTyped = true;
+        held.timers.push(setInterval(type, 45, code));
+      };
+      if (repeats) held.timers.push(setTimeout(repeat, 420));
+      pointers.set(event.pointerId, held);
+    });
+    board.addEventListener("mousedown", (event) => event.preventDefault());
+    for (const end of ["pointerup", "pointercancel"])
+      addEventListener(end, ({ pointerId }) => {
+        const held = pointers.get(pointerId);
+        if (!held) return;
+        held.timers.forEach(clearInterval);
+        pointers.delete(pointerId);
+        release(held.code);
+        if (!held.isTyped && end === "pointerup") type(held.code);
+      });
+    // A screen reader sends a click without a pointer.
+    board.addEventListener("click", (event) => !event.detail && type(event.target.closest("button")?.dataset.code));
+
+    // The field types by itself, so no key and no shortcut of the browser is taken away. The keys on the screen only follow.
+    field.addEventListener("keydown", (event) => {
+      press(event.code);
+      if (event.key === "Enter" && !event.repeat && !event.isComposing) enter();
+    });
+    field.addEventListener("keyup", (event) => (event.key === "Meta" ? releaseAll() : release(event.code)));
+    field.addEventListener("blur", releaseAll);
+  }
+</script>

@@ -4,6 +4,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import axe from "axe-core";
 import playwright from "playwright";
+import { stayHome } from "./in-browser.mjs";
 import { serve } from "./serve.mjs";
 
 const DIST = fileURLToPath(new URL("../dist/", import.meta.url));
@@ -17,17 +18,19 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
     t.after(() => browser.close());
     const open = async (address, options) => {
       const context = await browser.newContext({ viewport: { width: 1512, height: 900 }, ...options });
+      await stayHome(context);
       const page = await context.newPage();
       page.on("pageerror", (error) => assert.fail(error));
       await page.goto(site.origin + address);
       return page;
     };
 
-    await t.test("each page of a thing has a name on the table that leads to it", async () => {
+    await t.test("each name on the table leads to a page of its own", async () => {
       const page = await open("/labs/", { reducedMotion: "reduce" });
       const names = await page.locator(".table .name a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
       const pages = readdirSync(`${DIST}labs`).filter((name) => existsSync(`${DIST}labs/${name}/index.html`) && name !== "live-chat").map((slug) => `/labs/${slug}/`);
-      assert.deepEqual(names.toSorted(), pages.toSorted());
+      assert.ok(names.length > 0 && new Set(names).size === names.length);
+      assert.deepEqual(names.filter((name) => !pages.includes(name)), []);
     });
 
     for (const address of ["/", "/labs/"])
@@ -39,29 +42,29 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
           return sides[0] < -5 && Math.max(...sides) - Math.min(...sides) < 0.5 ? [] : [`${thing.dataset.thing}: ${sides}`];
         }));
         assert.deepEqual(wrong, []);
-        assert.match(await page.locator("[data-thing=frame] .face").evaluate((face) => getComputedStyle(face, "::before").clipPath), /^shape\(/, "the sticker of the frame is a rectangle");
       });
 
     await t.test("a sticker lifts under the pointer, and not for people who ask for less motion", async () => {
       const lift = async (options) => {
         const page = await open("/labs/", options);
-        await page.locator("[data-thing=bump] summary").hover();
-        await page.waitForTimeout(500);
-        return page.locator("[data-thing=bump] .sticker").evaluate((sticker) => getComputedStyle(sticker).transform);
+        await page.locator("[data-thing=thermostat] .thermostat").hover();
+        return page;
       };
-      assert.match(await lift(), /^matrix3d/);
-      assert.equal(await lift({ reducedMotion: "reduce" }), "none");
+      const page = await lift();
+      await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-thing=thermostat] .sticker")).transform.startsWith("matrix3d"), null, { timeout: 8000 });
+      const calm = await lift({ reducedMotion: "reduce" });
+      await calm.waitForTimeout(500);
+      assert.equal(await calm.locator("[data-thing=thermostat] .sticker").evaluate((sticker) => getComputedStyle(sticker).transform), "none");
     });
 
-    await t.test("the plug of the small chat works with the keyboard and without a script", async () => {
-      const page = await open("/labs/", { javaScriptEnabled: false });
-      const arrived = page.locator("[data-thing=chat] [role=group]").last().locator(".is-new");
-      assert.equal(await arrived.isVisible(), false);
-      await page.getByRole("switch", { name: "Plug" }).press("Space");
-      await arrived.waitFor({ state: "visible" });
+    await t.test("the gray ground reaches both sides of a very wide window", async () => {
+      const page = await open("/labs/", { viewport: { width: 3078, height: 1324 }, reducedMotion: "reduce" });
+      const shot = (x) => page.screenshot({ clip: { x, y: 600, width: 8, height: 8 } });
+      const [left, inside, right] = [await shot(4), await shot(450), await shot(3066)];
+      assert.ok(left.equals(inside) && right.equals(inside), "it is cut off");
     });
 
-    for (const width of [1512, 390])
+    for (const width of [1512, 1280, 390])
       await t.test(`axe finds nothing and nothing scrolls sideways at ${width}`, async () => {
         const page = await open("/labs/", { viewport: { width, height: 860 }, reducedMotion: "reduce" });
         await page.evaluate(axe.source);

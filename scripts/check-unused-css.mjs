@@ -66,7 +66,8 @@ export function unusedCss(files) {
   const words = new Set(markup.match(/[\w-]+/g));
   const starts = ["lucide-", ...[...markup.matchAll(/([\w-]+-)\$\{/g)].map(([, start]) => start)];   // the icons get their class from the library
   const ends = [...markup.matchAll(/\$\{[^}]*\}(-[\w-]+)/g)].map(([, end]) => end);
-  for (const { file, line, name } of classes) if (!words.has(name) && !starts.some((start) => name.startsWith(start)) && !ends.some((end) => name.endsWith(end))) problems.push(`${file}:${line}: no page and no script has the class ${name}`);
+  // A material is one whole file, also while the site uses only a part of it.
+  for (const { file, line, name } of classes) if (!file.startsWith("src/styles/materials/") && !words.has(name) && !starts.some((start) => name.startsWith(start)) && !ends.some((end) => name.endsWith(end))) problems.push(`${file}:${line}: no page and no script has the class ${name}`);
 
   const played = site.flatMap(([file, text]) => [file.endsWith(".css") ? "" : withoutStyles(text), ...sheetsOf(file, text).flatMap(({ css }) => readCss(css).declarations.filter(({ name }) => /^animation|^--/.test(name)).map(({ value }) => value))]).join("\n");
   for (const { file, line, name } of frames) if (!new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(played)) problems.push(`${file}:${line}: nothing plays the keyframes ${name}`);

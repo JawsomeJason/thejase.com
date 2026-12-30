@@ -14,7 +14,8 @@ const EXHIBIT = /^src\/exhibits\/([^/]+)\//;
 const NAME = /(?<![\w-])--[A-Za-z_][\w-]*/g;
 /** What a component may set again: it turns a part of the page to other colors. */
 const RESET = new Set(["--thejase-color-brand", "--thejase-color-on-brand", "--thejase-turn"]);
-const PUBLIC_PIECE_PROPERTIES = new Set(["--film-disc", "--strip-open"]);
+/** An option of a small thing. The thing gives it a default, and the table sets it. */
+const OPTION_OF_A_THING = /^--thejase-(?:answer|chat|dial|drum|film|foil|foiled|formed|globe|invite|keyboard|light|messages|pull|stay|strip|task|thermostat|tiled|tint|weather)(?:-|$)/;
 const OUTSIDE_LAYERS = /^@(?:layer|font-face|property|keyframes|view-transition|page|import)\b/;
 
 const READS_HISTORY = /\bnavigation\??\.(?:entries|currentEntry|traverseTo|back)\b|\bhistory\.(?:back|go)\(/g;
@@ -104,7 +105,8 @@ export function nameProblems(files) {
           continue;
         }
         if (name.startsWith("--")) {
-          if (!/^--(?:_|thejase-)/.test(name) && !PUBLIC_PIECE_PROPERTIES.has(name)) fail(at, `${name} has no owner (a token of the site begins with --thejase-, a name inside one component with --_)`);
+          if (OPTION_OF_A_THING.test(name)) continue;
+          if (!/^--(?:_|thejase-)/.test(name)) fail(at, `${name} has no owner (a token of the site begins with --thejase-, a name inside one component with --_)`);
           else if (name.startsWith("--thejase-") && file !== TOKENS && !RESET.has(name) && !types.has(name) && !tokens.has(name)) fail(at, `${name} is a token, and tokens stand in ${TOKENS}`);
           else if (name.startsWith("--thejase-") && file !== TOKENS && !RESET.has(name) && tokens.has(name)) fail(at, `${name} may only be set in ${TOKENS}`);
           const type = types.get(name);
@@ -122,7 +124,7 @@ export function nameProblems(files) {
     if (!MAY_READ_HISTORY.has(file)) for (const match of text.matchAll(READS_HISTORY)) fail(lineOf(text, match.index), `${match[0]} reads the history, so ask _pages.wallBehind() or _pages.go() of src/scripts/order.js`);
     for (const match of text.matchAll(NAME)) {
       const [name] = match;
-      if (name.startsWith("--thejase-") && !tokens.has(name) && !types.has(name) && name !== "--thejase-turn" && !name.endsWith("-")) fail(lineOf(text, match.index), `${name} does not exist`);
+      if (name.startsWith("--thejase-") && !OPTION_OF_A_THING.test(name) && !tokens.has(name) && !types.has(name) && name !== "--thejase-turn" && !name.endsWith("-")) fail(lineOf(text, match.index), `${name} does not exist`);
     }
     for (const { css, from } of sheetsOf(file, text)) {
       let rest = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@(?:import|layer)[^{};]*;/g, "");

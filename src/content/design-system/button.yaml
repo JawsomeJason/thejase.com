@@ -51,4 +51,4 @@ places:
   - { says: "Watch and Find a recipe, below the exhibit of Food Network", href: /food-network/#watch }
   - { says: "Send, in the contact form", href: /contact/ }
   - { says: "Close, in the contact form on the home page", href: "/#ask" }
-  - { says: "Copy, above the code of the knob in Labs", href: /labs/knob/ }
+  - { says: "Copy, above the code of the thermostat in Labs", href: /labs/thermostat/ }

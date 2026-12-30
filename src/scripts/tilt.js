@@ -44,7 +44,7 @@ for (const tile of document.querySelectorAll(".tile[data-brand]")) {
 const PARTS = ".face, .foil, .grooves, .under, .lift, .bevel, .bevel > i, .inner, .stamp, .face svg, .rim, .screen";
 let lit, goal, next, then, before;
 const step = (now) => {
-  const share = 1 - Math.exp((then - now) / 45);
+  const share = 1 - Math.exp(Math.min(0, then - now) / 45);
   then = now;
   const [x, y] = (lit.at = lit.at.map((from, i) => from + (goal[i] - from) * share));
   const there = Math.abs(goal[0] - x) + Math.abs(goal[1] - y) < 0.004;
