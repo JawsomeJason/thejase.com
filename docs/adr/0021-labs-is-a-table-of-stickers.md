@@ -30,7 +30,7 @@ Chosen option: "One table for both pages", because Jason likes the free layout. 
 The rules:
 
 - `THINGS` in `src/small-things/things.ts` lists every thing that has a page. `ON_THE_TABLE` names those that lie on the table, and the home page and `/labs/` show the same ones. `place.ts` finds the places from the sizes at build time, so that the gaps between the things look equal.
-- A thing lies on the table when a hand does one thing with it and one sentence says what. The others keep their pages.
+- A thing lies on the table when a hand does one thing with it and one sentence says what. The others keep their pages, and `/labs/` lists them under the table by name.
 - The page of a thing does not move before somebody touches it.
 - `Sticker.astro` draws the outline of a thing three times: as shadow, edge and face. The thing gives only its outline.
 - The code that people copy has no sticker, because the sticker belongs to the table.

@@ -19,7 +19,7 @@ import { LABS } from "../../site/menu.ts";
 export const getStaticPaths = () => THINGS.map((thing) => ({ params: { thing: thing.slug }, props: { thing } }));
 
 const { thing } = Astro.props;
-const { title, css, script, source, stage, pen } = partsOf(thing);
+const { title, css, script, source, lang, stage, pen } = partsOf(thing);
 // The film stands in the code as data, in one line of many thousand signs. The page shows its beginning, and the copy has all of it.
 const cutLongData: ComponentProps<typeof Code>["transformers"] = [{
   span(node) {
@@ -34,7 +34,7 @@ const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.
 <!doctype html>
 <html lang="en">
   <head>
-    <SiteHead title={`${title}, ${labels.name}`} description={thing.does} sheet={css} />
+    <SiteHead title={`${title}, ${labels.name}`} description={thing.does} sheet={css || undefined} />
   </head>
   <body class="thing-page">
     <Breadcrumb title={title} within={{ name: deck.links.labs, address: LABS }} />
@@ -51,12 +51,12 @@ const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.
       <section aria-label={labels.table.page.code}>
         <div class="row">
           <Button icon={Copy} data-copied={copied} data-not-copied={notCopied}><span>{copy}</span></Button>
-          <form action="https://codepen.io/pen/define" method="post" target="_blank">
+          {pen && <form action="https://codepen.io/pen/define" method="post" target="_blank">
             <input type="hidden" name="data" value={JSON.stringify(pen)} />
             <Button icon={ExternalLink} type="submit">{openPen}</Button>
-          </form>
+          </form>}
         </div>
-        <Code code={source} lang="html" theme="github-light-high-contrast" transformers={cutLongData} />
+        <Code code={source} lang={lang} theme="github-light-high-contrast" transformers={cutLongData} />
         <p>{license}{thing.slug === "film-player" && ` ${filmLicense}`}</p>
       </section>
     </main>
@@ -98,6 +98,7 @@ const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.
       /* The code of a thing stands in no layer, so what the page changes needs its !important. */
       .stage .next-strip.is-open { inline-size: var(--thejase-strip-open) !important; > span { translate: 0 !important } }
       @media (width >= 900px) { .stage .stay-frame { --_side: 11rem !important } .stage .stay-tab { font-size: var(--thejase-text-4xl) !important } }
+      .page-frame { aspect-ratio: 26 / 24.6; border: 0; border-radius: var(--thejase-radius-lg); background: var(--thejase-color-background); box-shadow: 0 0 0 1px var(--thejase-color-border) }
       .scrolls { inline-size: 100%; block-size: 16rem; overflow: hidden auto; scrollbar-width: none }
       .window {
         position: relative;

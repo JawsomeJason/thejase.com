@@ -2,23 +2,44 @@
 import Page from "../../components/Page.astro";
 import Table from "../../components/table/Table.astro";
 import { deck, labels, typeset } from "../../site/words.ts";
-import { tableSheet, TABLE_THINGS } from "../../small-things/things.ts";
+import { OTHER_THINGS, tableSheet, TABLE_THINGS } from "../../small-things/things.ts";
 ---
 
 <Page {...deck.meta.labs} class="labs-page" sheet={tableSheet()}>
   <Table things={TABLE_THINGS} nameLevel="h2">
     <header>
       <h1>{typeset(deck.home.labs)}</h1>
-      <p>{labels.table.intro}</p>
+      <p>{labels.table.intro} <a href="#others">{labels.table.moreBelow}</a></p>
     </header>
   </Table>
+  <section class="others" id="others" aria-labelledby="others-title">
+    <h2 id="others-title">{labels.table.others}</h2>
+    <ul>
+      {OTHER_THINGS.map(({ slug, name, does }) => (
+        <li>
+          <h3><a href={`/labs/${slug}/`}>{labels.table.names[name]}</a></h3>
+          <p>{does}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
 </Page>
 
 <style is:global>
   @layer page {
     .labs-page > main > .table {
       padding-block-start: calc(var(--thejase-spacing-topbar) + var(--thejase-spacing-md));
-      > header { @media (width > 760px) { max-inline-size: 27vw } > p { max-inline-size: 24rem; margin-block-start: var(--thejase-spacing-sm); font-size: var(--thejase-text-lg); line-height: var(--thejase-leading-snug); text-wrap: pretty } }
+      > header { @media (width > 760px) { max-inline-size: 27vw } > p { max-inline-size: 24rem; margin-block-start: var(--thejase-spacing-sm); font-size: var(--thejase-text-lg); line-height: var(--thejase-leading-snug); text-wrap: pretty; > a { color: inherit; text-underline-offset: 0.1875rem } } }
+    }
+    .others {
+      max-inline-size: var(--thejase-container-wall);
+      margin-inline: auto;
+      padding: var(--thejase-spacing-lg) var(--thejase-spacing-page) var(--thejase-spacing-chapter);
+      > h2 { font: var(--thejase-font-title) }
+      > ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--thejase-spacing-lg); margin-block-start: var(--thejase-spacing-lg); padding: 0; list-style: none }
+      h3 { font: var(--thejase-font-weight-medium) var(--thejase-text-lg) / var(--thejase-leading-normal) var(--thejase-font-sans) }
+      a { color: inherit; text-underline-offset: 0.1875rem }
+      li > p { max-inline-size: 26rem; color: var(--thejase-color-text-muted); text-wrap: pretty }
     }
   }
 </style>

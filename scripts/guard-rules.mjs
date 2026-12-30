@@ -35,6 +35,7 @@ export const RULES = [
   [/^src\/small-things\/code\/([\w-]+)\.html$/, ([, slug]) => [{ file: "small-things", names: `(${slug}|^a )` }, `${slug}-in-browser`, ...TABLE, ...(slug === "lcars" ? LCARS : [])]],
   [/^src\/styles\/lcars\.css$|resume-lcars/, [...LCARS, { file: "small-things", names: "lcars" }]],
   [/^src\/small-things\/shared\/([\w-]+)\.js$/, ([, part]) => [{ file: "small-things", names: thingsWith(part) }, ...TABLE, "check-pages"]],
+  [/^src\/small-things\/react\/([\w-]+)\.tsx$|^scripts\/([\w-]+)-code\.mjs$/, ([, part, code]) => [`${part ?? code}-in-browser`, "check-pages"]],
   [/^src\/small-things\//, ["small-things", ...TABLE, "check-pages"]],
   [/^src\/(?:components\/table|scripts\/table)\/|^src\/pages\/labs\//, [...TABLE, { file: "small-things", names: "^a " }, "pages-in-browser", "check-pages"]],
 

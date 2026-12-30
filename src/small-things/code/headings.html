@@ -1,0 +1,334 @@
+<div class="headings">
+  <section>
+    <div class="headings-part"><h1>Lake cabin</h1><p>Everything you need for your stay.</p></div>
+    <section>
+      <div class="headings-part"><h2>Getting in</h2><p>The key is under the blue pot.</p></div>
+    </section>
+    <section>
+      <div class="headings-part"><h2>Kitchen</h2><p>Use anything you find.</p></div>
+    </section>
+    <section>
+      <div class="headings-part"><h2>Coffee machine</h2><p>Press the left button.</p></div>
+      <section>
+        <div class="headings-part"><h3>Cleaning it</h3><p>Rinse the tray once a day.</p></div>
+      </section>
+    </section>
+  </section>
+  <p class="headings-says" role="status"></p>
+</div>
+
+<style>
+  .headings {
+    --thejase-headings-indent: 1.75em; /* how far a section stands inside another one */
+    --thejase-headings-paper: #fff; /* the page, and the card that a hand holds */
+
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    box-sizing: border-box;
+    inline-size: 24em;
+    max-inline-size: 100%;
+    padding: 1.5em 1.5em 1.5em 2.75em;
+    background: var(--thejase-headings-paper);
+    color: #161616;
+    line-height: 1.35;
+  }
+
+  .headings section section { margin-block-start: 0.875em }
+  .headings section section section { margin-inline-start: var(--thejase-headings-indent) }
+
+  .headings-part { position: relative; inline-size: fit-content; overflow-wrap: anywhere; user-select: none }
+  .headings-line { display: flex; align-items: baseline; gap: 0.5em; inline-size: fit-content; transform-origin: 0 80% }
+  .headings :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-weight: 650; line-height: 1.15; letter-spacing: -0.015em }
+  .headings h1 { font-size: 2em }
+  .headings h2 { font-size: 1.45em }
+  .headings h3 { font-size: 1.175em }
+  .headings h4 { font-size: 1em }
+  .headings h5 { font-size: 0.95em }
+  .headings h6 { font-size: 0.9em }
+  .headings p { margin: 0.1em 0 0; color: #565656 }
+  .headings-tag { flex: none; padding: 0.05em 0.4em; border-radius: 0.4em; background: rgb(0 0 0 / 0.07); color: #4a4a4a; font: 500 0.8em / 1.4 ui-monospace, monospace }
+
+  .headings-grip {
+    position: absolute;
+    inset: 0.8em auto auto -1.1em;
+    translate: -50% -50%;
+    box-sizing: border-box;
+    inline-size: 1.9em;
+    block-size: 2em;
+    padding: 0.4375em 0.575em;
+    border: 0;
+    border-radius: 0.4em;
+    background: radial-gradient(circle, #767676 0.095em, #0000 0.12em) 0 0 / 0.375em 0.375em content-box content-box;
+    font-size: 1em;
+    cursor: grab;
+    touch-action: none;
+  }
+  .headings-grip:focus-visible { outline: 2px solid #161616 }
+  .headings.is-by-pointer .headings-grip { outline: 0 }
+
+  .headings-part::before,
+  .headings::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border-radius: 0.75em;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .headings-part::before {
+    inset: -0.6em auto auto -2.1em;
+    inline-size: calc(var(--_width) + 3.1em);
+    block-size: calc(var(--_height) + 1.2em);
+    background: var(--thejase-headings-paper);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.16), 0 0.75em 1.5em -0.5em rgb(0 0 0 / 0.3);
+  }
+  .headings::before {
+    inset: calc(var(--_top) - 0.5em) auto auto calc(var(--_left) - 2em);
+    inline-size: calc(var(--_width) + 2.9em);
+    block-size: calc(var(--_height) + 1em);
+    background: rgb(0 0 0 / 0.08);
+  }
+  .headings-part.is-held { z-index: 1 }
+  .headings-part.is-held-by { z-index: 2 }
+  .headings.is-holding,
+  .headings.is-holding .headings-grip { cursor: grabbing }
+  .headings.is-holding::before,
+  .headings-part.is-held::before { opacity: 1 }
+
+  .headings-says { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%) }
+
+  @media (forced-colors: active) {
+    .headings { forced-color-adjust: none; --thejase-headings-paper: Canvas; color: CanvasText }
+    .headings p { color: CanvasText }
+    .headings-tag { background: Canvas; color: CanvasText; outline: 1px solid }
+    .headings-grip { background-image: radial-gradient(circle, ButtonText 0.095em, #0000 0.12em) }
+    .headings-grip:focus-visible { outline-color: Highlight }
+    .headings-part::before { outline: 2px solid Highlight }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .headings-part::before,
+    .headings::before { transition: none }
+  }
+</style>
+
+<script type="module">
+  // shared: focus.js
+  // shared: drag.js
+  // shared: spring.js
+
+  const HEADING = "h1, h2, h3, h4, h5, h6";
+  const isStill = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const levelOf = (section) => {
+    let level = 1;
+    for (let around = section; (around = around.parentElement.closest("section"));) level += 1;
+    return Math.min(level, 6);
+  };
+
+  function setHeading({ section, part }) {
+    const old = part.querySelector(HEADING);
+    const tag = `h${levelOf(section)}`;
+    if (old.localName === tag) return;
+    const heading = document.createElement(tag);
+    heading.append(...old.childNodes);
+    old.replaceWith(heading);
+    part.querySelector(".headings-tag").textContent = tag;
+  }
+
+  function sections(root) {
+    const says = root.querySelector(".headings-says");
+    const items = [...root.querySelectorAll("section")].map((section) => {
+      const part = section.firstElementChild;
+      const heading = part.querySelector(HEADING);
+      const title = heading.textContent;
+      const line = Object.assign(document.createElement("div"), { className: "headings-line" });
+      const tag = Object.assign(document.createElement("span"), { className: "headings-tag", ariaHidden: "true", textContent: heading.localName });
+      heading.replaceWith(line);
+      line.append(heading, tag);
+      const item = { section, part, line, title, x: { at: 0, speed: 0 }, y: { at: 0, speed: 0 }, size: { at: 1, speed: 0 } };
+      if (section.parentElement === root) return item;
+      item.grip = Object.assign(document.createElement("button"), { type: "button", className: "headings-grip", ariaLabel: `Move ${title}` });
+      item.grip.setAttribute("aria-description", "Use the arrow keys. Right puts it inside the section above.");
+      part.prepend(item.grip);
+      return item;
+    });
+    items.forEach(setHeading);
+
+    const inOrder = () => [...root.querySelectorAll("section")].map((section) => items.find((item) => item.section === section));
+    const depthOf = ({ section }) => levelOf(section) - 1;
+    const placeOf = ({ part }) => ({ x: part.offsetLeft, y: part.offsetTop });
+    const sizeOf = ({ line }) => parseFloat(getComputedStyle(line.firstElementChild).fontSize);
+    let held;
+    let isAnswered;
+
+    function pickUp(item) {
+      const all = inOrder();
+      const block = all.filter(({ section }) => item.section.contains(section));
+      const rest = all.filter((other) => !block.includes(other));
+      return { item, block, rest, at: all.indexOf(item), depth: depthOf(item) };
+    }
+
+    function put({ item, block, rest }, at, wanted) {
+      const before = rest[at - 1];
+      const most = depthOf(before) + 1;
+      const least = rest[at] ? depthOf(rest[at]) : 1;
+      const depth = Math.max(least, Math.min(most, wanted));
+      let [parent, after] = [before.section, before.part];
+      for (let up = depthOf(before); up >= depth; up -= 1) [parent, after] = [parent.parentElement, parent];
+      if (item.section.parentElement === parent && item.section.previousElementSibling === after) return depth;
+
+      const was = items.map((one) => ({ ...placeOf(one), size: sizeOf(one) }));
+      const shift = held && shiftOf(held);
+      if (parent.moveBefore) parent.moveBefore(item.section, after.nextSibling);
+      else {
+        const focused = document.activeElement;
+        parent.insertBefore(item.section, after.nextSibling);
+        if (item.section.contains(focused)) focused.focus({ preventScroll: true });
+      }
+      block.forEach(setHeading);
+      const next = held && shiftOf(held);
+      items.forEach((one, i) => {
+        const now = placeOf(one);
+        const isHeld = held?.block.includes(one);
+        one.x.at += was[i].x - now.x + (isHeld ? shift.x - next.x : 0);
+        one.y.at += was[i].y - now.y + (isHeld ? shift.y - next.y : 0);
+        one.size.at *= was[i].size / sizeOf(one);
+      });
+      measure(block);
+      items.forEach((one) => draw(one, next));
+      move();
+      return depth;
+    }
+
+    function measure(block) {
+      const [first, last] = [block[0], block.at(-1)];
+      const { x, y } = placeOf(first);
+      const width = Math.max(...block.map((one) => placeOf(one).x + one.part.offsetWidth)) - x;
+      const height = placeOf(last).y + last.part.offsetHeight - y;
+      for (const [name, value] of Object.entries({ left: x, top: y, width, height })) root.style.setProperty(`--_${name}`, `${value}px`);
+      return { width, height };
+    }
+
+    function shiftOf({ item, from, hand }) {
+      const { x, y } = placeOf(item);
+      return { x: from.x + hand.x - x, y: from.y + hand.y - y };
+    }
+
+    const move = loop((ms) => {
+      const shift = held && shiftOf(held);
+      let isMoving = false;
+      for (const one of items) {
+        for (const [part, goal] of [[one.x, 0], [one.y, 0], [one.size, 1]])
+          if (isStill.matches) Object.assign(part, { at: goal, speed: 0 });
+          else isMoving = spring(part, goal, 0.019, ms) || isMoving;
+        draw(one, shift);
+      }
+      return isMoving;
+    });
+    function draw(one, shift) {
+      const isHeld = shift && held.block.includes(one);
+      const x = one.x.at + (isHeld ? shift.x : 0);
+      const y = one.y.at + (isHeld ? shift.y : 0);
+      one.part.style.transform = x || y ? `translate(${x}px, ${y}px)` : "";
+      one.line.style.scale = one.size.at === 1 ? "" : one.size.at;
+    }
+
+    function tell({ item }) {
+      const around = items.find(({ section }) => section === item.section.parentElement);
+      const text = `a level ${levelOf(item.section)} heading, inside ${around.title}.`;
+      says.textContent = `${item.title} ${says.textContent.endsWith(text) && says.textContent.startsWith(item.title) ? "stays" : "is now"} ${text}`;
+    }
+
+    const resist = (at, least, most) => (at < least ? least - (least - at) * 0.15 : at > most ? most + (at - most) * 0.15 : at);
+
+    onDrag(root, {
+      start(event) {
+        isAnswered = false;
+        const item = items.find(({ part, grip }) => grip && part.contains(event.target));
+        const isOnGrip = event.target === item?.grip;
+        if (!item || (event.pointerType !== "mouse" && !isOnGrip)) return false;
+        event.preventDefault();
+        const picked = pickUp(item);
+        const { width, height } = measure(picked.block);
+        const place = placeOf(item);
+        const from = { x: place.x + item.x.at, y: place.y + item.y.at };
+        for (const one of picked.block) Object.assign(one, { x: { at: one.x.at - item.x.at, speed: 0 }, y: { at: one.y.at - item.y.at, speed: 0 } });
+        const [first] = items;
+        const top = placeOf(first).y + first.part.offsetHeight;
+        const gap = parseFloat(getComputedStyle(item.section).marginBlockStart);
+        const edge = parseFloat(getComputedStyle(root).fontSize);
+        const middles = picked.rest.slice(1).map((one, i) => placeOf(one).y + one.part.offsetHeight / 2 - (i + 1 < picked.at ? 0 : height + gap));
+        held = {
+          ...picked, from, middles, hand: { x: 0, y: 0 }, isOnGrip, pointer: event.pointerId, step: parseFloat(getComputedStyle(root).getPropertyValue("--thejase-headings-indent")) * edge,
+          ends: { x: [placeOf(first).x, Math.max(placeOf(first).x, root.clientWidth - width - 1.5 * edge)], y: [top + 0.5 * edge, root.clientHeight - height - edge] },
+        };
+      },
+      move({ x, y }) {
+        if (!held.isMoved && Math.hypot(x, y) < 3) return;
+        if (!held.isMoved) {
+          held.isMoved = true;
+          root.classList.add("is-holding");
+          held.block.forEach(({ part }, i) => part.classList.add(i ? "is-held-by" : "is-held"));
+        }
+        const { from, ends, middles, step, depth, block } = held;
+        const [left, top] = [resist(from.x + x, ...ends.x), resist(from.y + y, ...ends.y)];
+        held.hand = { x: left - from.x, y: top - from.y };
+        const at = 1 + middles.filter((middle) => top > middle).length;
+        const wanted = depth + held.hand.x / step;
+        if (held.wanted === undefined || Math.abs(wanted - held.wanted) > 0.6) held.wanted = Math.round(wanted);
+        put(held, at, held.wanted);
+        const shift = shiftOf(held);
+        block.forEach((one) => draw(one, shift));
+      },
+      end({ isCanceled }) {
+        const { block, isMoved, isOnGrip, item, at, depth } = held;
+        const shift = shiftOf(held);
+        if (isCanceled) put(held, at, depth);
+        const last = isCanceled ? shiftOf(held) : shift;
+        if (isMoved) for (const one of block) {
+          one.x.at += last.x;
+          one.y.at += last.y;
+          one.part.classList.remove("is-held", "is-held-by");
+        }
+        root.classList.remove("is-holding");
+        held = undefined;
+        isAnswered = true;
+        move();
+        if (isMoved) tell({ item });
+        else if (isOnGrip && !isCanceled) press(item);
+      },
+    });
+
+    function press(item) {
+      const picked = pickUp(item);
+      if (put(picked, picked.at, picked.depth + 1) === picked.depth) put(picked, picked.at, 1);
+      tell(picked);
+    }
+    // Enter and a screen reader end here. A screen reader sends a pointerdown that nothing can capture, so `end` never comes.
+    root.addEventListener("click", ({ target }) => {
+      const item = items.find(({ grip }) => grip && grip === target);
+      if (!item || isAnswered) return;
+      held = undefined;
+      press(item);
+    });
+    addEventListener("keydown", ({ key }) => {
+      if (key === "Escape" && held) root.dispatchEvent(new PointerEvent("pointercancel", { pointerId: held.pointer }));
+    });
+
+    root.addEventListener("keydown", (event) => {
+      isAnswered = false;
+      const item = items.find(({ grip }) => grip && grip === event.target);
+      const [down, deeper] = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowRight: [0, 1], ArrowLeft: [0, -1] }[event.key] ?? [];
+      if (!item || down === undefined || held || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      const picked = pickUp(item);
+      const at = Math.max(1, Math.min(picked.rest.length, picked.at + down));
+      put(picked, at, picked.depth + deeper);
+      tell(picked);
+    });
+    noRingByPointer(root);
+  }
+
+  document.querySelectorAll(".headings").forEach(sections);
+</script>

@@ -33,11 +33,12 @@
   "table": {
     "intro": "I design parts of interfaces and write their code. Try each one here, and press its name to get the code.",
     "stop": "Stop the movement",
-    "names": { "thermostat": "Thermostat", "weather": "Weather card", "task": "Task card", "strip": "Next-page strip", "menu": "Color menu", "film": "Film player", "keyboard": "Keyboard", "frame": "Scrolling frame", "foil": "Foil card", "lcars": "LCARS list", "color": "Button color", "invite": "Invite form", "globe": "Globe", "answer": "Answer each question" },
+    "names": { "thermostat": "Thermostat", "weather": "Weather card", "task": "Task card", "strip": "Next-page strip", "menu": "Color menu", "film": "Film player", "keyboard": "Keyboard", "frame": "Scrolling frame", "foil": "Foil card", "lcars": "LCARS list", "color": "Button color", "invite": "Invite form", "globe": "Globe", "answer": "Answer each question", "headings": "Section headings" },
     "does": {
       "thermostat": "A thermostat. Turn the knob to set the temperature, and the room warms up or cools down.",
       "weather": "The real forecast for any town in the US. Pull the panel up for the next hours, or press the city to change it.",
       "answer": "Answer a message that asks more than one thing. Press a question and answer it, and the next one opens. Nothing here is really sent.",
+      "headings": "A page with sections you can move. Put one inside another, and its headings change level to fit.",
       "task": "A task card with its status in the corner. Change the status, and the notch around it changes size to fit.",
       "menu": "A round menu for picking a paint color. Press the round swatch, drag toward a color, and let go.",
       "keyboard": "A keyboard you can type on, with a mouse or with your own keys. If there’s room, drag its right edge to switch between full size, compact, and number pad.",
@@ -51,6 +52,12 @@
       "invite": "A form for inviting people by email. Type an address and press Enter, or paste a whole list."
     },
     "notes": {
+      "headings": [
+        "Put Coffee machine inside Kitchen. Its heading changes from h2 to h3, and the one inside it from h3 to h4.",
+        "Screen readers let people jump from heading to heading. A component with a fixed h2 is only right at one depth, so it shouldn’t choose its own level.",
+        "The code is two React components, Section and Heading, without the dragging. Each section adds one level. HTML has no h7, so anything deeper stays an h6.",
+        "HTML once had an outline that counted sections too. Browsers only made the headings smaller, never changed their level, and it left the standard in 2022. The new headingoffset attribute does a similar job in Firefox and Safari. Chrome still keeps it behind a flag."
+      ],
       "thermostat": [
         "Turn it and hold it. Nothing starts until you let go, so you can change your mind.",
         "One number means that the room is there. While it warms up or cools down, you see both.",
@@ -106,6 +113,9 @@
     "liveChat": "The live chat, with a server",
     "turnLamp": "Turn the lamp",
     "foil": "Foil",
+    "headings": "A small page with sections you can move",
+    "moreBelow": "There are more below the table.",
+    "others": "More small things",
     "foilCard": "Foil to tilt",
     "lcars": "My resume in LCARS",
     "frame": {

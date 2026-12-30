@@ -31,6 +31,7 @@ The rules:
 - The file has the markup, one style block and, if necessary, one script.
 - The file uses no token, font or file of the site. It asks no other address for anything. A film goes along as data.
 - The LCARS panel is the exception. It has the measures of the LCARS resume, so `things.ts` puts `src/styles/lcars.css` and the fonts of the resume into the code that people copy. The license of the fonts stands beside them.
+- The section headings are the second exception. The thing that people copy is a rule for React, so they copy `src/small-things/react/headings.tsx`. What they play with is `code/headings.html`, which follows the same rule without React, and `scripts/headings-in-browser.test.mjs` compares the two. It stands in a frame, because the headings of a small page are true only in a document of their own. It has no pen.
 - The two to four values that a person wants to change stand first, each with a comment.
 - No name of a company stands in the file.
 - Code that several things need, such as following a pointer, is one time in `src/small-things/shared/`. The build puts it into each file, so the copied code still runs alone.
@@ -49,7 +50,7 @@ The rules:
 The command passes. It copies the code of each thing and uses it alone in Chromium, WebKit and Firefox.
 
 ```sh
-pnpm build && node --test scripts/small-things.test.mjs
+pnpm build && node --test scripts/small-things.test.mjs scripts/headings.test.mjs scripts/headings-in-browser.test.mjs
 ```
 
 ## Pros and Cons of the Options

@@ -30,7 +30,9 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
       const names = await page.locator(".table .name a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
       const pages = readdirSync(`${DIST}labs`).filter((name) => existsSync(`${DIST}labs/${name}/index.html`) && name !== "live-chat").map((slug) => `/labs/${slug}/`);
       assert.ok(names.length > 0 && new Set(names).size === names.length);
-      assert.deepEqual(names.filter((name) => !pages.includes(name)), []);
+      const others = await page.locator(".others h3 a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+      assert.deepEqual([...names, ...others].toSorted(), pages.toSorted(), "a page of a small thing is not in Labs, or stands there two times");
+      assert.ok(others.includes("/labs/headings/"));
     });
 
     for (const address of ["/", "/labs/"])

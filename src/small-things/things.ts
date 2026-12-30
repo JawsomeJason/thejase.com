@@ -8,8 +8,10 @@ import { byFoot, placeEvenly, placeInOrder, heightOf, type Placed } from "./plac
 import lcars from "../styles/lcars.css?raw";
 import tokens from "../styles/thejase/tokens.css?raw";
 import { putIn } from "./shared/put-in.js";
+import inter from "../assets/fonts/brands/inter.woff2?url";
 
 const files = import.meta.glob<string>("./code/*.html", { query: "?raw", import: "default", eager: true });
+const react = import.meta.glob<string>("./react/*.tsx", { query: "?raw", import: "default", eager: true });
 const shared = import.meta.glob<string>("./shared/*.js", { query: "?raw", import: "default", eager: true });
 const materials = import.meta.glob<string>("../styles/materials/*.css", { query: "?raw", import: "default", eager: true });
 /** A copied file has no script for the materials and no tokens, so the notes stay here and the values go along. The ground has no color: the page of the visitor shows through. */
@@ -37,6 +39,7 @@ export interface Thing {
   forStage?: (html: string) => string;
   more?: { text: string; href: string };
   penExtras?: { html?: string; css?: string };
+  copiesReact?: true;
 }
 
 const DOES = labels.table.does;
@@ -51,6 +54,7 @@ export const THINGS: Thing[] = [
   { slug: "weather-card", name: "weather", does: DOES.weather, size: [27, 16.6], phoneSize: [84, 50], enlargingStyle: "--thejase-weather-size:min(3.6rem,10vw);inline-size:min(38rem,100%);block-size:min(21rem,55vw);font-size:1.5rem", forStage: withFirstWeather },
   { slug: "foil", name: "foil", does: DOES.foil, size: [31, 20.6], phoneSize: [78, 51], enlargingStyle: "inline-size:min(36rem,100%);font-size:6rem" },
   { slug: "task-card", name: "task", does: DOES.task, size: [23, 12.5], phoneSize: [84, 44], enlargingStyle: "font-size:min(1.375rem,4.4vw)" },
+  { slug: "headings", name: "headings", does: DOES.headings, size: [26, 24.6], phoneSize: [86, 81.4], enlargingStyle: "inline-size:min(32rem,100%)", copiesReact: true },
   {
     slug: "frame", name: "frame", does: DOES.frame, size: [30, 14], phoneSize: [88, 46], enlargingStyle: "--thejase-stay-top:0px;margin:0;font-size:1.125rem",
     forStage: (html) => `<div class="scrolls" tabindex="0" role="region" aria-label="${labels.table.frame.region}">${html}</div>`,
@@ -75,6 +79,7 @@ export const THINGS: Thing[] = [
 
 const ON_THE_TABLE: Thing["name"][] = ["thermostat", "menu", "weather", "globe", "keyboard", "invite", "task", "answer", "foil", "lcars"];
 export const TABLE_THINGS = THINGS.filter(({ name }) => ON_THE_TABLE.includes(name));
+export const OTHER_THINGS = THINGS.filter(({ name }) => !ON_THE_TABLE.includes(name));
 
 const NAME_HEIGHT = 4.6;
 const PHONE_NAME_HEIGHT = 15;
@@ -132,13 +137,23 @@ export function codeOf(slug: string, fonts = fontData) {
   return { file, html, css, script };
 }
 
-export function partsOf({ slug, name, enlargingStyle, forStage = (html) => html, penExtras = {} }: Thing) {
+export function frameOf(slug: string, title: string, style = "") {
+  const markup = codeOf(slug).file.replace("<div", '<div style="inline-size:100%;min-block-size:100vh;font-size:calc(100vw / 24);background:none"');
+  const page = `<!doctype html><html lang="en"><title>${title}</title><meta name="viewport" content="width=device-width"><style>
+@font-face { font-family: "Inter"; font-weight: 100 900; src: url("${inter}") format("woff2") }
+<\/style><body style="margin:0;font-family:Inter,system-ui,sans-serif"><main>${markup}</main>`;
+  return `<iframe class="page-frame" title="${title}"${style && ` style="${style}"`} srcdoc="${page.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}"></iframe>`;
+}
+
+export function partsOf({ slug, name, enlargingStyle, forStage = (html) => html, penExtras = {}, copiesReact }: Thing) {
   const { file, html, css, script } = codeOf(slug);
   const title = labels.table.names[name];
   const by = `${title}, by ${labels.name}. https://thejase.com/labs/${slug}/ MIT`;
+  if (copiesReact) return { title, css: "", script: "", source: `// ${by}\n${react[`./react/${slug}.tsx`]!.trimEnd()}`, lang: "tsx" as const, stage: frameOf(slug, labels.table.headings, enlargingStyle), pen: undefined };
   return {
     title, css, script,
     source: `<!-- ${by} -->\n${file}`,
+    lang: "html" as const,
     stage: forStage(html.replace(/^(?:<!--[\s\S]*?-->\n)*<(\w+)/, (_, tag) => `<${tag} style="${enlargingStyle}"`)),
     pen: {
       title,
