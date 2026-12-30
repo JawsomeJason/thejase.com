@@ -11,6 +11,8 @@ const look = new CSSStyleSheet()
 look.replaceSync(":host { cursor: default } :disabled { pointer-events: none }")
 
 const isHotspot = (element) => element.matches?.(HOTSPOT) && (element.localName !== "label" || Boolean(element.control?.matches(HOTSPOT)))
+/** A field and the label over it are one thing to press, so only the field gets a line. */
+const isLabelOfSeenField = (element) => element.localName === "label" && !element.contains(element.control) && element.control.checkVisibility({ opacityProperty: true })
 
 const POINTS = [0.06, 0.5, 0.94].flatMap((x) => [0.06, 0.5, 0.94].map((y) => [x, y]))
 const hitsIn = ({ left, top, right, bottom }, element) => POINTS.filter(([x, y]) => {
@@ -65,7 +67,7 @@ function roomOf(host) {
 
 function show(host, pressed) {
   const frame = host.closest(".frame"), room = roomOf(host), zero = frame.getBoundingClientRect()
-  const inside = [...host.shadowRoot.querySelectorAll(HOTSPOT)].filter((element) => element !== pressed && isHotspot(element) && element.closest("label")?.control !== element)
+  const inside = [...host.shadowRoot.querySelectorAll(HOTSPOT)].filter((element) => element !== pressed && isHotspot(element) && element.closest("label")?.control !== element && !isLabelOfSeenField(element))
   const places = (elements, limit) => [...elements].map((element) => placeOf(element, limit)).filter(Boolean)
   const found = [...places(inside, room), ...places(frame.querySelectorAll(".control-tab[aria-selected=false]"), zero)]
   if (!found.length) found.push(...places(frame.querySelectorAll(".play > .control, .control-slider"), zero))
