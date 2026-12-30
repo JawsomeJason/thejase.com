@@ -6,6 +6,7 @@ interface Props {
   hasMenus?: boolean;
 }
 
+export const date = "2010-12";
 const { hasMenus = false } = Astro.props;
 const media = import.meta.glob<string>("./**/*.{avif,webp,png,jpg,svg,woff2,mp4,webm,vtt}", { eager: true, query: "?url", import: "default" });
 const html = markup

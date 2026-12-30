@@ -5,6 +5,7 @@ import Breadcrumb from "../components/Breadcrumb.astro";
 import Section from "../components/company/Section.astro";
 import Pager from "../components/Pager.astro";
 import SiteHead from "../components/SiteHead.astro";
+import { BRANDS } from "../site/brands.ts";
 import { exhibitOf, fontsOf } from "../site/exhibits.ts";
 import { EARLY_SCRIPT, HEAD_SCRIPTS } from "../site/inline.ts";
 import { LAYOUT } from "../site/layout.ts";
@@ -18,6 +19,13 @@ const sections = sectionsOf(company);
 const fonts = await fontsOf(sections.flatMap(({ window }) => (window ? [{ company, flow: window.flow }] : [])));
 const firstWindow = sections[0]?.window;
 const firstPicture = firstWindow && (await exhibitOf(company, firstWindow.flow)).firstPicture;
+const brandFonts = import.meta.glob<string>("../assets/fonts/brands/*.woff2", { eager: true, query: "?url", import: "default" });
+const face = BRANDS[company].font.toLowerCase().replaceAll(" ", "-");
+/** The type of the title and of the first window. Without it their words break anew while the tile still grows into them. */
+const firstFonts = new Set([
+  ...Object.entries(brandFonts).flatMap(([file, href]) => (new RegExp(`/${face}-(\\d+|normal)\\.woff2$`).test(file) ? [href] : [])),
+  ...[...(firstWindow ? await fontsOf([{ company, flow: firstWindow.flow }]) : "").matchAll(/url\("?([^")]+\.woff2)"?\)/g)].map(([, href]) => href),
+]);
 const at = COMPANIES.indexOf(company);
 /** This company, both neighbors, and the six brands where their tabs stand. */
 const brands = COMPANIES.filter((name, index) => Math.abs(index - at) < 2 || (company === "food-network" && isNetwork(name)));
@@ -27,6 +35,7 @@ const brands = COMPANIES.filter((name, index) => Math.abs(index - at) < 2 || (co
 <html lang="en" data-brand="light">
   <head>
     <SiteHead {...deck.meta[company]} waitsFor="seen" brands={brands} sheet={fonts} early={EARLY_SCRIPT} scripts={HEAD_SCRIPTS.company} />
+    {[...firstFonts].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     {firstPicture && <link rel="preload" href={firstPicture} as="image" fetchpriority="high" />}
   </head>
   <body class="company">
@@ -45,7 +54,7 @@ const brands = COMPANIES.filter((name, index) => Math.abs(index - at) < 2 || (co
     /* The old sites move when this turns to 1, as on the wall. */
     @property --thejase-turn { syntax: "<number>"; inherits: true; initial-value: 0 }
     /* The color of the first section. It waits at 0 while a tile of the wall grows into the page (styles/page/move.css). */
-    @property --_paint { syntax: "<number>"; inherits: true; initial-value: 1 }
+    @property --thejase-company-paint { syntax: "<number>"; inherits: true; initial-value: 1 }
 
     /* One rem is 16 px up to a window of 1512 by 860. Past that it grows with the width and the height, at most to twice its size, and the whole page with it. */
     html {
@@ -55,38 +64,38 @@ const brands = COMPANIES.filter((name, index) => Math.abs(index - at) < 2 || (co
 
 
       /* Whole pixels, so that nothing shines through where one part covers another. */
-      --_rest: round(var(--thejase-spacing-topbar) + var(--thejase-spacing-frame), 1px);  /* where a tab and the edge of its frame stop, and where a section starts when somebody jumps to it */
-      --_low: round(var(--_strips, 1rem), 1px);         /* the room under a frame that fills the screen */
-      --_inset: round(0.625rem, 1px);                      /* the color around a window, and from an edge to its line */
-      --_foot-height: round(2.75rem, 1px);
-      --_r: calc(var(--thejase-radius-tile) - var(--_inset));                 /* a corner inside that color */
+      --thejase-company-rest: round(var(--thejase-spacing-topbar) + var(--thejase-spacing-frame), 1px);  /* where a tab and the edge of its frame stop, and where a section starts when somebody jumps to it */
+      --thejase-company-low: round(var(--thejase-pager-strips, 1rem), 1px);         /* the room under a frame that fills the screen */
+      --thejase-company-inset: round(0.625rem, 1px);                      /* the color around a window, and from an edge to its line */
+      --thejase-company-foot: round(2.75rem, 1px);
+      --thejase-company-r: calc(var(--thejase-radius-tile) - var(--thejase-company-inset));                 /* a corner inside that color */
     }
     /* What has the focus is never under the edge of a frame or under its foot. */
     :root:has(> body > .sheet) {
-      --_free: calc(var(--_inset) + 1rem);
-      scroll-padding-block: calc(var(--_rest) + var(--_free)) calc(var(--_low) + var(--_foot-height) + var(--thejase-spacing-md)) !important;
-      .part { scroll-margin-block-start: calc(-1 * var(--_free)) }
+      --thejase-company-free: calc(var(--thejase-company-inset) + 1rem);
+      scroll-padding-block: calc(var(--thejase-company-rest) + var(--thejase-company-free)) calc(var(--thejase-company-low) + var(--thejase-company-foot) + var(--thejase-spacing-md)) !important;
+      .part { scroll-margin-block-start: calc(-1 * var(--thejase-company-free)) }
     }
 
     /* The inner line has one thickness and two strengths, as on the wall. Faint is a tone of the ground: on a tile at rest, in the tab, round words alone. Strong is mixed from the ink: on a tile that opens, round a window. */
-    :root { --_line-width: 1px; --_faint: 1.3; --_strong: 55% }   /* faint is a contrast to the ground, strong is how much ink */
-    @media (resolution >= 2x) { :root { --_line-width: var(--thejase-line-outline) } }   /* as thick as on the wall, where the screen has half pixels */
+    :root { --thejase-company-line-width: 1px; --_faint: 1.3; --_strong: 55% }   /* faint is a contrast to the ground, strong is how much ink */
+    @media (resolution >= 2x) { :root { --thejase-company-line-width: var(--thejase-line-outline) } }   /* as thick as on the wall, where the screen has half pixels */
     [data-brand] {
       --_dark: clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 9999, 1);   /* 1 on a dark ground, which gets a lighter line, and 0 on a bright one */
       --_tone: (var(--_dark) * var(--_faint) + (1 - var(--_dark)) / var(--_faint));
-      --_line-faint: color(from var(--thejase-color-brand) srgb-linear calc(r * var(--_tone) + 0.05 * (var(--_tone) - 1)) calc(g * var(--_tone) + 0.05 * (var(--_tone) - 1)) calc(b * var(--_tone) + 0.05 * (var(--_tone) - 1)));
-      --_line-strong: color-mix(in srgb, var(--thejase-color-on-brand) var(--_strong), var(--thejase-color-brand));
+      --thejase-company-line-faint: color(from var(--thejase-color-brand) srgb-linear calc(r * var(--_tone) + 0.05 * (var(--_tone) - 1)) calc(g * var(--_tone) + 0.05 * (var(--_tone) - 1)) calc(b * var(--_tone) + 0.05 * (var(--_tone) - 1)));
+      --thejase-company-line-strong: color-mix(in srgb, var(--thejase-color-on-brand) var(--_strong), var(--thejase-color-brand));
     }
 
 
     .sheet {
-      --_pad: 1.75rem;
-      --_split: round((100% - 11rem) / 12 * 4 + 3rem, 1px);
-      --_gap: round(clamp(3.5rem, 11svh, 6.5rem), 1px);
-      --_face: 500 1em/1.12 var(--thejase-font-brand);
+      --thejase-company-pad: 1.75rem;
+      --thejase-company-split: round((100% - 11rem) / 12 * 4 + 3rem, 1px);
+      --thejase-company-gap: round(clamp(3.5rem, 11svh, 6.5rem), 1px);
+      --thejase-company-face: 500 1em/1.12 var(--thejase-font-brand);
       display: grid;
-      gap: var(--_gap);
-      margin: var(--_rest) var(--thejase-spacing-frame) var(--_strips, var(--_gap));
+      gap: var(--thejase-company-gap);
+      margin: var(--thejase-company-rest) var(--thejase-spacing-frame) var(--thejase-pager-strips, var(--thejase-company-gap));
       background: none;
       color: var(--thejase-color-text);
     }

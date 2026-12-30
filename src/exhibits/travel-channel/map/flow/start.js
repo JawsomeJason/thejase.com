@@ -1,7 +1,7 @@
 import { host, parts, wait } from "./window.js";
 import { whenNear } from "../lib/picture.js";
 import { fetchPicturesOf, openAtTheMap } from "./pages.js";
-import { go, here, travel } from "./history.js";
+import { go, here } from "./history.js";
 import { coming, spin } from "./spin.js";
 import "./story.js";
 import "./doors.js";
@@ -18,8 +18,6 @@ host.shadowRoot.addEventListener("click", (event) => {
     parts.main.focus({ preventScroll: true });
   }
 });
-parts.back.addEventListener("click", () => travel(-1));
-parts.forward.addEventListener("click", () => travel(1));
 
 openAtTheMap();
 whenNear(host, () => ["Europe", "Europe/France/Paris", "Asia/Japan/Tokyo?globe=yes", coming()].forEach(fetchPicturesOf));

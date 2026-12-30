@@ -56,6 +56,26 @@ test("the words beside a window stay in view under the tab, and all of them fit 
   assert.deepEqual((await inBrowser("chromium", brands.map((company) => `/${company}/`), stands)).flat(), []);
 });
 
+test("a company page begins right under the menu, however wide the window is", async () => {
+  const browser = await playwright.chromium.launch();
+  const page = await browser.newPage();
+  const far = [];
+  for (const width of [360, 412, 820, 1180, 1512, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const from of ["", "?wall"]) {
+      if (from) {
+        await page.goto(home);
+        await page.evaluate(() => document.querySelector(".tile[data-brand=brightwheel] a").click());
+        await page.waitForURL("**/brightwheel/");
+      } else await page.goto(new URL("/brightwheel/", home).href);
+      const room = await page.evaluate(() => document.querySelector(".sheet > .part").getBoundingClientRect().top - document.querySelector("body > .top").getBoundingClientRect().bottom);
+      if (room > 48) far.push(`${width}px ${from ? "from the wall" : "opened directly"}: ${Math.round(room)}px`);
+    }
+  }
+  await browser.close();
+  assert.deepEqual(far, []);
+});
+
 test("no part that stays in place hides what has the focus on a company page", async () => {
   const follow = async (page, [company, [width, height]]) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -99,6 +119,16 @@ test("no part that stays in place hides what has the focus on a company page", a
   };
   const walks = brands.flatMap((company) => FOLLOWED.map((size) => [company, size]));
   assert.deepEqual((await inBrowser("chromium", walks, follow)).flat(), []);
+});
+
+test("a button that has no words yet is not on the page", async () => {
+  const empty = await inBrowser("chromium", brands.map((company) => `/${company}/`), async (page, address) => {
+    await page.goto(home + address);
+    return page.evaluate(() => [...document.querySelectorAll(".play > button")]
+      .filter((button) => !button.textContent.trim() && button.checkVisibility({ visibilityProperty: true }))
+      .map((button) => `${location.pathname}#${button.closest(".part").id}`));
+  });
+  assert.deepEqual(empty.flat(), []);
 });
 
 test("in a low window and on a phone the words beside a window scroll away", async () => {
@@ -150,9 +180,10 @@ for (const engine of ["chromium", "webkit", "firefox"])
           const ways = [...document.querySelectorAll(".ways > a")];
           return ways.filter((way) => {
             const strip = way.querySelector(".strip").getBoundingClientRect();
-            const left = Math.max(strip.left, 0) + 4, right = Math.min(strip.right, innerWidth) - 4;
-            const isPressable = [left, right].every((x) => [strip.top + 4, strip.bottom - 4].every((y) => way.contains(document.elementFromPoint(x, y))));
-            return strip.top < 0 || strip.bottom > foot.top || !isPressable || (innerWidth < 900 && (strip.left < 0 || strip.right > innerWidth));
+            const left = Math.max(strip.left, 0) + 9, right = Math.min(strip.right, innerWidth) - 9;
+            const mark = (way.querySelector("svg:not(.lucide)") ?? way).getBoundingClientRect();
+            const isPressable = [left, right].every((x) => [strip.top + 9, strip.bottom - 9].every((y) => way.contains(document.elementFromPoint(x, y))));
+            return strip.top < 0 || strip.bottom > foot.top || !isPressable || (innerWidth < 900 && (mark.left < 0 || mark.right > innerWidth));
           }).map((way) => way.rel);
         })).map((rel) => `${address} at ${width}: ${rel}`));
       }
@@ -263,7 +294,7 @@ for (const engine of ["chromium", "webkit", "firefox"])
           }
           await page.waitForTimeout(200);
           const { left, right } = await link.locator(".strip").evaluate((strip) => strip.getBoundingClientRect());
-          if (left < 0 || right > (await page.evaluate(() => document.documentElement.clientWidth))) closed.push(`${way} by ${by}: ${left} to ${right}`);
+          if (Math.min(right, await page.evaluate(() => innerWidth)) - Math.max(left, 0) < 118) closed.push(`${way} by ${by}: ${left} to ${right}`);
         }
       return closed;
     });

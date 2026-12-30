@@ -1,4 +1,4 @@
-import { across, link } from "../browser/link.js"
+import { across, link } from "../pages/link.js"
 import { frontDoor } from "../components/front-door.js"
 import { calculators } from "../data/toilet.js"
 

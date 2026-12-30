@@ -1,4 +1,4 @@
-import { across, link } from "../browser/link.js"
+import { across, link } from "../pages/link.js"
 import { masthead } from "../components/masthead.js"
 import { list, pod, thumbnail } from "../components/pod.js"
 import { story } from "../components/story.js"

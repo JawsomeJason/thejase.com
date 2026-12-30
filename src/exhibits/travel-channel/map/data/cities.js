@@ -1,3 +1,5 @@
+import { guides } from "./guides.js";
+
 export const cities = {
   "Europe/France/Paris": {
     name: "Paris",
@@ -476,6 +478,18 @@ export const cities = {
     slideshows: [],
     clips: {},
     guides: []
+  },
+  "North_America/United_States/Tennessee/Knoxville": {
+    name: "Knoxville",
+    spot: [116, 96],
+    greeting: "",
+    overview: "",
+    videos: [],
+    picture: "tennessee",
+    ideas: [],
+    slideshows: guides[0].slideshows,
+    clips: { "Recently Added": guides[0].clips },
+    guides: [{ by: "Adam's Guide to", place: "Knoxville", picture: "tennessee", path: guides[0].path }]
   },
   "North_America/United_States/Nevada/Las_Vegas": {
     name: "Las Vegas",

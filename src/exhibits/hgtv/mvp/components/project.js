@@ -1,4 +1,4 @@
-import { across, link } from "../browser/link.js"
+import { across, link } from "../pages/link.js"
 
 const LABELS = ["Trend", "Cost", "Effort", '<abbr title="Return on Investment">ROI</abbr>']
 

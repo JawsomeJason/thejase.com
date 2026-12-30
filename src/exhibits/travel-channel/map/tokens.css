@@ -57,5 +57,5 @@
 
   --travel-channel-shadow-label: 0 1px 4px #0005;
   --travel-channel-spacing-page: 995px;
-  --travel-channel-spacing-scale: max(0.9, min(tan(atan2(100cqw, 1016px)), tan(atan2(100cqh, 744px))));
+  --travel-channel-spacing-scale: min(tan(atan2(100cqw, 1016px)), max(0.9, tan(atan2(100cqh, 744px))));
 }

@@ -7,12 +7,12 @@ const glide = getComputedStyle(root).getPropertyValue("--food-network-ease-glide
 const land = getComputedStyle(root).getPropertyValue("--food-network-ease-land")
 
 const BRANDS = [
-  { id: "food-network", name: "Food Network", ground: "#b50938" },
-  { id: "hgtv", name: "HGTV", ground: "#1a817f", first: true },
-  { id: "travel-channel", name: "Travel Channel", ground: "#0f287c" },
-  { id: "cooking-channel", name: "Cooking Channel", ground: "#94c947" },
-  { id: "diy-network", name: "DIY Network", ground: "#b60505" },
-  { id: "great-american-country", name: "Great American Country", ground: "#382716" },
+  { id: "food-network", address: "www.foodnetwork.com", date: "2010-12", name: "Food Network", ground: "#b50938" },
+  { id: "hgtv", address: "www.hgtv.com", date: "2010-10", name: "HGTV", ground: "#1a817f", first: true },
+  { id: "travel-channel", address: "www.travelchannel.com", date: "2010-10", name: "Travel Channel", ground: "#0f287c" },
+  { id: "cooking-channel", address: "www.cookingchanneltv.com", date: "2010-10", name: "Cooking Channel", ground: "#94c947" },
+  { id: "diy-network", address: "www.diynetwork.com", date: "2010-10", name: "DIY Network", ground: "#b60505" },
+  { id: "great-american-country", address: "www.gactv.com", date: "2010-10", name: "Great American Country", ground: "#382716" },
 ]
 export const brands = BRANDS.map(({ id, name, first = false }) => ({ id, name, first }))
 
@@ -86,7 +86,8 @@ const settle = () => {
   six.classList.remove("flying")
   if (brand === 0 && wanted && inView) play()
 }
-export function show(id) {
+export const show = (id) => root.dispatchEvent(new CustomEvent("restart", { detail: id }))
+function draw({ id }) {
   const next = BRANDS.findIndex((one) => one.id === id)
   if (next === brand) return
   const side = next > brand ? 1 : -1
@@ -200,3 +201,4 @@ new ResizeObserver(() => {
   stillFrame = requestAnimationFrame(() => requestAnimationFrame(() => six.classList.remove("still")))
 }).observe(root)
 
+root.pages = { first: "hgtv", get: (id) => BRANDS.find((one) => one.id === id), draw, leave() {} }

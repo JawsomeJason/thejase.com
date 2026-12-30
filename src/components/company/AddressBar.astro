@@ -1,0 +1,48 @@
+---
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import Button from "../Button.astro";
+import { datesOf, partsOf } from "../../scripts/address-bar.js";
+import { labels } from "../../site/words.ts";
+
+type Props = {
+  /** The address of the page in the window. The bar leaves out http:// and www. */
+  address?: string;
+  /** What the window shows, when that is no web page. */
+  name?: string;
+  /** "2010-10", "2010" or "2019 to 2021". */
+  date?: string;
+};
+
+const { address, name, date } = Astro.props;
+const [site, path] = address ? partsOf(address) : [name, ""];
+---
+
+<div class="address-bar" data-loading={labels.browse.loading}>
+  <div class="arrows">
+    <Button variant="outline" icon={ArrowLeft} aria-label={labels.browse.back} data-step="-1" hidden />
+    <Button variant="outline" icon={ArrowRight} aria-label={labels.browse.forward} data-step="1" hidden />
+  </div>
+  <output aria-label={address && labels.browse.address}><b>{site}</b><span>{path}</span></output>
+  {date && <p class="date">{datesOf(date).map(({ iso, words }, at) => (<Fragment>{at > 0 && " to "}<time datetime={iso}>{words}</time></Fragment>))}</p>}
+</div>
+
+<style is:global>
+  @layer page {
+    .address-bar {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      block-size: var(--thejase-size-target);
+      padding-inline: var(--thejase-company-inset);
+      color: var(--thejase-color-on-brand);
+      font: var(--thejase-font-control);
+      pointer-events: auto;
+
+      > .arrows { display: flex; flex: none; > [hidden] { visibility: hidden; @media (width < 900px) { display: none } } &:not(:has(> :not([hidden]))) { display: none } }
+      > output { flex: 1; contain: inline-size; padding-inline: var(--thejase-spacing-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; > b { font-weight: var(--thejase-font-weight-semibold) } > span { font-weight: var(--thejase-font-weight-normal) } }
+      > .date { flex: none; padding-inline: var(--thejase-spacing-sm); font: inherit; font-weight: var(--thejase-font-weight-semibold); white-space: nowrap }
+    }
+  }
+</style>

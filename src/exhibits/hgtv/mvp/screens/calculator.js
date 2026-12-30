@@ -1,5 +1,5 @@
 import { frontDoor } from "../components/front-door.js"
-import { link } from "../browser/link.js"
+import { link } from "../pages/link.js"
 import { byYear, mortgage } from "../lib/mortgage.js"
 
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })

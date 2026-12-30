@@ -5,13 +5,13 @@ const series = (kind) => kind.toLowerCase().replace(/(^|\s)\w/g, (letter) => let
 
 const list = (clips) => html`
   <ul>
-    ${clips.map(({ kind, title, time, picture: file }) => html`
+    ${clips.map(({ kind, title, time, picture: file, about }) => html`
       <li>
         <img src="${picture(`${file}.avif`)}" alt="">
         <p class="kind">${kind}</p>
         <h3>${title}</h3>
         <time datetime="PT${time.replace(":", "M")}S">${time}</time>
-        ${kind && html`<p>More: ${series(kind)}</p>`}
+        ${about ? html`<p class="about">${about}</p>` : kind && html`<p>More: ${series(kind)}</p>`}
       </li>`)}
   </ul>`;
 
@@ -21,12 +21,12 @@ const choices = (orders) => html`
     ${orders.map((order, i) => html`<label><input type="radio" name="order" ${i === 0 && "checked"}>${order}</label>`)}
   </fieldset>`;
 
-export function clips(orders) {
+export function clips(orders, title = "Related Clips") {
   const names = Object.keys(orders);
   if (!names.length) return "";
   return html`
     <section class="clips">
-      <h2>Related Clips</h2>
+      <h2>${title}</h2>
       ${names.length > 1 && choices(names)}
       ${Object.values(orders).map(list)}
     </section>`;

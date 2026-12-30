@@ -13,9 +13,9 @@ export const ideas = (name, items) => items.length > 0 && html`
     </ul>
   </section>`;
 
-export const slideshows = (items) => items.length > 0 && html`
+export const slideshows = (items, title = "Related Slideshows") => items.length > 0 && html`
   <section class="cards">
-    <h2>Related Slideshows</h2>
+    <h2>${title}</h2>
     <ul>
       ${items.map(({ kind, title, photos, picture: file }) => html`
         <li>

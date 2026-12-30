@@ -5,6 +5,8 @@ import fonts from "./fonts.css?inline";
 
 /** Fonts belong to the document, so the page writes these rules in its head. */
 export { fonts };
+export const address = "www.nerdwallet.com";
+export const date = "2017-03";
 const media = import.meta.glob<string>("./**/*.{avif,webp,png,jpg,svg,woff2,mp4,webm,vtt}", { eager: true, query: "?url", import: "default" });
 const html = markup
   .replace(/\.\/[\w./-]+\.\w+/g, (file) => media[file] ?? file)

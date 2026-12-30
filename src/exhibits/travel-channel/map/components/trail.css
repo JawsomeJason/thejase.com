@@ -22,8 +22,7 @@
   a { display: block; color: var(--travel-channel-color-link); }
 
   @container travel-channel (width < 700px) {
-    overflow: hidden;
-    ol { font-size: var(--travel-channel-text-xs); }
+    ol { flex-wrap: wrap; font-size: var(--travel-channel-text-xs); }
     li { padding: 0 14px 0 var(--travel-channel-spacing-2); }
     li:not(:last-child)::after { right: 0; }
   }

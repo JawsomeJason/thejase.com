@@ -68,7 +68,7 @@
           "id": "card-link",
           "title": "A link that covers the whole card",
           "text": "Designers wanted every part of a project card to be clickable. A link around the lot would rule out other controls inside it, and screen readers would read the whole card aloud. I made a layer that screen readers don't announce, standing in for the main link. A click anywhere else reaches it, and hovering still underlines the title.",
-          "caption": "Kickstarter's Discover page, July 2025."
+          "caption": "Kickstarter's Discover page."
         },
         {
           "id": "grid",
@@ -112,8 +112,7 @@
         "I tested the components with VoiceOver as part of shipping them.",
         "Design and engineering share one definition of color, motion, type and spacing."
       ],
-      "changed": "The components reached about 80% of pages. Accessibility problems counted by axe fell 86%.",
-      "homePageDate": "July 2025"
+      "changed": "The components reached about 80% of pages. Accessibility problems counted by axe fell 86%."
     },
     "humu": {
       "name": "Humu",
@@ -129,6 +128,13 @@
           "caption": "Building screens from shared components."
         },
         {
+          "id": "headings",
+          "title": "Section headings",
+          "text": "I built Section and Heading for the library, so its components followed the outline of the page without anybody having to think about it. A section sets the base level, and a section inside it adds one. A heading adds its own level. H1 to H6 preset the level.",
+          "caption": "Putting a component inside a section.",
+          "link": { "text": "The code, in Labs", "href": "/labs/headings/" }
+        },
+        {
           "id": "insights",
           "title": "Engagement reports",
           "text": "For Insights, the reports on user engagement that went to administrators, I led the discovery and the planning on the front end.",
@@ -142,8 +148,7 @@
         }
       ],
       "facts": [],
-      "changed": "",
-      "homePageDate": "July 2022"
+      "changed": ""
     },
     "unicycle": {
       "name": "Unicycle",
@@ -156,7 +161,7 @@
           "id": "slash",
           "title": "Slash commands",
           "text": "I led a later version of the slash commands in Unicycle Inbox. Someone answering a student types a slash, a list of ready blocks opens, and it completes while they type.",
-          "caption": "Answering a student in Unicycle Inbox, January 2022."
+          "caption": "Answering a student in Unicycle Inbox."
         },
         {
           "id": "lead",
@@ -168,14 +173,13 @@
           "id": "standards",
           "title": "Standards",
           "text": "I set and taught standards for CSS, accessibility and site architecture.",
-          "caption": "Unicycle's extra credit page, December 2021."
+          "caption": "Unicycle's extra credit page."
         }
       ],
       "facts": [
         "I set and shared how the team wrote CSS and handled accessibility."
       ],
-      "changed": "",
-      "homePageDate": "February 2022"
+      "changed": ""
     },
     "brightwheel": {
       "name": "Brightwheel",
@@ -200,8 +204,7 @@
       "facts": [
         "I tested the components with VoiceOver periodically."
       ],
-      "changed": "About 20 engineers used the toolset.",
-      "homePageDate": "July 2021"
+      "changed": "About 20 engineers used the toolset."
     },
     "clover-health": {
       "name": "Clover Health",
@@ -220,7 +223,7 @@
           "id": "enrollment",
           "title": "cloverhealth.com",
           "text": "For public enrollment I planned the front end, scoped it and led it.",
-          "caption": "Clover Health's home page, November 2018."
+          "caption": "Clover Health's home page."
         },
         {
           "id": "system",
@@ -232,8 +235,7 @@
       "facts": [
         "Getting buy-in was part of the job."
       ],
-      "changed": "Recovered payments rose more than 300% year over year.",
-      "homePageDate": "November 2018"
+      "changed": "Recovered payments rose more than 300% year over year."
     },
     "nerdwallet": {
       "name": "NerdWallet",
@@ -252,7 +254,7 @@
           "id": "banking",
           "title": "Banking marketplace",
           "text": "I redesigned the product finder and the banking pages to fit any screen.",
-          "caption": "NerdWallet's checking accounts page, December 2016."
+          "caption": "NerdWallet's checking accounts page."
         },
         {
           "id": "support",
@@ -270,8 +272,7 @@
       "facts": [
         "CSS Grid reached Chrome, Firefox and Safari four months after I started."
       ],
-      "changed": "",
-      "homePageDate": "March 2017"
+      "changed": ""
     },
     "pagerduty": {
       "name": "PagerDuty",
@@ -296,15 +297,14 @@
           "id": "schedule",
           "title": "On-call schedules",
           "text": "Behind the login, I led accessibility on the pages for scheduling who is on call and for managing users.",
-          "caption": "Planning who is on call in PagerDuty, July 2015."
+          "caption": "Planning who is on call in PagerDuty."
         }
       ],
       "facts": [
         "Inviting several people had meant reaching for the mouse for each one.",
         "I was on the core team that moved Backbone to Ember."
       ],
-      "changed": "Each session added about 240% more users.",
-      "homePageDate": "January 2015"
+      "changed": "Each session added about 240% more users."
     },
     "hunters-alley": {
       "name": "Hunters Alley",
@@ -317,18 +317,17 @@
           "id": "marketplace",
           "title": "The marketplace",
           "text": "Hunters Alley was a peer-to-peer marketplace for vintage, antique and lovingly used things for the home. It ran on AngularJS, from the first page of finds to the cart. I named and ordered its CSS so that a part could change without breaking its neighbors.",
-          "caption": "Buying a thing on Hunters Alley, March 2014."
+          "caption": "Buying a thing on Hunters Alley."
         },
         {
           "id": "grid",
           "title": "The grid",
           "text": "Finds stood in tiles of four sizes, and the pattern closed even before it began again. Browsers had no CSS grid yet, so I built it on floats.",
-          "caption": "A page of finds on Hunters Alley, March 2014."
+          "caption": "A page of finds on Hunters Alley."
         }
       ],
       "facts": [],
-      "changed": "",
-      "homePageDate": "March 2014"
+      "changed": ""
     },
     "one-kings-lane": {
       "name": "One Kings Lane",
@@ -354,8 +353,7 @@
         "Small screens came first.",
         "Older devices stayed usable."
       ],
-      "changed": "Conversion for mobile visitors rose 144%.",
-      "homePageDate": "June 2013"
+      "changed": "Conversion for mobile visitors rose 144%."
     },
     "food-network": {
       "name": "Food Network",
@@ -368,26 +366,25 @@
           "id": "watch",
           "title": "The player",
           "text": "A search found the recipe, and the shared player showed the video.",
-          "caption": "Finding and watching a recipe on Food Network, 2010."
+          "caption": "Finding and watching a recipe on Food Network."
         },
         {
           "id": "video",
           "title": "One video API for six brands",
           "text": "I built the first shared video API and led version 2.0. It kept ads in step with the video, counted viewers and worked with any provider. An editor could put in an episode with one line of JavaScript.",
-          "caption": "Food Network's video page, September 2010."
+          "caption": "Food Network's video page."
         },
         {
           "id": "front",
           "title": "The site",
           "text": "The home page led with recipes, healthy eating and videos from chefs.",
-          "caption": "Food Network's home page, December 2010."
+          "caption": "Food Network's home page."
         }
       ],
       "facts": [
         "Internet Explorer had no video tag until March 2011."
       ],
-      "changed": "Food Network could use one video API with any provider.",
-      "homePageDate": "December 2010"
+      "changed": "Food Network could use one video API with any provider."
     },
     "hgtv": {
       "name": "HGTV",
@@ -400,26 +397,25 @@
           "id": "front",
           "title": "Show pages",
           "text": "Show pages for House Hunters, Design Star and Curb Appeal were mine to look after.",
-          "caption": "HGTV's home page, October 2010."
+          "caption": "HGTV's home page."
         },
         {
           "id": "mvp",
           "title": "Maximum Value Projects",
           "text": "I built one template for a twelve-month series. Readers and search engines could read its ratings even without CSS or JavaScript.",
-          "caption": "HGTV's FrontDoor, 2010."
+          "caption": "HGTV's FrontDoor."
         },
         {
           "id": "video",
           "title": "Video",
           "text": "On HGTV's video pages, my API handled playback, viewer counts and ads.",
-          "caption": "HGTV's video library, October 2010."
+          "caption": "HGTV's video library."
         }
       ],
       "facts": [
         "I ran the HGTV Dream Home Giveaway each year."
       ],
-      "changed": "HGTV could run video with viewer counts and ads.",
-      "homePageDate": "October 2010"
+      "changed": "HGTV could run video with viewer counts and ads."
     },
     "travel-channel": {
       "name": "Travel Channel",
@@ -432,13 +428,13 @@
           "id": "map",
           "title": "The map",
           "text": "I built Travel Channel's world map. Spin the Globe was there for anyone who couldn't decide where to go. It picked a city and said hello in its language.",
-          "caption": "Travel Channel's world map and Spin the Globe, October 2010."
+          "caption": "Travel Channel's world map and Spin the Globe."
         },
         {
           "id": "front",
           "title": "The site",
           "text": "The home page offered videos, shows and guides.",
-          "caption": "Travel Channel's home page, October 2010."
+          "caption": "Travel Channel's home page."
         }
       ],
       "facts": [
@@ -448,8 +444,7 @@
       "link": {
         "company": "food-network",
         "project": "video"
-      },
-      "homePageDate": "October 2010"
+      }
     },
     "cooking-channel": {
       "name": "Cooking Channel",
@@ -468,7 +463,7 @@
           "id": "front",
           "title": "The site",
           "text": "The home page offered recipes, shows and cooking videos.",
-          "caption": "Cooking Channel's home page, October 2010."
+          "caption": "Cooking Channel's home page."
         }
       ],
       "facts": [
@@ -478,8 +473,7 @@
       "link": {
         "company": "food-network",
         "project": "video"
-      },
-      "homePageDate": "October 2010"
+      }
     },
     "diy-network": {
       "name": "DIY Network",
@@ -492,13 +486,13 @@
           "id": "mvp",
           "title": "Maximum Value Projects",
           "text": "DIY Network had the how-to side of the series. Each topic led to FrontDoor for what a project gives back when the house is sold.",
-          "caption": "DIY Network, 2010."
+          "caption": "Maximum Value Projects on DIY Network."
         },
         {
           "id": "front",
           "title": "The site",
           "text": "The home page offered home improvement projects and how-tos.",
-          "caption": "DIY Network's home page, October 2010."
+          "caption": "DIY Network's home page."
         }
       ],
       "facts": [
@@ -508,8 +502,7 @@
       "link": {
         "company": "food-network",
         "project": "video"
-      },
-      "homePageDate": "October 2010"
+      }
     },
     "great-american-country": {
       "name": "Great American Country",
@@ -522,18 +515,17 @@
           "id": "tours",
           "title": "A tour page that updated itself",
           "text": "For the Shine All Night tour of Martina McBride and Trace Adkins, I put each show date in the table. A script turned Get Details into Buy Now when the sale opened, and into Photos after the show. Without it, somebody would have changed this page 74 times by hand. The script still works. Today every show says Photos.",
-          "caption": "Shine All Night tour tickets on GAC, 2009 and 2010."
+          "caption": "Shine All Night tour tickets on GAC."
         },
         {
           "id": "front",
           "title": "The site",
           "text": "The home page offered artist pages, news, interviews and videos.",
-          "caption": "Great American Country's home page, October 2010."
+          "caption": "Great American Country's home page."
         }
       ],
       "facts": [],
-      "changed": "",
-      "homePageDate": "October 2010"
+      "changed": ""
     }
   },
   "meta": {

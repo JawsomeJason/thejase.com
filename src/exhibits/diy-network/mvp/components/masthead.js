@@ -1,4 +1,4 @@
-import { link } from "../browser/link.js"
+import { link } from "../pages/link.js"
 
 const SECTIONS = ["Painting", "Windows, Walls &amp; Doors", "Floors", "Decorating", "Remodeling", "Electrical", "Plumbing", "Bathroom", "Kitchen", "Outdoors"]
 

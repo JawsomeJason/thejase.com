@@ -1,4 +1,4 @@
-import { link } from "../browser/link.js"
+import { link } from "../pages/link.js"
 
 export const frontDoor = `
 <header class="front-door">

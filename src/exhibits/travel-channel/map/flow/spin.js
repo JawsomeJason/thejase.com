@@ -13,7 +13,7 @@ const addressOf = (path) => `${path}?globe=yes`;
 function draw() {
   const [current] = here().split("?");
   const isNew = (path) => path !== last && path !== current;
-  if (!deck.some(isNew)) deck = shuffled(Object.keys(cities));
+  if (!deck.some(isNew)) deck = shuffled(Object.keys(cities).filter((path) => cities[path].greeting));
   return deck.find(isNew);
 }
 

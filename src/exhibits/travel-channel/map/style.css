@@ -2,7 +2,6 @@
 @import "./reset.css" layer(reset);
 @import "./tokens.css" layer(tokens);
 @import "./components/type.css" layer(components);
-@import "./components/browser.css" layer(components);
 @import "./components/masthead.css" layer(components);
 @import "./components/world.css" layer(components);
 @import "./components/globe.css" layer(components);
@@ -21,3 +20,4 @@
 @import "./screens/region.css" layer(screens);
 @import "./screens/city.css" layer(screens);
 @import "./screens/slideshow.css" layer(screens);
+@import "./screens/guide.css" layer(screens);

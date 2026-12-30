@@ -1,4 +1,4 @@
-import { across, link } from "../browser/link.js"
+import { across, link } from "../pages/link.js"
 
 const GUIDES = [
   "Pricing and Home Value Guide",

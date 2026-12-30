@@ -23,7 +23,7 @@ async function open(browser, options) {
     globe: map.getByRole("link", { name: "Spin the Globe" }),
     again: map.getByRole("link", { name: "Spin Again!" }),
     close: map.getByRole("button", { name: "Close" }),
-    back: map.getByRole("button", { name: "Back" }),
+    back: page.locator("#map .address-bar").getByRole("button", { name: "Back" }),
     region: map.getByRole("link", { name: "Europe", exact: true }),
     spot: map.getByRole("link", { name: "on the map of the world" }),
   };
@@ -108,4 +108,29 @@ test("the button under the window spins the globe, and every greeting fits its b
     }
     assert.deepEqual([...greetings].filter(([, room]) => room < 2), [], `${width}`);
   }
+});
+
+test("the teaser in North America leads to Adam's guide, and Back leads to the teaser", async (t) => {
+  const browser = await playwright.chromium.launch();
+  t.after(() => browser.close());
+  await Promise.all(Object.entries(WAYS).map(async ([way, { options, press }]) => {
+    const { page, place, menu, back } = await open(browser, options);
+    const map = page.locator(".travel-channel-map"), link = (name) => map.getByRole("link", { name, exact: true });
+    await press(menu);
+    await press(link("North America"));
+    await press(link("Adam's Guide to Knoxville"));
+    assert.equal(await place(), "tv-shows/man-v-food/episodes-travel-guides/ci.knoxville.map", way);
+    assert.equal(await page.locator("#map .address-bar output").textContent(), "travelchannel.com/TV_Shows/Man_V_Food/Episodes_Travel_Guides/ci.Knoxville.map");
+    assert.deepEqual(await map.locator(".listings h4").allTextContents(), ["Restaurants", "Activities", "Accommodations"]);
+    assert.equal(await map.locator(".listings address").count(), 8);
+    assert.equal(await map.locator(".listings a").count(), 0, "no address leads out of the site");
+    await press(link("About the Episode"));
+    assert.equal(await map.locator(".clips li").count(), 2);
+    assert.equal(await map.locator(".clips :is(a, button, video)").count(), 0, "a clip without a film does not look as if it plays");
+    await press(back);
+    await press(back);
+    assert.equal(await place(), "north-america", way);
+    await press(link("Knoxville"));
+    assert.equal(await place(), "north-america/united-states/tennessee/knoxville", way);
+  }));
 });

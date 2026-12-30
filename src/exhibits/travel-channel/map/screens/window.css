@@ -13,7 +13,7 @@
   text-size-adjust: none;
 }
 
-.browser, .view > * { zoom: var(--travel-channel-spacing-scale); }
+.view > * { zoom: var(--travel-channel-spacing-scale); }
 
 .view {
   flex: 1;
@@ -35,7 +35,7 @@
 }
 
 @container travel-channel (width < 700px) {
-  .browser, .view > * { zoom: 1; }
+  .view > * { zoom: min(1, tan(atan2(100cqw, 330px))); }
   .view { background-size: 1100px auto; }
   :where([data-page]) { width: auto; }
 }

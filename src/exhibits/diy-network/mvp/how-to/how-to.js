@@ -1,4 +1,4 @@
-import { link } from "../browser/link.js"
+import { link } from "../pages/link.js"
 import { masthead } from "../components/masthead.js"
 
 const items = (all) => all.map((one) => `<li>${one}</li>`).join("\n")

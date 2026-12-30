@@ -1,7 +1,7 @@
-@layer reset, tokens, browser, components, screens;
+@layer reset, tokens, view, components, screens;
 @import "./reset.css" layer(reset);
 @import "./tokens/tokens.css" layer(tokens);
-@import "./browser/browser.css" layer(browser);
+@import "./pages/view.css" layer(view);
 @import "./components/front-door.css" layer(components);
 @import "./components/months.css" layer(components);
 @import "./components/ratings.css" layer(components);

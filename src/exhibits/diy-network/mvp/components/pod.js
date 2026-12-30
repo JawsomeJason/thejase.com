@@ -1,4 +1,4 @@
-import { link } from "../browser/link.js"
+import { link } from "../pages/link.js"
 
 export const list = (words, opens = {}) => `<ul>
 ${words.map((one) => `<li>${link(one, opens[one])}</li>`).join("\n")}

@@ -2,6 +2,8 @@
 import markup from "./markup.html?raw";
 import sheet from "./sheet.css?inline";
 
+export const address = "www.onekingslane.com";
+export const date = "2013-06";
 const media = import.meta.glob<string>("./**/*.{avif,webp,png,jpg,svg,woff2,mp4,webm,vtt}", { eager: true, query: "?url", import: "default" });
 const html = markup
   .replace(/\.\/[\w./-]+\.\w+/g, (file) => media[file] ?? file)

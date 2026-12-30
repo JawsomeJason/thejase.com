@@ -1,4 +1,5 @@
 import { setAddress } from "./address.js"
+import { setAddressBar } from "./address-bar.js"
 
 const LEAD = 1000, KEYSTROKE = 700, SPELL = 1600, NOTICE = 500, GLIDE = 900, REST = 1200, JUMP = 1500, TURN = 333, HOLD = 400
 const less = matchMedia("(prefers-reduced-motion: reduce)")
@@ -63,10 +64,9 @@ function setUp(foot) {
   const find = (selector) => host.shadowRoot.querySelector(selector)
   const said = JSON.parse(foot.dataset.words)
   foot.querySelector("[data-icon]").insertAdjacentHTML("afterend", `${story.go
-    ? `<div class="control-range"><div class="control-marks" aria-hidden="true">${steps.map((step, i) => step.mark ? `<i style="--_at:${i / last}"></i>` : "").join("")}</div><input type="range" class="control-slider" max="${last}"></div>`
+    ? `<div class="control-range"><div class="control-marks" aria-hidden="true">${steps.map((step, i) => step.mark ? `<i style="--thejase-control-at:${i / last}"></i>` : "").join("")}</div><input type="range" class="control-slider" max="${last}"></div>`
     : `<div class="control-steps" role="group" aria-label="${said.steps}">${'<button type="button" class="control-step"></button>'.repeat(last + 1)}</div>`}
-<span class="control-value" aria-hidden="true">${"<span></span>".repeat(last + 1)}</span>
-${story.go ? "" : '<button type="button" class="button" data-variant="outline"></button>'}`)
+<span class="control-value" aria-hidden="true">${"<span></span>".repeat(last + 1)}</span>`)
   const part = (name) => foot.querySelector(name)
   const main = part("[data-icon]"), slider = part(".control-slider"), value = part(".control-value"), words = part('[data-variant="outline"]'), pointer = part(".play-pointer")
   const bars = [...foot.querySelectorAll(".control-step")]
@@ -76,7 +76,11 @@ ${story.go ? "" : '<button type="button" class="button" data-variant="outline"><
     bars[i]?.setAttribute("aria-label", name)
   })
   slider?.setAttribute("aria-label", story.words)
-  if (words) words.textContent = story.words
+  if (story.go) words.remove()
+  else {
+    words.lastElementChild.textContent = story.words
+    words.hidden = false
+  }
 
   let state, played = false, held = false, acting = false, asked = null
   let plan = [], at = story.start ?? 0, done = 0, time = 0, before = 0, frame = 0, from = null, tip = null
@@ -99,13 +103,13 @@ ${story.go ? "" : '<button type="button" class="button" data-variant="outline"><
     names.forEach((name, i) => name.classList.toggle("on", i === named))
     const now = state === "ended" || less.matches ? 1 : Math.min(1, time / (plan[at]?.ends ?? 1))
     bars.forEach((bar, i) => {
-      bar.style.setProperty("--_filled", !played || i > at ? 0 : i < at ? 1 : now)
+      bar.style.setProperty("--thejase-control-filled", !played || i > at ? 0 : i < at ? 1 : now)
       if (state === "on" && i === at) bar.setAttribute("aria-current", "step")
       else bar.removeAttribute("aria-current")
     })
     if (!slider) return
     slider.value = at
-    slider.style.setProperty("--_filled", at / last)
+    slider.style.setProperty("--thejase-control-filled", at / last)
     slider.setAttribute("aria-valuetext", steps[at].name)
   }
   function point() {
@@ -204,7 +208,8 @@ ${story.go ? "" : '<button type="button" class="button" data-variant="outline"><
     turn(at === last ? "ended" : "paused")
   })
 
-  const listen = (type, act) => host.addEventListener(type, (event) => { if (event.isTrusted && !acting) act(event) }, true)
+  const parts = [host, foot.parentElement.querySelector(".address-bar")].filter(Boolean)
+  const listen = (type, act) => parts.forEach((part) => part.addEventListener(type, (event) => { if (event.isTrusted && !acting) act(event) }, true))
   listen("pointerdown", ({ pointerType }) => { if (pointerType === "touch") held = true; else takeOver() })
   listen("pointercancel", () => { held = false })
   for (const type of ["pointerup", "click", "input"]) listen(type, takeOver)
@@ -224,15 +229,17 @@ const start = (foot) => {
   wakeAll()
 }
 const showHotspots = (host) => import("./hotspots.js").then(({ setHotspots }) => setHotspots(host))
-document.addEventListener("exhibit", ({ target }) => {
-  const frame = target.closest(".frame")
-  setAddress(frame)   // first, because a window somebody arrives at by its address does not play
+const meet = (host) => {
+  const frame = host.closest(".frame")
+  setAddressBar(frame, host)
+  setAddress(frame)   // before the play, because a window somebody arrives at by its address does not play
   start(frame.querySelector(".play"))
-  showHotspots(target)
-})
+  showHotspots(host)
+}
+document.addEventListener("exhibit", ({ target }) => meet(target))
 /* A window loads when it comes near, so an address with a screen in it goes to the section first. */
 const [section, screen] = location.hash.slice(1).split("/")
 if (screen) whenShown(() => document.getElementById(section)?.scrollIntoView({ behavior: "instant" }))
-document.querySelectorAll(".play").forEach(start)
 /* An exhibit can be ready before this script listens. */
-document.querySelectorAll(".frame [data-ready]").forEach(showHotspots)
+document.querySelectorAll(".frame [data-ready]").forEach(meet)
+document.querySelectorAll(".play").forEach(start)

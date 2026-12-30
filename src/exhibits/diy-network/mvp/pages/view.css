@@ -1,0 +1,36 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  block-size: 100%;
+  container: window / size;
+  overflow: hidden;
+  color-scheme: light;
+  text-align: start;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.view > * {
+  --_page: 994px;
+  zoom: tan(atan2(min(100cqw, 155cqh), var(--_page)));
+}
+
+.view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  min-block-size: 0;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
+
+  > article { inline-size: var(--_page); margin-inline: auto; }
+  article:focus { outline: 0; }
+  &:focus-visible { outline: auto; outline-offset: -3px; }
+}
+:host(:not(.used)) .view { overflow: hidden; }
+
+@container window (inline-size < 700px) {
+  .view > * { zoom: 1; }
+  .view > article { inline-size: 100%; }
+}

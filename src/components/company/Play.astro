@@ -11,6 +11,7 @@ import { labels } from "../../site/words.ts";
   <Button data-icon="play">
     <Play fill="currentColor" /><Pause fill="currentColor" /><Again /><span class="word">{labels.player.watch}</span>
   </Button>
+  <Button variant="outline" hidden><span /></Button>
   <div class="play-pointer" aria-hidden="true"><MousePointer /></div>
 </div>
 
@@ -27,6 +28,7 @@ import { labels } from "../../site/words.ts";
 
       white-space: nowrap;
 
+      > [hidden] { display: none }
       > [data-icon] { justify-self: start; > svg { display: none } }
       > [data-icon="play"] > .lucide-play, > [data-icon="pause"] > .lucide-pause, > [data-icon="again"] > .lucide-rotate-ccw { display: block }
       > :not([data-icon], .play-pointer) { transition: opacity var(--thejase-duration-fast), visibility var(--thejase-duration-fast) }

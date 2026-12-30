@@ -5,6 +5,7 @@ import sheet from "./sheet.css?inline";
 
 /** Fonts belong to the document, so the page writes these rules in its head. */
 export { fonts };
+export const date = "2025-07";
 const media = import.meta.glob<string>("./*.{avif,mp4}", { eager: true, query: "?url", import: "default" });
 const html = page
   .replace(/\.\/[\w./-]+\.\w+/g, (file) => media[file] ?? file)

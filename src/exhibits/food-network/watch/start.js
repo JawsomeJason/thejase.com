@@ -208,31 +208,31 @@ const SCREENS = {
   }
 }
 
-const homeHTML = main.innerHTML, trail = [{ v: 'home', q: '' }], slug = t => words(t).join('-')
-let hushed = false, player, signedIn = true, now = trail[0], here = 0
+const homeHTML = main.innerHTML, START = { v: 'home', q: '' }, slug = t => words(t).join('-')
+let hushed = false, player, signedIn = true, now = START, keepsFocus = false
 function address(s) {
   const r = byId[s.id]
   return 'http://www.foodnetwork.com/' + { home: () => '', results: () => `search/${encodeURIComponent(s.q || 'recipes').replace(/%20/g, '+')}/results.do`, recipe: () => s.tab === 'video' ? `${slug(r.title)}/video/index.html` : `recipes/${slug(r.title)}-recipe/${s.tab === 'reviews' ? 'reviews/' : ''}index.html`, section: () => 'recipes-and-cooking/index.html', video: () => `videos/${slug(V[s.k].t)}/index.html`, lib: () => 'video-library/index.html' }[s.v]()
 }
-const backB = q1('.nb'), nextB = q1('.nf')
-function draw(s, keep, focus = true) {
+function draw(s, place) {
+  const hadFocus = $.activeElement
   player?.stop(); player = null; shut(); now = s
   const out = s.v === 'home' ? { title: 'Food Network', html: homeHTML } : SCREENS[s.v](s)
   main.innerHTML = out.html
   if (s.v === 'home') wake()
   field.value = s.q ?? field.value
-  q1('.addr').textContent = address(s); backB.setAttribute('aria-disabled', !here); nextB.setAttribute('aria-disabled', here === trail.length - 1); backB.tabIndex = here ? 0 : -1; nextB.tabIndex = here === trail.length - 1 ? -1 : 0
   if (out.player) player = makePlayer(q1('.frame', main), out.player)
-  view.scrollTop = keep ? s.top || 0 : 0
-  root.dispatchEvent(new Event('screen'))
-  if (focus && !hushed) { say.textContent = out.title; (keep && s.at !== undefined && focusables()[s.at] || q1('h1[tabindex],h2[tabindex]', main) || field).focus({ preventScroll: true }) }
+  view.scrollTop = place?.top ?? 0
+  if (keepsFocus || hushed) return
+  say.textContent = out.title
+  if (!place || hadFocus) (focusables()[place?.at] ?? q1('h1[tabindex],h2[tabindex]', main) ?? field).focus({ preventScroll: true })
 }
 const focusables = () => all('a[tabindex],button,input,textarea', main)
-function leave() { now.top = view.scrollTop; const i = focusables().indexOf($.activeElement); if (i >= 0) now.at = i }
-function go(s) { leave(); s.q ??= field.value; trail.splice(++here, Infinity, s); draw(s) }
-function again(change, sel) { leave(); const top = view.scrollTop; trail.splice(++here, Infinity, { ...now, ...change, at: undefined }); draw(trail[here], false, false); view.scrollTop = change.n ? 0 : top; if (hushed) return; const el = sel && q1(sel, main) || q1('h2[tabindex]', main); el?.focus({ preventScroll: true }); say.textContent = q1('.fnd', main)?.innerText.split('Sort by')[0] || '' }
-function step(by) { const s = trail[here + by]; if (!s) return; leave(); here += by; draw(s, true) }
-const back = () => step(-1)
+const leave = () => ({ top: view.scrollTop, at: focusables().indexOf($.activeElement) })
+const ask = (type, detail) => root.dispatchEvent(new CustomEvent(type, { detail }))
+function go(s) { s.q ??= field.value; ask('open', s) }
+function again(change, sel) { const top = view.scrollTop; keepsFocus = true; ask('open', { ...now, ...change }); keepsFocus = false; view.scrollTop = change.n ? 0 : top; if (hushed) return; const el = sel && q1(sel, main) || q1('h2[tabindex]', main); el?.focus({ preventScroll: true }); say.textContent = q1('.fnd', main)?.innerText.split('Sort by')[0] || '' }
+const step = by => ask('step', by), back = () => step(-1)
 const find = (q, more) => go({ v: 'results', q: q.trim(), n: 1, sort: SORT[0], pick: [], ...more })
 function wake() { all(':is(a[data-q],a[data-r],a[data-v],a[data-go]):not([aria-hidden])', page).forEach(a => { a.tabIndex = 0; a.setAttribute('role', 'link') }) }
 
@@ -373,8 +373,6 @@ $.addEventListener('submit', e => {
 })
 $.addEventListener('click', e => {
   const t = e.target, on = s => t.closest(s); let el
-  if (on('.nb')) return step(-1)
-  if (on('.nf')) return step(1)
   if ((el = on('.sug li'))) { field.value = el.textContent; return find(field.value) }
   if ((el = on('.dd li'))) return choose(el)
   if ((el = on('.dd>button'))) return toggleDD(el.parentNode, q1('ul', el.parentNode).hidden)
@@ -645,9 +643,9 @@ root.story = {
     { name: 'Watch the video', press: ['button[data-tab=video]', '.ctp'], wait: 5000 },
   ],
   reset() {
-    trail.splice(0, Infinity, { v: 'home', q: '' })
-    here = 0
-    draw(trail[0], false, false)
+    keepsFocus = true
+    ask('restart', START)
+    keepsFocus = false
   },
   quiet(on) {
     hushed = on
@@ -659,6 +657,7 @@ const screenOf = {
   home: () => 'home', section: () => 'recipes-and-cooking', lib: () => 'video-library', results: s => `search/${slug(s.q || 'recipes')}`,
   recipe: s => `recipes/${s.id}${s.tab && s.tab !== 'recipe' ? `/${s.tab}` : ''}`, video: s => `videos/${s.k}`,
 }
+root.pages = { first: START, get: s => ({ s, address: address(s) }), draw: ({ s }, place) => draw(s, place), leave }
 root.screens = {
   id: 'watch',
   names: ['home', 'recipes-and-cooking', 'video-library', ...R.flatMap(r => [`recipes/${r.id}`, `recipes/${r.id}/reviews`, ...(Object.values(V).some(v => v.r === r.id) ? [`recipes/${r.id}/video`] : [])]), ...Object.keys(V).map(k => `videos/${k}`)],

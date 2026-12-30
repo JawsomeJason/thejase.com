@@ -73,7 +73,7 @@ export const regions = {
       Bermuda: ["Hamilton"],
       Canada: ["Banff", "Calgary", "Edmonton", "Halifax", "Jasper", "Montreal", "Niagara Falls, ONT", "Ottawa", "Quebec City", "Toronto", "Vancouver", "Whistler", "Winnipeg"],
       Mexico: ["Acapulco", "Cabo San Lucas", "Cancun", "Cozumel", "Guadalajara", "Mexico City", "Monterrey", "Puerto Vallarta"],
-      "United States": ["Albuquerque", "Anchorage", "Asheville", "Aspen", "Atlanta", "Atlantic City", "Austin", "Baltimore", "Berkeley", "Birmingham", "Boise", "Boston", "Boulder", "Branson", "Breckenridge", "Buffalo", "Cape Cod", "Carmel", "Charleston", "Charlotte", "Chattanooga", "Chicago", "Cleveland", "Colorado Springs", "Dallas", "Denver", "Detroit", "Flagstaff", "Fort Lauderdale", "Fort Myers", "Ft. Worth", "Grand Canyon", "Hawai'i (Big Island)", "Hilton Head", "Honolulu", "Houston", "Jackson", "Jacksonville", "Jupiter", "Kansas City", "Kauai", "Key West", "La Jolla", "Lake Tahoe", "Lanai", "Las Vegas", "Little Rock", "Los Angeles", "Manchester", "Marco Island", "Martha's Vineyard", "Maui", "Memphis", "Miami", "Minneapolis-St. Paul", "Molokai", "Monterey", "Myrtle Beach", "Nantucket", "Napa Valley", "Nashville", "New Haven", "New Orleans", "New York", "Newport", "Niagara Falls", "Oklahoma City", "Omaha", "Orange County", "Orlando", "Palm Springs", "Panama City", "Park City", "Philadelphia", "Phoenix", "Pittsburgh", "Portland", "Providence", "Raleigh-Durham", "Reno", "Richmond", "Sacramento", "Salt Lake City", "San Antonio", "San Diego", "San Francisco", "San Jose", "Santa Fe", "Savannah", "Scottsdale", "Seattle", "Sedona", "St. Louis", "Tampa/St. Petersburg", "Tucson", "Tulsa", "Vail", "Washington DC", "West Palm Beach"]
+      "United States": ["Albuquerque", "Anchorage", "Asheville", "Aspen", "Atlanta", "Atlantic City", "Austin", "Baltimore", "Berkeley", "Birmingham", "Boise", "Boston", "Boulder", "Branson", "Breckenridge", "Buffalo", "Cape Cod", "Carmel", "Charleston", "Charlotte", "Chattanooga", "Chicago", "Cleveland", "Colorado Springs", "Dallas", "Denver", "Detroit", "Flagstaff", "Fort Lauderdale", "Fort Myers", "Ft. Worth", "Grand Canyon", "Hawai'i (Big Island)", "Hilton Head", "Honolulu", "Houston", "Jackson", "Jacksonville", "Jupiter", "Kansas City", "Kauai", "Key West", "Knoxville", "La Jolla", "Lake Tahoe", "Lanai", "Las Vegas", "Little Rock", "Los Angeles", "Manchester", "Marco Island", "Martha's Vineyard", "Maui", "Memphis", "Miami", "Minneapolis-St. Paul", "Molokai", "Monterey", "Myrtle Beach", "Nantucket", "Napa Valley", "Nashville", "New Haven", "New Orleans", "New York", "Newport", "Niagara Falls", "Oklahoma City", "Omaha", "Orange County", "Orlando", "Palm Springs", "Panama City", "Park City", "Philadelphia", "Phoenix", "Pittsburgh", "Portland", "Providence", "Raleigh-Durham", "Reno", "Richmond", "Sacramento", "Salt Lake City", "San Antonio", "San Diego", "San Francisco", "San Jose", "Santa Fe", "Savannah", "Scottsdale", "Seattle", "Sedona", "St. Louis", "Tampa/St. Petersburg", "Tucson", "Tulsa", "Vail", "Washington DC", "West Palm Beach"]
     },
     poll: {
       question: "Which continent have you visited the most?",
@@ -107,7 +107,7 @@ export const regions = {
       ]
     },
     guides: [
-      { by: "Adam's Guide to", place: "Knoxville", picture: "tennessee" }
+      { by: "Adam's Guide to", place: "Knoxville", picture: "tennessee", path: "TV_Shows/Man_V_Food/Episodes_Travel_Guides/ci.Knoxville.map" }
     ]
   },
   Caribbean: {

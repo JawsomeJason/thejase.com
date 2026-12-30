@@ -58,8 +58,8 @@ function roomOf(host) {
   const { left, top, right, bottom } = host.closest(".window").getBoundingClientRect()
   const under = document.querySelector("body > .top").getBoundingClientRect().bottom
   const frame = host.closest(".frame"), above = frame.querySelector(".play")?.getBoundingClientRect().top ?? innerHeight
-  const edge = frame.querySelector(".edge"), tabs = edge.querySelector(".control-tabs")
-  const line = tabs ? tabs.getBoundingClientRect().bottom : edge.getBoundingClientRect().top + parseFloat(getComputedStyle(frame).paddingInlineStart)
+  const edge = frame.querySelector(".edge"), bar = edge.lastElementChild
+  const line = bar ? bar.getBoundingClientRect().bottom : edge.getBoundingClientRect().top + parseFloat(getComputedStyle(frame).paddingInlineStart)
   return { left: Math.max(0, left), top: Math.max(under, line, top), right: Math.min(innerWidth, right), bottom: Math.min(innerHeight, above, bottom) }
 }
 
@@ -75,7 +75,7 @@ function show(host, pressed) {
   for (const { left, top, right, bottom, limit, round } of found) {
     const line = document.createElement("i")
     const x = Math.max(left - GAP_PX, limit.left), y = Math.max(top - GAP_PX, limit.top)
-    line.style.cssText = `translate: ${x - zero.left}px ${y - zero.top}px; inline-size: ${Math.min(right + GAP_PX, limit.right) - x}px; block-size: ${Math.min(bottom + GAP_PX, limit.bottom) - y}px; --_round: ${round}`
+    line.style.cssText = `translate: ${x - zero.left}px ${y - zero.top}px; inline-size: ${Math.min(right + GAP_PX, limit.right) - x}px; block-size: ${Math.min(bottom + GAP_PX, limit.bottom) - y}px; --thejase-company-round: ${round}`
     layer.append(line)
   }
   layer.addEventListener("animationend", () => layer.remove())
@@ -94,11 +94,12 @@ export function setHotspots(host) {
   document.addEventListener("scroll", hide, true)
   root.addEventListener("scroll", () => { hasScrolled = true; hide() }, true)
 
-  const screenHtml = () => [...root.children].map((child) => child.innerHTML).join()
+  const address = frame.querySelector(".address-bar output")
+  const whatIsShown = () => [address?.textContent, ...[...root.children].map((child) => child.innerHTML)].join()
   let hasChangedAtOnce = false, hasScrolled = false, before, from, focus, pressed
   const watch = (event) => {
     if (!event.isTrusted) return
-    const now = screenHtml()
+    const now = whatIsShown()
     if (event.type === "pointerdown" || event.detail === 0) {
       hasChangedAtOnce = hasScrolled = false
       before = now
@@ -107,7 +108,7 @@ export function setHotspots(host) {
       const path = event.composedPath()
       if (event.type === "pointerdown" || pressed?.control !== path[0]) pressed = path.find((element) => element !== host && isHotspot(element))
     }
-    setTimeout(() => { hasChangedAtOnce ||= screenHtml() !== now })
+    setTimeout(() => { hasChangedAtOnce ||= whatIsShown() !== now })
   }
   for (const type of ["pointerdown", "mousedown", "click"]) host.addEventListener(type, watch, true)
 
@@ -119,7 +120,7 @@ export function setHotspots(host) {
     setTimeout(() => {
       const isInField = root.activeElement !== focus && root.activeElement?.matches(FIELD)
       /* A press beside the hotspots may still close a menu. Only a change at once counts there, so that a film or a clock is no answer. */
-      if (isInField || hasScrolled || (button ? screenHtml() !== before : hasChangedAtOnce)) hide()
+      if (isInField || hasScrolled || (button ? whatIsShown() !== before : hasChangedAtOnce)) hide()
       else if (!shown()) show(host, button)
     }, button ? ANSWER_MS : 0)
   })

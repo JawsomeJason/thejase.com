@@ -9,6 +9,12 @@ interface Exhibit {
   firstPicture?: string;
   /** The height it asks for on a phone, in px. */
   height?: number;
+  /** The address of the web page it shows, or of its site. The bar over the window says it. */
+  address?: string;
+  /** What it shows, when that is no web page. The bar says it in the place of the address. */
+  name?: string;
+  /** When the product looked like this, as "2010-10", or as "2010" when nobody knows the month. "job" stands for the years of my work there, when nobody knows the year. */
+  date?: `${number}` | `${number}-${number}` | "job" | "none";
   /** It plays by itself, so its window gets controls. */
   hasStory?: boolean;
   /** It can show one of the six brands, so its window gets their tabs. */

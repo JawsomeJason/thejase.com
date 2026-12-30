@@ -1,11 +1,11 @@
 import { fileOf } from "../files.js"
-import { browse } from "../browser/browse.js"
-import { fetchPictures, whenNear } from "../browser/pictures.js"
+import { setPages } from "../pages/pages.js"
+import { fetchPictures, whenNear } from "../pages/pictures.js"
 import { screens } from "./screens.js"
 
 const root = document.querySelector(".do-it-yourself-topics")
 const all = screens(fileOf)
-const reset = browse(root, { screens: all })
+const reset = setPages(root, all)
 
 root.story = {
   words: "Pick a project",

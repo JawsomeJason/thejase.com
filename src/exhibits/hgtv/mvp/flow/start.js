@@ -1,6 +1,6 @@
 import { fileOf } from "../files.js"
-import { browse } from "../browser/browse.js"
-import { fetchPictures, whenNear } from "../browser/pictures.js"
+import { setPages } from "../pages/pages.js"
+import { fetchPictures, whenNear } from "../pages/pictures.js"
 import { drawShields } from "../components/ratings.js"
 import { startCalculator } from "../screens/calculator.js"
 import { screens } from "./screens.js"
@@ -14,7 +14,7 @@ function opened(view) {
   for (const { hash } of view.querySelectorAll(".pages a")) fetchPictures(all.get(hash.replace("#mvp/", "")).html)
 }
 
-const reset = browse(root, { screens: all, opened })
+const reset = setPages(root, all, opened)
 
 root.story = {
   words: "Pick a month",

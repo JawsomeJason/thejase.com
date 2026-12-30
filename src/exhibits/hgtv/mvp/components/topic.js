@@ -1,4 +1,4 @@
-import { across, link } from "../browser/link.js"
+import { across, link } from "../pages/link.js"
 
 export const topic = ({ id, name, about, call, diy, projects }, photo) => `
 <li>

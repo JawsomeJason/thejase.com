@@ -36,10 +36,11 @@
     if (!frame || target === document.activeElement) return;
     target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
     const box = target.getBoundingClientRect();
-    const top = document.querySelector("body > .top").getBoundingClientRect().bottom + GAP;
+    const over = [document.querySelector("body > .top"), frame.querySelector(".edge").lastElementChild].filter(Boolean);
+    const top = Math.max(...over.map((part) => part.getBoundingClientRect().bottom)) + GAP;
     const bottom = Math.min(frame.querySelector(".play")?.getBoundingClientRect().top ?? innerHeight, innerHeight) - GAP;
-    const over = box.bottom - bottom;
-    scrollBy({ top: over > 0 ? Math.min(over, box.top - top) : Math.min(0, box.top - top), behavior: "instant" });
+    const under = box.bottom - bottom;
+    scrollBy({ top: under > 0 ? Math.min(under, box.top - top) : Math.min(0, box.top - top), behavior: "instant" });
   };
   addEventListener("keyup", ({ key }) => key === "Tab" && bringOut());
 

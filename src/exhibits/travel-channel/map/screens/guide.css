@@ -1,0 +1,45 @@
+.guide {
+  display: grid;
+  grid-template-columns: 640px 311px;
+  column-gap: var(--travel-channel-spacing-5);
+  align-items: start;
+
+  > * { grid-column: 1; }
+  > section { margin-top: 26px; }
+  .side { grid-area: 1 / 2 / span 9; display: grid; gap: 26px; }
+
+  > header {
+    padding-top: var(--travel-channel-spacing-3);
+
+    h1 { font: 700 var(--travel-channel-text-3xl) / 1.1 var(--travel-channel-font-display); text-transform: uppercase; }
+    h2 { padding: 0; border: 0; font-size: var(--travel-channel-text-2xl); line-height: 30px; }
+    p { color: var(--travel-channel-color-text); font-size: var(--travel-channel-text-sm); font-weight: 700; }
+    ul { display: flex; gap: var(--travel-channel-spacing-1); margin-top: var(--travel-channel-spacing-4); border-bottom: 1px solid var(--travel-channel-color-border); }
+    li a { display: block; padding: 0 var(--travel-channel-spacing-3); background: var(--travel-channel-color-surface-tabs); color: var(--travel-channel-color-accent); font-weight: 700; line-height: 28px; }
+    [aria-current] { background: var(--travel-channel-color-surface-strong); color: var(--travel-channel-color-text-inverse); }
+  }
+
+  .about { margin-top: 26px; font: var(--travel-channel-text-lg) / 20px var(--travel-channel-font-serif); }
+  .clips .about { margin-top: var(--travel-channel-spacing-1); font: var(--travel-channel-text-xs) / 15px var(--travel-channel-font-serif); }
+
+  .listings {
+    h2 { padding: 0; border: 0; font-size: var(--travel-channel-text-2xl); line-height: 28px; }
+    h3 { margin-bottom: var(--travel-channel-spacing-3); padding-bottom: 3px; border-bottom: 1px solid var(--travel-channel-color-border); font-size: 16px; }
+    h4 { margin-bottom: var(--travel-channel-spacing-2); font-size: var(--travel-channel-text-xs); text-transform: uppercase; }
+    ul { display: grid; grid: repeat(var(--_rows), auto) / auto-flow minmax(0, 1fr); gap: 25px 45px; margin-bottom: 30px; }
+    ul:has(> :only-child) { grid-auto-columns: calc(50% - 22.5px); }
+    h5 { font-size: var(--travel-channel-text-lg); }
+    p { margin-bottom: 7px; padding-bottom: 10px; border-bottom: 1px dotted var(--travel-channel-color-border-muted); font: var(--travel-channel-text-sm) / 17px var(--travel-channel-font-serif); }
+    address { font-size: var(--travel-channel-text-sm); font-style: normal; }
+  }
+
+  @container travel-channel (width < 700px) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    .side { margin-top: 26px; }
+    > header li a { line-height: 44px; }
+    .listings ul { grid: auto-flow / minmax(0, 1fr); }
+  }
+}
