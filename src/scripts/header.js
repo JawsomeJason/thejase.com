@@ -7,8 +7,9 @@
   addEventListener("DOMContentLoaded", () => {
     for (const box of document.querySelectorAll(".window")) box.dataset.ownArrows = "";
   });
+  const hasOpenMenu = () => Boolean(one("#menu:popover-open")) || [...document.querySelectorAll(".slot.old > .old-site")].some(({ shadowRoot }) => shadowRoot?.querySelector(":popover-open"));
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || event.defaultPrevented || one("#menu:popover-open") || document.fullscreenElement || event.composedPath()[0].closest?.(TYPED_IN) || !_pages.wallBehind()) return;
+    if (event.key !== "Escape" || event.defaultPrevented || hasOpenMenu() || document.fullscreenElement || event.composedPath()[0].closest?.(TYPED_IN) || !_pages.wallBehind()) return;
     event.preventDefault();
     _pages.go(0);
   });

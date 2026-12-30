@@ -459,16 +459,12 @@
   /* Escape shuts an open menu of an old site first, also one that a pointer opened. */
   addEventListener("load", () => {
     const sites = all(".slot.old > .old-site").map(({ shadowRoot }) => shadowRoot).filter(Boolean);
-    const own = sites.map((site) => one("[aria-controls=sub][aria-expanded=true]", site));
     addEventListener("keydown", (event) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
-      for (const [at, site] of sites.entries()) {
-        const isBarAway = own[at]?.getAttribute("aria-expanded") === "false";
-        const isOpen = one(".fly:not([hidden])", site) && !site.activeElement;   // with the keyboard in it, the site does this itself
-        if (!isBarAway && !isOpen) continue;
+      for (const site of sites) {
+        if (!one(".fly:not([hidden], [popover])", site) || site.activeElement) continue;   // with the keyboard in it, the site does this itself, and a popover shuts by itself
         event.preventDefault();
-        if (isBarAway) own[at].click();
-        else document.dispatchEvent(new PointerEvent("pointerdown"));
+        document.dispatchEvent(new PointerEvent("pointerdown"));
       }
     }, true);
   });
