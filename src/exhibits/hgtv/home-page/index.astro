@@ -33,3 +33,29 @@ const html = page
 ---
 
 <Fragment set:html={html} />
+{hasMenus && (
+<script>
+  whenShown(() => {
+    const { shadowRoot } = document.querySelector(".old-site[data-site=hgtv]")!;
+    for (const row of shadowRoot!.querySelectorAll<HTMLElement>(".pages")) {
+      const turn = document.createElement("div");
+      turn.className = "turn";
+      turn.innerHTML = `<button type="button" class="back" aria-label="Previous photos of ${row.ariaLabel}">‹</button><button type="button" aria-label="Next photos of ${row.ariaLabel}">›</button><span>${"<i></i>".repeat(row.children.length)}</span>`;
+      const [back, next] = turn.querySelectorAll("button");
+      const show = () => {
+        const at = Math.round(row.scrollLeft / row.clientWidth) || 0;
+        for (const [button, isAtEnd] of [[back, at === 0], [next, at === row.children.length - 1]] as const) {
+          button.ariaDisabled = String(isAtEnd);
+          button.tabIndex = isAtEnd ? -1 : 0;
+        }
+        turn.querySelectorAll("i").forEach((dot, page) => dot.classList.toggle("on", page === at));
+      };
+      back.onclick = () => row.scrollBy({ left: -row.clientWidth });
+      next.onclick = () => row.scrollBy({ left: row.clientWidth });
+      row.onscroll = show;
+      row.before(turn);
+      show();
+    }
+  });
+</script>
+)}

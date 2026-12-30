@@ -32,14 +32,11 @@ h2,h3{font:15px/20px var(--hgtv-font-display);color:#333} h2{color:#000} h3{font
 .rate ul ul{grid-template-columns:repeat(2,1fr)} .rate svg{display:block;width:75px;height:13px;margin:10px auto 6px;fill:#d865a1} .rate .empty{fill:#fff;stroke:#ccc;stroke-width:.8}
 .vids ul ul{grid-template-columns:repeat(3,1fr);gap:8px} .vids li li{font-size:10px;line-height:13px;color:#777} .vids .pic{margin-bottom:5px}
 .pages:focus-visible{outline:2px solid var(--hgtv-color-link);outline-offset:2px}
-/* The arrows and the dots of a row of photos. A browser without them shows a scrollbar. */
-@supports selector(::scroll-button(*)){
-.pages{scrollbar-width:none;scroll-marker-group:before}
-.pages::scroll-button(*){position:absolute;box-sizing:border-box;width:18px;height:18px;padding:0;border:0;border-radius:2px;background:var(--hgtv-button);color:#fff;font:700 15px/16px Arial,sans-serif;text-align:center;cursor:pointer}
-.pages::scroll-button(*):hover{background:var(--hgtv-button-over)} .pages::scroll-button(*):active{background:var(--hgtv-button-down)} .pages::scroll-button(*):disabled{background:#d8d8d8;cursor:auto} .pages::scroll-button(*):focus-visible{outline:2px solid var(--hgtv-color-link);outline-offset:1px}
-.pages::scroll-button(left){content:"\2039" / "Previous photos";right:33px;top:12px} .pages::scroll-button(right){content:"\203a" / "Next photos";right:12px;top:12px}
-.pages::scroll-marker-group{position:absolute;left:0;right:70px;top:16px;display:flex;justify-content:flex-end;gap:2px} .pages>li::scroll-marker{content:"" / "Photos";width:8px;height:8px;border:1px solid #999;border-radius:50%} .pages>li::scroll-marker:target-current{background:#999} .pages>li::scroll-marker:focus-visible{outline:2px solid var(--hgtv-color-link)}
-}
+/* The arrows and the dots of a row of photos. The script of index.astro sets them, and without it the row shows a scrollbar. */
+.turn+.pages{scrollbar-width:none}
+.turn button{position:absolute;box-sizing:border-box;width:18px;height:18px;padding:0;border:0;border-radius:2px;background:var(--hgtv-button);color:#fff;font:700 15px/16px Arial,sans-serif;text-align:center;cursor:pointer;right:12px;top:12px} .turn .back{right:33px}
+.turn button::after{content:"";position:absolute;inset:-3px -1px} .turn button:hover{background:var(--hgtv-button-over)} .turn button:active{background:var(--hgtv-button-down)} .turn button[aria-disabled=true]{background:#d8d8d8;cursor:auto} .turn button:focus-visible{outline:2px solid var(--hgtv-color-link);outline-offset:1px}
+.turn span{position:absolute;left:0;right:70px;top:16px;display:flex;justify-content:flex-end;gap:2px} .turn i{box-sizing:border-box;width:8px;height:8px;border:1px solid #999;border-radius:50%} .turn .on{background:#999}
 .air{margin:12px;padding:10px 14px 14px;border-radius:8px;background:#eaf4f7} .air h2{font-size:18px;line-height:24px;color:#333} .air li{display:grid;grid-template-columns:62px 1fr;padding:4px;background:#fff;margin-top:2px} .air li>:last-child{padding:8px 10px 8px 25px;background:linear-gradient(#e9e9e9,#f7f7f7)} .air .new.new{background:#faf4e4;min-height:80px} .now::before{margin:0 5px 0 -5px!important;border-radius:0!important;width:8px!important;height:15px!important;vertical-align:-2px;clip-path:polygon(100% 0,100% 100%,0 50%)} .air h4{font-size:15px}
 .when{font:700 24px/24px var(--hgtv-font-display);letter-spacing:-1px;text-align:center;color:#444} .when small{display:block;font-size:10px;line-height:14px;letter-spacing:0;text-transform:uppercase} li:first-child>.when small{color:var(--hgtv-color-pink)} .when b{font-weight:400} .when sup{font-size:12px;vertical-align:9px} .when sub{margin-left:-14px;font-size:10px}
 .ideas{margin:12px;padding:10px 12px 14px;border:1px solid #d5d5d5;border-radius:8px;background:linear-gradient(#ebebeb,#fff 70%)} .ideas h2{color:#333;text-transform:uppercase;border-bottom:3px solid var(--hgtv-color-pink);padding-bottom:4px} .ideas .pic{width:120px;height:98px;margin:14px auto 8px} .ideas b{display:block;margin-top:8px}
@@ -49,6 +46,7 @@ h2,h3{font:15px/20px var(--hgtv-font-display);color:#333} h2{color:#000} h3{font
 .row>b:has(>button){padding:0} .row button:not(.close){all:unset;box-sizing:border-box;height:100%;padding:0 6px;border-radius:2px;cursor:pointer;interest-delay:.14s .25s} .row button:focus-visible:not(:hover){interest-delay-start:600s}
 .row>b:has(>button:hover),.row>b:has(>.fly:popover-open){background:var(--hgtv-button-over)} .row>b:has(>button:active){background:var(--hgtv-button-down)} .row button:focus-visible{outline:2px solid var(--hgtv-color-link);outline-offset:2px}
 .row:has(button){overflow:clip;overflow-clip-margin:3px}
+@container site (max-width:899px){.row:has(button){flex-wrap:nowrap;overflow:auto hidden;scrollbar-width:none;scroll-padding-inline:10px} .row>b:has(>button){flex:none}}
 .fly{position:fixed;inset:auto;margin:5px 0 0;width:345px;max-width:100vw;border:7px solid #0000004d;border-radius:9px;background:#e9e9e9;background-clip:padding-box;color:#000;font:13px/18px Arial,Helvetica,sans-serif;white-space:normal;position-area:bottom span-right;position-try-fallbacks:flip-inline;position-visibility:anchors-visible}
 .fly section{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:4px 14px 7px;border-bottom:1px solid #d9d9d9} .fly section+section{border-top:1px solid #f3f3f3} .fly section:last-child{border-bottom:0} .fly h3{grid-column:1/-1;font:700 11.7px/20px Arial,Helvetica,sans-serif} .fly p{grid-column:1/-1;font-size:11px;line-height:16px;color:#2e74b0}
 .fly li{padding:2px 0 2px 10px;line-height:15.6px;color:var(--hgtv-color-link);background:radial-gradient(circle at 2px 10px,var(--hgtv-color-pink) 2px,#0000 2.5px)}
@@ -77,9 +75,9 @@ header{height:112px} .feature,.body{width:var(--w);margin-inline:auto} .bar{heig
 .rate{margin:-1px 13px 0 14px;height:183px;padding:8px 11px} .rate p{margin-top:-1px} .rate .pages{margin:9px 28px 0} .rate ul ul{grid-template-columns:repeat(4,102px);justify-content:space-between;padding:0 9px} .rate li li{height:111px} .rate .pic{aspect-ratio:92/69} .rate svg{margin-top:12px}
 .ideas{margin-top:52px} .air .new.new{min-height:132px;padding-top:14px} .air{padding-top:12px} .ideas{padding:6px 12px 14px 7px;grid-area:3/1;width:196px;margin-left:0;align-self:start;border-left:0;border-radius:0 8px 8px 0} .fresh{grid-area:3/1;margin:36px 0 20px 210px;grid-template-columns:1fr;padding:0;align-content:start}
 }
-@supports selector(::scroll-button(*)){@container site (min-width:900px) and (min-height:221px){
-.rate .pages::scroll-button(*){top:89px} .rate .pages::scroll-button(left){left:14px} .rate .pages::scroll-button(right){right:14px} .rate .pages::scroll-marker-group{right:0;justify-content:center;top:6px} .vids .pages::scroll-button(*){top:19px} .vids .pages::scroll-button(right){right:14px} .vids .pages::scroll-button(left){right:35px} .vids .pages::scroll-marker-group{right:0;justify-content:center;top:21px}
-}}
+@container site (min-width:900px) and (min-height:221px){
+.rate .turn button{top:89px;right:14px} .rate .turn .back{left:14px} .rate .turn span{right:0;justify-content:center;top:6px} .vids .turn button{top:19px;right:14px} .vids .turn .back{right:35px} .vids .turn span{right:0;justify-content:center;top:21px}
+}
 @container site (900px <= width < 960px){.in{display:none}}
 @container site ((240px <= width < 600px) and (301px <= height <= 620px)) or ((max-width:239px) and (131px <= height <= 620px)){
 .page{height:100%;display:flex;flex-direction:column} header{flex:none} .body,.feature>:not(.pit){display:none}
@@ -101,7 +99,7 @@ header{height:112px} .feature,.body{width:var(--w);margin-inline:auto} .bar{heig
 .feature{min-width:0;height:100%}
 }
 @container site (max-height:130px) and (max-width:330px){.logo{width:44cqw;max-width:none;aspect-ratio:auto} .pit .cap{display:none} .feature>.pit{grid-template:100%/100%}}
-@container site (240px <= width < 600px) and (131px <= height <= 190px){.row.keep{display:none}}
+@container site ((240px <= width < 600px) and (131px <= height <= 190px)) or ((300px <= width < 335px) and (190px <= height <= 215px)){.row.keep{display:none}}
 @container site (240px <= width < 600px) and (131px <= height <= 175px){.pit .cap p:not(.more){display:none}}
 @container site (240px <= width < 300px) and (131px <= height <= 230px){.pit .cap p:not(.more){display:none}}
 @container site (max-width:239px) and (131px <= height <= 300px){.bar{padding:0} .logo{flex:1} .logo svg{width:64px}}
