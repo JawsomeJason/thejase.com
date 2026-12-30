@@ -19,20 +19,22 @@ parts:
     says: The color of the company around the exhibit or the words.
   - name: Exhibit
     says: The working product. It has its own styles, and it shares none with the site.
+  - name: Address bar
+    says: The address of the web page in the exhibit, and the date of its design. For something that is no web page, its name stands in the place of the address. The back and forward arrows show when they lead to a page.
   - name: Play button
     says: It plays the steps of the exhibit. It shows only for an exhibit with steps.
   - name: Caption
-    says: What the exhibit is, and its date.
+    says: What the exhibit is.
 examples:
   - file: words
     title: Without an exhibit
     says: A section without an exhibit shows its projects in words.
 narrow: Under 900 px, the words stand above the frame.
-long: A title with more than 15 characters gets a smaller size.
-noScript: The exhibit shows its first screen. The play button is hidden.
+long: A title with more than 15 characters gets a smaller size. A long address ends in an ellipsis, the date stays whole, and a screen reader says all of it.
+noScript: The exhibit shows its first screen and its address. The play button is hidden.
 keyboard:
   - keys: Tab
-    does: Moves the focus through the links, the exhibit, and its controls.
+    does: Moves the focus through the links, the arrows of the address bar, the exhibit, and its controls.
 names:
   - The logo in the first section is the `<h1>`. Its name is the name of the company.
   - The title of each other section is an `<h2>`.

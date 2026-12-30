@@ -2,12 +2,11 @@
 import CodeSample from "../../components/design-system/CodeSample.astro";
 import DesignPage from "../../components/design-system/DesignPage.astro";
 import Terms from "../../components/design-system/Terms.astro";
-import Tile from "../../components/wall/Tile.astro";
 import words from "../../content/design-system/words.json";
 import { sizeOf } from "../../design-system/tokens.ts";
 
 const { shape: say } = words;
-const sections = (["inner", "cut", "radii", "lines", "shadow", "rules"] as const).map((id) => ({ id, name: say[id] }));
+const sections = (["inner", "cut", "radii", "lines", "rules"] as const).map((id) => ({ id, name: say[id] }));
 const [R, G] = [48, 24];
 const bite = R + G;
 ---
@@ -57,12 +56,6 @@ const bite = R + G;
       </ul>
     </section>
   ))}
-
-  <section id="shadow">
-    <h2>{say.shadow}</h2>
-    <p>{say.shadowSays}</p>
-    <ul class="one-tile"><Tile company="hgtv" /></ul>
-  </section>
 
   <section id="rules">
     <h2>{say.rules}</h2>
@@ -115,6 +108,5 @@ const bite = R + G;
       .numbers { color: var(--thejase-color-text-muted); font: var(--thejase-font-note) }
       @media (width < 900px) { > li { grid-template-columns: minmax(0, 1fr) } }
     }
-    #shadow > .one-tile { display: grid; inline-size: min(26rem, 100%); block-size: 16rem }
   }
 </style>

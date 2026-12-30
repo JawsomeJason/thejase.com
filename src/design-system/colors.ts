@@ -16,7 +16,7 @@ export const PAIRS = COMPANIES.map((company) => {
 });
 
 const page = tokenOf("background");
-export const PAGE_COLORS = ["background", "text", "text-muted", "border-strong"].map((name) => {
+export const PAGE_COLORS = ["background", "text", "text-muted"].map((name) => {
   const color = tokenOf(name);
   return { name, color, contrast: name === "background" ? undefined : contrast(color, page) };
 });

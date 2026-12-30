@@ -11,7 +11,7 @@ const ROOT = "/design-system/";
 export const START = { name: words.name, address: ROOT };
 export const REASONS = [{ slug: "intent", title: intent.title, address: `${ROOT}intent/` }];
 export const CONTRIBUTING = [{ slug: "component-pages", title: words.writing.title, address: `${ROOT}component-pages/` }];
-export const FOUNDATIONS = [{ slug: "color", title: words.color.title, address: `${ROOT}color/` }, { slug: "typography", title: words.typography.title, address: `${ROOT}typography/` }, { slug: "spacing", title: words.spacing.title, address: `${ROOT}spacing/` }, { slug: "motion", title: words.motion.title, address: `${ROOT}motion/` }, { slug: "shape", title: words.shape.title, address: `${ROOT}shape/` }, { slug: "icons", title: words.icons.title, address: `${ROOT}icons/` }, { slug: "tokens", title: words.tokens.title, address: `${ROOT}tokens/` }];
+export const FOUNDATIONS = [{ slug: "color", title: words.color.title, address: `${ROOT}color/` }, { slug: "typography", title: words.typography.title, address: `${ROOT}typography/` }, { slug: "spacing", title: words.spacing.title, address: `${ROOT}spacing/` }, { slug: "motion", title: words.motion.title, address: `${ROOT}motion/` }, { slug: "shape", title: words.shape.title, address: `${ROOT}shape/` }, { slug: "materials", title: words.materials.title, address: `${ROOT}materials/` }, { slug: "icons", title: words.icons.title, address: `${ROOT}icons/` }, { slug: "tokens", title: words.tokens.title, address: `${ROOT}tokens/` }];
 
 const sources = import.meta.glob<string>(["../{components,pages}/**/*.astro", "!../pages/design-system/**", "!../components/design-system/**"], { query: "?raw", import: "default", eager: true });
 const sourceOf = (file: string) => sources[`../${file}`]!;

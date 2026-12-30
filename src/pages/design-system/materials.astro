@@ -1,0 +1,99 @@
+---
+import DesignPage from "../../components/design-system/DesignPage.astro";
+import Terms from "../../components/design-system/Terms.astro";
+import Button from "../../components/Button.astro";
+import Tile from "../../components/wall/Tile.astro";
+import words from "../../content/design-system/words.json";
+
+const { materials: say } = words;
+const sections = (["try", "together", "options", "rules"] as const).map((id) => ({ id, name: say[id] }));
+const [T, F, O, , P] = say.classes.map(({ name }) => name);
+const mixes = [[T], [F], [O], [T, F], [T, O], [F, O], [T, F, O], [P], [T, P], [F, P], [O, P], [T, F, O, P]] as string[][];
+const isCut = (option: string) => /-(?:across|down|gap)$/.test(option);
+const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase-tiled-across: -40%; --thejase-tiled-down: 40%; " : ""}${option}: ${value}`;
+---
+
+<DesignPage title={say.title} description={say.description} sections={sections}>
+  <div class="says"><p>{say.says} <Terms text={say.one} /></p></div>
+
+  <section id="try">
+    <h2>{say.try}</h2>
+    <p><Terms text={say.trySays} /></p>
+    <div class="trial">
+      <ul><Tile company="brightwheel" /></ul>
+      <form>
+        {say.sliders.map(({ option, label, says, most, start }) => (
+          <label data-option={option}>
+            <span>{label} <output>{start}</output></span>
+            <input type="range" min="0" max={most} step="0.05" value={start} aria-describedby={`says${option}`} />
+            <small id={`says${option}`}>{says}</small>
+          </label>
+        ))}
+        <p class="line"><span>{say.line}</span> <code aria-live="polite">{say.sliders[0]!.option}: {say.sliders[0]!.start};</code></p>
+        <p class="acts"><Button type="button" variant="outline" class="copies">{say.copy}</Button><Button type="button" variant="outline" class="resets">{say.back}</Button></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="together">
+    <h2>{say.together}</h2>
+    <dl class="classes">{say.classes.map(({ name, says }) => <div><dt><code>{name}</code></dt><dd>{says}</dd></div>)}</dl>
+    <ul class="swatches">
+      {mixes.map((mix) => <li><div class:list={["swatch", ...mix]}>{mix.includes(P!) && [1, 2].map((level) => <i class="layer casts" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{mix.join(" ")}</code></li>)}
+      <li><p class="swatch letters"><em class={O}>{say.word}</em></p><code>{O}</code></li>
+    </ul>
+  </section>
+
+  <section id="options">
+    <h2>{say.options}</h2>
+    <p>{say.optionsSays}</p>
+    {say.list.map(({ option, does, without, values }) => (
+      <div class="option">
+        <h3><code>{option}</code></h3>
+        <p><Terms text={does} />. {say.without}: {without}.</p>
+        <ul class="swatches">{values.map((value) => <li><div class:list={["swatch", T, F, option.includes(O!) && O, /parallax/.test(option) && P, isCut(option) && "cut cut-bottom-left"]} style={styleOf(option, value)}>{/parallax/.test(option) && [1, 2].map((level) => <i class="layer casts" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{value}</code></li>)}</ul>
+      </div>
+    ))}
+  </section>
+
+  <section id="rules">
+    <h2>{say.rules}</h2>
+    <ul class="lines-of-text">{say.ruleList.map((text) => <li><Terms text={text} /></li>)}</ul>
+  </section>
+</DesignPage>
+
+<script>
+  import "../../scripts/materials/sliders.js";
+</script>
+
+<style is:global>
+  @layer page {
+    /* The lamp hangs only over a page that a mouse can move on, so its options wait for it. */
+    :root:not([data-lamp]) .trial [data-option^="--thejase-light-"] { display: none }
+    .trial {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+      gap: var(--thejase-spacing-2xl);
+      margin-block: var(--thejase-spacing-xl);
+      > ul { display: grid; align-self: start; block-size: 15rem; position: sticky; z-index: 1; inset-block-start: calc(var(--thejase-spacing-topbar) + var(--thejase-spacing-lg)) }
+      > form { accent-color: var(--thejase-color-text); display: grid; gap: var(--thejase-spacing-lg) }
+      @media (width < 900px) { grid-template-columns: minmax(0, 1fr); > ul { inset-block-start: var(--thejase-spacing-topbar) } }
+      input { inline-size: 100%; margin: 0; block-size: var(--thejase-size-target); cursor: pointer }
+      label { display: grid; > span { display: flex; justify-content: space-between; font: var(--thejase-font-label) } > small { font: var(--thejase-font-note); color: var(--thejase-color-text-muted) } }
+      .line { display: grid; gap: var(--thejase-spacing-2xs); > span { font: var(--thejase-font-note) } > code { overflow-wrap: anywhere; user-select: all } }
+      .acts { display: flex; gap: var(--thejase-spacing-md) }
+    }
+    .classes > div { margin-block-start: var(--thejase-spacing-sm); > dt { font-weight: var(--thejase-font-weight-medium) } }
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+      gap: var(--thejase-spacing-2xl) var(--thejase-spacing-xl);
+      margin-block: var(--thejase-spacing-xl);
+      > li { display: grid; gap: var(--thejase-spacing-lg) }
+    }
+    .swatch { block-size: 8.5rem; &.tiled { --thejase-tiled-color: #c9d6ea } &.letters { display: grid; place-items: center; font: var(--thejase-font-page-title) } }
+    .layer { position: absolute; inset: 24% 34% 24% 12%; border-radius: var(--thejase-radius-lg); background: var(--thejase-color-background); + .layer { inset: 36% 12% 36% 46%; background: var(--thejase-color-text) } }
+    .swatch.parallax { position: relative }
+    .option { margin-block-start: var(--thejase-spacing-2xl); > h3 { font: var(--thejase-font-label) } }
+  }
+</style>
