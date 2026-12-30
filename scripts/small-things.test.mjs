@@ -3,7 +3,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import playwright from "playwright";
+import sharp from "sharp";
 import { putIn } from "../src/small-things/shared/put-in.js";
+import { stayHome } from "./in-browser.mjs";
 import { serve } from "./serve.mjs";
 import { answerTo, answers, ANSWERED_AT } from "./weather/answers.mjs";
 
@@ -792,3 +794,57 @@ test("a thing sets no property that the site registers, or it breaks beside the 
     assert.deepEqual([...new Set(code.match(/--[\w-]+/g))].filter((name) => registered.has(name)), [], slug);
   }
 });
+
+const LEAST_DIFFERENCE = 8;   // of 255, between the lightest and the darkest point across an edge
+const OUTSIDE = 8, INSIDE = 3;
+
+/** The greatest difference across the middle of one of the four edges of a box. */
+function differenceAt({ data, info }, { x, y, width, height }) {
+  const light = (left, top) => data[(Math.min(info.height - 1, Math.max(0, Math.round(top))) * info.width + Math.min(info.width - 1, Math.max(0, Math.round(left)))) * info.channels + 1];
+  const across = Array.from({ length: OUTSIDE + INSIDE }, (_, step) => step - OUTSIDE);
+  const [middle, center] = [x + width / 2, y + height / 2];
+  return Math.max(...[(step) => light(middle, y + step), (step) => light(middle, y + height - 1 - step), (step) => light(x + step, center), (step) => light(x + width - 1 - step, center)].map((at) => {
+    const points = across.map(at);
+    return Math.max(...points) - Math.min(...points);
+  }));
+}
+
+async function faintParts(page) {
+  const stage = page.locator(".stage");
+  const parts = await stage.evaluate((stage) => {
+    const { x: left, y: top } = stage.getBoundingClientRect();
+    return [...stage.querySelectorAll(".formed")].filter((part) => part.checkVisibility({ opacityProperty: true })).map((part) => {
+      const { x, y, width, height } = part.getBoundingClientRect();
+      return { name: part.closest("[aria-label]")?.ariaLabel ?? part.className, x: x - left, y: y - top, width, height };
+    }).filter(({ width, height }) => width && height);
+  });
+  const picture = await sharp(await stage.screenshot({ animations: "disabled" })).raw().toBuffer({ resolveWithObject: true });
+  return { count: parts.length, faint: parts.map((part) => [part.name, differenceAt(picture, part)]).filter(([, difference]) => difference < LEAST_DIFFERENCE).map(([name, difference]) => `${name}: ${difference}`) };
+}
+
+const formed = readdirSync(new URL("../src/small-things/code/", import.meta.url)).filter((file) => readFileSync(new URL(`../src/small-things/code/${file}`, import.meta.url), "utf8").includes("shared: formed.css")).map((file) => file.replace(".html", ""));
+for (const engine of ["chromium", "webkit", "firefox"])
+  test(`a raised or pressed part can be seen on the page of its thing in ${engine}`, async () => {
+    const browser = await playwright[engine].launch();
+    try {
+      const faults = [];
+      let seen = 0;
+      for (const width of [1512, 412]) {
+        const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+        await stayHome(page);
+        for (const slug of formed) {
+          await page.goto(`${site.origin}/labs/${slug}/`);
+          await page.addStyleTag({ content: ".stage * { color: #0000 !important }" });
+          await page.waitForTimeout(400);
+          const { count, faint } = await faintParts(page);
+          seen += count;
+          faults.push(...faint.map((part) => `${slug} at ${width}: ${part}`));
+        }
+        await page.close();
+      }
+      assert.ok(seen > 100, `only ${seen} parts were measured`);
+      assert.deepEqual(faults, []);
+    } finally {
+      await browser.close();
+    }
+  });

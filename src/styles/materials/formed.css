@@ -20,7 +20,7 @@
 @layer materials {
   .formed {
     --_rest: var(--thejase-formed-height, 8);
-    --_height: calc(var(--_rest) + (var(--thejase-formed-most, var(--_rest)) - var(--_rest)) * max(0, var(--thejase-pull)));
+    --_height: calc(var(--_rest) + (var(--thejase-formed-most, var(--_rest)) - var(--_rest)) * max(0, var(--thejase-pull, 0)));
     --_foot: var(--thejase-formed-foot, 1);
     --_state: 1;
     --thejase-formed-now: calc(var(--_height) * var(--_state));
