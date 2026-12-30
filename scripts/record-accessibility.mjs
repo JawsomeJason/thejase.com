@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -61,7 +61,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     site.close();
     const about = { date: new Date().toLocaleDateString("sv"), browser: `Chromium ${browser.version().split(".")[0]}`, axe: axe.version };
     const record = `${JSON.stringify(recordOf(pages, about), null, 2)}\n`;
-    writeFileSync(path.join(root, "src/data/accessibility.json"), record);
+    mkdirSync(path.join(root, "audit-results"), { recursive: true });
+    writeFileSync(path.join(root, "audit-results/accessibility.json"), record);
   } finally {
     await browser.close();
   }

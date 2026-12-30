@@ -1,7 +1,12 @@
 ---
 import Page from "../components/Page.astro";
-import results from "../data/accessibility.json";
 
+interface Results {
+  date: string; browser: string; axe: string; pages: string[]; setups: { setup: string; violations: number[] }[];
+  lowestContrast: number; hiddenWithoutScript: number; stops: { name: string; kind: string }[];
+}
+const [results] = Object.values(import.meta.glob<Results>("/audit-results/accessibility.json", { eager: true, import: "default" }));
+if (!results) throw new Error("no results yet, run `pnpm record:accessibility`");
 const { browser, axe, pages, setups, lowestContrast, hiddenWithoutScript, stops } = results;
 const date = new Date(results.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const setupName = (setup: string) => setup.replace(/^(\w)(.*?) (\d+)/, (_, first, rest, width) => `${first.toUpperCase()}${rest}, ${width} px`);
