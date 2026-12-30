@@ -78,6 +78,11 @@ export function reasonsIn(out) {
   return (from < 0 ? [...typeErrors, ...said.slice(typeErrors.length - 12)] : said.slice(0, 12)).map((line) => line.slice(0, 200));
 }
 
+export function missedIn(out, { isEveryPageSeen = false } = {}) {
+  const lines = out.match(/^warning, \d+ goal\(s\) missed:\n((?: {2}.*\n)+)/m)?.[1].trimEnd().split("\n") ?? [];
+  return lines.map((line) => line.trim()).filter((line) => !isEveryPageSeen || !line.includes("were not looked at"));
+}
+
 /** How much longer a run may take now: up to four times on a busy computer. */
 const patience = () => Math.min(4, Math.max(1, os.loadavg()[0] / CORES / 2));
 
@@ -191,8 +196,7 @@ async function guard({ commit, base, isRelease, extra = [], isSaved = true }) {
       const results = await pool(jobs, async (job) => {
         const result = await work(job);
         say(`${result.isGreen ? "green" : "red  "} ${job.name}${job.names ? ` (${job.names})` : ""}, ${result.seconds} s`);
-        const unseen = !isRelease && result.isGreen && result.out.match(/margins and pictures were not looked at.*/)?.[0];
-        if (unseen) say(unseen);
+        if (result.isGreen) for (const missed of missedIn(result.out, { isEveryPageSeen: isRelease })) say(`goal missed: ${missed}`);
         return result;
       });
       const second = await secondLook(results.filter(({ isGreen }) => !isGreen), work);

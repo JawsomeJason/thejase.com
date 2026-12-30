@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { commitsIn, failedIn, pool, reasonsIn, run, secondLook, takeTurn } from "./guard.mjs";
+import { commitsIn, failedIn, missedIn, pool, reasonsIn, run, secondLook, takeTurn } from "./guard.mjs";
 import { RULES, testsFor } from "./guard-rules.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -106,6 +106,14 @@ test("a red run says why in a few lines", () => {
   assert.deepEqual(reasonsIn(out), ["✖ the menu opens (3ms)", "  AssertionError [ERR_ASSERTION]: it did not"]);
   const types = `src/a.astro:3:1 - error ts(2551): no others here\n${"  /: too heavy, a problem\n".repeat(20)}`;
   assert.match(reasonsIn(types)[0], /error ts\(2551\)/);
+});
+
+test("a green check still says which goals it missed", () => {
+  const [weight, unseen] = ["  /: html weight 184.5 KB, over the 15 KB goal", "  margins and pictures were not looked at on /resume/"];
+  const out = `[build] Complete!\n\nwarning, 2 goal(s) missed:\n${weight}\n${unseen}\n\ncheck passed\n`;
+  assert.deepEqual(missedIn(out), [weight, unseen].map((line) => line.trim()));
+  assert.deepEqual(missedIn(out, { isEveryPageSeen: true }), [weight.trim()]);
+  assert.deepEqual(missedIn("check passed\n"), []);
 });
 
 test("a hook reads the commits that go out, once each, and no deleted branch", () => {
