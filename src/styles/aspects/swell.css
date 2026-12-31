@@ -8,6 +8,21 @@
    Owns box-shadow, background-color, outline and transition of ::before for these two words. relief.css owns them for the others. */
 @property --thejase-formed-now { syntax: "<number>"; inherits: true; initial-value: 0 }
 @property --thejase-formed-print { syntax: "<color>"; inherits: true; initial-value: #0000 }
+/* The steps are registered, so a browser works each of them out once. Without that it writes every step into the next, and a hundred keys that turn with the lamp cost twice the style work. */
+@property --_swell-up { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_swell-east { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_swell-south { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_swell-far { syntax: "<length>"; inherits: false; initial-value: 0px }
+@property --_swell-sheet { syntax: "<color>"; inherits: false; initial-value: #0000 }
+@property --_swell-shade { syntax: "<color>"; inherits: false; initial-value: #0000 }
+@property --_swell-deep { syntax: "<color>"; inherits: false; initial-value: #0000 }
+@property --_swell-glow { syntax: "<color>"; inherits: false; initial-value: #0000 }
+@property --_swell-dye { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_swell-shade-1 { syntax: "<color>"; inherits: false; initial-value: #0000 }
+@property --_swell-shade-2 { syntax: "<color>"; inherits: false; initial-value: #0000 }
+@property --_swell-shade-3 { syntax: "<color>"; inherits: false; initial-value: #0000 }
+@property --_swell-shade-4 { syntax: "<color>"; inherits: false; initial-value: #0000 }
+@property --_swell-shade-5 { syntax: "<color>"; inherits: false; initial-value: #0000 }
 
 @layer base {
   @container style(--thejase-relief: swollen) or style(--thejase-relief: raised) {
@@ -21,12 +36,12 @@
       --_state: 1;
       --thejase-formed-now: calc(var(--thejase-formed-height, 8) * var(--_state));
       --thejase-formed-print: var(--thejase-formed-color, var(--thejase-tiled-color, var(--thejase-formed-sheet, var(--thejase-color-background))));
-      --_up: clamp(-1, 99 * var(--thejase-formed-now), 1);
-      --_east: calc(-1 * sin(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--_up) * var(--thejase-light-slant, 1));
-      --_south: calc(cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--_up) * var(--thejase-light-slant, 1));
-      --_far: calc(1px * max(var(--thejase-formed-now), -1 * var(--thejase-formed-now)));
-      --_sheet: var(--thejase-formed-sheet, var(--thejase-color-background));
-      --_shade: color(from var(--_sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4));
+      --_swell-up: clamp(-1, 99 * var(--thejase-formed-now), 1);
+      --_swell-east: calc(-1 * sin(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--_swell-up) * var(--thejase-light-slant, 1));
+      --_swell-south: calc(cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--_swell-up) * var(--thejase-light-slant, 1));
+      --_swell-far: calc(1px * max(var(--thejase-formed-now), -1 * var(--thejase-formed-now)));
+      --_swell-sheet: var(--thejase-formed-sheet, var(--thejase-color-background));
+      --_swell-shade: color(from var(--_swell-sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4));
       background-color: var(--thejase-formed-print);
       transition: --thejase-formed-now var(--thejase-duration-normal) var(--thejase-ease-glide), --thejase-formed-print var(--thejase-duration-normal);
     }
@@ -35,12 +50,12 @@
 
   @container style(--thejase-relief: swollen) {
     ::before {
-      --_deep: color(from var(--_sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4) / calc(0.18 + 0.4 * (1 - (r + g + b) / 3)));
-      --_glow: oklch(from var(--_sheet) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h);
+      --_swell-deep: color(from var(--_swell-sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4) / calc(0.18 + 0.4 * (1 - (r + g + b) / 3)));
+      --_swell-glow: oklch(from var(--_swell-sheet) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h);
       box-shadow:
-        calc(var(--_east) * 0.3 * var(--_far)) calc(var(--_south) * 0.3 * var(--_far)) calc(0.5 * var(--_far)) color(from var(--_shade) srgb r g b / 0.12),
-        calc(var(--_east) * var(--_far)) calc(var(--_south) * var(--_far)) calc(2.4 * var(--_far)) var(--_deep),
-        calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.7 * var(--_far)) calc(1.8 * var(--_far) + 0cqw) var(--_glow);   /* 0cqw is 0. Without a container unit WebKit 27.2 keeps the old shade */
+        calc(var(--_swell-east) * 0.3 * var(--_swell-far)) calc(var(--_swell-south) * 0.3 * var(--_swell-far)) calc(0.5 * var(--_swell-far)) color(from var(--_swell-shade) srgb r g b / 0.12),
+        calc(var(--_swell-east) * var(--_swell-far)) calc(var(--_swell-south) * var(--_swell-far)) calc(2.4 * var(--_swell-far)) var(--_swell-deep),
+        calc(var(--_swell-east) * -0.7 * var(--_swell-far)) calc(var(--_swell-south) * -0.7 * var(--_swell-far)) calc(1.8 * var(--_swell-far) + 0cqw) var(--_swell-glow);   /* 0cqw is 0. Without a container unit WebKit 27.2 keeps the old shade */
     }
     :is(a, button):focus-visible::before, :has(> :is(a, button):focus-visible)::before, :is(a, button):focus-visible > ::before { --_state: 1.5 }
     :is(a, button):active::before, :has(> :is(a, button):active)::before, :is(a, button):is(:active, [aria-expanded="true"], :has(+ :popover-open)) > ::before { --_state: -0.5 }
@@ -49,18 +64,18 @@
   @container style(--thejase-relief: raised) {
     ::before {
       --thejase-pull: inherit;
-      --_dye: calc(var(--thejase-formed-tint, 0.7) * clamp(0, var(--thejase-pull, 0), 1));
-      --_shade-1: color-mix(in oklab, color(from var(--_shade) srgb r g b / 0.13), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.13) calc(15% * var(--_dye)));
-      --_shade-2: color-mix(in oklab, color(from var(--_shade) srgb r g b / 0.1), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.15) calc(50% * var(--_dye)));
-      --_shade-3: color-mix(in oklab, color(from var(--_shade) srgb r g b / 0.08), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.192) calc(85% * var(--_dye)));
-      --_shade-4: color-mix(in oklab, color(from var(--_shade) srgb r g b / 0.07), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.217) calc(100% * var(--_dye)));
-      --_shade-5: color-mix(in oklab, color(from var(--_shade) srgb r g b / 0.06), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.21) calc(100% * var(--_dye)));
+      --_swell-dye: calc(var(--thejase-formed-tint, 0.7) * clamp(0, var(--thejase-pull, 0), 1));
+      --_swell-shade-1: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.13), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.13) calc(15% * var(--_swell-dye)));
+      --_swell-shade-2: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.1), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.15) calc(50% * var(--_swell-dye)));
+      --_swell-shade-3: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.08), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.192) calc(85% * var(--_swell-dye)));
+      --_swell-shade-4: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.07), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.217) calc(100% * var(--_swell-dye)));
+      --_swell-shade-5: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.06), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.21) calc(100% * var(--_swell-dye)));
       box-shadow:
-        calc(var(--_east) * 0.4px) calc(var(--_south) * 0.5px) 1px var(--_shade-1),
-        calc(var(--_east) * 0.7px) calc(var(--_south) * 1px) 2.4px var(--_shade-2),
-        calc(var(--_east) * 1.1px) calc(var(--_south) * 1.8px) 4.6px var(--_shade-3),
-        calc(var(--_east) * 1.8px) calc(var(--_south) * 2.9px) 7.6px var(--_shade-4),
-        calc(var(--_east) * 2.5px) calc(var(--_south) * 4px) calc(11px + 0cqw) var(--_shade-5);
+        calc(var(--_swell-east) * 0.4px) calc(var(--_swell-south) * 0.5px) 1px var(--_swell-shade-1),
+        calc(var(--_swell-east) * 0.7px) calc(var(--_swell-south) * 1px) 2.4px var(--_swell-shade-2),
+        calc(var(--_swell-east) * 1.1px) calc(var(--_swell-south) * 1.8px) 4.6px var(--_swell-shade-3),
+        calc(var(--_swell-east) * 1.8px) calc(var(--_swell-south) * 2.9px) 7.6px var(--_swell-shade-4),
+        calc(var(--_swell-east) * 2.5px) calc(var(--_swell-south) * 4px) calc(11px + 0cqw) var(--_swell-shade-5);
     }
   }
 

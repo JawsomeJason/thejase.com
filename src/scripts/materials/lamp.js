@@ -131,8 +131,9 @@ const isSwollen = (node) => /swollen|raised/.test(reliefOf(node));
 async function start() {
   /* The drawing holds what stands on the paper. What is pressed into it keeps its own shade, and CSS cannot select by a number. */
   /* No selector finds a flag, so aspects/lit.css starts an animation on each thing that the lamp has to know. */
-  const known = document.getAnimations().filter(({ animationName }) => animationName === "lit").map(({ effect }) => effect.target);
-  for (const node of known) if (isSwollen(node)) swollen.add(node);
+  const found = document.getAnimations().filter(({ animationName }) => animationName === "lit"), known = found.map(({ effect }) => effect.target);
+  /* A swollen thing never stops being one, and a hundred animations cost a third of the time of a frame. So each of them ends once the script knows its thing. */
+  for (const animation of found) if (isSwollen(animation.effect.target)) { swollen.add(animation.effect.target); animation.cancel(); }
   const isInside = (node) => { for (let at = node.parentElement; at; at = at.parentElement) if (swollen.has(at) || at.matches(STANDS)) return true; return false; };
   const isSmall = (node) => node.matches(SMALL) || (isSwollen(node) && Number(getComputedStyle(node, "::before").getPropertyValue("--thejase-formed-now")) < 0);
   const onPaper = [...document.querySelectorAll(STANDS), ...swollen].filter((node) => !node.closest(NOT_ON_PAPER));
