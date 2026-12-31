@@ -101,6 +101,8 @@
     --thejase-elevation-low: 3;
     --thejase-elevation-middle: 8;
     --thejase-elevation-high: 11;
+    --thejase-paper-share: 0.25;
+
     /* The lamp over the tiles and the small things, described in styles/materials/light.css. */
     --thejase-lamp-model: physical;
     --thejase-lamp-height: 220;

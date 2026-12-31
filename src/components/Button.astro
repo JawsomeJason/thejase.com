@@ -60,7 +60,7 @@ const Tag = native.href === undefined ? "button" : "a";
       cursor: pointer;
       touch-action: manipulation;
 
-      &[data-variant="primary"] { --thejase-relief: embossed; --thejase-surface: var(--_ink) }
+      &[data-variant="primary"] { --thejase-relief: embossed; --thejase-surface: color-mix(in oklab, var(--_ink), var(--_ground) calc(100% * var(--thejase-paper-share))) }
       &[data-variant="secondary"] { --thejase-relief: embossed; --thejase-surface: var(--_ground) }
       --thejase-sheet: var(--thejase-color-brand);
       --thejase-elevation: var(--thejase-elevation-low);

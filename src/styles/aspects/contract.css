@@ -14,6 +14,7 @@
 @property --thejase-finish-strength { syntax: "<number>"; inherits: false; initial-value: 0.9 }  /* how much of the finish shows, from 0 to 1 */
 @property --thejase-thing-turn { syntax: "<angle>"; inherits: true; initial-value: 0deg } /* how far it is turned. All that lies on it is turned too, so it inherits */
 
+@property --thejase-paper-share { syntax: "<number>"; inherits: true; initial-value: 0 }     /* how much of the paper a strong surface takes in, from 0 to 1. It holds for the whole site or for a section */
 @property --thejase-light-azimuth { syntax: "<angle>"; inherits: true; initial-value: 330deg }   /* the side the light comes from: 0deg is the top, 90deg the right */
 @property --thejase-light-altitude { syntax: "<angle>"; inherits: true; initial-value: 45deg }   /* how high it stands over the paper. At 45deg a shade is as long as the thing is high */
 
