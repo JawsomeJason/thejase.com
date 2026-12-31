@@ -7,6 +7,8 @@ interface Exhibit {
   fonts?: string;
   /** The large picture of its first screen. When the exhibit stands first, the page loads this picture early. */
   firstPicture?: string;
+  /** The large picture of its first screen as a data address. When the exhibit stands first, the HTML carries it right after the first window, so that the words do not wait for it. The exhibit shows `--late-picture`. */
+  latePicture?: string;
   /** The height it asks for on a phone, in px. */
   height?: number;
   /** The address of the web page it shows, or of its site. The bar over the window says it. */

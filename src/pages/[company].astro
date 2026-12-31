@@ -100,5 +100,10 @@ const brands = COMPANIES.filter((name, index) => Math.abs(index - at) < 2 || (co
       color: var(--thejase-color-text);
     }
     .sheet > .part { overflow-x: clip; overflow-clip-margin: var(--thejase-spacing-frame) }
+
+    /* Without the footer the body is no flex box yet. The margin of the sheet would push it down, and it would jump up when the footer arrives. */
+    .company:not(:has(> .foot)) { display: flow-root }
+    /* Even an empty <i> loads the italic font. */
+    .company .shine { font-style: normal }
   }
 </style>

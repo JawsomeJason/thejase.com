@@ -70,6 +70,7 @@ These lines only warn. The goals for speed are `GOALS` in `scripts/audit/checks.
 - `pnpm audit:page` judges the largest paint without the time that the computer needs to open the connection, so that the number means the site. It prints both numbers.
 - `pnpm check` weighs all files that a page names. `pnpm audit:page` weighs only the files that a phone loads.
 - When a page has a good reason to get heavier, set its line again in the same commit, as `scripts/page-weights.mjs` says.
+- The HTML of the Clover page has a line of 125 KB, because it carries the picture of its first window. As a file of its own, the picture waited behind the fonts. On a test server with a slow phone, the first words came at 1.26 s in place of 1.49 s, and the picture at 1.40 s in place of 2.05 s.
 - Each guard runs `pnpm check` and prints the weight lines that a page is over. No guard runs `pnpm audit:page`. A person starts it.
 
 The home page and the resume hold the goal for the largest paint, and HGTV misses it. All three miss the goal of no layout shift. The speed check of `pnpm audit:page` measured the live site on 31 December 2026. Each time is the median of five runs, with the fastest and the slowest run:

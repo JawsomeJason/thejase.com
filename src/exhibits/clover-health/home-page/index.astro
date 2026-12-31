@@ -1,14 +1,23 @@
 ---
 import markup from "./markup.html?raw";
+import pool from "./pool.avif?inline";
 import sheet from "./sheet.css?inline";
 import fonts from "../shared/fonts.css?inline";
+
+interface Props {
+  isFirst?: boolean;
+}
 
 /** Fonts belong to the document, so the page writes these rules in its head. */
 export { fonts };
 export const address = "www.cloverhealth.com";
 export const date = "2018-11";
+export { pool as latePicture };
+const { isFirst = false } = Astro.props;
 const media = import.meta.glob<string>("./**/*.{avif,webp,png,jpg,svg,woff2,mp4,webm,vtt}", { eager: true, query: "?url", import: "default" });
-const html = markup
+/** In the first window of its page the picture comes after the window in the HTML. As a file it waits behind the fonts on a slow phone. */
+const late = `src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" style="content: var(--late-picture)"`;
+const html = (isFirst ? markup.replace('src="./pool.avif"', late) : markup)
   .replace(/\.\/[\w./-]+\.\w+/g, (file) => media[file] ?? file)
   .replace(/<template shadowrootmode="open"[^>]*>/, (root) => `${root}<style>${sheet}</style>`);
 ---

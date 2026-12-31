@@ -108,7 +108,7 @@ const cells =
           data-nosnippet={company === "kickstarter" && isFirst ? "" : undefined}
           style={exhibit?.height && `--_height: ${exhibit.height / 16}rem`}
         >
-          <div class:list={["slot", { old: isHomePage }]} data-slot data-own-arrows={isHomePage ? undefined : ""}><Exhibit {...isHomePage && { hasMenus: true }} /></div>
+          <div class:list={["slot", { old: isHomePage }]} data-slot data-own-arrows={isHomePage ? undefined : ""}><Exhibit {...isHomePage && { hasMenus: true, isFirst }} /></div>
           <div class="shade" />
           <div class="line" />
         </div>
@@ -136,6 +136,7 @@ const cells =
     }{exhibit?.hasStory && <Play />}</div>
   {window && <figcaption id={isFirst ? "seen" : undefined}>{typeset(window.caption)}</figcaption>}
   </Figure>
+  {isFirst && exhibit?.latePicture && <link rel="stylesheet" href={`data:text/css,.first .slot{--late-picture:url(${exhibit.latePicture})}`} />}
 </section>
 
 <style is:global>
