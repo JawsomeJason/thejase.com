@@ -150,7 +150,7 @@ export function frameOf(slug: string, title: string, style = "") {
   const markup = codeOf(slug).file.replace("<div", '<div style="inline-size:100%;min-block-size:100vh;font-size:calc(100vw / 24);background:none"');
   const page = `<!doctype html><html lang="en"><title>${title}</title><meta name="viewport" content="width=device-width"><style>
 @font-face { font-family: "Inter"; font-weight: 100 900; src: url("${inter}") format("woff2") }
-<\/style><body style="margin:0;font-family:Inter,system-ui,sans-serif"><main>${markup}</main>`;
+<\/style><body style="--thejase-font-sans:Inter,system-ui,sans-serif;margin:0;font-family:var(--thejase-font-sans)"><main>${markup}</main>`;
   return `<iframe class="page-frame" title="${title}"${style && ` style="${style}"`} srcdoc="${page.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}"></iframe>`;
 }
 

@@ -648,6 +648,10 @@ for (const engine of ["chromium", "webkit", "firefox"])
             await page.setContent(html);
             await page.waitForTimeout(200);
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${kind} at ${viewport.width} is wider than the window`);
+            assert.deepEqual(await page.evaluate(() => {
+              const own = getComputedStyle(document.documentElement).fontFamily;
+              return [...document.body.querySelectorAll(":not(style, script)")].filter((node) => [...node.childNodes].some(({ nodeType, data }) => nodeType === 3 && data.trim()) && getComputedStyle(node).fontFamily === own).map(({ localName, className }) => `${localName}.${className}`);
+            }), [], `${kind}: these words have the font of the browser`);
             await USES[slug](page, engine);
             assert.deepEqual(wrong, [], `${kind} at ${viewport.width}`);
             await page.close();
