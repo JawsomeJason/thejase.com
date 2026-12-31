@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
-import { aspectProblems, contractOf, STILL_NAME_A_LOOK } from "./check-aspects.mjs";
+import { aspectProblems, contractOf, surfaceProblems, STILL_NAME_A_LOOK } from "./check-aspects.mjs";
 import { kindOf } from "./css-inventory.mjs";
 import { readSources } from "./read-css.mjs";
 
@@ -67,4 +67,17 @@ test("the contract has the words of the relief, and the light of the scene inher
 test("the inventory tells a thing, a look and a state apart", () => {
   assert.deepEqual([".button > svg", ".button:hover", ".formed:hover", '[aria-pressed="true"]', ".is-open", ".formed-shade"].map(kindOf), ["thing", "state", "look", "state", "state", "thing"]);
   assert.ok(!STILL_NAME_A_LOOK.has("raised"));
+});
+
+const surfaces = (text, file = "src/pages/new.astro") => surfaceProblems({ ...files, [file]: text }).join("\n");
+for (const [name, text, message] of [
+  ["a card that is a button", '<button class="gift-card">Open</button>', /"gift-card" names a surface/],
+  ["a card that is a control by its role", '<div class="card" role="button">Open</div>', /"card" names a surface/],
+  ["a list of cards that holds controls", '<ul class="cards">{ALL.map((one) => <li><button type="button" class="sample">{one}</button></li>)}</ul>', /"cards" holds controls/],
+  ["a card that goes down", "<style>.gift-card:active { --thejase-relief: debossed }</style>", /"gift-card" goes down/],
+  ["a box that goes down and is no control", '<div class="box">Open</div><style>.box { &:active { --thejase-relief: debossed } }</style>', /"box" goes down/],
+]) test(`red: ${name}`, () => assert.match(surfaces(text), message));
+test("green: a tile that is a link, and a card with a button in it", () => {
+  assert.equal(surfaces('<ul class="tiles">{ALL.map((one) => <li><a href="/" class="sample-tile">{one}</a></li>)}</ul><article class="card"><button class="button">Save</button></article>'), "");
+  assert.equal(surfaces('<a class="key" href="/">1</a><style>.key:active { --thejase-relief: debossed }</style>'), "");
 });

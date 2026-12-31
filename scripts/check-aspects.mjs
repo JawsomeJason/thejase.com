@@ -48,6 +48,31 @@ const classesStyledBy = (rule) => {
     return last === "" || last.startsWith("&") ? classesStyledBy(rule.slice(0, -1)).map((outer) => [...outer, ...own]) : [own];
   });
 };
+const SURFACE = /(?:^|-)(?:card|panel|sheet|pane)$/, SURFACES = /(?:^|-)(?:cards|panels|sheets|panes)$/;
+const ELEMENT = /<([A-Za-z][\w-]*)((?:"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\}|[^>"'{])*)>/g;
+const isControl = (tag, attributes) => /^(?:a|button|summary)$/.test(tag) || /\brole=["'](?:button|link|menuitem|tab|option|switch)["']/.test(attributes);
+
+/** A card holds things and a tile leads somewhere, so a surface is no control, and only a control goes down. */
+export function surfaceProblems(files) {
+  const problems = [], tagsOf = {};
+  const site = Object.entries(files).filter(([file]) => !EXHIBIT.test(file));
+  for (const [file, text] of site) if (/\.(?:astro|html|mdx)$/.test(file)) for (const { 0: whole, 1: tag, 2: attributes, index } of text.matchAll(ELEMENT)) {
+    const line = text.slice(0, index).split("\n").length;
+    for (const { word } of classesOf(whole)) {
+      (tagsOf[word] ??= []).push(isControl(tag, attributes));
+      if (SURFACE.test(word) && isControl(tag, attributes)) problems.push(`${file}:${line}: "${word}" names a surface that holds things, and <${tag}> is a control. Call it a tile or a button, or put the control inside`);
+      if (SURFACES.test(word) && /^\s*(?:\{[^<]*)?<li[^>]*>\s*<(?:a|button)\b/.test(text.slice(index + whole.length))) problems.push(`${file}:${line}: "${word}" holds controls. Name the list for them, such as tiles or buttons`);
+    }
+  }
+  for (const [file, text] of site) for (const { name, value, line, within } of readCss(cssWithItsLines(file, text)).declarations) {
+    if (name !== "--thejase-relief" || value.trim() !== "debossed") continue;
+    const rule = within.filter((one) => !one.startsWith("@"));
+    if (!rule.some((one) => /:active|\[aria-(?:pressed|checked|expanded)/.test(one.replace(/:has\(>\s*(?::is\()?(?:a|button)\b(?:[^()]|\([^()]*\))*\)+/g, "")))) continue;
+    for (const names of classesStyledBy(rule)) for (const word of names) if (SURFACE.test(word) || (tagsOf[word] && !tagsOf[word].includes(true))) problems.push(`${file}:${line}: "${word}" goes down when somebody presses it, and it is no control. Use <a> or <button>, or let only the control in it go down`);
+  }
+  return problems;
+}
+
 const FLAG_SET = /^--thejase-[\w-]+$/;
 const NO_BEFORE = /(?:^|[\s>+~(,])(?:input|textarea|select|img|video|svg)(?![\w-])/;
 
@@ -86,6 +111,9 @@ export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
   for (const [file, text] of Object.entries(site)) for (const form of VARIANTS) for (const [, list] of text.matchAll(form))
     for (const word of list.match(/[\w-]+/g)) if (looksOf(`.${word}`).length) problems.push(says(file, word));
 
+  const boxes = { position: [], isolation: [] };
+  for (const [file, text] of Object.entries(site)) for (const { name, within } of readCss(cssWithItsLines(file, text)).declarations)
+    if (name in boxes) boxes[name].push(...classesStyledBy(within.filter((one) => !one.startsWith("@"))).filter((names) => names.length));
   for (const [file, text] of Object.entries(site)) {
     const css = cssWithItsLines(file, text);
     if (!css) continue;
@@ -106,8 +134,7 @@ export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
       if (word === flag.initial) continue;
       const rule = within.filter((one) => !one.startsWith("@"));
       if (NO_BEFORE.test(selectorsIn(rule.at(-1) ?? "").map((one) => withoutStates(one).split(/[\s>+~]+/).at(-1)).join(","))) problems.push(`${file}:${line}: ${rule.at(-1)} draws no ::before, so ${name} does nothing there. Set it on the box around it`);
-      const boxes = (wanted) => declarations.filter((other) => other.name === wanted).flatMap((other) => classesStyledBy(other.within.filter((one) => !one.startsWith("@")))).filter((names) => names.length);
-      const own = (wanted) => classesStyledBy(rule).every((names) => boxes(wanted).some((box) => box.every((name) => names.includes(name))));
+      const own = (wanted) => classesStyledBy(rule).every((names) => boxes[wanted].some((box) => box.every((name) => names.includes(name))));
       for (const wanted of ["position", "isolation"]) if (!own(wanted)) problems.push(`${file}:${line}: ${rule.at(-1)} sets ${name} and has no ${wanted}. A flag cannot give it to its own element. Write position: relative and isolation: isolate`);
     }
   }
@@ -142,7 +169,8 @@ export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const problems = aspectProblems(readSources(path.join(import.meta.dirname, "..")));
+  const files = readSources(path.join(import.meta.dirname, ".."));
+  const problems = [...aspectProblems(files), ...surfaceProblems(files)];
   console.log(problems.join("\n") || "aspects: ok");
   process.exitCode = problems.length ? 1 : 0;
 }
