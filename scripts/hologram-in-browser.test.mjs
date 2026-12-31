@@ -13,7 +13,7 @@ const believes = () => {
 };
 
 const look = (page) => page.evaluate(() => {
-  const word = document.querySelector(".hologram"), canvas = word.querySelector("canvas"), box = word.getBoundingClientRect(), over = canvas.getBoundingClientRect();
+  const word = document.querySelector(".hologram-word"), canvas = word.querySelector("canvas"), box = word.getBoundingClientRect(), over = canvas.getBoundingClientRect();
   return { text: word.textContent, canvases: word.querySelectorAll("canvas").length, isWide: document.documentElement.scrollWidth > innerWidth, middleOff: Math.abs(box.x + box.width / 2 - over.x - over.width / 2), isInside: box.left >= 0 && box.right <= innerWidth + 1, width: canvas.width, height: canvas.height, wide: over.width };
 });
 
@@ -23,7 +23,7 @@ test("the word on the home page has one canvas of its own size, and follows the 
   const page = await browser.newPage({ viewport: SIZES[1], deviceScaleFactor: 2 });
   await page.addInitScript(believes);
   await page.goto(home);
-  await page.waitForSelector(".hologram:has(canvas)");
+  await page.waitForSelector(".hologram-word:has(canvas)");
   const before = await look(page);
   await page.waitForTimeout(700);
   assert.deepEqual(await look(page), before, "it changes while nothing happens");
@@ -45,7 +45,7 @@ for (const engine of ["chromium", "webkit", "firefox"])
       page.on("pageerror", ({ message }) => wrong.push(message));
       await page.addInitScript(believes);
       await page.goto(labs());
-      await page.waitForSelector(".hologram:has(canvas)");
+      await page.waitForSelector(".hologram-word:has(canvas)");
       const field = page.getByRole("textbox", { name: "Your word" });
       for (const text of ["i", "Featherstonehaugh Ltd", "🫖 Tea time", "مرحبا", ""]) {
         await field.press("ControlOrMeta+a");
@@ -69,11 +69,11 @@ test("in a grid the hologram lies on the letters too", async (t) => {
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: SIZES[1] });
   await page.goto(labs());
-  await page.waitForSelector(".hologram:has(canvas)");
+  await page.waitForSelector(".hologram-word:has(canvas)");
   const middles = () => page.evaluate(() => {
     const letters = document.createRange();
-    letters.selectNodeContents(document.querySelector(".hologram [role=textbox]"));
-    return [letters, document.querySelector(".hologram canvas")].map((one) => one.getBoundingClientRect()).map(({ top, height }) => top + height / 2);
+    letters.selectNodeContents(document.querySelector(".hologram-word [role=textbox]"));
+    return [letters, document.querySelector(".hologram-word canvas")].map((one) => one.getBoundingClientRect()).map(({ top, height }) => top + height / 2);
   });
   for (const display of ["block", "grid", "flex"]) {
     await page.evaluate((display) => { document.querySelector(".hologram-line").style.display = display; dispatchEvent(new Event("resize")); }, display);
@@ -88,11 +88,11 @@ test("on a word that is turned the hologram has the same size as on a straight o
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: SIZES[1] });
   await page.goto(labs());
-  await page.waitForSelector(".hologram:has(canvas)");
+  await page.waitForSelector(".hologram-word:has(canvas)");
   const sizeAt = async (rotate) => {
     await page.evaluate((rotate) => { document.querySelector(".hologram-line").style.rotate = rotate; dispatchEvent(new Event("resize")); }, rotate);
     await page.waitForTimeout(200);
-    return page.locator(".hologram canvas").evaluate(({ style }) => [style.top, style.left, style.width, style.height]);
+    return page.locator(".hologram-word canvas").evaluate(({ style }) => [style.top, style.left, style.width, style.height]);
   };
   assert.deepEqual(await sizeAt("8deg"), await sizeAt("0deg"));
 });
@@ -105,7 +105,7 @@ test("without a graphics card and in forced colors the word is still there to re
     await page.goto(labs());
     await page.waitForTimeout(300);
     const { canvases, fill, background } = await page.evaluate(() => {
-      const word = document.querySelector(".hologram"), { webkitTextFillColor: fill, backgroundImage: background } = getComputedStyle(word);
+      const word = document.querySelector(".hologram-word"), { webkitTextFillColor: fill, backgroundImage: background } = getComputedStyle(word);
       return { canvases: word.querySelectorAll("canvas").length, fill, background };
     });
     assert.equal(canvases, 0);

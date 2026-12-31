@@ -52,7 +52,7 @@ const sheet = `@layer page {\n${wallShapes()}\n}\n${tableSheet()}`;
     <main>
       <div class="wall" id="wall">
         <hgroup>
-          <h1 set:html={stressed(home.opening.line).replace("<em>", '<em class="hologram">')} />
+          <h1 set:html={stressed(home.opening.line).replace("<em>", '<em class="hologram-word">')} />
           <p set:html={stressed(home.opening.under)} />
         </hgroup>
         <ul aria-label={labels.companies}>

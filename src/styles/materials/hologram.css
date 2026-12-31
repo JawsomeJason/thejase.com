@@ -1,10 +1,10 @@
-/* hologram: a black word with a hologram under its surface, on one line. scripts/materials/hologram.js draws it and moves the light. Set the options on the word.
+/* hologram-word: a black word with a hologram under its surface, on one line. scripts/materials/hologram.js draws it and moves the light. Set the options on the word.
    --thejase-hologram-shine  how bright the flashes are, from 0 to 1. 1
    --thejase-hologram-depth  how deep they lie, and so how far they slide with the light. At 0 only their colors change. 1
    --thejase-hologram-grain  how strong the fine dark lines in them are, from 0 to 1. 1
    --thejase-hologram-edge   how wide a white edge around the letters is. A dark ground needs one, such as 0.06em. 0px */
 @layer materials {
-  .hologram {
+  .hologram-word {
     --thejase-hologram-shine: 1;
     --thejase-hologram-depth: 1;
     --thejase-hologram-grain: 1;

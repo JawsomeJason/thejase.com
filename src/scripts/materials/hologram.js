@@ -1,5 +1,5 @@
 /* hologram: a black word with a hologram under its surface. Colored flashes slide through the letters when the light moves.
-   Use:  <em class="hologram">want</em>, on one line, with hologram.css. The options stand there.
+   Use:  <em class="hologram-word">want</em>, on one line, with hologram.css. The options stand there.
          const moveLight = hologram(word), then moveLight(x, y) whenever the light moves: how far it is to the right of the middle of the word and below it, in halves of the window.
          The word may change. A text-transform is not seen, so write capitals as capitals. */
 

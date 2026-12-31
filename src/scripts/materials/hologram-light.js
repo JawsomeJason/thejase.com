@@ -12,7 +12,7 @@ function follow(word, moveLight) {
 }
 
 /* A small thing on its own page brings its own light. */
-const words = document.querySelectorAll(".hologram:not(.stage *)");
+const words = document.querySelectorAll(".hologram-word:not(.stage *)");
 if (words.length)
   import("./hologram.js").then(({ hologram }) => {
     for (const word of words) {

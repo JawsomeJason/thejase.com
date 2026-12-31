@@ -13,7 +13,7 @@ const EXHIBIT = /^src\/exhibits\//;
 const OLDER_ASPECT = /^src\/styles\/materials\//;
 
 export const STILL_NAME_A_LOOK = new Set([
-  "foiled", "foiled-ink", "hologram", "parallax",
+  "foiled", "foiled-ink", "parallax",
   "is-over", "is-cover", "is-round", "is-twice",
   "branded", "framed", "high", "large", "low", "padded", "paint", "tint", "top", "wide",
 ]);
