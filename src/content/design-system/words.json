@@ -598,7 +598,7 @@
         "says": "What the letters of a word are made of, foil or a hologram. A hologram lies under the surface of a black word. Colored flashes slide through the letters when the light moves. It stands on one line."
       },
       {
-        "name": "parallax",
+        "name": "stack",
         "says": "The children come apart into layers under the pointer or the focus, and close again after it. One camera over the middle of the element looks at all of them. Each child has a level of its own."
       }
     ],
@@ -736,7 +736,7 @@
     ],
     "ruleList": [
       "Do not write a shadow, a bevel or a foil in a component. Set the flag, or add the class of the foil.",
-      "Set `--thejase-parallax-level` on each child of a `parallax` element. The outline has level 0 and never moves. A child on a higher level comes nearer, and one below 0 lies deeper.",
+      "Set `--thejase-parallax-level` on each child of a `stack` element. The outline has level 0 and never moves. A child on a higher level comes nearer, and one below 0 lies deeper.",
       "No layer and no shade leaves the outline, and no layer covers the words of another. Give a child that is smaller than the element `--thejase-parallax-center`, so that it has the same camera as the others.",
       "Set `--thejase-relief: embossed` on a tile and on a button, `swollen` on the parts of a small thing, and `raised` on a strip. A field has its shade inside.",
       "Text, photos and the sites in the windows stay flat.",

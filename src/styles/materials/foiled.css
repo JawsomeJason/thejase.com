@@ -2,7 +2,7 @@
    .foil-sheet                a hologram. All hues lie on it at one time and slide against the light. It shines most where the light is, and fine lines are cut into it
    .shine                     the foil on the ground of a tile or a strip, over the color of the company
    --thejase-foiled-depth     how much deeper than its color the ground of a tile gets, from 0 to 2. 1
-   .logo-foil                 on a gradient of an SVG, and --thejase-foiled-at on each of its stops to count them: a drawing that is filled with it turns to foil while its .parallax is pulled out
+   .logo-foil                 on a gradient of an SVG, and --thejase-foiled-at on each of its stops to count them: a drawing that is filled with it turns to foil while its .stack is pulled out
    --thejase-foiled-shine     more or less of the foil than its place on the site has, as a number: 0 is none, and 1 is the look of the site. 1
    --thejase-foiled-strength  how much of the foil shows, from 0 to 1. 0.9
    --thejase-foiled-light     how light its colors are, from 0 to 1. Words on it need a value far from their own. Drawings that are foil do not use it. 0.8

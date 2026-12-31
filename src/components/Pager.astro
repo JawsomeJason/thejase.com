@@ -23,7 +23,7 @@ const ways = [
 <nav class="ways" aria-label={labels.chooseCompany}>
   {
     ways.map(({ rel, said, href, name, company }) => (
-      <a class="parallax" rel={rel} href={href} data-brand={company} data-still={rel}>
+      <a class="stack" rel={rel} href={href} data-brand={company} data-still={rel}>
         <Strip to={rel} company={company}>
           <span class={company ? "visually-hidden" : "said"}><span class="visually-hidden">{said}: </span>{name}</span>
         </Strip>

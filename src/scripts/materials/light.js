@@ -53,8 +53,8 @@ const ask = () => {
   waits = true;
   requestAnimationFrame(shine);
 };
-const shining = [...document.querySelectorAll(".foil-sheet, .word-ink")].filter((node) => !node.closest(".parallax") && getComputedStyle(node.parentElement).getPropertyValue("--thejase-ink") !== "hologram");
-if (shining.length || document.querySelector(".parallax")) {
+const shining = [...document.querySelectorAll(".foil-sheet, .word-ink")].filter((node) => !node.closest(".stack") && getComputedStyle(node.parentElement).getPropertyValue("--thejase-ink") !== "hologram");
+if (shining.length || document.querySelector(".stack")) {
   const views = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) inView[isIntersecting ? "add" : "delete"](target);
   });

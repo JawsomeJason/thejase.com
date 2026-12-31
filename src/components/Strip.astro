@@ -15,11 +15,11 @@ const { to, company } = Astro.props;
 const Arrow = to === "prev" ? ArrowLeft : ArrowRight;
 ---
 
-<span class="strip branded parallax"><Ground company={company} /><Arrow />{/* A name, or nothing. */}<slot /></span>
+<span class="strip branded stack"><Ground company={company} /><Arrow />{/* A name, or nothing. */}<slot /></span>
 
 <style is:global>
   @layer components {
-    /* A tile that looks round the edge of something, inside the .parallax link to its page. The link says how far it comes out. */
+    /* A tile that looks round the edge of something, inside the .stack link to its page. The link says how far it comes out. */
     .strip {
       --thejase-relief: raised;
       position: absolute;

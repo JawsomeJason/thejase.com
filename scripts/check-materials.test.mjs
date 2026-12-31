@@ -11,7 +11,7 @@ test("a shadow, a foil or a lamp outside the materials fails, and the message na
     ["background: linear-gradient(in oklch longer hue, red, red)", "foil-sheet"],
     ["background-clip: text", "--thejase-ink"],
     ["box-shadow: var(--_shadow)", "--thejase-relief"],
-    ["transform: perspective(900px) rotateX(4deg)", "parallax"],
+    ["transform: perspective(900px) rotateX(4deg)", "stack"],
   ]) {
     const [problem, ...more] = materialProblems(inCard(css));
     assert.match(problem, /^src\/components\/Card\.astro:3: /);

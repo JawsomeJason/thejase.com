@@ -55,6 +55,6 @@
 .part[data-moves] { --thejase-company-paint: 0; .cap { --thejase-company-paint: 1 } }   /* the line of the tab stays, and its ground goes */
 /* Back on the wall a tile is shut and at rest until the pointer moves. After a press it has the focus and shows no ring, because nobody uses the keyboard. */
 .tile.settled, .tile.settled * { transition: none !important }
-.tile.landed > .parallax, .tile.by-hand:not(:hover) > .parallax { --thejase-pull-to: 0 !important }   /* important, because the materials stand in a later layer */
+.tile.landed > .stack, .tile.by-hand:not(:hover) > .stack { --thejase-pull-to: 0 !important }   /* important, because the materials stand in a later layer */
 .tile.by-hand:has(> a:focus-visible) { outline: 0 !important; &::after { content: none !important } }
 }

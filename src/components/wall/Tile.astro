@@ -35,10 +35,10 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
 
 <li {...native} class:list={["tile branded", className]} id={id} data-brand={company} data-neighbor={neighbor}>
   {neighbor && <i class="tile-foot"><i /></i>}
-  <a class="parallax" href={addressOf(company)}>
+  <a class="stack" href={addressOf(company)}>
     <span class="visually-hidden">{name}</span>
-    <div class="face parallax" aria-hidden="true">
-      <div class="inner parallax">
+    <div class="face stack" aria-hidden="true">
+      <div class="inner stack">
         <Ground company={company} />
       </div>
       <div class="screen casts" data-parallax-parts={JSON.stringify(layers)}>{isLater ? <Later><HomePage /></Later> : <HomePage />}</div>
@@ -72,7 +72,7 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
   @property --thejase-tile-far { syntax: "<length>"; inherits: true; initial-value: 0px }
 
   @layer components {
-    @media (prefers-reduced-motion: reduce) { .tile :is(.face, .face *) { transition: none !important } .tile > .parallax .screen { --thejase-parallax-lean: 0deg; --thejase-parallax-spread: 0px } }
+    @media (prefers-reduced-motion: reduce) { .tile :is(.face, .face *) { transition: none !important } .tile > .stack .screen { --thejase-parallax-lean: 0deg; --thejase-parallax-spread: 0px } }
     /* The tile is the container. Its parts ask it how much room there is and what shape it has. wall/shapes.ts says where it stands. */
     .tile {
       position: relative;
@@ -80,12 +80,12 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
       min-block-size: 0;
       &[data-brand] { display: block }
 
-      &:is(.pointed, .held) > .parallax { --thejase-pull-to: 1 }
-      &.closing > .parallax { --thejase-pull-to: 1 }
+      &:is(.pointed, .held) > .stack { --thejase-pull-to: 1 }
+      &.closing > .stack { --thejase-pull-to: 1 }
 
       /* The tile keeps still, and only the picture has a depth. It hangs over the tile, its photograph lies under it, and its words, fields and buttons hang over it. Every part throws its shade on the one below.
          The camera is further away from a larger tile, so the edges of all pictures move by the same few px. With the light in the middle the picture stands exactly in its place. */
-      > .parallax { --thejase-parallax-far: max(900px, 240cqw) }
+      > .stack { --thejase-parallax-far: max(900px, 240cqw) }
       .screen {
         --thejase-parallax-level: 0.5;
         --thejase-parallax-over: 1.6;
