@@ -351,8 +351,8 @@ const USES = {
     const color = () => page.locator(".foil-card").evaluate((card) => [getComputedStyle(card).backgroundColor, getComputedStyle(card, "::before").backgroundImage]);
     const before = await color();
     await press(page, ".foil-card :checked", "ArrowRight");
-    await page.waitForTimeout(400);   // the color of the card moves
-    const after = await color();
+    let after = before;
+    for (const end = Date.now() + 5000; Date.now() < end && after.some((one, i) => one === before[i]); after = await color()) await page.waitForTimeout(50);
     assert.ok(after[0] !== before[0] && after[1] !== before[1], "another choice gives the card or its foil no other color");
     const amount = page.getByRole("textbox", { name: "Amount in dollars" });
     await amount.press("ControlOrMeta+a");

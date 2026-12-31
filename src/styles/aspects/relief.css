@@ -26,27 +26,25 @@
       --_reach: calc(1 / tan(clamp(var(--_lowest-light), var(--thejase-light-altitude), 89deg)));
       --_away-x: calc(-1 * sin(var(--_local-azimuth)) * var(--_reach));
       --_away-y: calc(cos(var(--_local-azimuth)) * var(--_reach));
-      /* One of the two is always 0, so a press that turns round half-way does not jump. */
       /* 0cqw is 0. Without a container unit WebKit 27.2 keeps the old shade when the elevation or the surface of the thing changes. */
-      --_up: calc(1px * max(0, var(--_relief-depth)) + 0cqw);
-      --_down: calc(-2px * min(0, var(--_relief-depth)));
+      --_raised: calc(1px * max(0, var(--_relief-depth)) + 0cqw);
+      --_sunk: calc(-2px * min(0, var(--_relief-depth)));
       --_shade: oklch(from var(--_sheet) calc(l * 0.4) min(5 * c, 0.05) h);
       --_deep: oklch(from var(--_shade) l c h / calc(0.18 + 0.4 * (1 - l / 0.4)));
       --_glow: oklch(from var(--_sheet) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h / var(--thejase-bounce));
-      /* On white paper nobody sees a light edge outside a dark thing, so there it lies inside. */
-      --_edge-lit: oklch(from var(--_relief-paint) calc(l + 0.45 * (1 - l)) c h / calc(1 - pow(l, 3)));
-      --_edge-dark: oklch(from var(--_relief-paint) calc(l * 0.3) c h / calc(1 - pow(l, 3)));
+      --_inner-lit: oklch(from var(--_relief-paint) calc(l + 0.45 * (1 - l)) c h / calc(1 - pow(l, 3)));
+      --_inner-dark: oklch(from var(--_relief-paint) calc(l * 0.3) c h / calc(1 - pow(l, 3)));
       --_hollow: oklch(from var(--_relief-paint) calc(l * 0.4) min(5 * c, 0.05) h / calc(0.32 + 0.6 * (1 - l)));
       background-color: var(--_relief-paint);
       box-shadow:
-        calc(0.3 * var(--_away-x) * var(--_up)) calc(0.3 * var(--_away-y) * var(--_up)) calc(0.5 * var(--_up)) oklch(from var(--_shade) l c h / 0.12),
-        calc(var(--_away-x) * var(--_up)) calc(var(--_away-y) * var(--_up)) calc(2.4 * var(--_up)) var(--_deep),
-        0 0 calc(1.4 * var(--_up)) oklch(from var(--_shade) l c h / var(--thejase-ambient)),
-        calc(-0.7 * var(--_away-x) * var(--_up)) calc(-0.7 * var(--_away-y) * var(--_up)) calc(1.8 * var(--_up)) var(--_glow),
-        inset calc(0.4 * var(--_away-x) * var(--_up)) calc(0.4 * var(--_away-y) * var(--_up)) calc(0.5 * var(--_up)) var(--_edge-lit),
-        inset calc(-0.4 * var(--_away-x) * var(--_up)) calc(-0.4 * var(--_away-y) * var(--_up)) calc(0.8 * var(--_up)) var(--_edge-dark),
-        inset calc(var(--_away-x) * var(--_down)) calc(var(--_away-y) * var(--_down)) calc(2.4 * var(--_down)) var(--_hollow),
-        inset calc(-0.4 * var(--_away-x) * var(--_down)) calc(-0.4 * var(--_away-y) * var(--_down)) calc(0.6 * var(--_down)) var(--_edge-lit);
+        calc(0.3 * var(--_away-x) * var(--_raised)) calc(0.3 * var(--_away-y) * var(--_raised)) calc(0.5 * var(--_raised)) oklch(from var(--_shade) l c h / 0.12),
+        calc(var(--_away-x) * var(--_raised)) calc(var(--_away-y) * var(--_raised)) calc(2.4 * var(--_raised)) var(--_deep),
+        0 0 calc(1.4 * var(--_raised)) oklch(from var(--_shade) l c h / var(--thejase-ambient)),
+        calc(-0.7 * var(--_away-x) * var(--_raised)) calc(-0.7 * var(--_away-y) * var(--_raised)) calc(1.8 * var(--_raised)) var(--_glow),
+        inset calc(0.4 * var(--_away-x) * var(--_raised)) calc(0.4 * var(--_away-y) * var(--_raised)) calc(0.5 * var(--_raised)) var(--_inner-lit),
+        inset calc(-0.4 * var(--_away-x) * var(--_raised)) calc(-0.4 * var(--_away-y) * var(--_raised)) calc(0.8 * var(--_raised)) var(--_inner-dark),
+        inset calc(var(--_away-x) * var(--_sunk)) calc(var(--_away-y) * var(--_sunk)) calc(2.4 * var(--_sunk)) var(--_hollow),
+        inset calc(-0.4 * var(--_away-x) * var(--_sunk)) calc(-0.4 * var(--_away-y) * var(--_sunk)) calc(0.6 * var(--_sunk)) var(--_inner-lit);
       transition: --_relief-depth var(--thejase-duration-normal) var(--thejase-ease-glide), --_relief-paint var(--thejase-duration-normal);
     }
   }

@@ -73,7 +73,7 @@ test("the foil shows the same bands in every browser", async () => {
     const foil = page.locator(".foil-card");
     await foil.scrollIntoViewIfNeeded();
     await foil.evaluate((node) => { node.style.setProperty("--thejase-light-x", 0.2); node.style.setProperty("--thejase-light-y", 0.1); });
-    await page.addStyleTag({ content: ".foil-card > * { visibility: hidden }" });   // the bands alone, without the words on them
+    await page.addStyleTag({ content: ".foil-card > * { visibility: hidden }" });
     await page.waitForTimeout(500);
     const { data, info } = await sharp(await foil.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     await browser.close();

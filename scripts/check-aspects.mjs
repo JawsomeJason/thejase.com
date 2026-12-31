@@ -52,7 +52,6 @@ const SURFACE = /(?:^|-)(?:card|panel|sheet|pane)$/, SURFACES = /(?:^|-)(?:cards
 const ELEMENT = /<([A-Za-z][\w-]*)((?:"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\}|[^>"'{])*)>/g;
 const isControl = (tag, attributes) => /^(?:a|button|summary)$/.test(tag) || /\brole=["'](?:button|link|menuitem|tab|option|switch)["']/.test(attributes);
 
-/** A card holds things and a tile leads somewhere, so a surface is no control, and only a control goes down. */
 export function surfaceProblems(files) {
   const problems = [], tagsOf = {};
   const site = Object.entries(files).filter(([file]) => !EXHIBIT.test(file));

@@ -71,7 +71,6 @@ export function designMd(tokens, template) {
   return `---\n${front}\n---\n${template.replace(/\{\{(\w+)(?::([\w./-]+))?\}\}/g, (_, kind, name) => fill[kind](name))}`;
 }
 
-/** The file is a download too, so a link has to work outside of the repository. */
 export function linkProblems(text) {
   const prose = text.replace(/^```[\s\S]*?^```/gm, "");
   const links = [
