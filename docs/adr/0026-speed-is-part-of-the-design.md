@@ -25,7 +25,7 @@ This site shows the work of a design engineer. A slow page or a move that jumps 
 
 ## Decision Outcome
 
-Chosen option: "Faults in the code stop a release, and measured times and weights warn", because a time changes with the computer that measures it. On 30 December 2026, `pnpm audit:page` gave 9.0 s and later 6.6 s for the same home page. The weight of a build is stable, but it is only one cause of a slow page. The reader feels the time.
+Chosen option: "Faults in the code stop a release, and measured times and weights warn", because a time changes with the computer that measures it. On 30 December 2026, `pnpm audit:page` gave 9.0 s and later 6.6 s for the same version of the home page. The weight of a build is stable, but it is only one cause of a slow page. The reader feels the time.
 
 ### Lines that stop a release
 
@@ -72,11 +72,13 @@ The site misses these goals today. `pnpm audit:page` measured the live site on 3
 
 | Page | Largest paint | Layout shift | Weight |
 | --- | --- | --- | --- |
-| Home page | 9.0 s (7.7 to 12.2) | 0.008 | 1,429 KB |
-| HGTV | 4.5 s (4.1 to 8.0) | 0.003 | 692 KB |
-| Resume | 2.2 s (1.8 to 2.5) | 0.003 | 200 KB |
+| Home page | 2.3 s (2.0 to 2.4) | 0.008 | 1,765 KB |
+| HGTV | 2.7 s (2.7 to 2.7) | 0.004 | 677 KB |
+| Resume | 1.7 s (1.6 to 1.7) | 0.003 | 236 KB |
 
-The audit runs its speed check after its other checks. When `auditPage` ran the speed check alone, it gave 4.7 s, 3.0 s and 1.8 s on the same day. The cause of the difference is not known. All of these times miss the goal.
+- About 0.7 s of each largest paint is the time in which the test browser of that computer opens the connection. Firefox on the same computer needs less than 0.1 s, so the site does not cause it.
+- Without that time, from a server on the same computer, the largest paint of the home page came after 1.6 to 1.7 s. This also misses the goal.
+- On the home page, the headline moves up twice, by 5 px and by 4 px, when its two fonts arrive.
 
 ### Goals without a check
 
@@ -113,7 +115,8 @@ The command opens the page five times with an empty cache. It slows the network 
 - To measure a version that is not live, run `pnpm build` and `pnpm preview`, and give the address that it prints. To compare two versions, build each in a checkout of its own, and give each preview its own port.
 - Do not use the default time of Lighthouse. Lighthouse loads the page fast and [calculates the slow time](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md).
 - Measure over the protocol that the live site speaks, which is HTTP/2. `pnpm preview` speaks HTTP/1.1. There a page can look fast that is slow on the live site.
-- After a release, measure the live site. Say that a goal is reached only when the live site reaches it.
+- A test server is no proof for the live site. After a release, measure the live site. Say that a goal is reached only when the live site reaches it.
+- Say how much of a live number is the time that your computer needs to open the connection. In the console of the page, `performance.getEntriesByType("navigation")[0]` gives it as `connectEnd` minus `connectStart`.
 - Close other heavy programs first. If the fastest and the slowest run are far apart, measure again.
 - Compare only numbers from the same command. Measure two versions in turns on the same computer, and run the command at least three times for each. Call one faster only when all its medians are below all medians of the other.
 - For frames, record the page in the **Performance** panel of the Chromium tools, with the processor slowed four times. Look at the page in WebKit and Firefox too. A shadow made with `filter` can be fast in one engine and slow in another.
