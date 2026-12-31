@@ -87,5 +87,4 @@ React, TypeScript, JavaScript, HTML, CSS, Sass, Tailwind CSS, design systems, de
 
 ## Education
 
-University of Tennessee, Knoxville
-Computer Science
+Bachelor's degree, Computer Science, University of Tennessee, Knoxville

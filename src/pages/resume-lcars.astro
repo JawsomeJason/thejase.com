@@ -7,7 +7,7 @@ import { logoOf } from "../site/logos.ts";
 import { addressOf } from "../site/pages.ts";
 import "../styles/lcars.css";
 import { resume } from "../site/resume.ts";
-import { contacts, education, jobs, name, page, sections, skills } from "../content/resume-lcars.ts";
+import { contacts, jobs, name, page, sections, skills } from "../content/resume-lcars.ts";
 
 const datesOf = (company: string) => resume.jobs.find((job) => job.company.startsWith(company))!.dates.map(({ date }) => date.replace("Present", "present")).join("–");
 ---
@@ -81,7 +81,7 @@ const datesOf = (company: string) => resume.jobs.find((job) => job.company.start
 
       <section aria-labelledby="education">
         <header class="bar"><h2 id="education">{sections.education.title}</h2><p class="lcars-code">{sections.education.code}</p></header>
-        <div class="education"><h3>{education.title}</h3><p>{education.detail}</p></div>
+        <div class="education"><h3>{resume.education}</h3></div>
       </section>
     </main>
   </body>
@@ -280,7 +280,6 @@ const datesOf = (company: string) => resume.jobs.find((job) => job.company.start
     &::before { content: ""; grid-row: 1 / 3; inline-size: var(--rail); block-size: calc(31.82 * var(--pt)); border: calc(0.5 * var(--pt)) solid var(--blue) }
 
     h3 { padding-block-start: calc(13.19 * var(--pt) - 1cap); font-size: calc(10 * var(--pt)); line-height: 1.3 }
-    p { padding-block-start: calc(10.94 * var(--pt) - 1cap); font: 300 calc(8 * var(--pt)) / 1.3 var(--text) }
   }
 
   @supports not (text-box: trim-both cap alphabetic) { .jobs .lcars-lines { margin-block-start: 0 } }

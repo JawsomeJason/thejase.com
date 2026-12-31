@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { factProblems } from "./check-facts.mjs";
+import { EDUCATION, factProblems } from "./check-facts.mjs";
 
 const markdown = `# Resume
 
@@ -30,6 +30,10 @@ const deck = (acme = {}) => ({
 const GROUP = { company: "Network Group", role: "Engineer, then Manager", promotionNote: "manager from Jun 2010", work: [] };
 const lcars = (acme = {}, group = {}) => [{ ...GROUP, ...group }, { company: "Acme", role: "Lead Engineer", work: ["From nothing to 80% of pages.", ["See ", { text: "it" }, "."]], ...acme }];
 
+test("the education line of the resume passes", () => {
+  assert.deepEqual(factProblems({ markdown: `${markdown}\n## Education\n\n${EDUCATION}\n`, deck: deck(), lcars: lcars() }).problems, []);
+});
+
 test("pages that agree pass, also a project and a brand that stand inside a job", () => {
   assert.deepEqual(factProblems({ markdown, deck: deck(), lcars: lcars() }), { problems: [], warnings: [] });
 });
@@ -49,12 +53,12 @@ for (const [name, facts, words] of [
     assert.ok(problems[0].includes(words) && problems[0].includes("src/content/resume.md"), problems[0]);
   });
 
-for (const other of ["B.S., Computer Science", "Bachelor of Science"])
+for (const other of ["B.S., Computer Science", "Bachelor of Science", "University of Tennessee, Knoxville", `${EDUCATION}, 2001`])
   test(`"${other}" fails in every text, and the message names the words to write`, () => {
     const facts = { markdown, deck: deck(), lcars: lcars() };
     for (const some of [{ markdown: `${markdown}\n${other}\n` }, { deck: deck({ job: other }) }, { texts: { "a.ts": JSON.stringify({ title: other }) } }]) {
       const { problems } = factProblems({ ...facts, ...some });
-      assert.ok(problems.length > 0 && problems.every((line) => line.includes("Computer Science\"")), problems.join());
+      assert.ok(problems.length > 0 && problems.every((line) => line.endsWith(`Write "${EDUCATION}"`)), problems.join());
     }
   });
 

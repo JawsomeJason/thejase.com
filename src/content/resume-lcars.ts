@@ -143,5 +143,3 @@ export const contacts = [
   { label: "Git", text: "JawsomeJason", href: "https://github.com/JawsomeJason" },
   { label: "Exp", text: "15+ years" },
 ];
-
-export const education = { title: "University of Tennessee, Knoxville", detail: "Computer Science" };

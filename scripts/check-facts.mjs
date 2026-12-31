@@ -15,12 +15,13 @@ const LABELS = "src/content/labels.json";
 const OTHER_ROLE_IN_LCARS = { "Scripps Networks Interactive": "Manager, Front-End Engineering" };
 const HAS_NO_PAGE = ["Independent Consultant"];
 
+export const EDUCATION = "Bachelor's degree, Computer Science, University of Tennessee, Knoxville";
 const WORDS_TO_USE = [
   { other: /\b340 ?(?:%|percent)/i, write: "Conversion for mobile visitors rose 144%." },
   { other: /\ball of its front end\b/i, write: "I led its front end and wrote most of its CSS." },
   { other: /\bled the slash commands\b/i, write: "I led a later version of the slash commands in Unicycle Inbox." },
   { other: /^(?!.*\bhelped\b).*\brulebook\b/i, write: "I helped build one rulebook of user roles and a parser for it." },
-  { other: /\bB\.S\.|\bBachelor/i, write: "University of Tennessee, Knoxville, then Computer Science" },
+  { other: new RegExp(`^(?!\\s*${EDUCATION}\\s*$).*(?:\\bB\\.S\\.|\\bBachelor|University of Tennessee|Computer Science)`, "i"), write: EDUCATION },
 ];
 const sentencesIn = (text) => text.split(/\n|"|(?<=[.!?])\s+/);
 const wordingProblems = (place, text) =>
