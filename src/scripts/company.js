@@ -39,7 +39,7 @@
     if (!frame || target === document.activeElement) return;
     target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
     const box = target.getBoundingClientRect();
-    const over = [document.querySelector("body > .top"), frame.querySelector(".edge").lastElementChild].filter(Boolean);
+    const over = [document.querySelector("body > .page-header"), frame.querySelector(".edge").lastElementChild].filter(Boolean);
     const top = Math.max(...over.map((part) => part.getBoundingClientRect().bottom)) + GAP;
     const bottom = Math.min(frame.querySelector(".play")?.getBoundingClientRect().top ?? innerHeight, innerHeight) - GAP;
     const under = box.bottom - bottom;

@@ -74,7 +74,7 @@ const ways = [
     /* A phone has no sides to point at: the pair stands open at the foot of the page. */
     @media (width < 900px), (pointer: coarse) {
       :root { --thejase-pager-strips: calc(4rem + env(safe-area-inset-bottom, 0px)) }
-      html:has(> body > .top) { scroll-padding-block-end: calc(var(--thejase-pager-strips) + var(--thejase-spacing-xs)) }
+      html:has(> body > .page-header) { scroll-padding-block-end: calc(var(--thejase-pager-strips) + var(--thejase-spacing-xs)) }
       main:has(> .ways) { position: relative; margin-block-end: var(--thejase-pager-strips) }
       /* The layer ends where the footer begins, so the strips stop above it. */
       .ways {

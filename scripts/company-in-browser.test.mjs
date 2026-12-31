@@ -68,7 +68,7 @@ test("a company page begins right under the menu, however wide the window is", a
         await page.evaluate(() => document.querySelector(".tile[data-brand=brightwheel] a").click());
         await page.waitForURL("**/brightwheel/");
       } else await page.goto(new URL("/brightwheel/", home).href);
-      const room = await page.evaluate(() => document.querySelector(".sheet > .part").getBoundingClientRect().top - document.querySelector("body > .top").getBoundingClientRect().bottom);
+      const room = await page.evaluate(() => document.querySelector(".sheet > .part").getBoundingClientRect().top - document.querySelector("body > .page-header").getBoundingClientRect().bottom);
       if (room > 48) far.push(`${width}px ${from ? "from the wall" : "opened directly"}: ${Math.round(room)}px`);
     }
   }
@@ -209,7 +209,7 @@ test("what Tab reaches in a window is clear of the header and of the foot", asyn
         while (element.shadowRoot?.activeElement) element = element.shadowRoot.activeElement;
         if (element === host) return;
         const box = element.getBoundingClientRect();
-        const top = document.querySelector("body > .top").getBoundingClientRect().bottom;
+        const top = document.querySelector("body > .page-header").getBoundingClientRect().bottom;
         const bottom = Math.min(innerHeight, host.closest(".frame").querySelector(".play")?.getBoundingClientRect().top ?? innerHeight);
         const isOut = box.top < top - 1 || box.bottom > bottom + 1 || box.left >= innerWidth || box.right <= 0;
         const picture = element.querySelector(":scope > .pic");

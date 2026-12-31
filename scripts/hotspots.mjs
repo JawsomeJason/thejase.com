@@ -30,7 +30,7 @@ after(() => server.close());
 /** Independent of hotspots.js: it looks at what a press does, not at what the script thinks. */
 function eyes() {
   const LOOKS_PRESSABLE = "a, button, input, select, textarea, label, summary, video, li, img, h2, h3, [role], [tabindex], [contenteditable]";
-  const top = () => document.querySelector("body > .top").getBoundingClientRect().bottom + 24;
+  const top = () => document.querySelector("body > .page-header").getBoundingClientRect().bottom + 24;
   window.eyes = {
     lit: 0,
     away: [],

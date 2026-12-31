@@ -2,7 +2,7 @@
 @layer page {
   html:not([data-from-wall]) {
     --thejase-pager-strips: initial;
-    body > .top { > .who { display: block } > .path { display: none } }
+    body > .page-header { > .who { display: block } > .path { display: none } }
     .ways { visibility: hidden }
   }
 }

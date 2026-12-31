@@ -179,7 +179,7 @@
   if (CSS.supports("animation-timeline: view()")) return;
   addEventListener("DOMContentLoaded", () => {
     new IntersectionObserver((seen) => root.classList.toggle("logo-gone", !seen.at(-1).isIntersecting), {
-      rootMargin: `-${one(".top").offsetHeight}px 0px 0px`,
+      rootMargin: `-${one(".page-header").offsetHeight}px 0px 0px`,
     }).observe(one("h1[data-logo]"));
   });
 })();

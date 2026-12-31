@@ -153,7 +153,7 @@
       work,
       frame,
       onCard: onCard(section).map((thing) => ({ ...thing, part: undefined })),
-      sky: boxOf(one(".top")).y,
+      sky: boxOf(one(".page-header")).y,
     };
   };
 
@@ -227,7 +227,7 @@
     name(stand, "tile-color");
     /* Further down a page the logo can still show under the header. It lies on another card then, so it fades with the page. */
     const logo = one(".mast [data-logo] > svg");
-    const isElsewhere = section !== one(".part") && boxOf(logo).y + boxOf(logo).height > boxOf(one(".top")).height;
+    const isElsewhere = section !== one(".part") && boxOf(logo).y + boxOf(logo).height > boxOf(one(".page-header")).height;
     if (!isElsewhere) name(logo, "tile-logo");
     const view = work && one(".frame > .window", section);
     name(view, "tile-work");

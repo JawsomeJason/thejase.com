@@ -81,14 +81,14 @@ test("the fade of the lamp on the root changes the shade of the tiles", async (t
 
 test("the ring of a focus covers no word beside it", async (t) => {
   const page = await open(t);
-  const covered = await page.evaluate(() => [...document.querySelectorAll(".top :is(a, button)")].filter((one) => one.checkVisibility()).flatMap((control) => {
+  const covered = await page.evaluate(() => [...document.querySelectorAll(".page-header :is(a, button)")].filter((one) => one.checkVisibility()).flatMap((control) => {
     control.focus({ focusVisible: true });
     const [box, style] = control.matches(".button") ? [(() => { const { left, top, right, bottom } = control.getBoundingClientRect(), own = getComputedStyle(control, "::before"); return { left: left + parseFloat(own.left), right: right - parseFloat(own.right), top: top + parseFloat(own.top), bottom: bottom - parseFloat(own.bottom) }; })(), getComputedStyle(control, "::before")] : [control.getBoundingClientRect(), getComputedStyle(control)];
     const out = Math.max(0, parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth)), ring = { left: box.left - out, right: box.right + out, top: box.top - out, bottom: box.bottom + out };
-    const walk = document.createTreeWalker(document.querySelector(".top"), NodeFilter.SHOW_TEXT), words = [];
+    const walk = document.createTreeWalker(document.querySelector(".page-header"), NodeFilter.SHOW_TEXT), words = [];
     for (let text; (text = walk.nextNode());) if (text.data.trim() && !control.contains(text)) { const range = document.createRange(); range.selectNodeContents(text); words.push([text.data.trim(), range.getBoundingClientRect()]); }
     /* The slash of a breadcrumb is ::before of the next part. */
-    for (const part of document.querySelectorAll(".top .path [aria-current]")) { const left = part.getBoundingClientRect().left + parseFloat(getComputedStyle(part, "::before").marginLeft); words.push(["/", { left, right: left + 4, top: ring.top, bottom: ring.bottom }]); }
+    for (const part of document.querySelectorAll(".page-header .path [aria-current]")) { const left = part.getBoundingClientRect().left + parseFloat(getComputedStyle(part, "::before").marginLeft); words.push(["/", { left, right: left + 4, top: ring.top, bottom: ring.bottom }]); }
     return words.filter(([, word]) => word.right > ring.left && word.left < ring.right && word.bottom > ring.top && word.top < ring.bottom).map(([word]) => `the ring of "${control.textContent.trim()}" covers "${word}"`);
   }));
   assert.deepEqual(covered, []);

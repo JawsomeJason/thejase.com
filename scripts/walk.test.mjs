@@ -39,7 +39,7 @@ class ExpectedWalk {
 
 const look = (page) => page.evaluate(() => {
   const isThere = (query) => Boolean(document.querySelector(query)?.checkVisibility({ visibilityProperty: true }));
-  return { address: location.pathname, at: navigation.currentEntry.index, path: isThere("body > .top > .path"), strips: isThere(".ways"), header: isThere("body > .top > .who") };
+  return { address: location.pathname, at: navigation.currentEntry.index, path: isThere("body > .page-header > .path"), strips: isThere(".ways"), header: isThere("body > .page-header > .who") };
 });
 const shows = (address, at, isWalk) => ({ address, at, path: isWalk, strips: isWalk, header: !isWalk });
 
@@ -186,7 +186,7 @@ for (const engine of ENGINES) {
         await old.waitForURL(site.origin + first);
         const plain = await browser.newPage({ javaScriptEnabled: false });
         await plain.goto(site.origin + first);
-        for (const tab of [old, plain]) assert.deepEqual(await Promise.all(["body > .top > .path", ".ways", "body > .top > .who"].map((part) => tab.locator(part).isVisible())), [false, false, true]);
+        for (const tab of [old, plain]) assert.deepEqual(await Promise.all(["body > .page-header > .path", ".ways", "body > .page-header > .who"].map((part) => tab.locator(part).isVisible())), [false, false, true]);
         await old.close();
         await plain.close();
       });

@@ -58,7 +58,7 @@ function edgeTo(hotspots, room) {
 
 function roomOf(host) {
   const { left, top, right, bottom } = host.closest(".window").getBoundingClientRect()
-  const under = document.querySelector("body > .top").getBoundingClientRect().bottom
+  const under = document.querySelector("body > .page-header").getBoundingClientRect().bottom
   const frame = host.closest(".frame"), above = frame.querySelector(".play")?.getBoundingClientRect().top ?? innerHeight
   const edge = frame.querySelector(".edge"), bar = edge.lastElementChild
   const line = bar ? bar.getBoundingClientRect().bottom : edge.getBoundingClientRect().top + parseFloat(getComputedStyle(frame).paddingInlineStart)

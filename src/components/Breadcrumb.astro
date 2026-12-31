@@ -23,7 +23,7 @@ type Props =
 const { company, title, within } = Astro.props;
 ---
 
-<header class="top" data-still="top">
+<header class="page-header" data-still="top">
   {typeof within !== "object" && <a class="who" href={HOME}>{labels.name} <span>{labels.jobTitle}</span></a>}
   <nav class="path" aria-label={labels.breadcrumb}>
     <ol>
@@ -37,9 +37,9 @@ const { company, title, within } = Astro.props;
 <style is:global>
   @layer components {
     :root { timeline-scope: --_big-logo }
-    html:has(> body > .top) { scroll-padding-block: calc(var(--thejase-spacing-topbar) + clamp(1em, 2.2vw, 2.5em)) 1em }
+    html:has(> body > .page-header) { scroll-padding-block: calc(var(--thejase-spacing-topbar) + clamp(1em, 2.2vw, 2.5em)) 1em }
 
-    .top {
+    .page-header {
       --thejase-color-brand: var(--thejase-color-background);
       --thejase-color-on-brand: var(--thejase-color-text);
       position: fixed;
@@ -103,11 +103,11 @@ const { company, title, within } = Astro.props;
       @media print { display: none }
     }
 
-    @supports not (animation-timeline: view()) { html:not(.logo-gone) .top > .path [aria-current] > svg, .logo-gone .top > .path [aria-current] > span { visibility: hidden } }
+    @supports not (animation-timeline: view()) { html:not(.logo-gone) .page-header > .path [aria-current] > svg, .logo-gone .page-header > .path [aria-current] > span { visibility: hidden } }
     @supports (animation-timeline: view()) {
       h1[data-logo] { view-timeline: --_big-logo block; view-timeline-inset: var(--thejase-spacing-topbar) 0px }
-      .top > .path [aria-current]:has(> svg) > :is(span, svg) { animation: name-leaves linear both; animation-timeline: --_big-logo; animation-range: exit 100% exit calc(100% + 2rem) }
-      .top > .path [aria-current] > svg { animation-name: logo-comes !important }
+      .page-header > .path [aria-current]:has(> svg) > :is(span, svg) { animation: name-leaves linear both; animation-timeline: --_big-logo; animation-range: exit 100% exit calc(100% + 2rem) }
+      .page-header > .path [aria-current] > svg { animation-name: logo-comes !important }
     }
     @keyframes name-leaves { to { transform: translateY(calc(-1 * var(--_name-moves))); visibility: hidden } }
     @keyframes logo-comes { from { transform: translateY(var(--_name-moves)); visibility: hidden } }
