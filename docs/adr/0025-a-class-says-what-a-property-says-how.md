@@ -70,10 +70,11 @@ A style query cannot style the element that carries the flag. It reaches `::befo
 - Its outline for the focus and its typeface.
 - Its cut corner. The attribute `data-neighbor` says in which corner of a tile a neighbor stands, and `tiled.css` cuts that corner out.
 - The layers of a tile, because they move the elements themselves. The class `stack` names a thing with layers.
+- The foil of a logo, in the class `logo-gradient`. Its stops are the ink, and Firefox 162 does not give the flag to the stops of every gradient.
 - The layout of a company page. It moves the parts of the page itself, so the attribute `data-layout` on the page has its name.
 - The relief of an input, a textarea or a select. They draw no `::before`. So the box around them carries the flag, or the class `field` has the rule.
 
-The ink of a word needs one more element. Foil and a hologram are the background of the letters themselves, and no style query reaches the element with the flag. So the word sets `--thejase-ink`, and its letters sit in one `.word-ink` inside it. The gradient of a logo sets the flag too, and the ink is in its stops. A frame of the home page takes as long as with a class on the word: 8.7 to 9.2 ms with the class, 8.8 to 9.6 ms with the flag.
+The ink of a word needs one more element. Foil and a hologram are the background of the letters themselves, and no style query reaches the element with the flag. So the word sets `--thejase-ink`, and its letters sit in one `.word-ink` inside it. A frame of the home page takes as long as with a class on the word: 8.7 to 9.2 ms with the class, 8.8 to 9.6 ms with the flag.
 
 These classes keep the word of a look. The check allows each of them in its own files alone.
 

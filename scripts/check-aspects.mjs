@@ -11,7 +11,7 @@ import { readCss, readSources } from "./read-css.mjs";
 const ASPECT = /^src\/styles\/aspects\//;
 const CONTRACT = "src/styles/aspects/contract.css";
 const INK_FILE = /^src\/styles\/aspects\/[\w-]+-ink\.css$/;
-const WORD_INK = /^(?:\.word-ink(?![\w-])|stop$)/;
+const WORD_INK = /^\.word-ink(?![\w-])/;
 const EXHIBIT = /^src\/exhibits\//;
 const OLDER_ASPECT = /^src\/styles\/materials\//;
 
