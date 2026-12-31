@@ -305,3 +305,20 @@ test("a tile that closes while the window cuts it leaves no color on the paper, 
   const after = await look(), most = before.reduce((found, value, at) => Math.max(found, Math.abs(value - after[at])), 0);
   assert.ok(most <= 3, `the tile looks different after it has closed: ${most} of 255`);
 });
+
+test("the drawn lamp rises over a key, a question and a tile, and sinks again on the paper", async (t) => {
+  const page = await open(t);
+  const heightOver = async (address, thing) => {
+    await page.goto(new URL(address, home).href);
+    await page.waitForSelector("[data-lamp]");
+    await page.evaluate(() => { document.documentElement.style.setProperty("--thejase-lamp-model", "drawn"); dispatchEvent(new Event("look")); });
+    await page.locator(thing).first().hover();
+    await page.waitForTimeout(1200);
+    const over = await page.evaluate(() => Number(getComputedStyle(document.querySelector(".formed-shade")).getPropertyValue("--thejase-light-now")));
+    await page.mouse.move(3, 300);
+    await page.waitForTimeout(1500);
+    return [over, await page.evaluate(() => Number(getComputedStyle(document.querySelector(".formed-shade")).getPropertyValue("--thejase-light-now")))];
+  };
+  for (const [address, thing] of [["/labs/keyboard/", ".keyboard-keys button:not(.is-away)"], ["/labs/answer-questions/", ".answer-question"], ["/", ".tile > a"]])
+    assert.deepEqual(await heightOver(address, thing), [210, 130], address);
+});

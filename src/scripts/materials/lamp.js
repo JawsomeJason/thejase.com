@@ -129,7 +129,6 @@ const reliefOf = (node) => getComputedStyle(node).getPropertyValue("--thejase-re
 const isSwollen = (node) => /swollen|raised/.test(reliefOf(node));
 
 async function start() {
-  /* The drawing holds what stands on the paper. What is pressed into it keeps its own shade, and CSS cannot select by a number. */
   /* No selector finds a flag, so aspects/lit.css starts an animation on each thing that the lamp has to know. */
   const found = document.getAnimations().filter(({ animationName }) => animationName === "lit"), known = found.map(({ effect }) => effect.target);
   /* A swollen thing never stops being one, and a hundred animations cost a third of the time of a frame. So each of them ends once the script knows its thing. */
@@ -154,13 +153,14 @@ async function start() {
     for (const node of nodes) if (swollen.has(node)) node.dataset.drawn = "";
   }
   const views = new IntersectionObserver((entries) => { for (const { target, isIntersecting } of entries) inView[isIntersecting ? "add" : "delete"](target); if (!isHome) ask(); });
-  for (const node of onPaper) if (isSmall(node)) views.observe(node);
+  const turnWithLamp = (node) => { if (swollen.has(node)) node.dataset.turned = ""; views.observe(node); };
+  for (const node of onPaper) if (isSmall(node)) turnWithLamp(node);
   const meet = (node) => {
     if (lit.has(node) || swollen.has(node) || node.closest(NOT_ON_PAPER)) return;
     if (!isSwollen(node)) lit.add(node);
     else if (isSmall(node)) swollen.add(node);
     else return;
-    views.observe(node);
+    turnWithLamp(node);
   };
   for (const node of known) meet(node);
   document.addEventListener("animationstart", ({ animationName, target }) => { if (animationName === "lit") meet(target); });
