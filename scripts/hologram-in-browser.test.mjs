@@ -64,6 +64,20 @@ for (const engine of ["chromium", "webkit", "firefox"])
     }
   });
 
+test("letters that get another font later keep their hologram, and nothing tells the page about it", async (t) => {
+  const browser = await playwright.chromium.launch(withCard);
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: SIZES[1] });
+  await page.goto(labs());
+  await page.waitForSelector(".hologram-word:has(canvas)");
+  const before = await look(page);
+  await page.evaluate(() => { document.querySelector(".hologram-word").style.fontFamily = "monospace"; });
+  await page.waitForTimeout(200);
+  const after = await look(page);
+  assert.ok(Math.abs(after.wide - before.wide) > 5, "the other font is as wide as the first one, so this proves nothing");
+  assert.ok(after.middleOff < 1 && Math.abs(after.width - after.wide) < 2, JSON.stringify(after));
+});
+
 test("in a grid the hologram lies on the letters too", async (t) => {
   const browser = await playwright.chromium.launch(withCard);
   t.after(() => browser.close());

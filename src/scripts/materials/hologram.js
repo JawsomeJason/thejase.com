@@ -131,7 +131,7 @@ export function hologram(word) {
   const { gl, set } = openCanvas(canvas) ?? {};
   if (!gl) return () => {};
   const style = getComputedStyle(word);
-  let light = [-0.18, 0.3], goal = light, isMoving = false, lastTime;
+  let light = [-0.18, 0.3], goal = light, isMoving = false, lastTime, drawnWidth;
 
   const draw = () => {
     for (const option of ["shine", "depth", "grain"]) set(option, Number(style.getPropertyValue(`--thejase-hologram-${option}`)));
@@ -145,7 +145,8 @@ export function hologram(word) {
     const { width: wide, height: high } = getComputedStyle(canvas);
     const { picture, width, height, top, left } = drawLetters(word, parseFloat(wide), parseFloat(high), style, Math.min(3, devicePixelRatio));
     Object.assign(canvas, { width: picture.width, height: picture.height });
-    Object.assign(canvas.style, { top: `${top}px`, left: `${left}px`, width: `${width}px`, height: `${height}px` });
+    Object.assign(canvas.style, { top: `${top}px`, left: `${left}px`, width: `calc(100% + ${-2 * left}px)`, height: `${height}px` });
+    drawnWidth = width;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
     set("size", width, height);
@@ -166,13 +167,17 @@ export function hologram(word) {
   /* In the next frame, so that a page may give a new word another size first. */
   const refit = () => requestAnimationFrame(fit);
   const letters = new MutationObserver(refit);
+  /* A browser may set the same letters in another font later, and it sends no event for that. The canvas is as wide as the word, so its size tells. */
+  const size = new ResizeObserver(([{ contentRect }]) => { if (Math.abs(contentRect.width - drawnWidth) > 0.5) refit(); });
   document.fonts.ready.then(() => {
     fit();
     letters.observe(word, { characterData: true, childList: true, subtree: true });
+    size.observe(canvas);
     addEventListener("resize", refit);
   });
   canvas.addEventListener("webglcontextlost", () => {
     letters.disconnect();
+    size.disconnect();
     removeEventListener("resize", refit);
     canvas.remove();
   });
