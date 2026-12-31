@@ -139,11 +139,11 @@ With `prefers-reduced-motion: reduce` the three durations are 0. Move `translate
 
 A button is a target with a pill inside it. The target receives the press. It is {{px:size.target}} high, and 48px high in a window narrower than 900 px. The pill is what a reader sees. It is {{px:size.control}} high, centered in the target, and as wide as the target. The pill has the color, the radius and the shade, and the target has no background.
 
-- `button-primary` is the main action, once on a page. Its pill has the color of the text, and it is embossed.
+- `button-primary` is the main action, once on a page. Its pill has the color of the text with a quarter of the ground mixed in, and it is embossed.
 - `button-secondary` has a shape that is visible at rest. Its pill has the color of the paper, and it is embossed. It has no border and no gray fill.
-- `button-tertiary` is a quiet action. It is flat. Its shape shows on hover, as 12 percent of the text color.
+- `button-tertiary` is a quiet action. It is flat at rest. On hover and on focus it rises out of the ground, and it is embossed.
 
-The pill of the first two does not change on hover. A press changes its shade from embossed to debossed. The focus ring is {{px:line.thick}} solid in the color of the text, {{px:focus.outside}} away from the pill. An icon is {{px:size.icon}} wide and stands in front of the label. No button is disabled.
+The pill of the first two does not change on hover. A press changes the shade of all three from embossed to debossed. The focus ring is {{px:line.thick}} solid in the color of the text, {{px:focus.outside}} away from the pill. An icon is {{px:size.icon}} wide and stands in front of the label. No button is disabled.
 
 ### Tile
 

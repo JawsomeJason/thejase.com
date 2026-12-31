@@ -69,6 +69,7 @@ const { company, title, within } = Astro.props;
       > .path { block-size: 100%; min-inline-size: 0 }
       > .path ol { display: flex; align-items: center; block-size: 100% }
       > .path li { display: flex; align-items: center; block-size: 100% }
+      > .path .button:focus-visible::before { outline-offset: calc(-1 * var(--thejase-line-thick)) }   /* outside of the shape it would lie over the slash */
       > .path .button { margin-inline-start: -0.75em; padding-inline: 0.75em; font-size: inherit }   /* no-token: the name and the links grow with the header */
       > .path li:has(~ li) { flex: none }
       > .path li + li:not([aria-current])::before { content: "/"; content: "/" / ""; margin-inline: 0.125rem var(--thejase-spacing-sm) }   /* no-token: a longer path has no room on a phone of 360 px */

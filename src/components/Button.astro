@@ -79,10 +79,15 @@ const Tag = native.href === undefined ? "button" : "a";
       &:focus-visible::before { color: var(--_ink); outline: var(--thejase-focus-ring); outline-offset: var(--thejase-focus-outside) }
       > svg { flex: none; inline-size: var(--thejase-size-icon); block-size: var(--thejase-size-icon) }
 
+      /* At rest it lies in the paper. The relief stays on at height 0, so the way back moves too, and the clear surface shows the paper that is there. */
       &[data-variant="tertiary"] {
-        &::before { transition: background-color var(--thejase-duration-fast) }
-        @media (hover: hover) { &:hover::before { background: color-mix(in srgb, var(--_ink) 12%, transparent) } }
-        &:active::before { background: color-mix(in srgb, var(--_ink) 20%, transparent) }
+        --thejase-relief: embossed;
+        --thejase-surface: rgb(from var(--_ground) r g b / 0);
+        --thejase-elevation: 0;
+        --thejase-lit: unlit;
+        &:is(:focus-visible, :active) { --thejase-elevation: var(--thejase-elevation-low); --thejase-lit: lit }
+        @media (hover: hover) { &:hover:not([data-pointer="touch"] *) { --thejase-elevation: var(--thejase-elevation-low); --thejase-lit: lit } }   /* a tap leaves :hover behind */
+        @media (forced-colors: active), (prefers-contrast: more) { &:not(:hover, :focus-visible, :active) { --thejase-relief: flat } }
       }
       &:not([data-variant="tertiary"]) { padding-inline: var(--thejase-spacing-md) }
       &[data-variant="primary"] { color: var(--_ground) }

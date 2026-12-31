@@ -130,6 +130,13 @@ async function start() {
   const meet = (name, node) => { if (name !== "lit" || lit.has(node) || node.closest(NOT_ON_PAPER)) return; lit.add(node); views.observe(node); };
   for (const { animationName, effect } of document.getAnimations()) meet(animationName, effect.target);
   document.addEventListener("animationstart", ({ animationName, target }) => meet(animationName, target));
+  document.addEventListener("animationcancel", ({ animationName, target }) => {
+    if (animationName !== "lit" || !lit.delete(target)) return;
+    views.unobserve(target);
+    inView.delete(target);
+    small.delete(target);
+    target.style.removeProperty("--thejase-lamp-azimuth");
+  });
   if (!sheets.length) return;   // a page with nothing that stands on its paper
   const [{ canvas }] = sheets;
   styles = getComputedStyle(canvas);
@@ -173,6 +180,8 @@ async function start() {
     ask();
   });
 }
+/* A touch laptop has a pointer that hovers, and a tap leaves :hover behind (components/Button.astro). */
+for (const kind of ["pointerdown", "pointermove"]) addEventListener(kind, ({ pointerType }) => { if (page.dataset.pointer !== pointerType) page.dataset.pointer = pointerType; }, { capture: true, passive: true });
 /* A phone and reduced motion get the same paper under a lamp that stands still. It is drawn when the page has nothing else to do. */
 if (!plain.matches && document.querySelector(".formed")) {
   isStill = calm.matches || touch.matches;
