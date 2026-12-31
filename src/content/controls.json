@@ -1,10 +1,10 @@
 {
   "panel": {
     "name": "Site controls",
-    "copy": "Copy link to this look",
+    "copy": "Copy link",
     "copied": "Link copied.",
     "notCopied": "The browser did not allow it. This is the link:",
-    "back": "Put everything back",
+    "back": "Put all back",
     "isBack": "Everything is as I made it.",
     "close": "Close",
     "about": "Choose a value and look at the page. Your choices stay until you close this tab.",
@@ -146,7 +146,7 @@
         {
           "property": "--thejase-lamp-height",
           "label": "Height",
-          "says": "How high the lamp hangs over the paper. A low lamp lights a small part of the page, and the rest gets darker. Move the mouse over the tiles. It stops at 120, because a lower lamp is slow on a weak computer.",
+          "says": "How high the lamp hangs over the paper. A low lamp lights less of the page. It stops at 120, because a lower one is slow on a weak computer.",
           "stands": [
             [
               170,
@@ -221,6 +221,29 @@
           ]
         },
         {
+          "property": "--thejase-lamp-fade",
+          "label": "Fading",
+          "says": "How fast the light on the tiles gets weaker with the distance from the lamp. At 0 the lamp lights every tile the same.",
+          "stands": [
+            [
+              0,
+              "the same everywhere"
+            ],
+            [
+              0.4,
+              "slowly"
+            ],
+            [
+              0.95,
+              "slower than in nature"
+            ],
+            [
+              1,
+              "as in nature"
+            ]
+          ]
+        },
+        {
           "property": "--thejase-lamp-model",
           "label": "Shadows",
           "says": "How the shadows are worked out.",
@@ -286,6 +309,29 @@
             [
               20,
               "high"
+            ]
+          ]
+        },
+        {
+          "property": "--thejase-edge-width",
+          "label": "Width of the edge",
+          "says": "How wide the round edge of a tile is. The edges of the buttons follow it. It stops at 16, because a wider edge does not fit between two tiles.",
+          "stands": [
+            [
+              4,
+              "sharp"
+            ],
+            [
+              10,
+              "narrower than on the site"
+            ],
+            [
+              11,
+              "as on the site"
+            ],
+            [
+              16,
+              "wide and soft"
             ]
           ]
         },
@@ -362,7 +408,9 @@
     },
     {
       "name": "Buttons",
-      "rests": {},
+      "rests": {
+        "touch": "A touch screen has no mouse, so a tertiary button stays flat."
+      },
       "controls": [
         {
           "property": "--thejase-elevation-low",
@@ -390,6 +438,86 @@
               "very high"
             ]
           ]
+        },
+        {
+          "property": "--thejase-paper-share",
+          "label": "Paper in buttons",
+          "says": "How much paper color is mixed into a primary button, as in the form for a note. It stops at 40, so that the words stay readable.",
+          "stands": [
+            [
+              0,
+              "none, the button is black"
+            ],
+            [
+              0.2,
+              "less than on the site"
+            ],
+            [
+              0.25,
+              "as on the site"
+            ],
+            [
+              0.4,
+              "more, the button gets gray"
+            ]
+          ]
+        },
+        {
+          "property": "--thejase-lamp-fade-button",
+          "label": "Fading on buttons",
+          "says": "How fast the light on the buttons gets weaker with the distance from the lamp.",
+          "stands": [
+            [
+              0,
+              "the same everywhere"
+            ],
+            [
+              0.35,
+              "slower than on the site"
+            ],
+            [
+              0.4,
+              "as on the site"
+            ],
+            [
+              0.95,
+              "faster than on the site"
+            ],
+            [
+              1,
+              "as in nature"
+            ]
+          ]
+        },
+        {
+          "property": "--thejase-tertiary-rise",
+          "label": "Tertiary buttons",
+          "says": "What a tertiary button does under the mouse. The copy buttons in Labs show it.",
+          "choices": {
+            "rises": {
+              "name": "Rise",
+              "says": "A tertiary button rises out of the paper under the mouse. So it is on the site. The copy buttons in Labs show it."
+            },
+            "flat": {
+              "name": "Stay flat",
+              "says": "A tertiary button gets a light tint under the mouse, and does not rise."
+            }
+          }
+        },
+        {
+          "property": "--thejase-tertiary-lit",
+          "label": "Lamp on tertiary buttons",
+          "says": "If the lamp lights a tertiary button while the mouse is on it.",
+          "choices": {
+            "lit": {
+              "name": "On",
+              "says": "The lamp lights a tertiary button while the mouse is on it. So it is on the site."
+            },
+            "unlit": {
+              "name": "Off",
+              "says": "A tertiary button keeps the same light under the mouse."
+            }
+          }
         }
       ]
     },

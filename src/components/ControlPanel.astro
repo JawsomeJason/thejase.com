@@ -162,20 +162,19 @@ const MIX = [{ name: "light", max: 1, step: 0.005 }, { name: "much", max: 0.1, s
 
       @media (forced-colors: active) { .choices > label:has(:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText } .swatch { forced-color-adjust: none } }
       @media (width <= 760px) {
-        .controls { block-size: round(down, var(--_panel-height) - 13rem, var(--thejase-size-control)) }
+        .controls { block-size: round(down, var(--_panel-height) - 12rem, var(--thejase-size-control)) }
         padding-inline: var(--thejase-spacing-2xs);
         summary { padding-inline: var(--thejase-spacing-xs) }
         .range { inline-size: 100% }
         .label { flex-basis: 100% }
         &:popover-open > .groups { grid-template-rows: auto auto }
-        .told { grid-template: "about" auto "property" auto "says" auto "link" auto / 1fr; min-block-size: 6lh; > * { text-align: start } }
-        > .acts { position: static; order: 1; > :last-child { position: absolute; inset: var(--thejase-spacing-xs) var(--thejase-spacing-2xs) auto auto } }
+        .told { grid-template: "about" auto "property" auto "says" auto "link" auto / 1fr; min-block-size: 5lh; > * { text-align: start } }
+        > .acts { position: static; order: 1; > :last-child { margin-inline-start: auto } }
       }
-      /* Here the names of the groups take the whole row, so the button that closes stands at the foot. */
-      @media (width <= 380px) { > .acts { padding-inline-end: var(--thejase-size-target); > :last-child { inset-block: auto var(--thejase-spacing-sm) } } }
+      @media (width <= 340px) { .told { min-block-size: 6lh } }
       @media print { display: none !important }
     }
-    body { --_panel-height: clamp(19rem, 55svh, 30rem) }
+    body { --_panel-height: clamp(19rem, 55svh, 30rem); @media (width <= 760px) { --_panel-height: clamp(19rem, 45svh, 30rem) } }
     body:has(.control-panel:popover-open) { padding-block-end: var(--_panel-height) }
   }
 </style>

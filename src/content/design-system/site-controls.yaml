@@ -14,7 +14,7 @@ parts:
     says: Each control sets one custom property of the site, and only to a value from the list.
   - name: Explanation
     says: The line below the controls explains the choice under the pointer or with the focus, and shows the property that it sets.
-  - name: Put everything back
+  - name: Put all back
     says: Removes every choice, so the site looks as it did at first.
   - name: Copy link
     says: Copies the address of the page together with the choices. Who opens the link sees the same look.
@@ -34,7 +34,7 @@ keyboard:
   - keys: Escape
     does: Closes the panel and moves the focus back to the sign.
 names:
-  - The name of the sign and of the panel is Site controls.
+  - The name of the sign is π Site controls, and the name of the panel is Site controls.
   - Each choice has its explanation as its description. A slider says its value in words.
 places:
   - { says: "The sign, in the footer of the home page", href: / }

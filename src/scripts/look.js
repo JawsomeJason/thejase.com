@@ -75,14 +75,15 @@ export function bind(panel) {
     warns.textContent = (isOwn && panel.dataset[faultOf(luminanceOf(color)) ?? ""]) || "";
   };
   const setSlidersFrom = (color) => {
-    if (color === mixed()) return;   // a gray has no hue of its own, so the sliders keep theirs
+    if (color === mixed()) return;
     const probe = Object.assign(document.createElement("i"), { hidden: true });
     probe.style.forcedColorAdjust = "none";
     probe.style.color = `oklch(from ${color} l c h)`;
     panel.append(probe);
     const parts = getComputedStyle(probe).color.match(/oklch\(([\d.e-]+) ([\d.e-]+) ([\d.e-]+|none)/)?.slice(1).map((part) => parseFloat(part) || 0) ?? [0.95, 0, 40];
     probe.remove();
-    mixes.forEach((mix, at) => { mix.value = parts[at]; });
+    const isGray = parts[1] < 0.001;   // a gray has no hue of its own, so that slider keeps its place
+    mixes.forEach((mix, at) => { if (at !== 2 || !isGray) mix.value = parts[at]; });
   };
   const PAPER = "--thejase-color-background";
   const colorNow = (look) => cssValueOf(PAPER, look[PAPER] ?? firstOf(PAPER));

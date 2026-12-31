@@ -13,7 +13,7 @@ const components = Object.entries(sources).filter(([file]) => file.startsWith("s
 const css = Object.entries(sources).filter(([file]) => /^src\/styles\/(?:aspects|materials|thejase)\//.test(file)).map(([, text]) => text).join("\n");
 
 export function controlProblems({ playable, notPlayable, groups, css }) {
-  const registered = contractOf(css), problems = [];
+  const registered = contractOf(css), known = { ...contractOf(components), ...registered }, problems = [];
   const declared = (name) => css.match(new RegExp(`:root\\s*\\{[^}]*?(?<![\\w-])${name}:\\s*([^;]+);`))?.[1].trim();
   const controls = groups.flatMap((group) => group.controls), shown = controls.map(({ property }) => property);
 
@@ -23,8 +23,8 @@ export function controlProblems({ playable, notPlayable, groups, css }) {
 
   for (const [name, one] of Object.entries(playable)) {
     if (shown.filter((other) => other === name).length !== 1) problems.push(`${name} is playable and has ${shown.includes(name) ? "more than one control" : "no control"}`);
-    if (!css.replace(/@property[^{]*\{[^}]*\}/g, "").includes(`var(${name}`) && !components.includes(`var(${name}`) && !scripts.includes(`"${name}"`) && !(name in registered)) problems.push(`no rule reads ${name}`);
-    const first = registered[name]?.initial, onRoot = declared(name);
+    if (!css.replace(/@property[^{]*\{[^}]*\}/g, "").includes(`var(${name}`) && !components.includes(`var(${name}`) && !scripts.includes(`"${name}"`) && !(name in known)) problems.push(`no rule reads ${name}`);
+    const first = known[name]?.initial, onRoot = declared(name);
     const own = one.values ? one.values[one.first] : `${one.first}${one.unit === "ms" ? "ms" : ""}`;
     const site = onRoot ?? first ?? "1";
     if (site !== own) problems.push(`${name} is ${site} on the site, and the panel begins with ${own}`);
@@ -36,7 +36,7 @@ export function controlProblems({ playable, notPlayable, groups, css }) {
     }
     const named = Object.keys(words?.choices ?? {}).sort(), listed = Object.keys(one.values).sort();
     if (String(named) !== String(listed)) problems.push(`${name} lists ${listed}, and has words for ${named}`);
-    const closed = registered[name]?.values;
+    const closed = known[name]?.values;
     if (closed && String([...closed].sort()) !== String(Object.values(one.values).sort())) problems.push(`${name} may be ${closed}, and the panel offers ${Object.values(one.values)}`);
     for (const value of Object.values(one.values)) for (const [, token] of value.matchAll(/var\((--[\w-]+)/g)) if (!new RegExp(`${token}\\s*:`).test(css)) problems.push(`${name} offers ${token}, which is no token`);
     for (const [, token] of css.matchAll(new RegExp(`(${name}-[\\w-]+):`, "g"))) if (!Object.values(one.values).includes(`var(${token})`)) problems.push(`${token} has no choice in ${name}`);

@@ -111,6 +111,7 @@ export function nameProblems(files) {
   const tokens = new Map(readCss(files[TOKENS] ?? "").declarations.filter(({ name }) => name.startsWith("--")).map(({ name, value }) => [name, value]));
   for (const [file, text] of Object.entries(files)) if (MATERIALS.test(file)) for (const [name] of text.matchAll(OPTION)) RESET.add(name), tokens.set(name, "");
   for (const { name } of registered(files[CONTRACT] ?? "")) RESET.add(name), tokens.set(name, "");
+  for (const [file, text] of Object.entries(files)) if (file.startsWith("src/components/")) for (const { name } of registered(text)) RESET.add(name), tokens.set(name, tokens.get(name) ?? "");
   for (const [file, text] of Object.entries(files)) if (!EXHIBIT.test(file)) for (const [, name] of text.matchAll(SHARED)) RESET.add(name), tokens.set(name, tokens.get(name) ?? "");
   for (const [file, text] of Object.entries(files)) if (file.startsWith("src/small-things/code/")) for (const [, name] of text.matchAll(/(--thejase-[\w-]*\w)\s*:/g)) RESET.add(name), tokens.set(name, tokens.get(name) ?? "");
   problems.push(...privateProblems(files));

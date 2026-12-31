@@ -72,6 +72,13 @@ test("a name of the tile that nobody reads fails", () => {
   assert.doesNotMatch(nameProblems(files("--thejase-tile-top: 1px; inset: var(--thejase-tile-top)")).problems.join("\n"), /nobody reads/);
 });
 
+test("a property that a component registers is known in every file", () => {
+  const button = { "src/components/Button.astro": '<style is:global>\n@property --thejase-tertiary-rise { syntax: "<number>"; inherits: true; initial-value: 1 }\n</style>' };
+  const list = { "src/site/controls.ts": 'export const PLAYABLE = { "--thejase-tertiary-rise": {} };' };
+  assert.deepEqual(nameProblems({ ...button, ...list }).problems, []);
+  assert.match(nameProblems(list).problems.join(), /--thejase-tertiary-rise does not exist/);
+});
+
 test("a component sets what the contract registers, and no other name of that kind", () => {
   const contract = { "src/styles/aspects/contract.css": '@property --thejase-relief { syntax: "flat | embossed"; inherits: false; initial-value: flat }' };
   const set = (name) => nameProblems({ ...TOKENS, ...contract, [TILE]: `<style>@layer components { .tile { ${name}: embossed } }</style>` }).problems;
