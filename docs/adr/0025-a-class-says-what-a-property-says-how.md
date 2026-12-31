@@ -34,12 +34,15 @@ Chosen option: "A registered property that a style query reads", because it keep
 | --- | --- | --- | --- |
 | `--thejase-relief` | Flag | No | `flat`, `embossed`, `debossed`, `swollen`, `raised` |
 | `--thejase-finish` | Flag | No | `plain`, `foiled` |
+| `--thejase-ink` | Flag | No | `plain`, `foiled`, `hologram` |
 | `--thejase-lit` | Flag | No | `unlit`, `lit` |
 | `--thejase-elevation` | Parameter of a thing | No | A token `--thejase-elevation-*` |
 | `--thejase-surface`, `--thejase-sheet` | Parameter of a thing | No | A color |
 | `--thejase-finish-strength` | Parameter of a thing | No | A number from 0 to 1 |
 | `--thejase-ambient` | Parameter of a thing | No | A number from 0 to 1 |
 | `--thejase-thing-turn` | Parameter of a thing | Yes | An angle |
+| `--thejase-hologram-shine`, `--thejase-hologram-depth`, `--thejase-hologram-grain` | Parameter of a word | Yes | A number |
+| `--thejase-hologram-edge` | Parameter of a word | Yes | A length |
 | `--thejase-lamp-fade` | Parameter of the scene or of a thing | Yes | A number from 0 to 1 |
 | `--thejase-light-azimuth`, `--thejase-light-altitude` | Parameter of the scene | Yes | An angle |
 
@@ -62,9 +65,10 @@ A style query cannot style the element that carries the flag. It reaches `::befo
 - Its outline for the focus and its typeface.
 - Its cut corner. The attribute `data-neighbor` says in which corner of a tile a neighbor stands, and `tiled.css` cuts that corner out.
 - The layers of a tile, because they move the elements themselves.
-- The foil and the hologram of letters, because `background-clip: text` works on the element itself alone. The classes `foil-word` and `hologram-word` name such a word.
 - The foil on the ground of a tile, in the class `shine`. It needs `::before` and `::after`, and a mask ends it softly along the outline.
 - The relief of an input, a textarea or a select. They draw no `::before`. So the box around them carries the flag, or the class `field` has the rule.
+
+The ink of a word needs one more element. Foil and a hologram show through the letters with `background-clip: text`, and that works on the element with the letters alone. So the word sets `--thejase-ink`, and its letters sit in one `.word-ink` inside it. A frame of the home page takes as long as with a class on the word: 8.7 to 9.2 ms with the class, 8.8 to 9.6 ms with the flag.
 
 An exhibit is a system of its own, as [0016](0016-each-exhibit-stands-alone.md) says. It sets no flag. No flag inherits, so everything in it is flat and unlit.
 

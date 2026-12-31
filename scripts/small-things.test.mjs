@@ -375,7 +375,7 @@ const USES = {
     await page.keyboard.press("Backspace");
     assert.ok(await field.evaluate((node) => node.matches(":empty")), "an empty word does not show what to type");
     await page.keyboard.type("Your name");
-    assert.equal((await page.locator(".hologram-word").textContent()).trim(), "Your name");
+    assert.equal((await page.locator(".hologram-line .word-ink").textContent()).trim(), "Your name");
   },
   async "film-player"(page) {
     await press(page, ".film-play", "Enter");

@@ -6,7 +6,7 @@ import license from "../assets/fonts/OFL.txt?raw";
 import { labels } from "../site/words.ts";
 import { byFoot, placeEvenly, placeInOrder, heightOf, type Placed } from "./place.ts";
 import lcars from "../styles/lcars.css?raw";
-import hologramCss from "../styles/materials/hologram.css?raw";
+import hologramCss from "../styles/aspects/hologram-ink.css?raw";
 import hologramScript from "../scripts/materials/hologram.js?raw";
 import tokens from "../styles/thejase/tokens.css?raw";
 import { putIn } from "./shared/put-in.js";
@@ -31,7 +31,7 @@ const LCARS_FONTS = `Resume Narrow is Antonio, cut down. Copyright (c) 2011-12, 
 Resume Text is Lato, cut down. Copyright (c) 2011-2015 by tyPoland Lukasz Dziedzic (http://www.typoland.com/) with Reserved Font Name "Lato".`;
 
 /** The hologram is there to be read, so it keeps its notes. */
-const PARTS: Record<string, string> = { "hologram.css": hologramCss, "hologram.js": hologramScript.replace(/^export /gm, "") };
+const PARTS: Record<string, string> = { "hologram-ink.css": hologramCss, "hologram.js": hologramScript.replace(/^export /gm, "") };
 
 export interface Thing {
   slug: string;

@@ -52,7 +52,7 @@ const sheet = `@layer page {\n${wallShapes()}\n}\n${tableSheet()}`;
     <main>
       <div class="wall" id="wall">
         <hgroup>
-          <h1 set:html={stressed(home.opening.line).replace("<em>", '<em class="hologram-word">')} />
+          <h1 set:html={stressed(home.opening.line).replace(/<em>(.*?)<\/em>/, '<em><span class="word-ink">$1</span></em>')} />
           <p set:html={stressed(home.opening.under)} />
         </hgroup>
         <ul aria-label={labels.companies}>
@@ -73,6 +73,7 @@ const sheet = `@layer page {\n${wallShapes()}\n}\n${tableSheet()}`;
 
 <style is:global>
   @layer page {
+    .home h1 em { --thejase-ink: hologram }
     html:has(> .home) { overflow-anchor: none }   /* the tile that a page shrinks into stays where it lands */
 
     .home {

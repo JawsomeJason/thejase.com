@@ -7,14 +7,14 @@
     <input type="radio" name="foil-color" aria-label="Green" value="green">
     <input type="radio" name="foil-color" aria-label="Violet" value="violet">
   </div>
-  <strong class="foil-word">$<span role="textbox" aria-label="Amount in dollars" contenteditable="plaintext-only" inputmode="numeric" data-empty="0">25</span></strong>
+  <strong><span class="word-ink">$<span role="textbox" aria-label="Amount in dollars" contenteditable="plaintext-only" inputmode="numeric" data-empty="0">25</span></span></strong>
 </div>
 
 <style>
   /* shared: contract.css */
   /* shared: light.css */
   /* shared: swell.css */
-  /* shared: foil-word.css */
+  /* shared: foil-ink.css */
   /* shared: finish.css */
 
   .foil-card {
@@ -48,10 +48,11 @@
   .foil-card::before { background-color: #0000 }
   .foil-card > * { --thejase-light-x: inherit; --thejase-light-y: inherit }
   .foil-kind { font: 500 0.27em / 1.3 system-ui, sans-serif }
-  .foil-card > strong { --thejase-foiled-ground: white; grid-column: 1 / -1; place-self: end start; font-size: 1.5em; line-height: 1.15; white-space: nowrap }
+  .foil-card > strong { --thejase-ink: foiled; --thejase-foiled-ground: white; grid-column: 1 / -1; place-self: end start; font-size: 1.5em; line-height: 1.15; white-space: nowrap }
+  .foil-card > strong > .word-ink { display: block }
   .foil-card [contenteditable] { outline: 0; caret-color: white }
   .foil-card [contenteditable]:empty::before { content: attr(data-empty); opacity: 0.5 }
-  .foil-card > strong { border-block-end: 2px solid rgb(255 255 255 / 0.4); &:is(:hover, :focus-within) { border-color: white } }
+  .foil-card > strong > .word-ink { border-block-end: 2px solid rgb(255 255 255 / 0.4); &:is(:hover, :focus-within) { border-color: white } }
 
   .foil-card:not(.is-by-pointer) [contenteditable]:focus-visible { outline: 2px solid white; outline-offset: 0.02em; border-radius: 0.08em }
 

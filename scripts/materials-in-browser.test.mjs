@@ -91,14 +91,14 @@ test("the foil word stays black: wherever the pointer is, half of its ink keeps 
   const browser = await playwright.chromium.launch({ args: ["--use-angle=metal"] });
   const page = await browser.newPage({ viewport: { width: 1512, height: 982 }, deviceScaleFactor: 2 });
   await page.goto(home);
-  const word = page.locator("h1 .hologram-word:has(canvas)");
+  const word = page.locator("h1 .word-ink:has(canvas)");
   await word.waitFor();
   const paper = luminance(...(await page.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g).map(Number))));
   const pixels = async () => {
     const { data, info } = await sharp(await word.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     return Float32Array.from({ length: info.width * info.height }, (_, i) => luminance(data[i * 3], data[i * 3 + 1], data[i * 3 + 2]));
   };
-  const plain = await page.addStyleTag({ content: ".hologram-word > canvas { visibility: hidden }" });
+  const plain = await page.addStyleTag({ content: ".word-ink > canvas { visibility: hidden }" });
   const ink = (await pixels()).map((light) => Number(light < 0.02));
   await plain.evaluate((node) => node.remove());
   const all = ink.reduce((sum, is) => sum + is, 0);
@@ -217,7 +217,7 @@ test("the amount on the gift card and the number of the hologram can be read at 
       await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
       await page.waitForTimeout(350);
       const shot = async (css) => { const sheet = await page.addStyleTag({ content: css || "x {}" }); await page.waitForTimeout(60); const raw = await sharp(await page.screenshot({ clip: box })).removeAlpha().raw().toBuffer(); await sheet.evaluate((node) => node.remove()); return raw; };
-      const [words, ground] = [await shot(""), await shot(`[data-thing="${name}"] :is(.foil-word, .hologram-word) { visibility: hidden !important }`)];
+      const [words, ground] = [await shot(""), await shot(`[data-thing="${name}"] .word-ink { visibility: hidden !important }`)];
       const ratios = [];
       for (let i = 0; i < words.length; i += 3) {
         if (Math.max(...[0, 1, 2].map((c) => Math.abs(words[i + c] - ground[i + c]))) < 24) continue;
@@ -228,7 +228,7 @@ test("the amount on the gift card and the number of the hologram can be read at 
       least[name] = Math.min(least[name] ?? 1, reached);
     }
   };
-  const card = page.locator('[data-thing="foil"]'), number = page.locator('[data-thing="hologram"] .hologram-word');
+  const card = page.locator('[data-thing="foil"]'), number = page.locator('[data-thing="hologram"] .word-ink');
   await card.scrollIntoViewIfNeeded();
   for (const color of await card.locator("input[type=radio]").all()) {
     await color.check();

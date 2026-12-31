@@ -9,6 +9,9 @@ import { readCss, readSources } from "./read-css.mjs";
 
 const ASPECT = /^src\/styles\/aspects\//;
 const CONTRACT = "src/styles/aspects/contract.css";
+/** The ink of a word cannot sit on ::before. Its files style the one element that holds the letters, and nothing else. */
+const INK = /^src\/styles\/aspects\/[\w-]+-ink\.css$/;
+const LETTERS = /^\.word-ink(?![\w-])/;
 const EXHIBIT = /^src\/exhibits\//;
 const OLDER_ASPECT = /^src\/styles\/materials\//;
 
@@ -141,7 +144,7 @@ export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
       if (ANY_VALUE.has(word)) continue;
       if (isOption(word, flag)) continue;
       if (!flag.values.includes(word)) { problems.push(`${file}:${line}: ${name} has no word "${word}", only ${flag.values.join(", ")}. A browser takes a wrong word for ${flag.initial}`); continue; }
-      if (word === flag.initial) continue;
+      if (word === flag.initial || name === "--thejase-ink") continue;
       const rule = within.filter((one) => !one.startsWith("@"));
       if (NO_BEFORE.test(selectorsIn(rule.at(-1) ?? "").map((one) => withoutStates(one).split(/[\s>+~]+/).at(-1)).join(","))) problems.push(`${file}:${line}: ${rule.at(-1)} draws no ::before, so ${name} does nothing there. Set it on the box around it`);
       const own = (wanted) => namesStyledBy(rule).every((names) => boxes[wanted].some((box) => box.every((name) => names.includes(name))));
@@ -164,6 +167,7 @@ export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
       if (prelude.startsWith("@") || within.some((one) => /^@keyframes/.test(one))) continue;
       const isAsked = within.some((one) => /^@container.*style\(/.test(one));
       for (const selector of selectorsIn(prelude)) {
+        if (INK.test(file) && [...within, selector].some((one) => LETTERS.test(one))) continue;
         if (!isAsked) problems.push(`${file}:${line}: "${selector}" stands outside a style query, so it styles things that did not ask for the look`);
         if (!/::(?:before|after)$/.test(selector) || /[.#][A-Za-z_]/.test(selector.replace(/::.*$/, ""))) problems.push(`${file}:${line}: "${selector}" is not of this aspect. It may style ::before and ::after of the thing with the flag, and name no class`);
       }

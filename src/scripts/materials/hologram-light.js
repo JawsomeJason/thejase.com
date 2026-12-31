@@ -12,7 +12,7 @@ function follow(word, moveLight) {
 }
 
 /* A small thing on its own page brings its own light. */
-const words = document.querySelectorAll(".hologram-word:not(.stage *)");
+const words = [...document.querySelectorAll(".word-ink:not(.stage *)")].filter((ink) => getComputedStyle(ink.parentElement).getPropertyValue("--thejase-ink") === "hologram");
 if (words.length)
   import("./hologram.js").then(({ hologram }) => {
     for (const word of words) {

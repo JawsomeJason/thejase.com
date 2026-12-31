@@ -4,6 +4,7 @@
 
 @property --thejase-relief { syntax: "flat | embossed | debossed | swollen | raised"; inherits: false; initial-value: flat }   /* it lies in the paper, stands out of it, is pressed into it, swells up softly from it, or stands on it as a sheet of its own */
 @property --thejase-finish { syntax: "plain | foiled"; inherits: false; initial-value: plain }                  /* what its surface is made of */
+@property --thejase-ink { syntax: "plain | foiled | hologram"; inherits: false; initial-value: plain }      /* what the letters of a word are made of. They sit in one .word-ink inside it */
 @property --thejase-lit { syntax: "unlit | lit"; inherits: false; initial-value: unlit }                     /* it keeps the light of the scene, or answers the lamp at the pointer */
 
 @property --thejase-elevation { syntax: "<number>"; inherits: false; initial-value: 3 }   /* how far it stands out or goes in: one of the tokens --thejase-elevation-* */
@@ -21,6 +22,12 @@
 @property --thejase-lamp-fade { syntax: "<number>"; inherits: true; initial-value: 1 }        /* how fast the light of the lamp gets weaker with the distance: 1 as in nature, 0 not at all. A thing may set its own */
 @property --thejase-light-azimuth { syntax: "<angle>"; inherits: true; initial-value: 330deg }   /* the side the light comes from: 0deg is the top, 90deg the right */
 @property --thejase-light-altitude { syntax: "<angle>"; inherits: true; initial-value: 45deg }   /* how high it stands over the paper. At 45deg a shade is as long as the thing is high */
+
+/* The ink of a word */
+@property --thejase-hologram-shine { syntax: "<number>"; inherits: true; initial-value: 1 }   /* how bright the flashes are, from 0 to 1 */
+@property --thejase-hologram-depth { syntax: "<number>"; inherits: true; initial-value: 1 }   /* how deep they lie, and so how far they slide with the light */
+@property --thejase-hologram-grain { syntax: "<number>"; inherits: true; initial-value: 1 }   /* how strong the fine dark lines in them are, from 0 to 1 */
+@property --thejase-hologram-edge { syntax: "<length>"; inherits: true; initial-value: 0px }  /* how wide a white edge around the letters is */
 
 /* Between lit.css and scripts/materials/lamp.js alone: where the lamp hangs, in px to the right of the middle of a lit thing and below it, on which side of a swollen or raised thing it hangs, as an angle, and a number whose animation says that a thing is lit */
 @property --thejase-lamp-x { syntax: "*"; inherits: false }

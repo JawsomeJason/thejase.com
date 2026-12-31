@@ -41,7 +41,7 @@ const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase
     <dl class="classes">{say.classes.map(({ name, says }) => <div><dt><code>{name}</code></dt><dd>{says}</dd></div>)}</dl>
     <ul class="swatches">
       {mixes.map((mix) => <li><div {...swatch(mix)}>{mix.includes(P!) && [1, 2].map((level) => <i class="layer casts" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{mix.join(", ")}</code></li>)}
-      <li><p class="swatch letters"><em class="foil-word">{say.word}</em></p><code>foil-word</code></li>
+      <li><p class="swatch letters"><em><span class="word-ink">{say.word}</span></em></p><code>--thejase-ink: foiled</code></li>
     </ul>
   </section>
 
@@ -97,7 +97,7 @@ const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase
       &[data-shows~="tile"] { --thejase-tiled-color: #c9d6ea; border-radius: var(--thejase-tiled-corner, var(--thejase-radius-tile)) }
       &[data-shows="tile"]:not(.foil-sheet) { background: var(--thejase-tiled-color) }
       &[data-shows~="relief"] { --thejase-relief: swollen; position: relative; isolation: isolate; &.foil-sheet { --thejase-formed-color: #0000 } }
-      &.letters { display: grid; place-items: center; font: var(--thejase-font-page-title) }
+      &.letters { display: grid; place-items: center; font: var(--thejase-font-page-title); > em { --thejase-ink: foiled; > .word-ink { display: block } } }
     }
     .layer { position: absolute; inset: 24% 34% 24% 12%; border-radius: var(--thejase-radius-lg); background: var(--thejase-color-background); + .layer { inset: 36% 12% 36% 46%; background: var(--thejase-color-text) } }
     .swatch.parallax { position: relative }
