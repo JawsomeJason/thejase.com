@@ -16,6 +16,7 @@ export default defineConfig({
   vite: {
     plugins: [smallThingFiles],
     build: { cssMinify: false },
+    css: { postcss: { plugins: [{ postcssPlugin: "without-comments", Comment: (comment) => { comment.remove(); } }] } },
   },
   output: "static",
   devToolbar: { enabled: false },
