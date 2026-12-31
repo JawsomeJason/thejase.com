@@ -1,5 +1,5 @@
 /* The grain that only the lamp shows. Each small hill of the paper throws its shade away from the lamp: none right under it, the most where the light grazes.
-   It lies over the tiles too, and it only darkens, so black letters stay clean. It draws when the lamp moves or the page scrolls. lamp.js loads it when --thejase-paper-hills is 1. */
+   It lies over the tiles too, and it only darkens, so black letters stay clean. It draws when the lamp moves or the page scrolls. lamp.js loads it when --thejase-paper-hills is more than 0 and the lamp moves. */
 const NOISE = `#version 300 es
 precision highp float; out vec4 c;
 float h(vec2 p, float n) { p = mod(p, n); vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }

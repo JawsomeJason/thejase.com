@@ -57,3 +57,29 @@ for (const [name, args] of [["with a graphics card", ["--use-angle=metal"]], ["w
     }));
     assert.deepEqual(faults, []);
   });
+
+test("the paper is plain and has borders in print, in forced colors and with more contrast", async (t) => {
+  const browser = await playwright.chromium.launch(), site = await serve(dist);
+  t.after(() => { site.close(); return browser.close(); });
+  const faults = [];
+  for (const [name, options, media] of [["forced colors", { forcedColors: "active" }], ["more contrast", { contrast: "more" }], ["print", {}, { media: "print" }]])
+    for (const route of ["/", "/labs/", "/contact/", "/design-system/tile/"]) {
+      const page = await browser.newPage(options);
+      if (media) await page.emulateMedia(media);
+      await page.goto(site.origin + route);
+      const { grained, isLit, bare } = await page.evaluate(() => {
+        const all = [...document.querySelectorAll("body, body *")].filter((node) => node.checkVisibility()), looks = all.flatMap((node) => [node, "::before"].map((part) => getComputedStyle(node, part === node ? null : part)));
+        const edged = (style) => Number.parseFloat(style.borderTopWidth) > 0 || (style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) > 0);
+        return {
+          grained: looks.some(({ backgroundImage }) => backgroundImage.includes("/linen.")),
+          isLit: !["none", "normal"].includes(getComputedStyle(document.body, "::after").content),
+          bare: [...document.querySelectorAll(".tile:not(.cut)")].filter((tile) => ![null, "::before"].some((part) => edged(getComputedStyle(tile, part)))).length,
+        };
+      });
+      if (grained) faults.push(`${route} in ${name}: threads of the paper`);
+      if (isLit) faults.push(`${route} in ${name}: the warm light`);
+      if (bare && !media) faults.push(`${route} in ${name}: ${bare} tiles without a border`);
+      await page.close();
+    }
+  assert.deepEqual(faults, []);
+});

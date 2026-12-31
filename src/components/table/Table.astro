@@ -122,7 +122,7 @@ const { names, stop } = labels.table;
       > .stop {
         position: absolute;
         z-index: var(--thejase-z-control);
-        inset: auto var(--thejase-spacing-page) 1rem auto;
+        inset: auto var(--thejase-spacing-page) calc(1rem + var(--thejase-table-foot, 0px)) auto;   /* where the things end, and not at the footer */
         display: grid;
         place-items: center;
         inline-size: var(--thejase-size-target);

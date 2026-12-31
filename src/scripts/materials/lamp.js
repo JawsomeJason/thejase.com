@@ -3,6 +3,7 @@ const page = document.documentElement;
 const calm = matchMedia("(prefers-reduced-motion: reduce)"), touch = matchMedia("(hover: none)"), plain = matchMedia("(forced-colors: active), (prefers-contrast: more)");
 const WEIGHT_MS = 110;
 const TILE = 10;
+const DRAWN_RISE = 0.64;   // the drawn lamp needs less height than the physical one for a shade as long
 const HOME_LEAN = 0.0042;
 
 const NOT_ON_PAPER = "dialog, [popover], .screen";
@@ -36,7 +37,7 @@ const tintOf = (node) => {
   return [...partsOf(style.getPropertyValue("--thejase-color-brand") || "#000").map((part) => part * 0.8), tint * pull];
 };
 
-/* What the page says about its lamp (styles/materials/light.css). It is read again on the event look and when the page changes its size. */
+/* What the page says about its lamp (styles/materials/light.css). */
 let isPhysical = true, high = 220, size = 24, part = 0.36, isStill = false;
 const readLamp = () => {
   const root = getComputedStyle(page), number = (name) => Number(root.getPropertyValue(name));
@@ -60,11 +61,11 @@ const printOf = (node) => {
   return pull ? [...partsOf(getComputedStyle(node).getPropertyValue("--thejase-formed-print")), 1] : [0, 0, 0, 0];
 };
 
-function draw(isWhole = false) {
+function draw(part) {
   const height = read("--thejase-light-now"), reach = read("--thejase-light-reach");
   const steep = Math.min(0.8, TILE / Math.max(height - TILE, 1));
   const lean = HOME_LEAN + (steep - HOME_LEAN) * near;
-  for (const sheet of sheets) sheet.draw(isWhole, { ...physics(), paper: sheet.paper, at: lamp, lean, reach, far: 1 + (PALE - 1) * near, wide: Math.hypot(innerWidth, innerHeight) });
+  for (const sheet of sheets) sheet.draw(part, { ...physics(), paper: sheet.paper, at: lamp, lean, reach, far: 1 + (PALE - 1) * near, wide: Math.hypot(innerWidth, innerHeight) });
 }
 function turn() {
   const places = [...inView].map((node) => [node, node.getBoundingClientRect()]);
@@ -90,7 +91,7 @@ function frame(now) {
   near = isThere ? Number(!isHome) : near + (Number(!isHome) - near) * slow;
   if (turning.size) for (const sheet of sheets) sheet.arrange();
   recolor();
-  if (sinking.size) for (const sheet of sheets) sheet.rise(isPhysical ? 1 : 0.64);
+  if (sinking.size) for (const sheet of sheets) sheet.rise(isPhysical ? 1 : DRAWN_RISE);
   draw();
   turn();
   if (isThere && !isRising && !sinking.size && !turning.size) then = undefined;
@@ -133,7 +134,7 @@ async function start() {
   const [{ canvas }] = sheets;
   styles = getComputedStyle(canvas);
   lamp = home();
-  const fit = () => { readLamp(); for (const sheet of sheets) { sheet.fit(); sheet.paper = partsOf(sheet.host === document.body ? getComputedStyle(document.body).backgroundColor : getComputedStyle(sheet.host, "::before").backgroundColor); sheet.follow(sheet.recipe.boxShadow); sheet.rise(isPhysical ? 1 : 0.64); sheet.color(tintOf); sheet.print(printOf); } draw(isStill); };
+  const fit = () => { readLamp(); for (const sheet of sheets) { sheet.fit(); sheet.paper = partsOf(sheet.host === document.body ? getComputedStyle(document.body).backgroundColor : getComputedStyle(sheet.host, "::before").backgroundColor); sheet.follow(sheet.recipe.boxShadow); sheet.rise(isPhysical ? 1 : DRAWN_RISE); sheet.color(tintOf); sheet.print(printOf); } draw(isStill ? "page" : undefined); };
   fit();
   page.dataset.lamp = isStill ? "still" : "";
   let refits, isFirst = true;
@@ -147,7 +148,7 @@ async function start() {
   if (things.some(isStuck)) addEventListener("scroll", refit, { passive: true });
   for (const node of [document.body, ...things]) sizes.observe(node);
   addEventListener("look", refit);   // somebody chose another paper or another lamp
-  addEventListener("pull", () => { isDirty = true; if (isStill) requestAnimationFrame(() => { recolor(); draw(); }); else ask(); });
+  addEventListener("pull", ({ detail }) => { isDirty = true; if (isStill) requestAnimationFrame(() => { recolor(); draw(detail); }); else ask(); });
   if (isStill) return;
   addEventListener("pointermove", ({ clientX, clientY, pointerType }) => { if (pointerType !== "touch" && !isTyping()) { page.dataset.lamp = "mouse"; carry(clientX, clientY); } }, { passive: true });
   document.addEventListener("pointerleave", () => { if (!isTyping()) { isHome = true; page.dataset.lamp = ""; ask(); } });
@@ -172,7 +173,7 @@ async function start() {
     ask();
   });
 }
-/* A phone and reduced motion get the same paper under a lamp that stands still. It is drawn when the page has nothing else to do, and again only when the page or its look changes. */
+/* A phone and reduced motion get the same paper under a lamp that stands still. It is drawn when the page has nothing else to do. */
 if (!plain.matches && document.querySelector(".formed")) {
   isStill = calm.matches || touch.matches;
   const begin = isStill ? () => (globalThis.requestIdleCallback ?? setTimeout)(start) : start;

@@ -135,6 +135,8 @@
       --thejase-size-target: 3rem;
       --thejase-spacing-frame: 0.625rem;
     }
+    /* Here the paper is plain, and borders say what stands out. */
+    @media (forced-colors: active), (prefers-contrast: more), print { --thejase-paper-light: none; --thejase-paper-grain: none }
     @media print {
       --thejase-font-sans: "Inter Print", "Inter", sans-serif;
       --thejase-font-serif: "Voice Print", "Voice", serif;

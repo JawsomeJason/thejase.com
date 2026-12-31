@@ -165,6 +165,10 @@ test("each slider of the Materials page changes the tile, says its line of CSS, 
   let box;
   const look = async () => sharp(await page.screenshot({ clip: { x: box.x - 14, y: box.y - 14, width: box.width + 28, height: box.height + 28 } })).removeAlpha().raw().toBuffer();
   const faults = [];
+  /* The lamp comes from far away to the first focus, and its way would count as a change of the first slider. */
+  await page.mouse.move(2, 2);
+  await page.locator(".trial [data-option] input").first().focus();
+  await page.waitForTimeout(1500);
   for (const row of await page.locator(".trial [data-option]").all()) {
     const option = await row.getAttribute("data-option"), slider = row.locator("input");
     await film.evaluate((sheet, isOn) => { sheet.disabled = isOn; }, option === "--thejase-parallax-reach");
@@ -175,7 +179,7 @@ test("each slider of the Materials page changes the tile, says its line of CSS, 
       await page.keyboard.press(key);
       box = await tile.boundingBox();   // the page scrolls to the slider, and the tile stays beside it
       const [across, down] = option === "--thejase-light-height" ? [-0.1, 0.5] : [0.9, 0.15];   // the height of the lamp shows beside a tile, and its rise over one
-      if (option !== "--thejase-formed-hint") await page.mouse.move(box.x + box.width * across, box.y + box.height * down);
+      if (option !== "--thejase-elevation-high") await page.mouse.move(box.x + box.width * across, box.y + box.height * down);
       await page.waitForTimeout(option === "--thejase-pull-speed" ? 0 : 900);
       const line = await page.locator(".trial .line code").textContent();
       if (line !== `${option}: ${await slider.inputValue()};`) faults.push(`${option}: the line says ${line}`);

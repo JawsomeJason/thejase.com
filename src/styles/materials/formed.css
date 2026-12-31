@@ -2,12 +2,11 @@
    --thejase-formed-height    how far it stands out, in px without a unit. Less than 0 is a hollow. 8
    --thejase-formed-color     a color that is printed on it, or the paper for a thing that lies over words
    --thejase-formed-sheet     the color of the sheet around it. The background of the page
-   --thejase-formed-hint      how clearly a tile stands out of the paper while it waits. 0 is flat, and 1 is the look of the site. 1
    --thejase-formed-tint      how much of its own color a tile gives to its shade while somebody touches it, from 0 to 1. 0.7
    --thejase-formed-bevel     1 gives a tile that somebody touches a curved edge inside its outline instead of the shade on the paper. 0
    --thejase-formed-rise      is for reading: how far a tile or a small thing stands out at this moment, less than 0 when it is pressed in. scripts/materials/shade.js draws by it
-   .formed-inside             for tiles and for fields. A tile throws a small shade on the paper, and gets a bevel inside its outline when it is pulled out. A field has its shade inside
-   .formed-foot               on a child of a .cut tile, with five <i> in it, one for each step: the shade follows the cut corner
+   .formed-inside             for tiles, strips and fields. A strip throws a small shade on the paper, and gets a bevel inside its outline when it is pulled out. A field has its shade inside
+   .formed-foot               on a child of a .cut tile, with one <i> in it: without a lamp the shade follows the cut corner
    .formed-own                on a child that has a shape of its own: the foot follows what the child draws
    The shade is a deep tone of the color it falls on, and the lit side is that color with more light. On white paper the lit side is the white itself, so there the shade alone makes the form.
    Owns box-shadow, filter and background-color. */
@@ -54,10 +53,10 @@
   .formed:has(> .formed-own) { background-color: #0000; box-shadow: none }
   .formed.tiled:not(.formed-inside), .formed:has(> .formed-own) { filter: drop-shadow(calc(var(--_east) * 0.6 * var(--_far)) calc(var(--_south) * 0.6 * var(--_far)) calc(0.7 * var(--_far)) color(from var(--_shade) srgb r g b / 0.2)) drop-shadow(calc(var(--_east) * -0.5 * var(--_far)) calc(var(--_south) * -0.5 * var(--_far)) calc(0.5 * var(--_far)) var(--_glow)) }
 
-  /* A tile stands out of the paper: its top is clean to the edge, and the shade lies on the paper, deepest close to the foot. It ends before the next tile begins.
+  /* A strip stands out of the paper: its top is clean to the edge, and the shade lies on the paper, deepest close to the foot.
      It keeps this shade while somebody touches it, and only its color changes. With a bevel the slope goes inside the outline then, and the paper round it is flat. */
   .formed-inside {
-    --_rises: calc(max(0, var(--_up)) * (1 - var(--thejase-formed-bevel, 0) * clamp(0, var(--thejase-pull, 0), 1)) * var(--thejase-formed-hint, 1));
+    --_rises: calc(max(0, var(--_up)) * (1 - var(--thejase-formed-bevel, 0) * clamp(0, var(--thejase-pull, 0), 1)));
     /* A colored thing throws some of its color back onto the paper. The line where it touches the paper stays gray, and the wide steps take the most. */
     --_dye: calc(var(--thejase-formed-tint, 0.7) * clamp(0, var(--thejase-pull, 0), 1));
     --_shade-1: color-mix(in oklab, color(from var(--_shade) srgb r g b / calc(0.13 * var(--_rises))), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / calc(0.13 * var(--_rises))) calc(15% * var(--_dye)));
@@ -66,7 +65,7 @@
     --_shade-4: color-mix(in oklab, color(from var(--_shade) srgb r g b / calc(0.07 * var(--_rises))), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / calc(0.217 * var(--_rises))) calc(100% * var(--_dye)));
     --_shade-5: color-mix(in oklab, color(from var(--_shade) srgb r g b / calc(0.06 * var(--_rises))), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / calc(0.21 * var(--_rises))) calc(100% * var(--_dye)));
   }
-  /* Five steps, each softer, further away and fainter than the one before, under one lamp. The widest ends inside the gap between two tiles. */
+  /* Five steps, each softer, further away and fainter than the one before, under one lamp. */
   .formed-inside.formed.formed {
     box-shadow:
       calc(var(--_east) * 0.4px) calc(var(--_south) * 0.5px) 1px var(--_shade-1),
@@ -75,15 +74,9 @@
       calc(var(--_east) * 1.8px) calc(var(--_south) * 2.9px) 7.6px var(--_shade-4),
       calc(var(--_east) * 2.5px) calc(var(--_south) * 4px) 11px var(--_shade-5);
   }
-  .formed-inside.formed.formed.cut { box-shadow: none }
   .formed-foot, .formed-foot > i, .formed-foot > i::before { --thejase-tiled-outline: inherit; position: absolute; inset: 0; border-radius: inherit; pointer-events: none }
   .formed-foot { z-index: -2 }
   .formed-foot > i::before { content: ""; clip-path: var(--thejase-tiled-outline); background-color: var(--thejase-formed-print) }
-  .formed-foot > :nth-child(1) { filter: drop-shadow(calc(var(--_east) * 0.4px) calc(var(--_south) * 0.5px) 0.5px var(--_shade-1)) }
-  .formed-foot > :nth-child(2) { filter: drop-shadow(calc(var(--_east) * 0.7px) calc(var(--_south) * 1px) 1.2px var(--_shade-2)) }
-  .formed-foot > :nth-child(3) { filter: drop-shadow(calc(var(--_east) * 1.1px) calc(var(--_south) * 1.8px) 2.3px var(--_shade-3)) }
-  .formed-foot > :nth-child(4) { filter: drop-shadow(calc(var(--_east) * 1.8px) calc(var(--_south) * 2.9px) 3.8px var(--_shade-4)) }
-  .formed-foot > :nth-child(5) { filter: drop-shadow(calc(var(--_east) * 2.5px) calc(var(--_south) * 4px) 5.5px var(--_shade-5)) }
 
   .formed:is(input, textarea) { border: 0 }
   .formed-inside.tiled:not(.tile)::before {
@@ -106,7 +99,6 @@
       inset 0 0 calc(0.8 * var(--_far)) color(from var(--_dark) srgb r g b / 0.07);
   }
 
-
   /* Tiles and small things stand out of the sheet like a button (aspects/relief.css). The lamp draws them (scripts/materials/shade.js), and without a graphics card their ::before does. */
   :is(.tile, .sticker, .relief-recipe) { --thejase-ambient: 0.05 }
   .relief-recipe { display: none; position: relative; isolation: isolate; --thejase-sheet: var(--thejase-formed-sheet); --thejase-relief: embossed; --thejase-elevation: 10; --thejase-light-azimuth: 0deg; --thejase-thing-turn: 0deg }
@@ -123,8 +115,7 @@
   /* The ground of a cut tile is clipped, so without a lamp its foot draws the lit side and the shade as a filter. */
   .tile.cut > .formed-foot > i {
     --_far: calc(1px * var(--thejase-elevation-high));
-    display: none;
-    &:first-child { display: block; filter: drop-shadow(calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.7 * var(--_far)) calc(0.9 * var(--_far)) var(--_glow)) drop-shadow(calc(var(--_east) * var(--_far)) calc(var(--_south) * var(--_far)) calc(1.2 * var(--_far)) var(--_deep)) }
+    filter: drop-shadow(calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.7 * var(--_far)) calc(0.9 * var(--_far)) var(--_glow)) drop-shadow(calc(var(--_east) * var(--_far)) calc(var(--_south) * var(--_far)) calc(1.2 * var(--_far)) var(--_deep));
   }
   [data-lamp] :is(.tile, .sticker).formed.formed.formed::before { box-shadow: none }
   /* Under the lamp that follows physics the drawing is the paper of the tiles too, so they have no ground of their own, and the grain of the sheet runs through them. */

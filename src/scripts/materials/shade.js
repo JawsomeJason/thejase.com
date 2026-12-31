@@ -6,30 +6,6 @@ const DRAWN_BY_THE_PROCESSOR = /swiftshader|llvmpipe|softpipe|basic render|softw
 const VERTEX = `#version 300 es
 void main() { vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(p, 0, 1); }`;
 
-const MAP = `#version 300 es
-precision highp float;
-uniform vec4 boxes[${MOST}], forms[${MOST}], bites[${MOST}];
-uniform int count;
-layout(location = 0) out vec4 shape;
-layout(location = 1) out vec4 name;
-float corner(vec2 d, float r) { d += r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
-void main() {
-  vec2 p = (gl_FragCoord.xy - .5) * ${CELL}.;
-  float far = 1e3, second = 1e3, nearest = ${MOST - 1}.;
-  for (int i = 0; i < count; i++) {
-    vec4 box = boxes[i], form = forms[i], bite = bites[i];
-    vec2 d = p - box.xy, a = vec2(d.x * form.y + d.y * form.z, d.y * form.y - d.x * form.z);
-    float away = corner(abs(a) - box.zw / 2., form.x);
-    if (bite.x != 0.) {
-      float cut = corner(box.zw / 2. - abs(bite.xy) - a * sign(bite.xy), form.x + bite.z), r = form.x;
-      away = min(-r, max(away, -cut)) + length(max(r + vec2(away, -cut), 0.));
-    }
-    if (away < far) { second = far; far = away; nearest = float(i); } else second = min(second, away);
-  }
-  shape = vec4(far, second, 0, 0);
-  name = vec4(nearest / 255.);
-}`;
-
 /* The distance of a point to the outline of one thing. */
 const OUTLINE = `float corner(vec2 d, float r) { d += r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
 float outline(vec2 p, int i) {
@@ -39,6 +15,24 @@ float outline(vec2 p, int i) {
   if (bite.x == 0.) return away;
   float cut = corner(box.zw / 2. - abs(bite.xy) - a * sign(bite.xy), form.x + bite.z), r = form.x;
   return min(-r, max(away, -cut)) + length(max(r + vec2(away, -cut), 0.));
+}`;
+
+const MAP = `#version 300 es
+precision highp float;
+uniform vec4 boxes[${MOST}], forms[${MOST}], bites[${MOST}];
+uniform int count;
+layout(location = 0) out vec4 shape;
+layout(location = 1) out vec4 name;
+${OUTLINE}
+void main() {
+  vec2 p = (gl_FragCoord.xy - .5) * ${CELL}.;
+  float far = 1e3, second = 1e3, nearest = ${MOST - 1}.;
+  for (int i = 0; i < count; i++) {
+    float away = outline(p, i);
+    if (away < far) { second = far; far = away; nearest = float(i); } else second = min(second, away);
+  }
+  shape = vec4(far, second, 0, 0);
+  name = vec4(nearest / 255.);
 }`;
 
 const FRAGMENT = `#version 300 es
@@ -96,7 +90,7 @@ float lightAt(vec2 p, int which, float a, float second, float e) {
       seen = min(seen, smoothstep(-1., 1., clear));
     }
   }
-  /* White paper sends light back into its own corners (the formula of Jimenez for light that bounces more than once). */
+  /* White paper sends light back into its own corners (each bounce sends on .8 of the light that found no way out). */
   sky = sky / (1. - .8 * (1. - sky));
   return (1. - share) * sky + share * gain * lands * seen;
 }
@@ -249,7 +243,6 @@ export async function sheetOn(host, nodes) {
       gl.uniform4fv(place("inks"), layers.flatMap(([, ink]) => inkOf(ink)));
     },
     /** Reads how far each thing stands out at this moment. CSS moves the depth (formed.css). */
-    /* The physical lamp needs more height, since 7 px hardly throw a shade in real light. */
     rise(share) {
       things.forEach(({ node }, i) => { rises[i] = Number(getComputedStyle(node).getPropertyValue(node.matches(".tile, .sticker") ? "--thejase-formed-rise" : "--thejase-formed-now")) * share; });
       gl.uniform1fv(place("rises"), rises);
@@ -265,8 +258,10 @@ export async function sheetOn(host, nodes) {
       things.forEach(({ node }, i) => tints.set(tintOf(node), i * 4));
       gl.uniform4fv(place("tints"), tints);
     },
-    draw(isWhole, { at: [x, y], ...looks }) {
-      const [from, to] = isWhole ? [0, size[1]] : [Math.max(0, scrollY - origin[1] - 40), Math.min(size[1], scrollY - origin[1] + innerHeight + 40)];   // under a still lamp the whole page is drawn, so a scroll needs no new drawing
+    /** Draws the window, or the bands of the page in which `things` stand, or with "page" all of it. Under a lamp that stands still a scroll draws nothing, so there each band has to be whole. */
+    draw(part, { at: [x, y], ...looks }) {
+      const rows = part === "page" ? [[0, size[1]]] : (part?.map((node) => node.getBoundingClientRect()) ?? [{ top: 0, bottom: innerHeight }]).map(({ top, bottom }) => [top, bottom].map((edge) => edge + scrollY - origin[1]));
+      const [from, to] = [Math.max(0, Math.min(...rows.map(([top]) => top)) - 40), Math.min(size[1], Math.max(...rows.map(([, bottom]) => bottom)) + 40)];
       if (to <= from) return;
       gl.scissor(0, Math.floor((size[1] - to) * ratio), canvas.width, Math.ceil((to - from) * ratio));
       set("lamp", x - origin[0], y - origin[1]);

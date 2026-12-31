@@ -37,9 +37,8 @@
 
   body.company { --thejase-color-background: white }
   @media (forced-colors: active), (prefers-contrast: more), print {
-    body { --thejase-color-background: white; background: var(--thejase-color-background) }
+    body { --thejase-color-background: white }
     body::after { content: none !important }
-    .top, .table::before, :is(.tile, .sticker).formed::before, .button::before, .formed-inside:is(input, textarea), .site-menu > [popover] > .formed, .ask[data-open] { background-image: none !important }
   }
 }
 @keyframes paper-top { from { background: none } to { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--_ground) } }

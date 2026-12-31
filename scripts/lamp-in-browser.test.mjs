@@ -284,3 +284,24 @@ test("no line runs along the step of a stepped tile under the lowest lamp", asyn
   }
   assert.deepEqual(faults, []);
 });
+
+test("a tile that closes while the window cuts it leaves no color on the paper, with reduced motion", async (t) => {
+  const page = await open(t, { reducedMotion: "reduce", viewport: { width: 1151, height: 700 } });
+  await page.waitForSelector("[data-lamp]");
+  await page.waitForTimeout(800);
+  const to = async (top) => { await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), top); await page.waitForTimeout(700); };
+  const { x, y, width, height } = await page.locator("#pagerduty").boundingBox();
+  const look = async () => sharp(await page.screenshot({ clip: { x, y: 140, width, height } })).greyscale().raw().toBuffer();
+  await page.mouse.move(1149, 2);
+  await to(y - 150);
+  const before = await look();
+  await page.mouse.move(x + 60, 200);
+  await page.waitForTimeout(900);
+  assert.notDeepEqual(await look(), before, "the tile did not open");
+  await to(y + height - 100);
+  await page.mouse.move(1149, 2);
+  await page.waitForTimeout(900);
+  await to(y - 150);
+  const after = await look(), most = before.reduce((found, value, at) => Math.max(found, Math.abs(value - after[at])), 0);
+  assert.ok(most <= 3, `the tile looks different after it has closed: ${most} of 255`);
+});

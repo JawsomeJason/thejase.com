@@ -1,6 +1,6 @@
 /* light: a small lamp hangs low over the page, at the mouse. scripts/materials/lamp.js carries it, and shade.js draws all shades of the page for it.
    Without a mouse and with reduced motion it stands still at the top left. Without a graphics card CSS draws the shades (aspects/relief.css). The height, over and reach are set on :root, for the lamp model drawn.
-   --thejase-light-height     how high the lamp hangs over the paper, in px without a unit. A tile is 11 high, and a lower lamp makes longer shades. 130
+   --thejase-light-height     how high the lamp hangs over the paper, in px without a unit. A lower lamp makes longer shades. 130
    --thejase-light-over       how far the lamp rises over a thing, in heights of that thing. 0 keeps it level, and at 1 it keeps its distance. 8
    --thejase-light-now        is for reading: the height of this moment, while the lamp rises and sinks
    --thejase-light-reach      how long a shade may get, in px without a unit. 130

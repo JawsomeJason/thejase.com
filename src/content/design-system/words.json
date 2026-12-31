@@ -736,11 +736,11 @@
     "back": "Put all back",
     "sliders": [
       {
-        "option": "--thejase-formed-hint",
-        "label": "Shade at rest",
-        "says": "How clearly the tile stands out of the paper",
-        "most": 2.5,
-        "start": 1
+        "option": "--thejase-elevation-high",
+        "label": "Height",
+        "says": "How far the tile stands out of the paper",
+        "most": 16,
+        "start": 11
       },
       {
         "option": "--thejase-formed-bevel",
