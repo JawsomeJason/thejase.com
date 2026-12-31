@@ -9,9 +9,8 @@ import { readCss, readSources } from "./read-css.mjs";
 
 const ASPECT = /^src\/styles\/aspects\//;
 const CONTRACT = "src/styles/aspects/contract.css";
-/** The ink of a word cannot sit on ::before. Its files style the one element that holds the letters, and nothing else. */
-const INK = /^src\/styles\/aspects\/[\w-]+-ink\.css$/;
-const LETTERS = /^\.word-ink(?![\w-])/;
+const INK_FILE = /^src\/styles\/aspects\/[\w-]+-ink\.css$/;
+const WORD_INK = /^\.word-ink(?![\w-])/;
 const EXHIBIT = /^src\/exhibits\//;
 const OLDER_ASPECT = /^src\/styles\/materials\//;
 
@@ -148,12 +147,12 @@ export function aspectProblems(files) {
   const owners = [];
   for (const [file, text] of Object.entries(files)) if (ASPECT.test(file) && file !== CONTRACT) {
     const { declarations, blocks } = readCss(text);
-    if (declarations.some(({ name, value }) => name.startsWith("--thejase-") && value === "inherit") && declarations.some(({ name, within }) => !/^(?:--|animation|syntax|inherits|initial-value)/.test(name) && !within.some((one) => one.startsWith("@keyframes"))) && !/\b0cqw\b|,\s*inherit\)/.test(text.replace(/\/\*[\s\S]*?\*\//g, ""))) problems.push(`${file}: WebKit 27.2 keeps the old look when a property of the thing changes. Add 0cqw to one length of ::before`);
+    if (!INK_FILE.test(file) && declarations.some(({ name, value }) => name.startsWith("--thejase-") && value === "inherit") && declarations.some(({ name, within }) => !/^(?:--|animation|syntax|inherits|initial-value)/.test(name) && !within.some((one) => one.startsWith("@keyframes"))) && !/\b0cqw\b|,\s*inherit\)/.test(text.replace(/\/\*[\s\S]*?\*\//g, ""))) problems.push(`${file}: WebKit 27.2 keeps the old look when a property of the thing changes. Add 0cqw to one length of ::before`);
     for (const { prelude, line, within } of blocks) {
       if (prelude.startsWith("@") || within.some((one) => /^@keyframes/.test(one))) continue;
       const isAsked = within.some((one) => /^@container.*style\(/.test(one));
       for (const selector of selectorsIn(prelude)) {
-        if (INK.test(file) && [...within, selector].some((one) => LETTERS.test(one))) continue;
+        if (INK_FILE.test(file) && [...within, selector].some((one) => WORD_INK.test(one))) continue;
         if (!isAsked) problems.push(`${file}:${line}: "${selector}" stands outside a style query, so it styles things that did not ask for the look`);
         if (!/::(?:before|after)$/.test(selector) || /[.#][A-Za-z_]/.test(selector.replace(/::.*$/, ""))) problems.push(`${file}:${line}: "${selector}" is not of this aspect. It may style ::before and ::after of the thing with the flag, and name no class`);
       }

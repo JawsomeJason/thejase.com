@@ -1,10 +1,12 @@
 /* ink, foiled: the letters of a word are foil. Seven hues of the same brightness flow into each other over the whole of it, and they turn with the light.
-   Use:  <em><span class="word-ink">word</span></em>, and --thejase-ink: foiled on the em. A foil through letters needs an element of its own, because background-clip: text shows the letters of its own element alone.
+   Use:  <em><span class="word-ink">word</span></em>, and --thejase-ink: foiled on the em. The letters need an element of their own, because no style query reaches the element with the flag.
    --thejase-foiled-ground    the letters themselves. White
    Owns background, background-clip and -webkit-text-fill-color of .word-ink. */
 @layer materials {
   @container style(--thejase-ink: foiled) {
     .word-ink {
+      --thejase-light-x: inherit;
+      --thejase-light-y: inherit;
       --_first: calc(20 + 150 * var(--thejase-light-x) + 70 * var(--thejase-light-y));
       --_ink: var(--thejase-foiled-ground, white);
       background: linear-gradient(

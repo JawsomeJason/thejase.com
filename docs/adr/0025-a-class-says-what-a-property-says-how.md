@@ -69,7 +69,7 @@ A style query cannot style the element that carries the flag. It reaches `::befo
 - The foil on the ground of a tile, in the class `shine`. It needs `::before` and `::after`, and a mask ends it softly along the outline.
 - The relief of an input, a textarea or a select. They draw no `::before`. So the box around them carries the flag, or the class `field` has the rule.
 
-The ink of a word needs one more element. Foil and a hologram show through the letters with `background-clip: text`, and that works on the element with the letters alone. So the word sets `--thejase-ink`, and its letters sit in one `.word-ink` inside it. A frame of the home page takes as long as with a class on the word: 8.7 to 9.2 ms with the class, 8.8 to 9.6 ms with the flag.
+The ink of a word needs one more element. Foil and a hologram are the background of the letters themselves, and no style query reaches the element with the flag. So the word sets `--thejase-ink`, and its letters sit in one `.word-ink` inside it. A frame of the home page takes as long as with a class on the word: 8.7 to 9.2 ms with the class, 8.8 to 9.6 ms with the flag.
 
 An exhibit is a system of its own, as [0016](0016-each-exhibit-stands-alone.md) says. It sets no flag. No flag inherits, so everything in it is flat and unlit.
 

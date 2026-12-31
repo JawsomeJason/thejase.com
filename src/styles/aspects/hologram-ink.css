@@ -1,4 +1,4 @@
-/* ink, hologram: a black word with a hologram under its surface, on one line. scripts/materials/hologram.js draws it and moves the light.
+/* ink, hologram: a black word with a hologram under its surface, on one line. scripts/materials/hologram.js draws it, and contract.css has the first values of the options.
    Use:  <em><span class="word-ink">want</span></em>, and --thejase-ink: hologram on the em. Set the options there too.
    --thejase-hologram-shine  how bright the flashes are, from 0 to 1. 1
    --thejase-hologram-depth  how deep they lie, and so how far they slide with the light. At 0 only their colors change. 1

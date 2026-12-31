@@ -7,8 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readCss, readSources } from "./read-css.mjs";
 
-/** The live chat also runs alone, so its page is outside src. */
-const CHAT = "labs/live-chat/page.html";
+const PAGE_OUTSIDE_SRC = "labs/live-chat/page.html";
 
 const EXHIBIT = /^src\/exhibits\//;
 const LAYERS = "src/styles/layers.css";
@@ -84,7 +83,7 @@ export function readPieces(root) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = path.join(import.meta.dirname, "..");
-  const problems = unusedCss({ ...readSources(root), ...readPieces(root), [CHAT]: readFileSync(path.join(root, CHAT), "utf8") });
+  const problems = unusedCss({ ...readSources(root), ...readPieces(root), [PAGE_OUTSIDE_SRC]: readFileSync(path.join(root, PAGE_OUTSIDE_SRC), "utf8") });
   if (problems.length) {
     console.error(`unused CSS, ${problems.length} problem(s):\n${problems.map((line) => `  ${line}`).join("\n")}`);
     process.exitCode = 1;

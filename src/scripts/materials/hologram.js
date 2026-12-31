@@ -1,5 +1,5 @@
 /* hologram: a black word with a hologram under its surface. Colored flashes slide through the letters when the light moves.
-   Use:  <em><span class="word-ink">want</span></em>, on one line, with hologram-ink.css, and give the span to it. The options stand there.
+   Use:  <em><span class="word-ink">want</span></em>, on one line, with --thejase-ink: hologram on the em. hologram-ink.css has the options, and it needs contract.css. Then give the span to the script:
          const moveLight = hologram(word), then moveLight(x, y) whenever the light moves: how far it is to the right of the middle of the word and below it, in halves of the window.
          The word may change. A text-transform is not seen, so write capitals as capitals. */
 
@@ -167,7 +167,7 @@ export function hologram(word) {
   /* In the next frame, so that a page may give a new word another size first. */
   const refit = () => requestAnimationFrame(fit);
   const letters = new MutationObserver(refit);
-  /* A browser may set the same letters in another font later, and it sends no event for that. The canvas is as wide as the word, so its size tells. */
+  /* Firefox may set the same letters in another font of the system later, and it sends no event for that. The width of the canvas follows the word. */
   const size = new ResizeObserver(([{ contentRect }]) => { if (Math.abs(contentRect.width - drawnWidth) > 0.5) refit(); });
   document.fonts.ready.then(() => {
     fit();

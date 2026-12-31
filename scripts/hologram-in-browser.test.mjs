@@ -149,3 +149,12 @@ test("the Foil card has the foil of a tile: the same recipe gives the same hues 
   assert.deepEqual(card, tile);
   assert.notEqual(card.letters, "none");
 });
+
+test("the light on the Foil card reaches the letters of its amount", async (t) => {
+  const browser = await playwright.chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: SIZES[1], reducedMotion: "reduce" });
+  await page.goto(new URL("/labs/foil/", home).href);
+  const huesAt = (x) => page.evaluate((x) => { document.querySelector(".foil-card").style.setProperty("--thejase-light-x", x); return getComputedStyle(document.querySelector(".foil-card .word-ink")).backgroundImage; }, x);
+  assert.notEqual(await huesAt(-0.5), await huesAt(0.5));
+});
