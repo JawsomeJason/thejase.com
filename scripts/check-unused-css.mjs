@@ -78,12 +78,13 @@ export function unusedCss(files) {
 
 export function readPieces(root) {
   const folder = path.join(root, "src/small-things/code");
-  return Object.fromEntries(readdirSync(folder).map((name) => [`src/small-things/code/${name}`, readFileSync(path.join(folder, name), "utf8")]));
+  const files = [...readdirSync(folder).map((name) => `src/small-things/code/${name}`), PAGE_OUTSIDE_SRC];
+  return Object.fromEntries(files.map((file) => [file, readFileSync(path.join(root, file), "utf8")]));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = path.join(import.meta.dirname, "..");
-  const problems = unusedCss({ ...readSources(root), ...readPieces(root), [PAGE_OUTSIDE_SRC]: readFileSync(path.join(root, PAGE_OUTSIDE_SRC), "utf8") });
+  const problems = unusedCss({ ...readSources(root), ...readPieces(root) });
   if (problems.length) {
     console.error(`unused CSS, ${problems.length} problem(s):\n${problems.map((line) => `  ${line}`).join("\n")}`);
     process.exitCode = 1;
