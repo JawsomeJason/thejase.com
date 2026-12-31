@@ -196,26 +196,31 @@ These shadows are for warm, pale paper. Use the whole list, because each layer h
 An embossed button:
 
 ```css
-box-shadow: 0.45px 0.78px 1.5px 0px rgb(58 65 96 / 0.12),
-  1.5px 2.6px 7.2px 0px rgb(58 65 96 / 0.2),
-  -1.05px -1.82px 5.4px 0px rgb(253 252 251 / 1);
+box-shadow: 0.45px 0.78px 1.5px 0px rgb(70 66 62 / 0.12),
+  1.5px 2.6px 7.2px 0px rgb(70 66 62 / 0.2),
+  -1.05px -1.82px 5.4px 0px rgb(253 252 251 / 1),
+  inset 0.6px 1.04px 1.5px 0px rgb(248 247 246 / 0.13),
+  inset -0.6px -1.04px 2.4px 0px rgb(43 42 42 / 0.13);
 ```
 
-A button while it is pressed uses the debossed shade. It lies outside the button and falls up and to the left. While it is pressed, halve every offset and every blur of this list, and keep the colors:
+The two `inset` layers are the edge of a thing in the color of the paper. A dark thing, such as `button-primary`, needs a stronger light edge inside, and the recipe makes it from the color of the thing.
+
+A button while it is pressed uses the debossed shade, which lies inside the button as a hollow. While it is pressed, halve every offset and every blur of this list, and keep the colors:
 
 ```css
-box-shadow: -0.45px -0.78px 1.5px 0px rgb(58 65 96 / 0.12),
-  -1.5px -2.6px 7.2px 0px rgb(58 65 96 / 0.2),
-  1.05px 1.82px 5.4px 0px rgb(253 252 251 / 1);
+box-shadow: inset 3px 5.2px 14.4px 0px rgb(70 66 62 / 0.35),
+  inset -1.2px -2.08px 3.6px 0px rgb(248 247 246 / 0.13);
 ```
 
 A tile at rest, without the lamp:
 
 ```css
-box-shadow: 1.65px 2.86px 5.5px 0px rgb(58 65 96 / 0.12),
-  5.5px 9.53px 26.4px 0px rgb(58 65 96 / 0.2),
-  0px 0px 15.4px 0px rgb(58 65 96 / 0.05),
-  -3.85px -6.67px 19.8px 0px rgb(253 252 251 / 1);
+box-shadow: 1.65px 2.86px 5.5px 0px rgb(70 66 62 / 0.12),
+  5.5px 9.53px 26.4px 0px rgb(70 66 62 / 0.2),
+  0px 0px 15.4px 0px rgb(70 66 62 / 0.05),
+  -3.85px -6.67px 19.8px 0px rgb(253 252 251 / 1),
+  inset 2.2px 3.81px 5.5px 0px rgb(248 247 246 / 0.13),
+  inset -2.2px -3.81px 8.8px 0px rgb(43 42 42 / 0.13);
 ```
 
 A field, with the shade inside:

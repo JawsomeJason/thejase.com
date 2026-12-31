@@ -237,7 +237,7 @@ export async function sheetOn(host, nodes) {
     arrange,
     /** Takes the four layers from aspects/relief.css. `recipe` is the computed shadow of a thing that is 10 px high, with the light from the top. */
     follow(recipe) {
-      const layers = [...recipe.matchAll(/(color\([^)]*\)|\w+\([^)]*\)) ([-\d.]+)px ([-\d.]+)px ([-\d.]+)px/g)];
+      const layers = [...recipe.matchAll(/(color\([^)]*\)|\w+\([^)]*\)) ([-\d.]+)px ([-\d.]+)px ([-\d.]+)px [-\d.]+px(?! inset)/g)];
       if (layers.length !== 4) throw new Error(`lamp: relief.css draws ${layers.length} shadows, and shade.js knows foot, key, ambient and lit`);
       gl.uniform2fv(place("steps"), layers.flatMap(([, , , down, blur]) => [down / 10, blur / 20]));
       gl.uniform4fv(place("inks"), layers.flatMap(([, ink]) => inkOf(ink)));

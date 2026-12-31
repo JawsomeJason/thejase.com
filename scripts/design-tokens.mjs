@@ -87,7 +87,7 @@ const shadowOf = (value, known) => cut(fillIn(value, known), /,/).map((layer) =>
   const inset = parts[0] === "inset" && Boolean(parts.shift());
   const [offsetX, offsetY, blur, spread, tint] = parts.length === 5 ? parts : [...parts.slice(0, 3), "0px", parts[3]];
   return { color: paint(solve(tint)), offsetX: px(solve(offsetX)), offsetY: px(solve(offsetY)), blur: px(solve(blur)), spread: px(solve(spread)), inset };
-}).filter(({ color }) => color.alpha > 0);
+}).filter(({ color, offsetX, offsetY, blur, spread }) => color.alpha > 0 && [offsetX, offsetY, blur, spread].some(({ value }) => value));
 
 export function designTokens(css) {
   const sheets = Object.fromEntries(Object.entries(css).map(([key, text]) => [key, readCss(key === "contact" ? /<style[^>]*>([\s\S]*)<\/style>/.exec(text)[1] : text)]));

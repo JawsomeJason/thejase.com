@@ -75,7 +75,9 @@ An embossed button:
 box-shadow: {{shadow:embossed}};
 ```
 
-A button while it is pressed uses the debossed shade. It lies outside the button and falls up and to the left. While it is pressed, halve every offset and every blur of this list, and keep the colors:
+The two `inset` layers are the edge of a thing in the color of the paper. A dark thing, such as `button-primary`, needs a stronger light edge inside, and the recipe makes it from the color of the thing.
+
+A button while it is pressed uses the debossed shade, which lies inside the button as a hollow. While it is pressed, halve every offset and every blur of this list, and keep the colors:
 
 ```css
 box-shadow: {{shadow:debossed}};

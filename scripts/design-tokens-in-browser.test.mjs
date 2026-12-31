@@ -41,7 +41,7 @@ async function measure() {
       return [name, boxShadow.split(/,(?![^(]*\))/).map((layer) => {
         const color = /[a-z]+\([^)]*\)/.exec(layer)[0];
         return { color: srgb(color), sizes: layer.replace(color, "").match(/-?[\d.e-]+px/g).map(parseFloat), inset: layer.includes("inset") };
-      }).filter(({ color }) => !color.endsWith("/ 0)"))];
+      }).filter(({ color, sizes }) => !color.endsWith("/ 0)") && sizes.some(Boolean))];
     }));
     return { values, drawn };
   }, [probes, SHADOWS]);
