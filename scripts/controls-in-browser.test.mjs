@@ -110,6 +110,14 @@ for (const [width, height] of [[320, 568], [360, 740], [412, 915], [1151, 1063]]
     for (const group of await page.locator("#site-controls summary").all()) {
       if (!(await group.evaluate((one) => one.parentElement.open))) await group.click();
       const list = page.locator("#site-controls [open] .controls");
+      const broken = await list.evaluate((one) => [...one.querySelectorAll(".range input:not([data-mix])")].flatMap((range) => {
+        const label = range.closest(".range").querySelector("label"), first = range.value;
+        const at = (value) => { range.value = value; range.dispatchEvent(new Event("input", { bubbles: true })); return label.offsetHeight; };
+        const line = parseFloat(getComputedStyle(label).lineHeight), wide = JSON.parse(range.dataset.stands).map(([most]) => most).filter((value) => at(value) > line * 1.5);
+        at(first);
+        return wide.map((value) => `${label.textContent} at ${value}`);
+      }));
+      assert.deepEqual(broken, [], "the label of a slider stays on one line at every value");
       const steps = await list.evaluate((one) => Math.ceil((one.scrollHeight - one.clientHeight) / 50));
       for (let at = 0; at <= steps; at++) {
         await list.evaluate((one, to) => one.scrollTo({ top: to, behavior: "instant" }), at * 50);

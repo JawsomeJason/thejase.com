@@ -140,7 +140,7 @@
       "rests": {
         "contrast": "Your system asks for more contrast or its own colors, so the page has no lamp.",
         "calm": "Your system asks for less motion, so the lamp stands still at the top left.",
-        "touch": "A touch screen has no mouse for the lamp to follow, so it stands still at the top left."
+        "touch": "A touch screen has no mouse, so the lamp stands still. Its height, size and fading change nothing here."
       },
       "controls": [
         {
@@ -195,7 +195,7 @@
         },
         {
           "property": "--thejase-lamp-share",
-          "label": "Brightness of the lamp",
+          "label": "Brightness",
           "says": "How much of the light comes from the lamp. The rest comes from the room. More lamp makes the page darker far away from the mouse.",
           "stands": [
             [
@@ -227,7 +227,7 @@
           "stands": [
             [
               0,
-              "the same everywhere"
+              "no fading"
             ],
             [
               0.4,
@@ -235,7 +235,7 @@
             ],
             [
               0.95,
-              "slower than in nature"
+              "slower"
             ],
             [
               1,
@@ -323,7 +323,7 @@
             ],
             [
               10,
-              "narrower than on the site"
+              "narrower"
             ],
             [
               11,
@@ -396,7 +396,7 @@
             ],
             [
               0.9,
-              "weaker than on the site"
+              "weaker"
             ],
             [
               1,
@@ -423,7 +423,7 @@
             ],
             [
               2,
-              "lower than on the site"
+              "lower"
             ],
             [
               3,
@@ -446,11 +446,11 @@
           "stands": [
             [
               0,
-              "none, the button is black"
+              "no paper"
             ],
             [
               0.2,
-              "less than on the site"
+              "less"
             ],
             [
               0.25,
@@ -458,7 +458,7 @@
             ],
             [
               0.4,
-              "more, the button gets gray"
+              "more"
             ]
           ]
         },
@@ -469,11 +469,11 @@
           "stands": [
             [
               0,
-              "the same everywhere"
+              "no fading"
             ],
             [
               0.35,
-              "slower than on the site"
+              "slower"
             ],
             [
               0.4,
@@ -481,7 +481,7 @@
             ],
             [
               0.95,
-              "faster than on the site"
+              "faster"
             ],
             [
               1,
@@ -565,7 +565,7 @@
             ],
             [
               1200,
-              "shorter than on the site"
+              "shorter"
             ],
             [
               1300,
@@ -573,7 +573,7 @@
             ],
             [
               5000,
-              "longer than on the site"
+              "longer"
             ]
           ]
         }
