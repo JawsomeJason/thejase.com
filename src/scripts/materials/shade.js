@@ -216,7 +216,7 @@ export async function sheetOn(host, nodes) {
   const fit = () => {
     origin = isBody ? [0, 0] : [0, host.getBoundingClientRect().top + scrollY];
     /* A sheet reaches the next one, or the footer. Without them it reaches the end of the page, or of the window when the page is shorter. */
-    const next = document.querySelector(isBody ? ".table, footer" : "footer");
+    const next = document.querySelector(isBody ? ".table, body > footer" : "body > footer");
     const end = (next?.getBoundingClientRect().top ?? Math.max(document.documentElement.getBoundingClientRect().bottom, innerHeight)) + scrollY - origin[1];
     size = [document.documentElement.clientWidth, Math.ceil(end)];
     ratio = Math.min(devicePixelRatio, 2, Math.sqrt(MOST_PIXELS / (size[0] * size[1])));
