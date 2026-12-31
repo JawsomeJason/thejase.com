@@ -82,9 +82,7 @@ export const contractOf = (css) =>
     return [name, { values, inherits: /inherits:\s*true/.test(body), initial: body.match(/initial-value:\s*([^;]+)/)?.[1].trim() }];
   }));
 
-/* The words of flags that a style query asks for, such as "--thejase-relief: embossed". With "not" it can be any word. */
 const wordsAsked = (within) => within.filter((one) => /^@container/.test(one) && !/\bnot\b/.test(one)).flatMap((one) => [...one.matchAll(/style\(\s*(--[\w-]+)\s*:\s*([\w-]+)/g)].map(([, name, word]) => `${name}: ${word}`));
-/* A flag has one word at a time, so rules for two different words of it never meet on one thing. */
 const canMeet = (one, other) => !one.length || !other.length || new Set([...one, ...other].map((asked) => asked.split(":")[0])).size > 1 || one.some((asked) => other.includes(asked));
 
 export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {

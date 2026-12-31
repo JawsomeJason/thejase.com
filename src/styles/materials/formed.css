@@ -15,7 +15,6 @@
     --thejase-formed-print: var(--thejase-formed-color, var(--thejase-tiled-color, var(--thejase-formed-sheet, var(--thejase-color-background))));
     --thejase-relief: embossed;
     --thejase-surface: var(--thejase-formed-print);
-    /* These draw the two shades that follow a shape: the cut corner of a tile, and the frame that stays. */
     --_east: calc(-1 * sin(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--thejase-light-slant, 1));
     --_south: calc(cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--thejase-light-slant, 1));
     --_sheet: var(--thejase-formed-sheet, var(--thejase-color-background));
@@ -41,7 +40,6 @@
     transition: --thejase-formed-now var(--thejase-duration-normal) var(--thejase-ease-glide), --thejase-formed-print var(--thejase-duration-normal);
   }
 
-  /* The frame draws its own shape, and the shade follows it. */
   .sticker:has(> .stay) {
     --_far: calc(1px * var(--thejase-formed-now));
     background-color: #0000;
@@ -56,8 +54,7 @@
     filter: drop-shadow(calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.7 * var(--_far)) calc(0.9 * var(--_far)) var(--_glow)) drop-shadow(calc(var(--_east) * var(--_far)) calc(var(--_south) * var(--_far)) calc(1.2 * var(--_far)) var(--_deep));
   }
 
-  /* A field is pressed in: the shade lies inside, deepest under the edge next to the lamp, and the paper round it is clean. It goes all round, so the shape is closed.
-     It draws no ::before, so no flag can do this. */
+  /* It draws no ::before, so no flag can do this. */
   .field {
     --thejase-formed-now: calc(var(--thejase-formed-height) * var(--_state, 1));
     --thejase-formed-print: var(--thejase-formed-color, var(--thejase-tiled-color, var(--thejase-formed-sheet, var(--thejase-color-background))));
@@ -90,10 +87,8 @@
       0 -7px 18px oklch(from var(--thejase-sheet, var(--thejase-color-background)) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h);
   }
 
-  /* scripts/materials/lamp.js draws the shades of all tiles and stickers on one sheet at once, and then none has one of its own. */
   .formed-shade { position: absolute; z-index: -1; inset-block-start: 0; pointer-events: none; max-inline-size: none }
   [data-lamp] :is(.tile, .sticker) { filter: none; &::before { box-shadow: none } > .tile-foot { display: none } }
-  /* Under the lamp that follows physics the drawing is their paper too, so they have no ground of their own, and the grain of the sheet runs through them. */
   [data-draws="paper"] :is(.tile, .sticker) { background-color: #0000; &::before { background: none; transition: none } }
 
   :has(> .tile:not([data-open]), > .sticker) { isolation: isolate }

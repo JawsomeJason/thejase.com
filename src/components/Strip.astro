@@ -31,7 +31,7 @@ const Arrow = to === "prev" ? ArrowLeft : ArrowRight;
     }
   }
   @layer materials {
-    .strip::before { transition: none }   /* its color comes with the pull, frame by frame */
+    .strip::before { transition: none }
     @media (forced-colors: active), (prefers-contrast: more) { .strip { outline: var(--thejase-line-thick) solid var(--thejase-color-text); outline-offset: 2px; &::before { outline: 0 } } }
   }
 </style>

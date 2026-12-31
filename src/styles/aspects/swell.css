@@ -21,7 +21,6 @@
       --_state: 1;
       --thejase-formed-now: calc(var(--thejase-formed-height, 8) * var(--_state));
       --thejase-formed-print: var(--thejase-formed-color, var(--thejase-tiled-color, var(--thejase-formed-sheet, var(--thejase-color-background))));
-      /* 1 for what stands out, and -1 for a hollow, where the shade changes sides. */
       --_up: clamp(-1, 99 * var(--thejase-formed-now), 1);
       --_east: calc(-1 * sin(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--_up) * var(--thejase-light-slant, 1));
       --_south: calc(cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--_up) * var(--thejase-light-slant, 1));
@@ -36,15 +35,13 @@
 
   @container style(--thejase-relief: swollen) {
     ::before {
-      /* A shade on a full color has to be deeper than on paper to be seen. */
       --_deep: color(from var(--_sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4) / calc(0.18 + 0.4 * (1 - (r + g + b) / 3)));
-      --_glow: oklch(from var(--_sheet) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h);   /* pale paper gets nearly white, and a full color only a little lighter */
+      --_glow: oklch(from var(--_sheet) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h);
       box-shadow:
         calc(var(--_east) * 0.3 * var(--_far)) calc(var(--_south) * 0.3 * var(--_far)) calc(0.5 * var(--_far)) color(from var(--_shade) srgb r g b / 0.12),
         calc(var(--_east) * var(--_far)) calc(var(--_south) * var(--_far)) calc(2.4 * var(--_far)) var(--_deep),
         calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.7 * var(--_far)) calc(1.8 * var(--_far) + 0cqw) var(--_glow);   /* 0cqw is 0. Without a container unit WebKit 27.2 keeps the old shade */
     }
-    /* A control that is swollen, a thing right around a control, or a part right inside one: all three go with the control. */
     :is(a, button):focus-visible::before, :has(> :is(a, button):focus-visible)::before, :is(a, button):focus-visible > ::before { --_state: 1.5 }
     :is(a, button):active::before, :has(> :is(a, button):active)::before, :is(a, button):is(:active, [aria-expanded="true"], :has(+ :popover-open)) > ::before { --_state: -0.5 }
   }
@@ -52,14 +49,12 @@
   @container style(--thejase-relief: raised) {
     ::before {
       --thejase-pull: inherit;
-      /* A colored thing throws some of its color back onto the paper. The line where it touches the paper stays gray, and the wide steps take the most. */
       --_dye: calc(var(--thejase-formed-tint, 0.7) * clamp(0, var(--thejase-pull, 0), 1));
       --_shade-1: color-mix(in oklab, color(from var(--_shade) srgb r g b / 0.13), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.13) calc(15% * var(--_dye)));
       --_shade-2: color-mix(in oklab, color(from var(--_shade) srgb r g b / 0.1), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.15) calc(50% * var(--_dye)));
       --_shade-3: color-mix(in oklab, color(from var(--_shade) srgb r g b / 0.08), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.192) calc(85% * var(--_dye)));
       --_shade-4: color-mix(in oklab, color(from var(--_shade) srgb r g b / 0.07), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.217) calc(100% * var(--_dye)));
       --_shade-5: color-mix(in oklab, color(from var(--_shade) srgb r g b / 0.06), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.21) calc(100% * var(--_dye)));
-      /* Five steps, each softer, further away and fainter than the one before, under one lamp. */
       box-shadow:
         calc(var(--_east) * 0.4px) calc(var(--_south) * 0.5px) 1px var(--_shade-1),
         calc(var(--_east) * 0.7px) calc(var(--_south) * 1px) 2.4px var(--_shade-2),
@@ -69,6 +64,5 @@
     }
   }
 
-  /* scripts/materials/lamp.js marks what its drawing holds. */
   @container style(--thejase-relief: swollen) or style(--thejase-relief: raised) { [data-drawn]::before { box-shadow: none } }
 }

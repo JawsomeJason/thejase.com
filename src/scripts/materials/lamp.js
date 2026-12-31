@@ -138,7 +138,8 @@ async function start() {
   const onPaper = [...document.querySelectorAll(STANDS), ...swollen].filter((node) => !node.closest(NOT_ON_PAPER));
   const things = onPaper.filter((node) => !isSmall(node) && !isInside(node));
   const hosts = Map.groupBy(things, (node) => node.closest(".table") ?? document.body);
-  if (!hosts.size && onPaper.some((node) => reliefOf(node) === "swollen")) hosts.set(document.body, []);   // a page of small things lies under the lamp, also when a phone shows only the hollow ones
+  const hasOnlyHollowsInView = !hosts.size && onPaper.some((node) => reliefOf(node) === "swollen");
+  if (hasOnlyHollowsInView) hosts.set(document.body, []);
   const { sheetOn } = hosts.size ? await import("./shade.js") : {};
   for (const [host, nodes] of hosts) {
     const sheet = await sheetOn(host, nodes);
@@ -153,7 +154,6 @@ async function start() {
   }
   const views = new IntersectionObserver((entries) => { for (const { target, isIntersecting } of entries) inView[isIntersecting ? "add" : "delete"](target); if (!isHome) ask(); });
   for (const node of onPaper) if (isSmall(node)) views.observe(node);
-  /* A thing that comes later says so with an event. */
   const meet = (node) => {
     if (lit.has(node) || swollen.has(node) || node.closest(NOT_ON_PAPER)) return;
     if (!isSwollen(node)) lit.add(node);

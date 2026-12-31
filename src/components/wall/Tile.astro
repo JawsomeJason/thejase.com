@@ -3,7 +3,7 @@ import type { HTMLAttributes } from "astro/types";
 import { exhibitOf, HOME_PAGE } from "../../site/exhibits.ts";
 import { addressOf } from "../../site/pages.ts";
 import { wordsOf, type Company } from "../../site/words.ts";
-import { neighborOf } from "../../wall/places.ts";
+import { cornerOfNeighbor } from "../../wall/places.ts";
 import Ground from "./Ground.astro";
 import Later from "./Later.astro";
 
@@ -29,7 +29,7 @@ const levels = import.meta.glob<Levels>("../../exhibits/*/home-page/levels.js", 
 const { parts = [], pictures = [], fades = [] } = levels[`../../exhibits/${company}/home-page/levels.js`] ?? {};
 /* What hangs over the picture of the tile, and how high. The photograph lies under it. */
 const layers = [...parts.map(([part, height, isFlat]) => [part, height / 4, `${isFlat === "shape" ? "near shape" : isFlat ? "near" : "near casts"}${fades.includes(part) ? " fades" : ""}`]), ...pictures.map((part) => [part, -1, "under"])];
-const neighbor = neighborOf(company);
+const neighbor = cornerOfNeighbor(company);
 const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
 ---
 

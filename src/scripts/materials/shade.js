@@ -149,7 +149,6 @@ function cutOf(style, wide, high) {
 
 /* A thing on the table turns with its name, so the turn stands on the parent of both. */
 const turnOf = (node) => { let turn = 0; for (let at = node; at; at = at.parentElement) turn += parseFloat(getComputedStyle(at).rotate) || 0; return turn * (Math.PI / 180); };
-/** How far a thing stands out at this moment, and less than 0 for a hollow. Its ::before has the number, also when the thing itself does not (aspects/swell.css). */
 const heightOf = (node) => Number(getComputedStyle(node, "::before").getPropertyValue("--thejase-formed-now"));
 function outlineOf(node, [left, top]) {
   const box = node.getBoundingClientRect(), style = getComputedStyle(node), [wide, high] = [node.offsetWidth, node.offsetHeight];
