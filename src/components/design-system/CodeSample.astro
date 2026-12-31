@@ -10,7 +10,7 @@ const { copy, copied, notCopied } = words.part;
 
 <div class="code">
   <Code code={Astro.props.code} lang="astro" theme="github-light-high-contrast" />
-  <Button icon={CopyIcon} data-copied={copied} data-not-copied={notCopied}><span role="status">{copy}</span></Button>
+  <Button variant="secondary" icon={CopyIcon} data-copied={copied} data-not-copied={notCopied}><span role="status">{copy}</span></Button>
 </div>
 
 <style is:global>
@@ -24,7 +24,7 @@ const { copy, copied, notCopied } = words.part;
 
       .card & { border-width: var(--thejase-line-thin) 0 0; border-radius: 0 }
       > pre { overflow-x: auto; margin: 0; padding: var(--thejase-spacing-lg); border-radius: inherit; background: none !important; font: var(--thejase-font-code) }
-      > .button { position: absolute; inset: var(--thejase-spacing-xs) var(--thejase-spacing-xs) auto auto; background: var(--thejase-color-background); border-radius: var(--thejase-radius-full) }
+      > .button { position: absolute; inset: var(--thejase-spacing-xs) var(--thejase-spacing-xs) auto auto }
       @container (width < 34rem) { > pre { padding-block-start: var(--thejase-spacing-2xl) } }
       @media (scripting: none) { > .button { display: none } }
     }

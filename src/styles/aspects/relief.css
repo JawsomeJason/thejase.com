@@ -18,6 +18,7 @@
       --thejase-surface: inherit;
       --thejase-sheet: inherit;
       --thejase-ambient: inherit;
+      --thejase-bounce: inherit;
       --_sheet: var(--thejase-sheet, var(--thejase-color-background));
       --_relief-paint: var(--thejase-surface, var(--_sheet));
       --_local-azimuth: calc(var(--thejase-light-azimuth) - var(--thejase-thing-turn));
@@ -31,7 +32,7 @@
       --_down: calc(-2px * min(0, var(--_relief-depth)));
       --_shade: oklch(from var(--_sheet) calc(l * 0.4) min(5 * c, 0.05) h);
       --_deep: oklch(from var(--_shade) l c h / calc(0.18 + 0.4 * (1 - l / 0.4)));
-      --_glow: oklch(from var(--_sheet) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h);
+      --_glow: oklch(from var(--_sheet) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h / var(--thejase-bounce));
       /* On white paper nobody sees a light edge outside a dark thing, so there it lies inside. */
       --_edge-lit: oklch(from var(--_relief-paint) calc(l + 0.45 * (1 - l)) c h / calc(1 - pow(l, 3)));
       --_edge-dark: oklch(from var(--_relief-paint) calc(l * 0.3) c h / calc(1 - pow(l, 3)));

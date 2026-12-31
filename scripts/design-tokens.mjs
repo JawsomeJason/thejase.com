@@ -25,6 +25,7 @@ const NO_PLACE = {
   surface: "A parameter of one thing, with no value of its own.",
   sheet: "A parameter of one thing, with no value of its own.",
   ambient: "A parameter of one thing.",
+  bounce: "A parameter of one thing.",
   "thing-turn": "A parameter of one thing.",
   "lamp-azimuth": "A script works it out from the pointer.",
   finish: "A flag. A foil is a picture that follows the pointer, and the format has no type for it.",

@@ -19,7 +19,7 @@
   body:not(.company):has(> main > .table:first-child) { background: var(--thejase-paper-grain), var(--thejase-formed-sheet) }
   body:not(.company) .top { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-color-background); background-blend-mode: normal, multiply }
   body:not(.company) .button[data-variant="secondary"]:not([data-brand] *)::before { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-surface); background-blend-mode: normal, multiply }
-  body:not(.company) :is(.site-menu > [popover] > .formed, .ask[data-open]) { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-color-background); background-blend-mode: normal, multiply }
+  body:not(.company) .site-menu > [popover]::before, body:not(.company) .ask[data-open] { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-color-background); background-blend-mode: normal, multiply }
   body:not(.company) .formed-inside.formed:is(input, textarea) { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-formed-print); background-blend-mode: normal, multiply }
   :root:not([data-draws="paper"]) body:not(.company) :is(.tile, .sticker).formed::before { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-formed-print); background-blend-mode: normal, multiply }
 

@@ -39,6 +39,7 @@ Chosen option: "A registered property that a style query reads", because it keep
 | `--thejase-surface`, `--thejase-sheet` | Parameter of a thing | No | A color |
 | `--thejase-finish-strength` | Parameter of a thing | No | A number from 0 to 1 |
 | `--thejase-ambient` | Parameter of a thing | No | A number from 0 to 1 |
+| `--thejase-bounce` | Parameter of a thing | No | A number from 0 to 1 |
 | `--thejase-thing-turn` | Parameter of a thing | Yes | An angle |
 | `--thejase-light-azimuth`, `--thejase-light-altitude` | Parameter of the scene | Yes | An angle |
 

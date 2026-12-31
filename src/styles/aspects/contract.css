@@ -10,6 +10,7 @@
 @property --thejase-surface { syntax: "*"; inherits: false }                              /* the color of the surface. The background of the page */
 @property --thejase-sheet { syntax: "*"; inherits: false }                                /* the color that its shade falls on. The background of the page */
 @property --thejase-ambient { syntax: "<number>"; inherits: false; initial-value: 0 }     /* how dark the shade is that lies all round it and does not follow the light, from 0 to 1 */
+@property --thejase-bounce { syntax: "<number>"; inherits: false; initial-value: 1 }      /* how much light the sheet around it throws back, from 0 to 1. 0 for a thing that lies over words and pictures */
 @property --thejase-finish-strength { syntax: "<number>"; inherits: false; initial-value: 0.9 }  /* how much of the finish shows, from 0 to 1 */
 @property --thejase-thing-turn { syntax: "<angle>"; inherits: true; initial-value: 0deg } /* how far it is turned. All that lies on it is turned too, so it inherits */
 
