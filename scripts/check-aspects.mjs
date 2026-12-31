@@ -97,11 +97,18 @@ function rowsUnder(text, heading) {
 }
 
 /** Where the record says something else than the code. */
-export function recordProblems(record, kept) {
+export function recordProblems(record, contract, kept) {
   const problems = [], differ = (what, written, there) => {
     for (const name of there) if (!written.includes(name)) problems.push(`${RECORD}: the table has no ${what} ${name}`);
     for (const name of written) if (!there.includes(name)) problems.push(`${RECORD}: the table has the ${what} ${name}, and the code does not`);
   };
+  const properties = Object.fromEntries(rowsUnder(record, "| Property | Kind | Inherits | Values |"));
+  differ("property", Object.keys(properties), Object.keys(contract));
+  for (const [name, { values, inherits }] of Object.entries(contract)) if (properties[name]) {
+    const [kind, inherited, words] = properties[name];
+    if ((inherited === "Yes") !== inherits) problems.push(`${RECORD}: ${name} ${inherits ? "inherits" : "does not inherit"}, and the table says otherwise`);
+    if ((kind === "Flag") !== Boolean(values) || (values && words !== values.map((word) => `\`${word}\``).join(", "))) problems.push(`${RECORD}: ${name} has ${values ? `the words ${values.join(", ")}` : "no list of words"}, and the table says otherwise`);
+  }
   const classes = Object.fromEntries(rowsUnder(record, "| Class | Reason |"));
   differ("class", Object.keys(classes), Object.keys(kept));
   for (const [name, { why }] of Object.entries(kept)) if (classes[name] && classes[name][0].replaceAll("`", "") !== why) problems.push(`${RECORD}: the reason for the class ${name} is not the one in scripts/css-inventory.mjs`);
@@ -195,7 +202,7 @@ export function aspectProblems(files) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = readSources(path.join(import.meta.dirname, ".."));
-  const problems = [...aspectProblems(files), ...surfaceProblems(files), ...recordProblems(readFileSync(path.join(import.meta.dirname, "..", RECORD), "utf8"), KEPT)];
+  const problems = [...aspectProblems(files), ...surfaceProblems(files), ...recordProblems(readFileSync(path.join(import.meta.dirname, "..", RECORD), "utf8"), contractOf(files[CONTRACT]), KEPT)];
   console.log(problems.join("\n") || "aspects: ok");
   process.exitCode = problems.length ? 1 : 0;
 }

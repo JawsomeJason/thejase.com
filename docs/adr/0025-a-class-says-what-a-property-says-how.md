@@ -40,11 +40,16 @@ Chosen option: "A registered property that a style query reads", because it keep
 | `--thejase-surface`, `--thejase-sheet` | Parameter of a thing | No | A color |
 | `--thejase-finish-strength` | Parameter of a thing | No | A number from 0 to 1 |
 | `--thejase-ambient` | Parameter of a thing | No | A number from 0 to 1 |
+| `--thejase-thing-wide`, `--thejase-thing-tall` | Parameter of a thing, from a script | No | A number of px |
+| `--thejase-edge-width` | Parameter of a thing | Yes | A number of px |
 | `--thejase-thing-turn` | Parameter of a thing | Yes | An angle |
 | `--thejase-hologram-shine`, `--thejase-hologram-depth`, `--thejase-hologram-grain` | Parameter of a word | Yes | A number |
 | `--thejase-hologram-edge` | Parameter of a word | Yes | A length |
+| `--thejase-paper-share`, `--thejase-paper-most` | Parameter of the scene or of a section | Yes | A number from 0 to 1 |
 | `--thejase-lamp-fade` | Parameter of the scene or of a thing | Yes | A number from 0 to 1 |
 | `--thejase-light-azimuth`, `--thejase-light-altitude` | Parameter of the scene | Yes | An angle |
+| `--thejase-lamp-x`, `--thejase-lamp-y`, `--thejase-lamp-side` | Between `lit.css` and `lamp.js` alone | No | Any |
+| `--thejase-lit-found` | Between `lit.css` and `lamp.js` alone | No | A number |
 
 - A flag switches an aspect on. It has a closed list of words, and the first word means off. The browser takes a wrong word for the first one.
 - A parameter gives an aspect a value. It switches nothing on.

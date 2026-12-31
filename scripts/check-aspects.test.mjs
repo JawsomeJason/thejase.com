@@ -96,10 +96,21 @@ test("green: a tile that is a link, and a card with a button in it", () => {
 });
 
 const record = readFileSync(path.join(import.meta.dirname, "../docs/adr/0025-a-class-says-what-a-property-says-how.md"), "utf8");
+const contract = contractOf(files[CONTRACT]);
 test("the record has each kept class with its reason, and no other", () => {
-  assert.deepEqual(recordProblems(record, KEPT), []);
+  assert.deepEqual(recordProblems(record, contract, KEPT), []);
   const { shine, ...others } = KEPT;
-  assert.match(recordProblems(record, others).join("\n"), /the class shine, and the code does not/);
-  assert.match(recordProblems(record, { ...KEPT, "wide-row": { why: "", in: [] } }).join("\n"), /no class wide-row/);
-  assert.match(recordProblems(record, { ...KEPT, shine: { ...shine, why: "Because." } }).join("\n"), /the reason for the class shine/);
+  assert.match(recordProblems(record, contract, others).join("\n"), /the class shine, and the code does not/);
+  assert.match(recordProblems(record, contract, { ...KEPT, "wide-row": { why: "", in: [] } }).join("\n"), /no class wide-row/);
+  assert.match(recordProblems(record, contract, { ...KEPT, shine: { ...shine, why: "Because." } }).join("\n"), /the reason for the class shine/);
+});
+
+test("the record has each property of the contract as it is registered, and no other", () => {
+  const says = (contract) => recordProblems(record, contract, KEPT).join("\n"), { "--thejase-lit": lit, ...without } = contract;
+  assert.ok(Object.keys(contract).length > 20, "the contract was not read");
+  assert.match(says(without), /the property --thejase-lit, and the code does not/);
+  assert.match(says({ ...contract, "--thejase-scent": lit }), /no property --thejase-scent/);
+  assert.match(says({ ...contract, "--thejase-lit": { ...lit, inherits: true } }), /--thejase-lit inherits/);
+  assert.match(says({ ...contract, "--thejase-lit": { ...lit, values: ["unlit", "lit", "dim"] } }), /--thejase-lit has the words unlit, lit, dim/);
+  assert.match(recordProblems(record.replace("`--thejase-edge-width`", "`--thejase-rim-width`"), contract, KEPT).join("\n"), /no property --thejase-edge-width[\s\S]*the property --thejase-rim-width/);
 });
