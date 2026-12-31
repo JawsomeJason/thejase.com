@@ -8,10 +8,12 @@ export const COMPONENTS = {
   page: "components/Page.astro",
   pager: "components/Pager.astro",
   section: "components/company/Section.astro",
+  "site-controls": "components/SiteControls.astro",
   tile: "components/wall/Tile.astro",
 } as const;
 
 export const PART_OF = {
+  "components/ControlPanel.astro": "site-controls",
   "components/LoadAhead.astro": "page",
   "components/PageMeta.astro": "page",
   "components/SiteHead.astro": "page",

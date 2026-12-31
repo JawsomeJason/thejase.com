@@ -45,6 +45,7 @@ Before `master` moves, `pnpm guard --verify` has to know the full commit.
 | `/resume/`, `/resume.pdf` | `src/content/resume.md`, `src/pages/resume.astro`, `public/resume.pdf` |
 | `/labs/`, `/labs/thermostat/` and the other small things | `src/small-things/`, `src/components/table/`, `src/pages/labs/` |
 | `/labs/live-chat/`, which `/labs/` does not show | `labs/live-chat/`, `src/pages/labs/live-chat/index.astro` |
+| The controls behind the small sign in the footer | `src/site/controls.ts` lists what a visitor may change, `src/content/controls.json` has the words, `src/components/ControlPanel.astro` and `src/scripts/look.js` do the rest |
 | `/design-system/` | `src/pages/design-system/`, `src/design-system/`, `src/content/design-system/`, `src/components/design-system/` |
 | `/design-system/tokens.json`, `/design-system/thejase-design-system.fig` | `scripts/design-tokens.mjs` makes the first one from the CSS in each build. `scripts/make-figma-file.mjs` makes the second one, and it is committed |
 | `/design-system/DESIGN.md` | `DESIGN.md`, which `scripts/design-md.mjs` makes from the tokens and `scripts/design-md/template.md` |

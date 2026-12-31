@@ -1,4 +1,5 @@
 ---
+import SiteControls from "./SiteControls.astro";
 import { labels } from "../site/words.ts";
 
 const [first, last] = labels.name.split(" ");
@@ -6,6 +7,7 @@ const [first, last] = labels.name.split(" ");
 
 <footer class="foot">
   <p>{first} <span>{last}</span></p>
+  <SiteControls />
 </footer>
 
 <style is:global>

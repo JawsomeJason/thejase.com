@@ -1,0 +1,47 @@
+---
+import { PANEL_PAGE, PANEL_WORDS } from "../site/controls.ts";
+---
+
+<button class="controls-sign" type="button" commandfor="site-controls" command="toggle-popover" data-panel={PANEL_PAGE}>π<span class="visually-hidden"> {PANEL_WORDS.name}</span></button>
+
+<script>
+  const sign = document.querySelector<HTMLElement>(".controls-sign")!;
+  let coming: Promise<HTMLElement> | undefined;
+  const bring = () => (coming ??= (async () => {
+    const [answer, look] = await Promise.all([fetch(sign.dataset.panel!), import(/* @vite-ignore */ new URL("/look.js", location.href).href)]);
+    if (!answer.ok) throw new Error(`site controls: ${answer.status}`);
+    const panel = document.importNode(new DOMParser().parseFromString(await answer.text(), "text/html").querySelector<HTMLElement>("#site-controls")!, true);
+    document.head.append(Object.assign(document.createElement("style"), { textContent: look.PANEL_CSS }));
+    sign.after(panel);
+    look.bind(panel);
+    return panel;
+  })());
+  const reach = () => { bring().catch(() => { coming = undefined; }); };
+  for (const kind of ["pointerenter", "pointerdown", "focus"]) sign.addEventListener(kind, reach);
+  sign.addEventListener("click", async () => {
+    if (document.querySelector("#site-controls")) return;
+    (await bring()).showPopover({ source: sign });
+  });
+</script>
+
+<style is:global>
+  @layer components {
+    .controls-sign {
+      position: absolute;
+      inset: auto max(0px, calc(var(--_edge, 0px) - var(--thejase-size-target) / 2)) 0 auto;
+      display: grid;
+      place-items: end center;
+      padding-block-end: var(--thejase-spacing-xs);
+      inline-size: var(--thejase-size-target);
+      block-size: var(--thejase-size-target);
+      color: color-mix(in srgb, white 48%, var(--thejase-color-text));
+      font: var(--thejase-font-weight-normal) var(--thejase-text-sm) / var(--thejase-leading-none) var(--thejase-font-serif);
+      transition: color var(--thejase-duration-fast);
+      &:is(:hover, :focus-visible, :has(+ :popover-open)) { color: white }
+      &:focus-visible { outline-offset: var(--thejase-focus-inside) }
+      @media (prefers-contrast: more), (forced-colors: active) { color: white }
+      @media (scripting: none) { display: none }
+      @media print { display: none }
+    }
+  }
+</style>

@@ -1,0 +1,12 @@
+---
+import ControlPanel from "../../../components/ControlPanel.astro";
+---
+
+<ControlPanel />
+
+<script>
+  const panel = document.querySelector<HTMLElement>("#site-controls")!;
+  const { bind } = await import(/* @vite-ignore */ new URL("/look.js", location.href).href);
+  bind(panel);
+  panel.showPopover();
+</script>

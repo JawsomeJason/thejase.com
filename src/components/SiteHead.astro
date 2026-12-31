@@ -14,6 +14,7 @@ import interUrl from "../assets/fonts/brands/inter.woff2?url";
 import LoadAhead from "./LoadAhead.astro";
 import PageMeta from "./PageMeta.astro";
 import { ORDER, RESUME, addressOf } from "../site/pages.ts";
+import lookFirst from "../scripts/look-first.js?raw";
 import whenShown from "../scripts/when-shown.js?raw";
 import { brandSheet } from "../site/brands.ts";
 import { COMPANIES, typeset, type Company } from "../site/words.ts";
@@ -43,6 +44,7 @@ const rules = { prefetch: [{ where: ahead, eagerness: "eager" }], prerender: [{ 
 
 <meta charset="utf-8" />
 <script is:inline set:html={whenShown} />
+<script is:inline set:html={lookFirst} />
 {early && <script is:inline set:html={early} />}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <PageMeta title={typeset(title)} description={typeset(description)} />

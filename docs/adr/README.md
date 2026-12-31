@@ -91,3 +91,4 @@ Use these words in records:
 | [0024](0024-the-site-draws-the-frame-of-a-web-page.md) | The site draws the frame of a web page, and not the exhibit | proposed | 2026-12-30 |
 | [0025](0025-a-class-says-what-a-property-says-how.md) | A class says what a thing is, and a registered property says how it looks | proposed | 2026-12-30 |
 | [0026](0026-speed-is-part-of-the-design.md) | Speed is part of the design: faults in the code stop a release, and measured times and weights warn | proposed | 2026-12-30 |
+| [0027](0027-a-visitor-can-change-the-look.md) | A visitor can change the look, and only with values from one list | proposed | 2026-12-30 |

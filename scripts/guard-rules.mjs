@@ -38,6 +38,7 @@ export const RULES = [
   [/^scripts\/tile-(?:pieces|sheet)\.mjs$/, ["tile-picture-in-browser", "tiles-whole-in-browser"]],
   [/^src\/content\/design-system\//, ["check-pages"]],
   [/^src\/content\/labels\.json$/, ["check-pages", "words-whole-in-browser", "table-in-browser", "labs-index", "last-tile-in-browser"]],
+  [/^src\/(?:content\/controls\.json|site\/controls\.ts|scripts\/look(?:-first)?\.js|pages\/look\.js\.ts|components\/(?:SiteControls|ControlPanel)\.astro)$/, ["controls-in-browser", ...PAGES]],
   [/^src\/content\//, [...PAGES, "company-in-browser", "wall-shows-in-browser"]],
 
   [/^src\/small-things\/code\/([\w-]+)\.html$/, ([, slug]) => [{ file: "small-things", names: `(${slug}|^a )` }, `${slug}-in-browser`, ...TABLE, ...(slug === "lcars" ? LCARS : [])]],

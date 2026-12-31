@@ -1,0 +1,181 @@
+---
+import CloseIcon from "@lucide/astro/icons/x";
+import Button from "./Button.astro";
+import { GROUPS, PANEL_WORDS, PLAYABLE, type ControlWords } from "../site/controls.ts";
+
+const say = PANEL_WORDS;
+const idOf = (...parts: string[]) => ["controls", ...parts].join("-").replace(/--+/g, "-");
+const rangeOf = ({ property }: ControlWords) => {
+  const one = PLAYABLE[property];
+  if (!one || "values" in one) throw new Error(`controls: ${property} is no range in src/site/controls.ts`);
+  return one;
+};
+const choicesOf = ({ property, choices = {} }: ControlWords) => {
+  const one = PLAYABLE[property];
+  if (!one || !("values" in one)) throw new Error(`controls: ${property} has no choices in src/site/controls.ts`);
+  return Object.entries(one.values).map(([value, css]) => ({ value, css, ...(choices[value] ?? (() => { throw new Error(`controls: ${property} has no words for ${value} in src/content/controls.json`); })()) }));
+};
+const MIX = [{ name: "light", max: 1, step: 0.005 }, { name: "much", max: 0.1, step: 0.002 }, { name: "hue", max: 360, step: 1 }] as const;
+---
+
+<div id="site-controls" class="control-panel" popover role="dialog" aria-label={say.name} data-copied={say.copied} data-not-copied={say.notCopied} data-is-back={say.isBack} data-too-dark={say.tooDark} data-dark-shades={say.darkShades} data-gray-text={say.grayText} data-green-logos={say.greenLogos} data-almost-white={say.almostWhite}>
+  <div class="groups">
+    {GROUPS.map((group) => (
+      <details name="site-controls">
+        <summary>{group.name}</summary>
+        <div class="controls">
+          {Object.entries(group.rests).map(([when, text]) => <p class="rests" data-when={when}>{text}</p>)}
+          {group.controls.map((control) => control.stands ? (
+            <div class="range">
+              <label for={idOf(control.property)}>{control.label}</label>
+              <input type="range" id={idOf(control.property)} name={control.property} min={rangeOf(control).min} max={rangeOf(control).max} step={rangeOf(control).step} value={rangeOf(control).first} data-unit={rangeOf(control).unit} data-stands={JSON.stringify(control.stands)} aria-describedby={idOf(control.property, "says")} />
+              <output for={idOf(control.property)}></output>
+              <span id={idOf(control.property, "says")} hidden>{control.says}</span>
+            </div>
+          ) : (
+            <div class="choices" role="radiogroup" aria-labelledby={idOf(control.property, "label")} aria-describedby={idOf(control.property, "says")}>
+              <span class="label" id={idOf(control.property, "label")}>{control.label}</span>
+              <span id={idOf(control.property, "says")} hidden>{control.says}</span>
+              {choicesOf(control).map(({ value, css, name, says }) => (
+                <label><input type="radio" name={control.property} value={value} aria-describedby={idOf(control.property, value)} />{control.own && <i class="swatch" style={`--_mix: ${css}`}></i>}{name}<span id={idOf(control.property, value)} hidden>{says}</span></label>
+              ))}
+              {control.own && (
+                <label><input type="radio" name={control.property} value="own" aria-describedby={idOf(control.property, "own")} /><i class="swatch"></i>{control.own.name}<span id={idOf(control.property, "own")} hidden>{control.own.says}</span></label>
+              )}
+              {control.own && (
+                <div class="mix">
+                  {MIX.map(({ name, max, step }) => (
+                    <div class="range">
+                      <label for={idOf("mix", name)}>{control.own![name]}</label>
+                      <input type="range" id={idOf("mix", name)} min="0" max={max} step={step} data-mix={name} aria-describedby={idOf(control.property, "own")} />
+                    </div>
+                  ))}
+                  <p class="warns" role="status"></p>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </details>
+    ))}
+  </div>
+  <div class="acts">
+    <Button data-copy>{say.copy}</Button>
+    <Button data-back>{say.back}</Button>
+    <Button icon={CloseIcon} aria-label={say.close} commandfor="site-controls" command="hide-popover" />
+  </div>
+  <div class="told">
+    <p class="about" aria-hidden="true">{say.about}</p>
+    <code class="property" aria-hidden="true"></code>
+    <p class="says" role="status"></p>
+    <input class="link" type="text" readonly hidden aria-label={say.copy} />
+  </div>
+</div>
+
+<style is:global>
+  @layer components {
+    .control-panel {
+      --thejase-color-brand: var(--thejase-color-text);
+      --thejase-color-on-brand: white;
+      position: fixed;
+      inset: auto 0 var(--thejase-spacing-sm);
+      box-sizing: border-box;
+      inline-size: min(100% - 2 * var(--thejase-spacing-sm), 66rem);
+            margin: 0 auto;
+      padding: var(--thejase-spacing-xs) var(--thejase-spacing-sm) var(--thejase-spacing-sm);
+      border: var(--thejase-line-thin) solid color-mix(in srgb, white 35%, var(--thejase-color-text));
+      border-radius: var(--thejase-radius-lg);
+      background: var(--thejase-color-text);
+      color: white;
+      color-scheme: dark;
+      accent-color: white;
+      font: var(--thejase-font-control);
+      opacity: 0;
+      translate: 0 1rem;
+      transition: opacity var(--thejase-duration-fast), translate var(--thejase-duration-fast), display var(--thejase-duration-fast) allow-discrete, overlay var(--thejase-duration-fast) allow-discrete;
+
+      &:popover-open {
+        display: flex;
+        flex-direction: column;
+        opacity: 1;
+        translate: 0 0;
+        transition-duration: var(--thejase-duration-normal);
+        transition-timing-function: var(--thejase-ease-glide);
+        @starting-style { opacity: 0; translate: 0 1rem }
+      }
+
+      > .groups { display: grid; grid-template: auto minmax(9rem, auto) / repeat(5, max-content) 1fr; align-content: start }
+      &:has([value="own"]:checked) > .groups { grid-template-rows: auto minmax(11rem, auto) }
+      details { display: contents; &::details-content { grid-row: 2; grid-column: 1 / -1 } &:not([open])::details-content { display: none } }
+      summary { grid-row: 1; display: inline-flex; align-items: center; min-block-size: var(--thejase-size-target); padding-inline: var(--thejase-spacing-sm); border-radius: var(--thejase-radius-full); cursor: pointer; list-style: none; &::-webkit-details-marker { display: none } }
+      details[open] > summary { text-decoration: underline var(--thejase-line-thick); text-underline-offset: 0.4em }
+
+      :is(.choices, .controls, .acts) { display: flex; flex-wrap: wrap; align-items: center }
+      > .acts { position: absolute; inset: var(--thejase-spacing-xs) var(--thejase-spacing-sm) auto auto }
+      /* Each row is as high as a control, and the list as high as a number of rows. So it never ends in the middle of one. */
+      .controls {
+        column-gap: var(--thejase-spacing-lg);
+        align-content: start;
+        max-block-size: round(down, var(--_panel-height) - 9rem, var(--thejase-size-control));
+        margin-block: var(--thejase-spacing-xs);
+        overflow: hidden auto;
+        scroll-snap-type: y mandatory;
+        /* The light edge at the foot stands still, and the black one over it moves with the list. So the light one shows while more follows. */
+        background: linear-gradient(transparent, var(--thejase-color-text) 60%) bottom / 100% 1.5rem no-repeat local, linear-gradient(transparent, color-mix(in srgb, white 30%, var(--thejase-color-text))) bottom / 100% 0.75rem no-repeat;
+      }
+      :is(.label, .choices > label, .range, .rests, .warns) { scroll-snap-align: start }
+      .label { line-height: var(--thejase-size-control); padding-inline: var(--thejase-spacing-sm) var(--thejase-spacing-xs) }
+      .label, .range > label { color: color-mix(in srgb, white 75%, var(--thejase-color-text)) }
+
+      .choices > label {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--thejase-spacing-xs);
+        min-block-size: var(--thejase-size-control);
+        padding-inline: var(--thejase-spacing-sm);
+        border-block: var(--thejase-line-thin) solid transparent;
+        border-radius: var(--thejase-radius-full);
+        cursor: pointer;
+        > input { position: absolute; inset: 0; margin: 0; appearance: none; border-radius: inherit; cursor: inherit }
+        &:hover { background: padding-box color-mix(in srgb, white 15%, var(--thejase-color-text)) }
+        &:has(:checked) { background: padding-box white; color: var(--thejase-color-text) }
+        &:has(:focus-visible) { outline: var(--thejase-line-thick) solid white; outline-offset: var(--thejase-focus-outside); > input { outline: 0 } }
+      }
+      .swatch { inline-size: 0.875rem; block-size: 0.875rem; border-radius: 50%; background: var(--_mix, white); box-shadow: 0 0 0 var(--thejase-line-thin) color-mix(in srgb, white 50%, var(--thejase-color-text)) }
+
+      .range { display: grid; grid-template: repeat(2, var(--thejase-size-control)) / auto 1fr; align-items: center; column-gap: var(--thejase-spacing-xs); inline-size: 19rem; padding-inline: var(--thejase-spacing-sm); > input { grid-area: 2 / 1 / auto / -1; inline-size: 100%; block-size: var(--thejase-size-control); margin: 0; cursor: pointer } > output { grid-area: 1 / 2; white-space: nowrap; font-weight: var(--thejase-font-weight-normal); text-align: end } }
+      .mix { flex-basis: 100%;  display: none; flex-wrap: wrap; > .warns { flex-basis: 100%; padding-inline: var(--thejase-spacing-sm); line-height: var(--thejase-size-control); &:empty { display: none } } }
+      .choices:has([value="own"]:checked) > .mix { display: flex }
+
+      .rests { display: none; flex-basis: 100%; padding-inline: var(--thejase-spacing-sm); line-height: var(--thejase-size-control) }
+      @media (forced-colors: active), (prefers-contrast: more) { .rests[data-when="contrast"] { display: block } }
+      @media (prefers-reduced-motion: reduce) { .rests[data-when="calm"] { display: block } }
+      @media (hover: none) { .rests[data-when="touch"] { display: block } }
+      .company & .rests[data-when="company"] { display: block }
+
+      .told { display: grid; grid-template: "about property" auto "about says" 1fr "link link" auto / 1fr auto; column-gap: var(--thejase-spacing-md); min-block-size: 3lh; align-content: start; padding: var(--thejase-spacing-xs) var(--thejase-spacing-sm); border-block-start: var(--thejase-line-thin) solid color-mix(in srgb, white 25%, var(--thejase-color-text)); font-weight: var(--thejase-font-weight-normal) }
+      .about { grid-area: about; text-wrap: pretty }
+      .property { grid-area: property; text-align: end; font: var(--thejase-font-code); overflow-wrap: anywhere }
+      .says { grid-area: says; text-align: end }
+      .link { grid-area: link; min-inline-size: 0; padding: var(--thejase-spacing-xs); border: var(--thejase-line-thin) solid currentcolor; border-radius: var(--thejase-radius-md); background: none; &[hidden] { display: none } }
+
+      @media (forced-colors: active) { .choices > label:has(:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText } .swatch { forced-color-adjust: none } }
+      @media (width <= 760px) {
+        .controls { block-size: round(down, var(--_panel-height) - 13rem, var(--thejase-size-control)) }
+        padding-inline: var(--thejase-spacing-2xs);
+        summary { padding-inline: var(--thejase-spacing-xs) }
+        .range { inline-size: 100% }
+        .label { flex-basis: 100% }
+        &:popover-open > .groups { grid-template-rows: auto auto }
+        .told { grid-template: "about" auto "property" auto "says" auto "link" auto / 1fr; min-block-size: 6lh; > * { text-align: start } }
+        > .acts { position: static; order: 1; > :last-child { position: absolute; inset: var(--thejase-spacing-xs) var(--thejase-spacing-2xs) auto auto } }
+      }
+      /* Here the names of the groups take the whole row, so the button that closes stands at the foot. */
+      @media (width <= 380px) { > .acts { padding-inline-end: var(--thejase-size-target); > :last-child { inset-block: auto var(--thejase-spacing-sm) } } }
+      @media print { display: none !important }
+    }
+    body { --_panel-height: clamp(19rem, 55svh, 30rem) }
+    body:has(.control-panel:popover-open) { padding-block-end: var(--_panel-height) }
+  }
+</style>

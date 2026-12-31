@@ -1,0 +1,40 @@
+title: Site controls
+says: The site controls let a visitor change the paper, the lamp, the tiles, the buttons and the way that a page opens. A small pi sign in the footer opens them.
+frame: { height: 34rem, note: "Press the small sign at the right end of the black field." }
+needs:
+  - Do not add them to a page with a `Footer`, which has them already.
+  - Put the sign inside a positioned element with a black ground.
+  - A new control needs one line in `src/site/controls.ts` and its words in `src/content/controls.json`. It needs no other code.
+parts:
+  - name: Sign
+    says: The button in the footer. The letter is small, and the area that receives the press is 44 px high.
+  - name: Groups
+    says: One group is open at a time. The panel opens again with the group that was open last.
+  - name: Control
+    says: Each control sets one custom property of the site, and only to a value from the list.
+  - name: Explanation
+    says: The line below the controls explains the choice under the pointer or with the focus, and shows the property that it sets.
+  - name: Put everything back
+    says: Removes every choice, so the site looks as it did at first.
+  - name: Copy link
+    says: Copies the address of the page together with the choices. Who opens the link sees the same look.
+states:
+  - name: Open
+    says: The panel stands at the bottom of the window. The page can still be scrolled. A press outside the panel closes it.
+    file: panel
+narrow: The panel fills the width of the window. A slider takes a whole row. The list of controls scrolls and always ends at a whole row, and a light edge at its foot shows that more follows.
+noScript: The sign is hidden, because every control needs a script.
+keyboard:
+  - keys: Enter or Space
+    does: On the sign, opens or closes the panel. On the name of a group, opens or closes the group.
+  - keys: Tab
+    does: Moves from the sign into the panel, and then from control to control.
+  - keys: Arrow keys
+    does: Moves to the next choice and sets it, or moves the slider by one step.
+  - keys: Escape
+    does: Closes the panel and moves the focus back to the sign.
+names:
+  - The name of the sign and of the panel is Site controls.
+  - Each choice has its explanation as its description. A slider says its value in words.
+places:
+  - { says: "The sign, in the footer of the home page", href: / }

@@ -1,0 +1,455 @@
+{
+  "panel": {
+    "name": "Site controls",
+    "copy": "Copy link to this look",
+    "copied": "Link copied.",
+    "notCopied": "The browser did not allow it. This is the link:",
+    "back": "Put everything back",
+    "isBack": "Everything is as I made it.",
+    "close": "Close",
+    "about": "Choose a value and look at the page. Your choices stay until you close this tab.",
+    "tooDark": "The black text is hard to read on this paper.",
+    "darkShades": "This paper is so dark that the shadows of the tiles nearly disappear.",
+    "grayText": "The small gray text is hard to read on this paper. A lighter paper helps.",
+    "greenLogos": "The green logos, such as Kickstarter, are weak on this paper.",
+    "almostWhite": "This paper is almost white, so the lit side of a tile cannot get lighter than the page."
+  },
+  "groups": [
+    {
+      "name": "Paper",
+      "rests": {
+        "contrast": "Your system asks for more contrast or its own colors, so the paper stays plain.",
+        "company": "The page of a company keeps its own white paper. You see this choice on the home page."
+      },
+      "controls": [
+        {
+          "property": "--thejase-color-background",
+          "label": "Color",
+          "says": "The color of the page. The shadows and the lit edges of the tiles are worked out from it.",
+          "own": {
+            "name": "Your own color",
+            "says": "Mix a color with three sliders. It begins with the paper that is on now.",
+            "light": "Lightness",
+            "much": "Amount of color",
+            "hue": "Hue"
+          },
+          "choices": {
+            "stone": {
+              "name": "Stone",
+              "says": "The warmest paper, and a little darker. The lit edges of the tiles are clearest on it."
+            },
+            "warm": {
+              "name": "Warm",
+              "says": "The paper of the site. It is almost gray, with a little red and yellow in it."
+            },
+            "cool": {
+              "name": "Cool gray",
+              "says": "A gray with a little blue in it."
+            },
+            "plain": {
+              "name": "Plain gray",
+              "says": "A gray without any color. The shadows have no color either."
+            },
+            "rose": {
+              "name": "Rose gray",
+              "says": "A gray with a little red in it. Blue logos stand out more."
+            },
+            "rosy": {
+              "name": "Rosy white",
+              "says": "Almost white. Choose None under Light on the paper with it, so that it stays this light."
+            },
+            "white": {
+              "name": "White",
+              "says": "No color at all. The lit edges of the tiles cannot get lighter than the page."
+            }
+          }
+        },
+        {
+          "property": "--thejase-paper-grain",
+          "label": "Texture",
+          "says": "What the paper feels like. Look at the empty paper around the headline, then at a large tile.",
+          "choices": {
+            "linen": {
+              "name": "Linen",
+              "says": "The texture of the site: a close weave."
+            },
+            "tooth": {
+              "name": "Rough",
+              "says": "The small bumps of watercolor paper, lit from the top left."
+            },
+            "smooth": {
+              "name": "Smooth",
+              "says": "No texture. The shadows look softest here."
+            },
+            "flecks": {
+              "name": "Flecks",
+              "says": "A smooth sheet with a few specks of older paper in it."
+            },
+            "cotton": {
+              "name": "Cotton",
+              "says": "Short fibers that lie in the sheet."
+            },
+            "pressed": {
+              "name": "Pressed",
+              "says": "A slightly rough sheet. Look at a large, empty tile."
+            },
+            "fine": {
+              "name": "Fine grain",
+              "says": "Small specks, as in writing paper."
+            },
+            "laid": {
+              "name": "Laid lines",
+              "says": "Fine lines close together, as in letter paper."
+            }
+          }
+        },
+        {
+          "property": "--thejase-paper-hills",
+          "label": "Bumps under the lamp",
+          "says": "Small bumps in the paper that only the lamp shows. They are clearest with the texture Smooth.",
+          "choices": {
+            "off": {
+              "name": "Off",
+              "says": "The lamp shows no bumps."
+            },
+            "on": {
+              "name": "On",
+              "says": "Move the mouse over empty paper. It looks smooth under the mouse and rougher farther away. Choose the texture Smooth with it."
+            }
+          }
+        },
+        {
+          "property": "--thejase-paper-light",
+          "label": "Light on the paper",
+          "says": "A still light over the whole window. The lamp at the mouse comes on top of it.",
+          "choices": {
+            "warm": {
+              "name": "Warm",
+              "says": "A warm light falls from the top left, so the page is a little darker at the bottom right."
+            },
+            "none": {
+              "name": "None",
+              "says": "The paper has the same color everywhere."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lamp",
+      "rests": {
+        "contrast": "Your system asks for more contrast or its own colors, so the page has no lamp.",
+        "calm": "Your system asks for less motion, so the lamp stands still at the top left.",
+        "touch": "A touch screen has no mouse for the lamp to follow, so it stands still at the top left."
+      },
+      "controls": [
+        {
+          "property": "--thejase-lamp-height",
+          "label": "Height",
+          "says": "How high the lamp hangs over the paper. A low lamp lights a small part of the page, and the rest gets darker. Move the mouse over the tiles. It stops at 120, because a lower lamp is slow on a weak computer.",
+          "stands": [
+            [
+              170,
+              "low"
+            ],
+            [
+              310,
+              "a hand above the paper"
+            ],
+            [
+              490,
+              "high"
+            ],
+            [
+              700,
+              "as high as a ceiling lamp"
+            ]
+          ]
+        },
+        {
+          "property": "--thejase-lamp-size",
+          "label": "Size",
+          "says": "How large the lamp is. A small lamp makes sharp shadows, and a large one makes soft shadows. Look at the end of a long shadow.",
+          "stands": [
+            [
+              6,
+              "very small, sharp shadows"
+            ],
+            [
+              16,
+              "a small bulb"
+            ],
+            [
+              38,
+              "a bulb, soft shadows"
+            ],
+            [
+              64,
+              "a large globe"
+            ],
+            [
+              90,
+              "a lantern, very soft shadows"
+            ]
+          ]
+        },
+        {
+          "property": "--thejase-lamp-share",
+          "label": "Brightness of the lamp",
+          "says": "How much of the light comes from the lamp. The rest comes from the room. More lamp makes the page darker far away from the mouse.",
+          "stands": [
+            [
+              0.2,
+              "a bright room"
+            ],
+            [
+              0.32,
+              "a calm room"
+            ],
+            [
+              0.44,
+              "evening"
+            ],
+            [
+              0.6,
+              "a dim room"
+            ],
+            [
+              0.8,
+              "almost night"
+            ]
+          ]
+        },
+        {
+          "property": "--thejase-lamp-model",
+          "label": "Shadows",
+          "says": "How the shadows are worked out.",
+          "choices": {
+            "physical": {
+              "name": "Like real light",
+              "says": "The shadows follow the laws of light. They get longer and softer away from the lamp. Height, size and brightness change them."
+            },
+            "drawn": {
+              "name": "Simple",
+              "says": "The shadows hardly change with the lamp. Height, size and brightness of the lamp have no effect here."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tiles",
+      "rests": {
+        "calm": "Your system asks for less motion, so nothing in a tile moves with the mouse."
+      },
+      "controls": [
+        {
+          "property": "--thejase-elevation-high",
+          "label": "Height of tiles",
+          "says": "How far a tile stands out of the paper. A higher tile has a longer shadow.",
+          "stands": [
+            [
+              2,
+              "flat"
+            ],
+            [
+              6,
+              "low"
+            ],
+            [
+              13,
+              "middle"
+            ],
+            [
+              20,
+              "high"
+            ]
+          ]
+        },
+        {
+          "property": "--thejase-elevation-middle",
+          "label": "Height of small things",
+          "says": "How far the small things under the wall and in Labs stand out of the paper.",
+          "stands": [
+            [
+              2,
+              "flat"
+            ],
+            [
+              6,
+              "low"
+            ],
+            [
+              13,
+              "middle"
+            ],
+            [
+              20,
+              "high"
+            ]
+          ]
+        },
+        {
+          "property": "--thejase-parallax-reach",
+          "label": "Depth",
+          "says": "How far the layers of a tile come out while the mouse is on it. Rest the mouse on a tile with a picture.",
+          "stands": [
+            [
+              0,
+              "flat"
+            ],
+            [
+              0.8,
+              "less deep than the site"
+            ],
+            [
+              1,
+              "as on the site"
+            ],
+            [
+              2,
+              "deeper"
+            ],
+            [
+              3,
+              "very deep"
+            ]
+          ]
+        },
+        {
+          "property": "--thejase-pull-speed",
+          "label": "Speed",
+          "says": "How fast the layers of a tile come out and go back.",
+          "stands": [
+            [
+              0.5,
+              "slow motion"
+            ],
+            [
+              0.9,
+              "slower"
+            ],
+            [
+              1,
+              "as on the site"
+            ],
+            [
+              3,
+              "faster"
+            ]
+          ]
+        },
+        {
+          "property": "--thejase-foiled-shine",
+          "label": "Foil",
+          "says": "How strongly the foil on a tile shines. Move the mouse over a colored tile.",
+          "stands": [
+            [
+              0,
+              "no foil"
+            ],
+            [
+              0.9,
+              "weaker than on the site"
+            ],
+            [
+              1,
+              "as on the site"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Buttons",
+      "rests": {},
+      "controls": [
+        {
+          "property": "--thejase-elevation-low",
+          "label": "Height of buttons",
+          "says": "How far a button stands out of the paper. The menu button on a phone and the buttons of the form for a note show it well.",
+          "stands": [
+            [
+              1,
+              "flat"
+            ],
+            [
+              2,
+              "lower than on the site"
+            ],
+            [
+              3,
+              "as on the site"
+            ],
+            [
+              6,
+              "high"
+            ],
+            [
+              12,
+              "very high"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pages",
+      "rests": {
+        "calm": "Your system asks for less motion, so a page opens without a move."
+      },
+      "controls": [
+        {
+          "property": "--thejase-duration-slow",
+          "label": "Opening time",
+          "says": "How long a tile takes to become its page. Set it high, then press a tile and see how its parts move. At 0 a page opens without a move.",
+          "stands": [
+            [
+              0,
+              "no move"
+            ],
+            [
+              400,
+              "quick"
+            ],
+            [
+              500,
+              "as on the site"
+            ],
+            [
+              1000,
+              "slow"
+            ],
+            [
+              3000,
+              "slow motion"
+            ]
+          ]
+        },
+        {
+          "property": "--thejase-duration-hint",
+          "label": "Hints",
+          "says": "How long the lines around everything that you can press stay. Open a company, and press an empty place in the site that is shown there.",
+          "stands": [
+            [
+              0,
+              "no hints"
+            ],
+            [
+              1200,
+              "shorter than on the site"
+            ],
+            [
+              1300,
+              "as on the site"
+            ],
+            [
+              5000,
+              "longer than on the site"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
