@@ -111,7 +111,7 @@ export const faultsNow = (page, { everySide = false, checkCovered = false } = {}
       if (node.matches("svg *, style, img, video, source, .cur, .hand, .hand *")) continue;
       const { style, own, above, shown } = factsOf(node);
       if (shown < 0.05 || own.width < 10 || own.height < 8 || !isSeen(meet(own, above))) continue;
-      const isNear = node.matches("[part~=casts], [part~=shape]");
+      const isNear = node.matches("[part~=plate], [part~=shape]");
       const isPicture = node.querySelector("img, video") || own.width > frame.width * 0.95 || (node.matches("svg") && own.width * own.height > frame.width * frame.height * 0.4);
       const isPiece = node.matches("svg") || isNear || style.boxShadow !== "none" || parseFloat(style.borderRadius) > 0 || (parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderLeftWidth) > 0);
       if (!isPiece || (isPicture && !isNear)) continue;
@@ -125,7 +125,7 @@ export const faultsNow = (page, { everySide = false, checkCovered = false } = {}
       if (one.node.contains(other.node) || other.node.contains(one.node) || one.isGround || other.isGround) continue;
       const both = meet(one.box, other.box);
       const isInside = [one, other].some(({ box }) => isWhole(box, both));
-      if (isSeen(both) && !(isInside && [one, other].some(({ node }) => node.matches("[part~=casts], [part~=shape]")))) found.add(`${one.name} and ${other.name} stand on each other`);
+      if (isSeen(both) && !(isInside && [one, other].some(({ node }) => node.matches("[part~=plate], [part~=shape]")))) found.add(`${one.name} and ${other.name} stand on each other`);
     }
     const tall = tile.getBoundingClientRect().height;
     if (tall > 200 && frame.height < tall * 0.3) found.add(`the picture is a strip in a tall tile`);

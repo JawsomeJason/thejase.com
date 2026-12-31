@@ -725,7 +725,7 @@
       },
       {
         "option": "--thejase-parallax-shade",
-        "does": "How dark the shade of a layer with the class `casts` is",
+        "does": "How dark the shade of a layer with the class `plate` is",
         "without": "0.3",
         "values": [
           "0",

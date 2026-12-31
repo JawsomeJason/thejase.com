@@ -4,12 +4,12 @@ import { codeOf } from "../../small-things/things.ts";
 const { html, script } = codeOf("button-color");
 ---
 
-<div class="tint-card" set:html={html} />
+<div class="color-button-card" set:html={html} />
 <script is:inline type="module" set:html={script} />
 
 <style is:global>
   @layer components {
-    .tint-card {
+    .color-button-card {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       place-items: center;

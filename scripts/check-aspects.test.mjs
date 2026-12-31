@@ -43,6 +43,8 @@ for (const [name, problems, message] of [
   ["a class that names a look, in the markup alone", () => after(BUTTON, "<slot />", '<i class="embossed" /><slot />'), /the class "embossed" says how/],
   ["a variant that names a look, in the type", () => after(BUTTON, '"secondary"', '"outline"'), /the variant "outline" says how/],
   ["a variant that names a look, in the CSS", () => added('.card[data-variant="solid"] { color: red }'), /the variant "solid" says how/],
+  ["a class that says it throws a shade", () => page('<i class="layer casts"></i>'), /the class "casts" says how/],
+  ["a look in the middle of a name", () => added(".save-tint-card { color: red }"), /the class "save-tint-card" says how/],
   ["a flag that is not registered", () => after(RELIEF, "style(--thejase-relief: debossed)", "style(--thejase-shiny: yes)"), /--thejase-shiny is no flag/],
   ["a flag that inherits", () => after(CONTRACT, 'syntax: "unlit | lit"; inherits: false', 'syntax: "unlit | lit"; inherits: true'), /the flag --thejase-lit inherits/],
   ["a wrong word for a flag", () => after(BUTTON, "--thejase-relief: embossed", "--thejase-relief: embosed"), /has no word "embosed"/],

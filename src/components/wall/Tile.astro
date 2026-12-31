@@ -28,7 +28,7 @@ const { name } = wordsOf(company);
 const levels = import.meta.glob<Levels>("../../exhibits/*/home-page/levels.js", { eager: true, import: "default" });
 const { parts = [], pictures = [], fades = [] } = levels[`../../exhibits/${company}/home-page/levels.js`] ?? {};
 /* What hangs over the picture of the tile, and how high. The photograph lies under it. */
-const layers = [...parts.map(([part, height, isFlat]) => [part, height / 4, `${isFlat === "shape" ? "near shape" : isFlat ? "near" : "near casts"}${fades.includes(part) ? " fades" : ""}`]), ...pictures.map((part) => [part, -1, "under"])];
+const layers = [...parts.map(([part, height, isFlat]) => [part, height / 4, `${isFlat === "shape" ? "near shape" : isFlat ? "near" : "near plate"}${fades.includes(part) ? " fades" : ""}`]), ...pictures.map((part) => [part, -1, "under"])];
 const neighbor = cornerOfNeighbor(company);
 const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
 ---
@@ -41,7 +41,7 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
       <div class="inner stack">
         <Ground company={company} />
       </div>
-      <div class="screen casts" data-parallax-parts={JSON.stringify(layers)}>{isLater ? <Later><HomePage /></Later> : <HomePage />}</div>
+      <div class="screen plate" data-parallax-parts={JSON.stringify(layers)}>{isLater ? <Later><HomePage /></Later> : <HomePage />}</div>
     </div>
   </a>
 </li>

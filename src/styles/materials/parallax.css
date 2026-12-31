@@ -9,14 +9,14 @@
    --thejase-pull-speed       how fast it is pulled out and goes back, as a number: 2 is twice as fast. It is read when somebody touches the element. 1
    --thejase-parallax-lean    how far the layers turn to the pointer. 4deg
    --thejase-parallax-far     how far away the camera is, as a length. 1200px
-   --thejase-parallax-shade   how dark the shade of a layer with the class .casts is, from 0 to 1. 0.3
-   --thejase-parallax-over    set on a child with .casts: how many levels it hangs over what its shade falls on. 1
-   data-parallax-parts        set on a child: a JSON list of [selector, level, names] for the parts of it that are layers too, also inside a shadow root. The names are near, near casts, near shape for a thing that is cut out and throws a shade in its own shape, or under for a photograph that lies under the child and fills its own frame
+   --thejase-parallax-shade   how dark the shade of a layer with the class .plate is, from 0 to 1. 0.3
+   --thejase-parallax-over    set on a child with .plate: how many levels it hangs over what its shade falls on. 1
+   data-parallax-parts        set on a child: a JSON list of [selector, level, names] for the parts of it that are layers too, also inside a shadow root. The names are near, near plate, near shape for a thing that is cut out and throws a shade in its own shape, or under for a photograph that lies under the child and fills its own frame
    --thejase-parallax-room-x  is for reading: how far a part can move before it leaves the child that it hangs over, with -y. No part leaves it. scripts/materials/pull.js measures both
    --thejase-parallax-side    is for reading: the shorter side of a photograph
    --thejase-pull             is for reading: how far it is pulled out, from 0 to 1, and a little more when it swings. scripts/materials/pull.js writes it here, or on the tile around it
    --thejase-pull-to          where the pull goes. A component sets it for its own states
-   Owns transform and transform-origin of the children, and the shade of .casts. */
+   Owns transform and transform-origin of the children, and the shade of .plate. */
 @property --thejase-parallax-level { syntax: "<number>"; inherits: false; initial-value: 0 }
 @property --thejase-parallax-shade { syntax: "<number>"; inherits: true; initial-value: 0.3 }
 @property --thejase-parallax-spread { syntax: "<length>"; inherits: true; initial-value: 4px }
@@ -65,15 +65,15 @@
       drop-shadow(calc(sin(var(--thejase-light-azimuth) - var(--thejase-thing-turn, 0deg)) * -0.25 * var(--_layer-drop)) calc(cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn, 0deg)) * 0.25 * var(--_layer-drop)) calc(0.12 * var(--_layer-drop)) rgb(10 16 40 / calc(0.22 * min(1, var(--_layer-pull)))))
       drop-shadow(calc(sin(var(--thejase-light-azimuth) - var(--thejase-thing-turn, 0deg)) * -0.8 * var(--_layer-drop)) calc(cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn, 0deg)) * 0.9 * var(--_layer-drop)) calc(0.55 * var(--_layer-drop)) rgb(10 16 40 / calc(0.24 * min(1, var(--_layer-pull)))));
   }
-  .is-pulled *::part(casts) { box-shadow: var(--_layer-shade) }
+  .is-pulled *::part(plate) { box-shadow: var(--_layer-shade) }
   /* It gets larger by as much as it moves, so its frame stays full. */
   .is-pulled *::part(under) {
     --_layer-most: calc(0.045 * var(--thejase-parallax-side));
     translate: clamp(-1 * var(--_layer-most), var(--_layer-aside), var(--_layer-most)) clamp(-1 * var(--_layer-most), var(--_layer-down), var(--_layer-most));
     scale: calc(1 + 0.095 * min(1, var(--_layer-pull)));
   }
-  :is(.is-pulled, .is-pulled .stack) > .casts { box-shadow: var(--_layer-shade) }
-  :is(.is-pulled, .is-pulled .stack) > .casts:is(svg) { box-shadow: none; filter: drop-shadow(var(--_layer-shade)) }
+  :is(.is-pulled, .is-pulled .stack) > .plate { box-shadow: var(--_layer-shade) }
+  :is(.is-pulled, .is-pulled .stack) > .plate:is(svg) { box-shadow: none; filter: drop-shadow(var(--_layer-shade)) }
 
   @media (prefers-reduced-motion: reduce) { .stack { --thejase-parallax-lean: 0deg; --thejase-parallax-spread: 0px } }
 }

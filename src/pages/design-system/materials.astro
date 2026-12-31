@@ -40,7 +40,7 @@ const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase
     <h2>{say.together}</h2>
     <dl class="classes">{say.classes.map(({ name, says }) => <div><dt><code>{name}</code></dt><dd>{says}</dd></div>)}</dl>
     <ul class="swatches">
-      {mixes.map((mix) => <li><div {...swatch(mix)}>{mix.includes(P!) && [1, 2].map((level) => <i class="layer casts" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{mix.join(", ")}</code></li>)}
+      {mixes.map((mix) => <li><div {...swatch(mix)}>{mix.includes(P!) && [1, 2].map((level) => <i class="layer plate" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{mix.join(", ")}</code></li>)}
       <li><p class="swatch letters"><em><span class="word-ink">{say.word}</span></em></p><code>--thejase-ink: foiled</code></li>
     </ul>
   </section>
@@ -52,7 +52,7 @@ const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase
       <div class="option">
         <h3><code>{option}</code></h3>
         <p><Terms text={does} />. {say.without}: {without}.</p>
-        <ul class="swatches">{values.map((value) => <li><div {...swatch([T, R, /foiled/.test(option) && O, /parallax/.test(option) && P])} data-neighbor={isCut(option) ? "bottom-left" : undefined} style={styleOf(option, value)}>{/parallax/.test(option) && [1, 2].map((level) => <i class="layer casts" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{value}</code></li>)}</ul>
+        <ul class="swatches">{values.map((value) => <li><div {...swatch([T, R, /foiled/.test(option) && O, /parallax/.test(option) && P])} data-neighbor={isCut(option) ? "bottom-left" : undefined} style={styleOf(option, value)}>{/parallax/.test(option) && [1, 2].map((level) => <i class="layer plate" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{value}</code></li>)}</ul>
       </div>
     ))}
   </section>

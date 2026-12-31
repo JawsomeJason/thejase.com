@@ -43,7 +43,7 @@ test("every open tile keeps its promises, from 320 to 1920 px", async () => {
         const ownLogos = [...tile.querySelector(".screen > *").shadowRoot.querySelectorAll(".logo, .mark")].filter((logo) => logo.checkVisibility() && isInside(boxOf(logo))).length;
         const fade = getComputedStyle(tile.querySelector(".shine"));
         const [wide, high] = ["wide", "high"].map((side) => parseFloat(fade.getPropertyValue(`--thejase-tiled-cut-${side}`)) || 0);
-        const casts = [...tile.querySelector(".screen > *").shadowRoot.querySelectorAll("[part~=casts]")].filter((part) => part.checkVisibility()).map(boxOf).filter(({ width }) => width > 0);
+        const casts = [...tile.querySelector(".screen > *").shadowRoot.querySelectorAll("[part~=plate]")].filter((part) => part.checkVisibility()).map(boxOf).filter(({ width }) => width > 0);
         const spaces = [inner.left - outer.left, outer.right - inner.right, inner.top - outer.top, outer.bottom - inner.bottom].filter((space) => space < 20);
         return { brand: tile.dataset.brand, outer, inner, logo, ownLogos, casts, spaces, cut: wide * high, words: tile.querySelector("a").innerText.trim(), name: tile.querySelector(".visually-hidden").textContent, hasLogo: logo.right > outer.left && logo.left < outer.right && logo.bottom > outer.top && logo.top < outer.bottom };
       });

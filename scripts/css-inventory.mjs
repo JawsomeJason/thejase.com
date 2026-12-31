@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readCss, readSources } from "./read-css.mjs";
 
-export const ASPECTS = ["formed", "foiled", "tiled", "parallax", "hologram", "cut"];
+export const ASPECTS = ["formed", "foiled", "tiled", "parallax", "hologram", "cut", "casts", "tint"];
 const LOOKS = /^(?:is-)?(?:big|small|large|wide|narrow|tall|short|round|square|bold|thin|thick|italic|dark|light|bright|pale|soft|flat|low|high|left|right|top|bottom|center|centered|padded|framed|branded|tint|paint|over|cover|twice|red|green|blue|orange|yellow|purple|pink|gr[ae]y|white|black|raised|swollen|sunken|embossed|debossed|neumorphic|lit|unlit|outline|outlined|solid|filled|ghost|plain|loud|shiny)$/;
 const NOT_A_LOOK = new Set(["formed-shade", "hologram-line"]);
 
@@ -16,7 +16,7 @@ const STATE = /:(?:hover|active|focus(?:-visible|-within)?|checked|disabled|enab
 
 export const looksOf = (selector) =>
   [...selector.matchAll(/\.(-?[A-Za-z_][\w-]*)/g)].map(([, name]) => name)
-    .filter((name) => !NOT_A_LOOK.has(name) && (LOOKS.test(name) || ASPECTS.some((aspect) => name === aspect || name.startsWith(`${aspect}-`))));
+    .filter((name) => !NOT_A_LOOK.has(name) && (LOOKS.test(name) || name.split("-").some((word) => ASPECTS.includes(word))));
 
 export const kindOf = (selector) => (looksOf(selector).length ? "look" : STATE.test(selector) ? "state" : "thing");
 
