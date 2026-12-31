@@ -51,6 +51,8 @@ In this record, a move is the animation between a tile and its page. The lamp is
 - The two tests for pages that load ahead use one tile each.
 - No test looks at the properties that change between two company pages.
 
+`pnpm check` holds one more line for the home page. A release stops when a phone waits for a tile below its first window, or loads the pictures of such a tile at once. This is a fault in the code, not a weight.
+
 ### Lines that warn
 
 These lines are goals. The code calls them `GOALS` in `scripts/audit/checks.mjs` and `WEIGHT_GOALS_KIB` in `scripts/check.mjs`.
@@ -110,6 +112,8 @@ The command opens the page five times with an empty cache. It slows the network 
 
 - To measure a version that is not live, run `pnpm build` and `pnpm preview`, and give the address that it prints. To compare two versions, build each in a checkout of its own, and give each preview its own port.
 - Do not use the default time of Lighthouse. Lighthouse loads the page fast and [calculates the slow time](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md).
+- Measure over the protocol that the live site speaks, which is HTTP/2. `pnpm preview` speaks HTTP/1.1. There a page can look fast that is slow on the live site.
+- After a release, measure the live site. Say that a goal is reached only when the live site reaches it.
 - Close other heavy programs first. If the fastest and the slowest run are far apart, measure again.
 - Compare only numbers from the same command. Measure two versions in turns on the same computer, and run the command at least three times for each. Call one faster only when all its medians are below all medians of the other.
 - For frames, record the page in the **Performance** panel of the Chromium tools, with the processor slowed four times. Look at the page in WebKit and Firefox too. A shadow made with `filter` can be fast in one engine and slow in another.
