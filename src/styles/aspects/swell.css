@@ -1,14 +1,14 @@
 /* swell: draws two words of --thejase-relief on ::before. The paper swells up softly under a thing that is "swollen", or sinks in when its height is less than 0. A thing that is "raised" stands on the paper and throws a small shade on it.
-   --thejase-formed-height    how far it stands out, in px without a unit. Less than 0 is a hollow. 8
-   --thejase-formed-color     a color that is printed on it. A thing with a background of its own says #0000
-   --thejase-formed-sheet     the color of the sheet around it. The background of the page
-   --thejase-formed-tint      how much of its own color a raised thing gives to its shade while somebody touches it, from 0 to 1. 0.7
-   --thejase-formed-rim       a color for a line of 1 px inside the edge of a raised thing, which makes its round corners full. None
+   --thejase-relief-height    how far it stands out, in px without a unit. Less than 0 is a hollow. 8
+   --thejase-relief-color     a color that is printed on it. A thing with a background of its own says #0000
+   --thejase-relief-sheet     the color of the sheet around it. The background of the page
+   --thejase-relief-tint      how much of its own color a raised thing gives to its shade while somebody touches it, from 0 to 1. 0.7
+   --thejase-relief-rim       a color for a line of 1 px inside the edge of a raised thing, which makes its round corners full. None
    The shade is a deep tone of the color it falls on, and the lit side is that color with more light. On white paper the lit side is the white itself, so there the shade alone makes the form.
    The thing gives itself position: relative, isolation: isolate and a radius, because no style query reaches its own element. Where the browser forces its colors there is no shade, so it gives itself a border there too.
    Owns box-shadow, background-color, outline and transition of ::before for these two words. relief.css owns them for the others. */
-@property --thejase-formed-now { syntax: "<number>"; inherits: true; initial-value: 0 }
-@property --thejase-formed-print { syntax: "<color>"; inherits: true; initial-value: #0000 }
+@property --thejase-relief-now { syntax: "<number>"; inherits: true; initial-value: 0 }
+@property --thejase-relief-print { syntax: "<color>"; inherits: true; initial-value: #0000 }
 /* The steps are registered, so a browser works each of them out once. Without that it writes every step into the next, and a hundred keys that turn with the lamp cost twice the style work. */
 @property --_swell-up { syntax: "<number>"; inherits: false; initial-value: 0 }
 @property --_swell-east { syntax: "<number>"; inherits: false; initial-value: 0 }
@@ -36,16 +36,16 @@
       pointer-events: none;
       --thejase-lamp-side: inherit;
       --_state: 1;
-      --thejase-formed-now: calc(var(--thejase-formed-height, 8) * var(--_state));
-      --thejase-formed-print: var(--thejase-formed-color, var(--thejase-tiled-color, var(--thejase-formed-sheet, var(--thejase-color-background))));
-      --_swell-up: clamp(-1, 99 * var(--thejase-formed-now), 1);
+      --thejase-relief-now: calc(var(--thejase-relief-height, 8) * var(--_state));
+      --thejase-relief-print: var(--thejase-relief-color, var(--thejase-tile-color, var(--thejase-relief-sheet, var(--thejase-color-background))));
+      --_swell-up: clamp(-1, 99 * var(--thejase-relief-now), 1);
       --_swell-east: calc(-1 * sin(var(--thejase-lamp-side, var(--thejase-light-azimuth)) - var(--thejase-thing-turn)) * var(--_swell-up) * var(--thejase-light-slant, 1));
       --_swell-south: calc(cos(var(--thejase-lamp-side, var(--thejase-light-azimuth)) - var(--thejase-thing-turn)) * var(--_swell-up) * var(--thejase-light-slant, 1));
-      --_swell-far: calc(1px * max(var(--thejase-formed-now), -1 * var(--thejase-formed-now)));
-      --_swell-sheet: var(--thejase-formed-sheet, var(--thejase-color-background));
+      --_swell-far: calc(1px * max(var(--thejase-relief-now), -1 * var(--thejase-relief-now)));
+      --_swell-sheet: var(--thejase-relief-sheet, var(--thejase-color-background));
       --_swell-shade: color(from var(--_swell-sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4));
-      background-color: var(--thejase-formed-print);
-      transition: --thejase-formed-now var(--thejase-duration-normal) var(--thejase-ease-glide), --thejase-formed-print var(--thejase-duration-normal);
+      background-color: var(--thejase-relief-print);
+      transition: --thejase-relief-now var(--thejase-duration-normal) var(--thejase-ease-glide), --thejase-relief-print var(--thejase-duration-normal);
       --_swell-deep: color(from var(--_swell-sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4) / calc(0.18 + 0.4 * (1 - (r + g + b) / 3)));
       --_swell-glow: oklch(from var(--_swell-sheet) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h);
       box-shadow:
@@ -67,30 +67,30 @@
       pointer-events: none;
       --thejase-lamp-side: inherit;
       --_state: 1;
-      --thejase-formed-now: calc(var(--thejase-formed-height, 8) * var(--_state));
-      --thejase-formed-print: var(--thejase-formed-color, var(--thejase-tiled-color, var(--thejase-formed-sheet, var(--thejase-color-background))));
-      --_swell-up: clamp(-1, 99 * var(--thejase-formed-now), 1);
+      --thejase-relief-now: calc(var(--thejase-relief-height, 8) * var(--_state));
+      --thejase-relief-print: var(--thejase-relief-color, var(--thejase-tile-color, var(--thejase-relief-sheet, var(--thejase-color-background))));
+      --_swell-up: clamp(-1, 99 * var(--thejase-relief-now), 1);
       --_swell-east: calc(-1 * sin(var(--thejase-lamp-side, var(--thejase-light-azimuth)) - var(--thejase-thing-turn)) * var(--_swell-up) * var(--thejase-light-slant, 1));
       --_swell-south: calc(cos(var(--thejase-lamp-side, var(--thejase-light-azimuth)) - var(--thejase-thing-turn)) * var(--_swell-up) * var(--thejase-light-slant, 1));
-      --_swell-far: calc(1px * max(var(--thejase-formed-now), -1 * var(--thejase-formed-now)));
-      --_swell-sheet: var(--thejase-formed-sheet, var(--thejase-color-background));
+      --_swell-far: calc(1px * max(var(--thejase-relief-now), -1 * var(--thejase-relief-now)));
+      --_swell-sheet: var(--thejase-relief-sheet, var(--thejase-color-background));
       --_swell-shade: color(from var(--_swell-sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4));
-      background-color: var(--thejase-formed-print);
-      transition: --thejase-formed-now var(--thejase-duration-normal) var(--thejase-ease-glide), --thejase-formed-print var(--thejase-duration-normal);
+      background-color: var(--thejase-relief-print);
+      transition: --thejase-relief-now var(--thejase-duration-normal) var(--thejase-ease-glide), --thejase-relief-print var(--thejase-duration-normal);
       --thejase-pull: inherit;
-      --_swell-dye: calc(var(--thejase-formed-tint, 0.7) * clamp(0, var(--thejase-pull, 0), 1));
-      --_swell-shade-1: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.13), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.13) calc(15% * var(--_swell-dye)));
-      --_swell-shade-2: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.1), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.15) calc(50% * var(--_swell-dye)));
-      --_swell-shade-3: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.08), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.192) calc(85% * var(--_swell-dye)));
-      --_swell-shade-4: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.07), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.217) calc(100% * var(--_swell-dye)));
-      --_swell-shade-5: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.06), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.21) calc(100% * var(--_swell-dye)));
+      --_swell-dye: calc(var(--thejase-relief-tint, 0.7) * clamp(0, var(--thejase-pull, 0), 1));
+      --_swell-shade-1: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.13), oklch(from var(--thejase-relief-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.13) calc(15% * var(--_swell-dye)));
+      --_swell-shade-2: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.1), oklch(from var(--thejase-relief-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.15) calc(50% * var(--_swell-dye)));
+      --_swell-shade-3: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.08), oklch(from var(--thejase-relief-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.192) calc(85% * var(--_swell-dye)));
+      --_swell-shade-4: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.07), oklch(from var(--thejase-relief-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.217) calc(100% * var(--_swell-dye)));
+      --_swell-shade-5: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.06), oklch(from var(--thejase-relief-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.21) calc(100% * var(--_swell-dye)));
       box-shadow:
         calc(var(--_swell-east) * 0.4px) calc(var(--_swell-south) * 0.5px) 1px var(--_swell-shade-1),
         calc(var(--_swell-east) * 0.7px) calc(var(--_swell-south) * 1px) 2.4px var(--_swell-shade-2),
         calc(var(--_swell-east) * 1.1px) calc(var(--_swell-south) * 1.8px) 4.6px var(--_swell-shade-3),
         calc(var(--_swell-east) * 1.8px) calc(var(--_swell-south) * 2.9px) 7.6px var(--_swell-shade-4),
         calc(var(--_swell-east) * 2.5px) calc(var(--_swell-south) * 4px) calc(11px + 0cqw) var(--_swell-shade-5),
-        inset 0 0 1px 1px var(--thejase-formed-rim, #0000);
+        inset 0 0 1px 1px var(--thejase-relief-rim, #0000);
     }
   }
 

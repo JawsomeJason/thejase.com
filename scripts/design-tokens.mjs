@@ -135,7 +135,7 @@ export function designTokens(css) {
     const drawn = rule("relief", "::before", "style(--thejase-relief: embossed) or style(--thejase-relief: debossed)");
     return shadowOf(drawn["box-shadow"], { ...known, ...drawn, ...rule("relief", "::before", `style(--thejase-relief: ${kind})`), ...own });
   };
-  const field = { ...known, ...rule("formed", ".field"), "--thejase-formed-height": rule("contact", ":is(textarea, input)")["--thejase-formed-height"] };
+  const field = { ...known, ...rule("formed", ".field"), "--thejase-relief-height": rule("contact", ":is(textarea, input)")["--thejase-relief-height"] };
   const button = { "--thejase-elevation": known["--thejase-elevation-low"], "--thejase-lamp-fade": known["--thejase-lamp-fade-button"] };
   const shadows = {
     embossed: [`A thing that stands out of ${PAPER.name} paper, at elevation.low, in the light of the scene.`, relief("embossed", button)],

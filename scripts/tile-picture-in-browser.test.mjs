@@ -42,7 +42,7 @@ test("every open tile keeps its promises, from 320 to 1920 px", async () => {
         const isInside = (box) => box.width > 4 && box.height > 4 && box.left >= inner.left - 1 && box.right <= inner.right + 1 && box.top >= inner.top - 1 && box.bottom <= inner.bottom + 1;
         const ownLogos = [...tile.querySelector(".screen > *").shadowRoot.querySelectorAll(".logo, .mark")].filter((logo) => logo.checkVisibility() && isInside(boxOf(logo))).length;
         const fade = getComputedStyle(tile.querySelector(".shine"));
-        const [wide, high] = ["wide", "high"].map((side) => parseFloat(fade.getPropertyValue(`--thejase-tiled-cut-${side}`)) || 0);
+        const [wide, high] = ["wide", "high"].map((side) => parseFloat(fade.getPropertyValue(`--thejase-tile-cut-${side}`)) || 0);
         const casts = [...tile.querySelector(".screen > *").shadowRoot.querySelectorAll("[part~=plate]")].filter((part) => part.checkVisibility()).map(boxOf).filter(({ width }) => width > 0);
         const spaces = [inner.left - outer.left, outer.right - inner.right, inner.top - outer.top, outer.bottom - inner.bottom].filter((space) => space < 20);
         return { brand: tile.dataset.brand, outer, inner, logo, ownLogos, casts, spaces, cut: wide * high, words: tile.querySelector("a").innerText.trim(), name: tile.querySelector(".visually-hidden").textContent, hasLogo: logo.right > outer.left && logo.left < outer.right && logo.bottom > outer.top && logo.top < outer.bottom };
@@ -194,7 +194,7 @@ test("a strip at the side of a company page has the corner, the logo and the shi
   await wall.goto(home);
   const lookOf = (host) => {
     const [paint, logo] = [getComputedStyle(host.querySelector(".shine")), getComputedStyle(host.querySelector(".company-logo"))];
-    const fade = getComputedStyle(host).getPropertyValue("--thejase-foiled-strength");
+    const fade = getComputedStyle(host).getPropertyValue("--thejase-finish-strength");
     const placed = [".shine", ".company-logo"].map((part) => getComputedStyle(host.querySelector(part)).transform).filter((turn) => !/^(none|matrix\(1, 0, 0, 1, 0, 0\)|matrix3d\(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -[\d.]+, 0, 0, 0, 1\))$/.test(turn));
     return JSON.stringify({ placed, corner: getComputedStyle(host).borderTopLeftRadius, shine: [paint.opacity, fade], logo: logo.color });
   };

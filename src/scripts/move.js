@@ -66,7 +66,7 @@
   const CORNERS = { "top-left": "tl", "bottom-left": "bl", "bottom-right": "br" };
   const cutsOf = (tile) => {
     const look = getComputedStyle(one(".shine", tile));
-    const [width, height, inner] = ["wide", "high", "hollow"].map((side) => px(look.getPropertyValue(`--thejase-tiled-cut-${side}`)));
+    const [width, height, inner] = ["wide", "high", "hollow"].map((side) => px(look.getPropertyValue(`--thejase-tile-cut-${side}`)));
     return height ? { [CORNERS[tile.dataset.neighbor]]: { width, height, inner } } : {};
   };
   const within = (box, top, bottom) => ({ top: top - box.y, bottom: bottom - box.y });
@@ -83,7 +83,7 @@
   };
   const partsOf = (sheet) => [...sheet.querySelectorAll("*")].map(({ shadowRoot }) => shadowRoot).filter(Boolean).flatMap((site) => [...site.querySelectorAll("[part~=near]")]).filter((part) => !part.ownerSVGElement);   // a shape inside a drawing cannot have a name, and stays where it is in the picture
   const floating = (sheet, frame) => {
-    const queries = JSON.parse(sheet.dataset.parallaxParts ?? "[]").map(([query]) => query);
+    const queries = JSON.parse(sheet.dataset.stackParts ?? "[]").map(([query]) => query);
     return partsOf(sheet).flatMap((part) => {
       const [query, box] = [queries.find((query) => part.matches(query)), boxOf(part)];
       const isSeen = box.width > 0 && box.x < frame.x + frame.width && box.y < frame.y + frame.height && box.x + box.width > frame.x && box.y + box.height > frame.y;

@@ -23,7 +23,7 @@
     --thejase-answer-color: #26272a; /* the send button */
     --thejase-answer-paper: #f7f8f9; /* the field, the questions and your own messages */
 
-    --thejase-formed-color: var(--thejase-answer-paper);
+    --thejase-relief-color: var(--thejase-answer-paper);
     --_quiet: #4c4e53;
 
     position: relative;
@@ -88,7 +88,7 @@
     max-inline-size: 86%;
     padding: 0.45em 0.95em;
     border-radius: 1.2em;
-    --thejase-formed-height: 5;
+    --thejase-relief-height: 5;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
@@ -130,22 +130,22 @@
     vertical-align: middle;
   }
   .answer .answer-question {
-    --thejase-formed-height: 4;
+    --thejase-relief-height: 4;
     margin-inline: -0.1em;
     padding-block: max(0.2em, 12.5px - 0.7em); /* at least 24 px for a finger */
   }
   .answer .answer-question.is-answered {
-    --thejase-formed-height: 0;
-    --thejase-formed-color: transparent;
+    --thejase-relief-height: 0;
+    --thejase-relief-color: transparent;
   }
   .answer .answer-question:is(.is-now, .is-away) {
-    --thejase-formed-height: -4;
-    --thejase-formed-color: rgb(0 0 0 / 0.04);
+    --thejase-relief-height: -4;
+    --thejase-relief-color: rgb(0 0 0 / 0.04);
     color: var(--_quiet);
   }
   @media (hover: hover) {
     .answer .answer-question.is-answered:not(.is-now, .is-away):hover {
-      --thejase-formed-color: rgb(255 255 255 / 0.55);
+      --thejase-relief-color: rgb(255 255 255 / 0.55);
     }
   }
 
@@ -157,13 +157,13 @@
     align-items: end;
     margin: 0;
     border-radius: 1.45em;
-    --thejase-formed-height: 6;
+    --thejase-relief-height: 6;
   }
   .answer-field:has(> button:focus-visible) {
-    --thejase-formed-height: 9;
+    --thejase-relief-height: 9;
   }
   .answer-field:has(> button:active) {
-    --thejase-formed-height: -3;
+    --thejase-relief-height: -3;
   }
   /* Both rows open and close by their own height. */
   .answer-draft,

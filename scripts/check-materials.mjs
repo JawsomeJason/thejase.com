@@ -13,7 +13,7 @@ const soft = (value) => value.split(/,(?![^(]*\))/).some((one) => {
 const RULES = [
   { finds: /\.style\.(?:boxShadow|filter)\b/g, use: 'the flag "--thejase-relief" of src/styles/aspects/contract.css' },
   { finds: /(?<![\w-])box-shadow:\s*var\(--_[\w-]+\)/g, use: 'the flag "--thejase-relief" of src/styles/aspects/contract.css' },
-  { finds: /(?<![\w-])perspective(?:\(|:)/g, use: 'the class "stack", and --thejase-parallax-level for each layer' },
+  { finds: /(?<![\w-])perspective(?:\(|:)/g, use: 'the class "stack", and --thejase-stack-level for each layer' },
   { finds: /box-shadow:\s*([^;}]+)/g, when: ([, value]) => soft(value), use: 'the flag "--thejase-relief" of src/styles/aspects/contract.css' },
   { finds: /\b(?:drop-shadow\([^)]*\)|text-shadow:\s*(?!none)[^;}]+)/g, use: 'the flag "--thejase-relief" of src/styles/aspects/contract.css' },
   { finds: /(?:longer hue|(?:-webkit-)?background-clip:\s*text)/g, use: 'the flag "--thejase-ink" on a word with a .word-ink in it, or the class "foil-sheet"' },

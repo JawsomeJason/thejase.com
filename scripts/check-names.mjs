@@ -14,13 +14,13 @@ const EXHIBIT = /^src\/exhibits\/([^/]+)\//;
 const NAME = /(?<![\w-])--[A-Za-z_][\w-]*/g;
 /** What a component may set again: it turns a part of the page to other colors. */
 const RESET = new Set(["--thejase-color-brand", "--thejase-color-on-brand", "--thejase-color-logo", "--thejase-color-background", "--thejase-turn"]);
-const MATERIALS = /^src\/styles\/materials\//;
+const MATERIALS = /^src\/styles\/(?:materials|aspects)\//;
 const CONTRACT = "src/styles/aspects/contract.css";
-const OPTION = /--thejase-(?:tiled|formed|foiled|hologram|parallax|pull|light)(?:-[\w-]*\w|\b)/g;
+const OPTION = /--thejase-(?:relief|finish|ink|hologram|stack|pull|light)(?:-[\w-]*\w|\b)/g;
 const SHARED = /(?<![\w-])(--thejase-(?:tile|company|move|pager|control|form|table)-[\w-]*\w)["'`]?\s*[:,]/g;
 const PUBLIC_PIECE_PROPERTIES = new Set(["--film-disc", "--strip-open"]);
 /** An option of a small thing. The thing gives it a default, and the table sets it. */
-const OPTION_OF_A_THING = /^--thejase-(?:answer|chat|dial|drum|film|foil|foiled|formed|globe|invite|keyboard|light|messages|pull|stay|strip|table|task|thermostat|tiled|tint|weather)(?:-|$)/;
+const OPTION_OF_A_THING = /^--thejase-(?:answer|chat|dial|drum|film|finish|foil|globe|ink|invite|keyboard|light|messages|pull|relief|stay|strip|table|task|thermostat|weather)(?:-|$)/;
 const OUTSIDE_LAYERS = /^@(?:layer|font-face|property|keyframes|view-transition|page|import)\b/;
 
 const READS_HISTORY = /\bnavigation\??\.(?:entries|currentEntry|traverseTo|back)\b|\bhistory\.(?:back|go)\(/g;

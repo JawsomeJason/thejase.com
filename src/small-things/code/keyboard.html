@@ -82,7 +82,7 @@
     border-radius: 0.42em;
     /* Pressed into the ground */
     --thejase-relief: swollen;
-    --thejase-formed-height: calc(var(--_step) * -1);
+    --thejase-relief-height: calc(var(--_step) * -1);
   }
   .keyboard:not(.is-by-pointer) .keyboard-display:has(:focus-visible) {
     outline: 2px solid;
@@ -205,7 +205,7 @@
     position: absolute;
     isolation: isolate;
     --thejase-relief: swollen;
-    --thejase-formed-height: calc(var(--_step) * var(--_lift));
+    --thejase-relief-height: calc(var(--_step) * var(--_lift));
     border-radius: 0.24em;
   }
   .keyboard-sign {
@@ -218,8 +218,8 @@
   .keyboard-keys button:active .keyboard-cap,
   .keyboard-keys .is-down .keyboard-cap,
   .keyboard-keys .is-locked .keyboard-cap {
-    --thejase-formed-height: calc(var(--_step) * -2.6 * var(--_lift));
-    --thejase-formed-color: color-mix(in srgb, var(--thejase-keyboard-ink) 9%, transparent);
+    --thejase-relief-height: calc(var(--_step) * -2.6 * var(--_lift));
+    --thejase-relief-color: color-mix(in srgb, var(--thejase-keyboard-ink) 9%, transparent);
   }
   .keyboard-keys .is-down b {
     translate: 0.03em 0.05em;
@@ -259,7 +259,7 @@
     position: relative;
     isolation: isolate;
     --thejase-relief: swollen;
-    --thejase-formed-height: var(--_step);
+    --thejase-relief-height: var(--_step);
     display: block;
     inline-size: 14px;
     block-size: 40px;

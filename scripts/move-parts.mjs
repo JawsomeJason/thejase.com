@@ -94,7 +94,7 @@ function watch() {
   });
 }
 
-export const floatsOf = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll(".tile[data-brand]")].map((tile) => [tile.dataset.brand, JSON.parse(tile.querySelector("[data-parallax-parts]")?.dataset.parallaxParts ?? "[]").map(([query]) => query)])));
+export const floatsOf = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll(".tile[data-brand]")].map((tile) => [tile.dataset.brand, JSON.parse(tile.querySelector("[data-stack-parts]")?.dataset.stackParts ?? "[]").map(([query]) => query)])));
 
 export const prepare = (page) => page.addInitScript(watch);
 

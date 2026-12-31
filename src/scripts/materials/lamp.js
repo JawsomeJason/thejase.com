@@ -35,7 +35,7 @@ const partsOf = (color) => {
 const tintOf = (node) => {
   const pull = Math.max(0, Math.min(1, Number(node.style.getPropertyValue("--thejase-pull"))));
   if (!pull) return [0, 0, 0, 0];
-  const style = getComputedStyle(node), tint = Number(style.getPropertyValue("--thejase-formed-tint") || 0.7);
+  const style = getComputedStyle(node), tint = Number(style.getPropertyValue("--thejase-relief-tint") || 0.7);
   return [...partsOf(style.getPropertyValue("--thejase-color-brand") || "#000").map((part) => part * 0.8), tint * pull];
 };
 
@@ -60,7 +60,7 @@ const physics = () => {
 };
 const printOf = (node) => {
   const pull = Math.max(0, Math.min(1, Number(node.style.getPropertyValue("--thejase-pull"))));
-  return pull ? [...partsOf(getComputedStyle(node).getPropertyValue("--thejase-formed-print")), 1] : [0, 0, 0, 0];
+  return pull ? [...partsOf(getComputedStyle(node).getPropertyValue("--thejase-relief-print")), 1] : [0, 0, 0, 0];
 };
 
 function draw(part) {
@@ -136,7 +136,7 @@ async function start() {
   const know = (node) => { swollen.add(node); node.getAnimations({ subtree: true }).find(({ animationName, effect }) => animationName === "lit" && effect.target === node)?.cancel(); };
   for (const node of known) if (isSwollen(node)) know(node);
   const isInside = (node) => { for (let at = node.parentElement; at; at = at.parentElement) if (swollen.has(at) || at.matches(STANDS)) return true; return false; };
-  const isSmall = (node) => node.matches(SMALL) || (isSwollen(node) && Number(getComputedStyle(node, "::before").getPropertyValue("--thejase-formed-now")) < 0);
+  const isSmall = (node) => node.matches(SMALL) || (isSwollen(node) && Number(getComputedStyle(node, "::before").getPropertyValue("--thejase-relief-now")) < 0);
   const onPaper = [...document.querySelectorAll(STANDS), ...swollen].filter((node) => !node.closest(NOT_ON_PAPER));
   const things = onPaper.filter((node) => !isSmall(node) && !isInside(node));
   const hosts = Map.groupBy(things, (node) => node.closest(".table") ?? document.body);
@@ -204,7 +204,7 @@ async function start() {
   addEventListener("scroll", ask, { passive: true });
   /* While a thing turns or is pressed, it is measured again in each frame. */
   for (const kind of ["transitionrun", "transitionend", "transitioncancel"]) document.addEventListener(kind, ({ propertyName, target }) => {
-    const moving = { "--thejase-thing-turn": turning, "--thejase-formed-rise": sinking }[propertyName];
+    const moving = { "--thejase-thing-turn": turning, "--thejase-relief-rise": sinking }[propertyName];
     if (!moving) return;
     if (kind === "transitionrun") moving.add(target);
     else if (moving.delete(target)) refit();

@@ -17,10 +17,10 @@ export async function openStillTiles(page) {
       own.textContent = `${still} * { pointer-events: auto !important }`;
       root.append(own);
       for (const node of root.querySelectorAll("[inert]")) node.removeAttribute("inert");
-      for (const [query, level, names] of JSON.parse(tile.querySelector("[data-parallax-parts]").dataset.parallaxParts))
+      for (const [query, level, names] of JSON.parse(tile.querySelector("[data-stack-parts]").dataset.stackParts))
         for (const part of root.querySelectorAll(query)) {
           part.part.add(...names.split(" "));
-          part.style.setProperty("--thejase-parallax-level", level);
+          part.style.setProperty("--thejase-stack-level", level);
         }
       tile.classList.add("held");
       tile.querySelector(":scope > a").classList.add("is-pulled");

@@ -171,7 +171,7 @@ test("each slider of the Materials page changes the tile, says its line of CSS, 
   await page.waitForTimeout(1500);
   for (const row of await page.locator(".trial [data-option]").all()) {
     const option = await row.getAttribute("data-option"), slider = row.locator("input");
-    await film.evaluate((sheet, isOn) => { sheet.disabled = isOn; }, option === "--thejase-parallax-reach");
+    await film.evaluate((sheet, isOn) => { sheet.disabled = isOn; }, option === "--thejase-stack-reach");
     const seen = [];
     for (const key of ["Home", "End"]) {
       await slider.focus();

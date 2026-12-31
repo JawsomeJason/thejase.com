@@ -64,7 +64,7 @@ const { names, stop } = labels.table;
 
   @layer page {
     /* The field of the small things is a little darker than the paper. A page that begins with the table is that field to its end. */
-    .table, body:has(> main > .table:first-child) { --thejase-formed-sheet: oklch(from var(--thejase-color-background) calc(l - 0.028) c h) }
+    .table, body:has(> main > .table:first-child) { --thejase-relief-sheet: oklch(from var(--thejase-color-background) calc(l - 0.028) c h) }
     .table {
       position: relative;
       max-inline-size: var(--thejase-container-wall);
@@ -72,7 +72,7 @@ const { names, stop } = labels.table;
       padding: var(--thejase-spacing-chapter) var(--thejase-spacing-page) calc(var(--thejase-spacing-chapter) * 0.6 + var(--thejase-table-foot, 0px));
 
       /* The ground runs to both sides of the window. White vinyl needs it. */
-      &::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--thejase-formed-sheet) }
+      &::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--thejase-relief-sheet) }
 
       > :is(h2, header) {
         position: absolute;

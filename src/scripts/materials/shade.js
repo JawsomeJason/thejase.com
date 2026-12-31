@@ -143,13 +143,13 @@ const inkOf = (color) => {
 /** The browser gives these lengths as px, as a percentage, or as a calc() with one of each. */
 const pxOf = (text, whole) => [...text.matchAll(/([+-]?)\s*([\d.]+)(px|%)/g)].reduce((sum, [, sign, number, unit]) => sum + (sign === "-" ? -1 : 1) * Number(number) * (unit === "%" ? whole / 100 : 1), 0);
 function cutOf(style, wide, high) {
-  const across = pxOf(style.getPropertyValue("--thejase-tiled-across"), wide), down = pxOf(style.getPropertyValue("--thejase-tiled-down"), high);
-  return across && down ? [across, down, Number.parseFloat(style.getPropertyValue("--thejase-tiled-gap") || style.getPropertyValue("--thejase-spacing-gutter")) || 16, 0] : undefined;
+  const across = pxOf(style.getPropertyValue("--thejase-tile-across"), wide), down = pxOf(style.getPropertyValue("--thejase-tile-down"), high);
+  return across && down ? [across, down, Number.parseFloat(style.getPropertyValue("--thejase-tile-gap") || style.getPropertyValue("--thejase-spacing-gutter")) || 16, 0] : undefined;
 }
 
 /* A thing on the table turns with its name, so the turn stands on the parent of both. */
 const turnOf = (node) => { let turn = 0; for (let at = node; at; at = at.parentElement) turn += parseFloat(getComputedStyle(at).rotate) || 0; return turn * (Math.PI / 180); };
-const heightOf = (node) => Number(getComputedStyle(node, "::before").getPropertyValue("--thejase-formed-now"));
+const heightOf = (node) => Number(getComputedStyle(node, "::before").getPropertyValue("--thejase-relief-now"));
 function outlineOf(node, [left, top]) {
   const box = node.getBoundingClientRect(), style = getComputedStyle(node), [wide, high] = [node.offsetWidth, node.offsetHeight];
   const corner = Math.min(pxOf(style.borderTopLeftRadius, Math.min(wide, high)), wide / 2, high / 2);
@@ -245,7 +245,7 @@ export async function sheetOn(host, nodes) {
     },
     /** Reads how far each thing stands out at this moment. CSS moves the depth (formed.css). */
     rise(share) {
-      things.forEach(({ node }, i) => { rises[i] = (node.matches(".tile, .sticker") ? Number(getComputedStyle(node).getPropertyValue("--thejase-formed-rise")) : heightOf(node)) * share; });
+      things.forEach(({ node }, i) => { rises[i] = (node.matches(".tile, .sticker") ? Number(getComputedStyle(node).getPropertyValue("--thejase-relief-rise")) : heightOf(node)) * share; });
       gl.uniform1fv(place("rises"), rises);
       set("highest", Math.max(0.1, ...rises));
     },

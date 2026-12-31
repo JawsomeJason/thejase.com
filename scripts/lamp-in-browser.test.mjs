@@ -153,7 +153,7 @@ test("what is pressed into the paper keeps its shade under the lamp, on the page
   for (const address of pages) {
     await page.goto(new URL(address, home).href);
     await page.waitForTimeout(400);
-    const shades = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((node) => getComputedStyle(node).getPropertyValue("--thejase-relief") === "swollen" && node.checkVisibility() && Number(getComputedStyle(node, "::before").getPropertyValue("--thejase-formed-now")) < 0).map((node) => [node.className, getComputedStyle(node, "::before").boxShadow]));
+    const shades = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((node) => getComputedStyle(node).getPropertyValue("--thejase-relief") === "swollen" && node.checkVisibility() && Number(getComputedStyle(node, "::before").getPropertyValue("--thejase-relief-now")) < 0).map((node) => [node.className, getComputedStyle(node, "::before").boxShadow]));
     hollows += shades.length;
     flat.push(...shades.filter(([, shade]) => shade === "none").map(([name]) => `${address}: ${name}`));
   }
@@ -268,8 +268,8 @@ test("no line runs along the step of a stepped tile under the lowest lamp", asyn
   };
   for (const tile of await tiles.all()) {
     const step = await tile.evaluate((node) => {
-      const probe = node.appendChild(document.createElement("i")), size = (name) => `max(var(--thejase-tiled-${name}), -1 * var(--thejase-tiled-${name}))`;
-      probe.style.cssText = `position:absolute;visibility:hidden;--thejase-tiled-across:inherit;--thejase-tiled-down:inherit;inline-size:${size("across")};block-size:${size("down")}`;
+      const probe = node.appendChild(document.createElement("i")), size = (name) => `max(var(--thejase-tile-${name}), -1 * var(--thejase-tile-${name}))`;
+      probe.style.cssText = `position:absolute;visibility:hidden;--thejase-tile-across:inherit;--thejase-tile-down:inherit;inline-size:${size("across")};block-size:${size("down")}`;
       const box = node.getBoundingClientRect(), { width: across, height: down } = probe.getBoundingClientRect();
       probe.remove();
       const isLeft = node.matches("[data-neighbor=top-left], [data-neighbor=bottom-left]"), isTop = node.matches("[data-neighbor=top-left], [data-neighbor=top-right]");

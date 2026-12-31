@@ -54,7 +54,7 @@ const Title = isTile ? "h2" : "h1";
       :is(textarea, input) {
         display: block;
         inline-size: 100%;
-        --thejase-formed-height: -3;
+        --thejase-relief-height: -3;
         padding: var(--thejase-spacing-sm) var(--thejase-spacing-md);
         border-radius: var(--thejase-radius-lg);
         resize: none;
@@ -92,7 +92,7 @@ const Title = isTile ? "h2" : "h1";
       display: grid;
       grid-template-rows: minmax(0, 1fr);
       place-items: center;
-      --thejase-formed-height: 2.5;   /* as high as every tile */
+      --thejase-relief-height: 2.5;   /* as high as every tile */
       cursor: text;
       outline: 0;
 
@@ -113,13 +113,13 @@ const Title = isTile ? "h2" : "h1";
         @container (max-width: 480px) { .fields { max-inline-size: none } }
       }
       &[data-open] {
-        --thejase-formed-height: 0;
-        --thejase-tiled-across: 0px;
+        --thejase-relief-height: 0;
+        --thejase-tile-across: 0px;
         position: fixed;
         inset: 0;
         box-sizing: border-box;
         border: 16px solid #0000;   /* no-token: the page scrolls inside this frame */
-        --thejase-tiled-corner: 0px;
+        --thejase-tile-corner: 0px;
         &::before { content: none !important }   /* the form itself is the paper here, and tiled.css is in a later layer */
         z-index: var(--thejase-z-open);
         grid-area: auto;

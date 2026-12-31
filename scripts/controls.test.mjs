@@ -74,6 +74,8 @@ test("a look comes back the same from the page and from a link", () => {
 test("a link can only bring what the list allows", () => {
   for (const bad of ["color-text:#fff", "z-open:9", "lamp-height:5", "lamp-height:701", "lamp-height:1e2", "paper-grain:url(x)", "paper-grain:constructor", "color-background:red", "color-background:oklch(0.9 0.02 50)", "color-background:#fff", "elevation-high:21", "color-background:#fff}body{display:none", "x", ""])
     assert.deepEqual(look.readLink(bad), {}, bad);
+  assert.deepEqual(look.readLink("parallax-reach:2,foiled-shine:0.5"), { "--thejase-stack-reach": "2", "--thejase-finish-shine": "0.5" }, "a link with the earlier names keeps its choices");
+  assert.deepEqual(look.readCss(":root{--thejase-parallax-reach:2;--thejase-foiled-shine:0.5}"), { "--thejase-stack-reach": "2", "--thejase-finish-shine": "0.5" });
   assert.deepEqual(look.readLink("paper-grain:linen"), {}, "the look of the site is no choice");
 });
 

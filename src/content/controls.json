@@ -336,7 +336,7 @@
           ]
         },
         {
-          "property": "--thejase-parallax-reach",
+          "property": "--thejase-stack-reach",
           "label": "Depth",
           "says": "How far the layers of a tile come out while the mouse is on it. Rest the mouse on a tile with a picture.",
           "stands": [
@@ -386,7 +386,7 @@
           ]
         },
         {
-          "property": "--thejase-foiled-shine",
+          "property": "--thejase-finish-shine",
           "label": "Foil",
           "says": "How strongly the foil on a tile shines. Move the mouse over a colored tile.",
           "stands": [

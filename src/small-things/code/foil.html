@@ -27,7 +27,7 @@
     --thejase-finish-strength: 0.74; /* how much it shines, from 0 to 1 */
 
     --thejase-relief: raised;
-    --thejase-formed-color: var(--thejase-surface);
+    --thejase-relief-color: var(--thejase-surface);
     background: var(--thejase-surface);
     transition: background-color var(--thejase-duration-normal);
     --thejase-pull: 1;
@@ -48,7 +48,7 @@
   .foil-card::before { background-color: #0000 }
   .foil-card > * { --thejase-light-x: inherit; --thejase-light-y: inherit }
   .foil-kind { font: 500 0.27em / 1.3 system-ui, sans-serif }
-  .foil-card > strong { --thejase-ink: foiled; --thejase-foiled-ground: white; grid-column: 1 / -1; place-self: end start; font-size: 1.5em; line-height: 1.15; white-space: nowrap }
+  .foil-card > strong { --thejase-ink: foiled; --thejase-ink-color: white; grid-column: 1 / -1; place-self: end start; font-size: 1.5em; line-height: 1.15; white-space: nowrap }
   .foil-card > strong > .word-ink { display: block }
   .foil-card [contenteditable] { outline: 0; caret-color: white }
   .foil-card [contenteditable]:empty::before { content: attr(data-empty); opacity: 0.5 }

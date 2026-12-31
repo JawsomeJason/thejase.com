@@ -17,8 +17,8 @@ const within = (condition: string, rules: string[]) => `${condition}{\n${rules.j
 const areaOf = ({ row, column, high, wide }: Place) => `${row}/${column}/span ${high}/span ${wide}`;
 
 const cutOut = (corner: Corner, { columns, rows }: { columns: number; rows: number }, { wide, high }: Place, width: string, height: string) => ({
-  "--thejase-tiled-across": `calc(${corner[1] === "l" ? -1 : 1}*${tracks(columns, wide, width)})`,
-  "--thejase-tiled-down": `calc(${corner[0] === "t" ? -1 : 1}*${tracks(rows, high, height)})`,
+  "--thejase-tile-across": `calc(${corner[1] === "l" ? -1 : 1}*${tracks(columns, wide, width)})`,
+  "--thejase-tile-down": `calc(${corner[0] === "t" ? -1 : 1}*${tracks(rows, high, height)})`,
 });
 
 /** The headline has the first row of a phone. */

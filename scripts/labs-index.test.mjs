@@ -39,7 +39,7 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
 
     await t.test("a thing rises under the pointer", async () => {
       const page = await open("/labs/");
-      const height = () => page.locator("[data-thing=thermostat] > .sticker").evaluate((sticker) => Number(getComputedStyle(sticker).getPropertyValue("--thejase-formed-now")));
+      const height = () => page.locator("[data-thing=thermostat] > .sticker").evaluate((sticker) => Number(getComputedStyle(sticker).getPropertyValue("--thejase-relief-now")));
       const rest = await height();
       await page.locator("[data-thing=thermostat] .thermostat").hover();
       await page.waitForTimeout(400);

@@ -11,7 +11,7 @@
 @property --thejase-surface { syntax: "*"; inherits: false }                              /* the color of the surface. The background of the page */
 @property --thejase-sheet { syntax: "*"; inherits: false }                                /* the color that its shade falls on. The background of the page */
 @property --thejase-ambient { syntax: "<number>"; inherits: false; initial-value: 0 }     /* how dark the shade is that lies all round it and does not follow the light, from 0 to 1 */
-@property --thejase-finish-strength { syntax: "<number>"; inherits: false; initial-value: 0.9 }  /* how much of the finish shows, from 0 to 1 */
+@property --thejase-finish-strength { syntax: "<number>"; inherits: true; initial-value: 0.9 }  /* how much of the finish shows, from 0 to 1 */
 @property --thejase-thing-wide { syntax: "<number>"; inherits: false; initial-value: 0 }   /* its width and its height in px. Each side sees the lamp from its own place, so scripts/materials/lamp.js writes them on a lit thing */
 @property --thejase-thing-tall { syntax: "<number>"; inherits: false; initial-value: 0 }
 @property --thejase-edge-width { syntax: "<number>"; inherits: true; initial-value: 11 }     /* how wide the edge of a tile is, in px, from 2 to 24. A lower thing has a narrower one */

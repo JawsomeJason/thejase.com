@@ -45,7 +45,7 @@
     border-radius: 50%;
     isolation: isolate;
     --thejase-relief: swollen;
-    --thejase-formed-height: 8;
+    --thejase-relief-height: 8;
     color: var(--_ink);
     font: 600 calc(4.6 * var(--_unit)) / 1 system-ui, sans-serif;
     font-variant-numeric: tabular-nums;
@@ -114,11 +114,11 @@
   }
   .thermostat-rim {
     inset: 15%;
-    --thejase-formed-height: 10;
+    --thejase-relief-height: 10;
   }
   /* Pressed down, the knob stands lower. */
   .is-held .thermostat-rim {
-    --thejase-formed-height: 5;
+    --thejase-relief-height: 5;
   }
   .thermostat-rim i {
     inset: 2.5%;
@@ -135,7 +135,7 @@
     inset: 25%;
     display: grid;
     place-content: center;
-    --thejase-formed-height: -5;
+    --thejase-relief-height: -5;
     font-size: calc(17 * var(--_unit));
     letter-spacing: -0.03em;
   }

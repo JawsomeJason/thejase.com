@@ -38,7 +38,7 @@ Chosen option: "A registered property that a style query reads", because it keep
 | `--thejase-lit` | Flag | No | `unlit`, `lit` |
 | `--thejase-elevation` | Parameter of a thing | No | A token `--thejase-elevation-*` |
 | `--thejase-surface`, `--thejase-sheet` | Parameter of a thing | No | A color |
-| `--thejase-finish-strength` | Parameter of a thing | No | A number from 0 to 1 |
+| `--thejase-finish-strength` | Parameter of a thing | Yes | A number from 0 to 1 |
 | `--thejase-ambient` | Parameter of a thing | No | A number from 0 to 1 |
 | `--thejase-thing-wide`, `--thejase-thing-tall` | Parameter of a thing, from a script | No | A number of px |
 | `--thejase-edge-width` | Parameter of a thing | Yes | A number of px |

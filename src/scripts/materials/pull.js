@@ -6,11 +6,11 @@ const LONGEST_STEP = 1 / 240;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const goalOf = (node) => Number(getComputedStyle(node).getPropertyValue("--thejase-pull-to"));
 const things = [...document.querySelectorAll(".stack:not(.stack *)")].map((node) => ({ node, host: node.parentElement.closest(".tile:has(> .stack)") ?? node.querySelector(":scope > .strip") ?? node, now: 0, speed: 0 }));
-const partsOf = (node) => [...node.querySelectorAll("[data-parallax-parts]")].flatMap((layer) => {
+const partsOf = (node) => [...node.querySelectorAll("[data-stack-parts]")].flatMap((layer) => {
   const roots = [layer, ...[...layer.children].map((child) => child.shadowRoot).filter(Boolean)];
-  return JSON.parse(layer.dataset.parallaxParts).flatMap(([query, level, names]) => roots.flatMap((root) => [...root.querySelectorAll(query)]).map((part) => {
+  return JSON.parse(layer.dataset.stackParts).flatMap(([query, level, names]) => roots.flatMap((root) => [...root.querySelectorAll(query)]).map((part) => {
     part.part.add(...names.split(" "));
-    part.style.setProperty("--thejase-parallax-level", level);
+    part.style.setProperty("--thejase-stack-level", level);
     return { part, layer };
   }));
 });

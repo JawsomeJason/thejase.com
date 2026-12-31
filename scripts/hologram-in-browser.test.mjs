@@ -136,7 +136,7 @@ test("the Foil card has the foil of a tile: the same recipe gives the same hues 
   const foilOf = (selector, letters) => page.evaluate(([selector, letters]) => {
     const light = "--thejase-light-x: 0.2; --thejase-light-y: -0.3";
     const paint = document.querySelector(selector), ink = document.querySelector(letters);
-    paint.style.cssText += `--thejase-surface: #1d3a8a; --thejase-foiled-ground: #1d3a8a; ${light}`;
+    paint.style.cssText += `--thejase-surface: #1d3a8a; --thejase-finish-ground: #1d3a8a; ${light}`;
     ink.style.cssText += light;
     return { hues: getComputedStyle(paint, "::before").backgroundImage.match(/(?<!repeating-)linear-gradient\(.*/)?.[0], letters: getComputedStyle(ink).backgroundImage };
   }, [selector, letters]);

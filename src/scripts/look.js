@@ -1,6 +1,10 @@
 const KEY = "look", OPEN = "look:open", NAME = "--thejase-";
 const HEX = /^#[0-9a-f]{6}$/;
 
+/** Two options had another name in 2026. A link that somebody shared, and a tab that is still open, may have it. */
+const EARLIER = { "parallax-reach": "stack-reach", "foiled-shine": "finish-shine" };
+const nameNow = (name) => NAME + (EARLIER[name.slice(NAME.length)] ?? name.slice(NAME.length));
+
 export function allows(name, value) {
   const one = Object.hasOwn(PLAYABLE, name) && PLAYABLE[name];
   if (!one) return false;
@@ -15,13 +19,13 @@ const choiceFromCss = (name, css) => {
 };
 const allowedChanges = (pairs) => Object.fromEntries(pairs.filter(([name, value]) => allows(name, value) && value !== firstOf(name)));
 
-export const readCss = (css) => allowedChanges([...css.matchAll(/(--[\w-]+):([^;}]+)/g)].map(([, name, css]) => [name, choiceFromCss(name, css)]));
+export const readCss = (css) => allowedChanges([...css.matchAll(/(--[\w-]+):([^;}]+)/g)].map(([, name, css]) => [nameNow(name), choiceFromCss(nameNow(name), css)]));
 export function cssOf(look) {
   const rule = (isMotion) => Object.entries(look).filter(([name]) => Boolean(PLAYABLE[name].motion) === isMotion).map(([name, value]) => `${name}:${cssValueOf(name, value)}`).join(";");
   const [still, moving] = [rule(false), rule(true)];
   return `${still && `:root{${still}}`}${moving && `@media (prefers-reduced-motion:no-preference){:root{${moving}}}`}`;
 }
-export const readLink = (text) => allowedChanges(text.split(",").map((pair) => { const at = pair.indexOf(":"); return [NAME + pair.slice(0, at), pair.slice(at + 1)]; }));
+export const readLink = (text) => allowedChanges(text.split(",").map((pair) => { const at = pair.indexOf(":"); return [nameNow(NAME + pair.slice(0, at)), pair.slice(at + 1)]; }));
 export const linkOf = (look) => Object.entries(look).map(([name, value]) => `${name.slice(NAME.length)}:${value}`).join(",");
 
 const now = () => readCss(sessionStorage.getItem(KEY) ?? "");
@@ -138,6 +142,9 @@ export function bind(panel) {
   panel.addEventListener("beforetoggle", ({ target, newState }) => { if (target === panel && newState === "open") show(); });
   show();
 }
+
+const stored = globalThis.sessionStorage?.getItem(KEY);
+if (stored && cssOf(readCss(stored)) !== stored) keep(readCss(stored));
 
 const asked = globalThis.location && new URL(location.href), brought = asked?.searchParams.get(KEY);
 if (brought) {

@@ -41,7 +41,7 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
       <div class="inner stack">
         <Ground company={company} />
       </div>
-      <div class="screen plate" data-parallax-parts={JSON.stringify(layers)}>{isLater ? <Later><HomePage /></Later> : <HomePage />}</div>
+      <div class="screen plate" data-stack-parts={JSON.stringify(layers)}>{isLater ? <Later><HomePage /></Later> : <HomePage />}</div>
     </div>
   </a>
 </li>
@@ -72,7 +72,7 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
   @property --thejase-tile-far { syntax: "<length>"; inherits: true; initial-value: 0px }
 
   @layer components {
-    @media (prefers-reduced-motion: reduce) { .tile :is(.face, .face *) { transition: none !important } .tile > .stack .screen { --thejase-parallax-lean: 0deg; --thejase-parallax-spread: 0px } }
+    @media (prefers-reduced-motion: reduce) { .tile :is(.face, .face *) { transition: none !important } .tile > .stack .screen { --thejase-stack-lean: 0deg; --thejase-stack-spread: 0px } }
     /* The tile is the container. Its parts ask it how much room there is and what shape it has. wall/shapes.ts says where it stands. */
     .tile {
       position: relative;
@@ -85,18 +85,18 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
 
       /* The tile keeps still, and only the picture has a depth. It hangs over the tile, its photograph lies under it, and its words, fields and buttons hang over it. Every part throws its shade on the one below.
          The camera is further away from a larger tile, so the edges of all pictures move by the same few px. With the light in the middle the picture stands exactly in its place. */
-      > .stack { --thejase-parallax-far: max(900px, 240cqw) }
+      > .stack { --thejase-stack-far: max(900px, 240cqw) }
       .screen {
-        --thejase-parallax-level: 0.5;
-        --thejase-parallax-over: 1.6;
-        --thejase-parallax-spread: 8px;
-        --thejase-parallax-lean: 4deg;
-        --thejase-parallax-center: calc(50cqw - var(--thejase-tile-inset) - var(--thejase-tile-pl)) calc(50cqh - var(--thejase-tile-inset) - var(--thejase-tile-pt));
+        --thejase-stack-level: 0.5;
+        --thejase-stack-over: 1.6;
+        --thejase-stack-spread: 8px;
+        --thejase-stack-lean: 4deg;
+        --thejase-stack-center: calc(50cqw - var(--thejase-tile-inset) - var(--thejase-tile-pl)) calc(50cqh - var(--thejase-tile-inset) - var(--thejase-tile-pt));
       }
 
-      > a, > a::before, .face, .inner { --thejase-tiled-outline: inherit }
+      > a, > a::before, .face, .inner { --thejase-tile-outline: inherit }
       /* The page around a tile stays flat, so nothing of the tile and no shade leaves its outline. */
-      > a { overflow: clip; clip-path: var(--thejase-tiled-outline) }
+      > a { overflow: clip; clip-path: var(--thejase-tile-outline) }
 
       /* The link is a flat copy of the shape, so a leaning edge cannot slip away from under the pointer. */
       > a {
@@ -106,11 +106,11 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
         text-decoration: none;
         border-radius: inherit;
         outline: 0;
-        &::before { content: ""; position: absolute; z-index: 2; inset: 0; border-radius: inherit; clip-path: var(--thejase-tiled-outline) }
+        &::before { content: ""; position: absolute; z-index: 2; inset: 0; border-radius: inherit; clip-path: var(--thejase-tile-outline) }
       }
 
       .face {
-        --thejase-tile-inset: var(--thejase-tiled-space);
+        --thejase-tile-inset: var(--thejase-tile-space);
         --thejase-tile-most: max(560px, min(50cqw, 60cqh * var(--thejase-aspect-logo)));
         --thejase-tile-pt: 0px;
         --thejase-tile-pr: 0px;
@@ -236,7 +236,7 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
         --thejase-tile-own-logo: none;
       }
     }
-    @container tile (max-height: 139px) { .tile .face { --thejase-tiled-space: 9px; --thejase-tile-logo-wide: min(100cqw - 48px, (100cqh - 32px) * var(--thejase-aspect-logo), 260px) } }
+    @container tile (max-height: 139px) { .tile .face { --thejase-tile-space: 9px; --thejase-tile-logo-wide: min(100cqw - 48px, (100cqh - 32px) * var(--thejase-aspect-logo), 260px) } }
     @container tile (min-width: 230px) and (min-height: 240px) { .tile .face { --thejase-tile-logo-wide: min(100cqw - 84px, (100cqh - 100px) * var(--thejase-aspect-logo), var(--thejase-tile-most)) } }
 
     .tile[data-from] .face { --thejase-tile-sx: 0; --thejase-tile-sy: 1; --thejase-tile-x: var(--thejase-tile-logo-x); --thejase-tile-y: -50cqh }

@@ -4,7 +4,7 @@ const followers = new Set();
 let pointer;
 let waits = false;
 
-const shows = (node) => Number(getComputedStyle(node).getPropertyValue("--thejase-foiled-strength")) > 0;
+const shows = (node) => Number(getComputedStyle(node).getPropertyValue("--thejase-finish-strength")) > 0;
 const clamp = (part) => Math.max(-1, Math.min(1, part));
 const write = ({ style }, [x, y]) => {
   style.setProperty("--thejase-light-x", x.toFixed(3));

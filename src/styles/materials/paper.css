@@ -12,16 +12,16 @@
 
 @layer materials {
   body:not(.company) { background: var(--thejase-paper-grain), var(--thejase-color-background) }
-  .table::before { background: var(--thejase-paper-grain), var(--thejase-formed-sheet) }
+  .table::before { background: var(--thejase-paper-grain), var(--thejase-relief-sheet) }
   /* The light lies on the paper and on what the lamp draws there, and under all things: a thing with a surface of its own keeps its colors. */
   body:not(.company)::after { content: ""; position: fixed; z-index: -1; inset: 0; background: var(--thejase-paper-light); mix-blend-mode: multiply; pointer-events: none }
   /* What is made of the paper and lies above that light brings the light along: the header, a button of the color of the paper, the open menu, the open form, a field, and a tile that no lamp draws. In an example of a company a button stands on the color of that company. */
-  body:not(.company):has(> main > .table:first-child) { background: var(--thejase-paper-grain), var(--thejase-formed-sheet) }
+  body:not(.company):has(> main > .table:first-child) { background: var(--thejase-paper-grain), var(--thejase-relief-sheet) }
   body:not(.company) .page-header { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-color-background); background-blend-mode: normal, multiply }
   body:not(.company) .button[data-variant="secondary"]:not([data-brand] *)::before { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-surface); background-blend-mode: normal, multiply }
   body:not(.company) .site-menu > [popover]::before, body:not(.company) .ask[data-open] { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-color-background); background-blend-mode: normal, multiply }
-  body:not(.company) .field { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-formed-print); background-blend-mode: normal, multiply }
-  :root:not([data-draws="paper"]) body:not(.company) .tile::before, :root:not([data-draws="paper"]) body:not(.company) .sticker::before { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-formed-print); background-blend-mode: normal, multiply }
+  body:not(.company) .field { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-relief-print); background-blend-mode: normal, multiply }
+  :root:not([data-draws="paper"]) body:not(.company) .tile::before, :root:not([data-draws="paper"]) body:not(.company) .sticker::before { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-relief-print); background-blend-mode: normal, multiply }
 
   /* Over a lit sheet a header that stays would be a flat strip. So it is clear at the top of a page, and gets its ground once the page moves under it. While the lamp hangs at the mouse or at the focus, the sheet away from it is darker, and the header with it. */
   :root[data-draws="paper"] body:not(.company, .home) .page-header {
