@@ -6,7 +6,7 @@ import { keepFromOtherApps } from "./other-apps.mjs";
 
 export const WIDTHS = [320, 390, 768, 1280, 1920];
 export const RUNS = 5;
-export const GOALS = { lcpMs: 1500, cls: 0 };
+export const GOALS = { lcpMs: 1500, lcpMsOfPage: { "/": 2000 }, cls: 0 };
 // https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md
 // Lighthouse's Slow 4G as applied per request: 150 ms RTT x 3.75, and 90% of 1.6 Mbps down and 750 Kbps up.
 const NETWORK = { latency: 562.5, downloadThroughput: (1474.56 * 1024) / 8, uploadThroughput: (675 * 1024) / 8 };
@@ -497,6 +497,11 @@ export function largestPaint(runs) {
   return middle && { ...middle, range: [Math.min(...times), Math.max(...times)] };
 }
 
+export function lateBy(url, { ms, withConnection }) {
+  const goal = GOALS.lcpMsOfPage[pathOf(url)] ?? GOALS.lcpMs, inSeconds = (time) => (time / 1000).toFixed(2);
+  return ms > goal && `LCP ${inSeconds(ms)} s, over the ${goal / 1000} s goal, and ${inSeconds(withConnection)} s with the connection of this computer`;
+}
+
 async function speedCheck(target, { add, measures }) {
   const runs = [];
   for (let i = 0; i < RUNS; i++) runs.push(await speedRun(target));
@@ -509,7 +514,8 @@ async function speedCheck(target, { add, measures }) {
   };
   if (!paint) add("speed", "review", "the browser reported no largest paint");
   else {
-    if (paint.ms > GOALS.lcpMs) add("speed", "warn", `LCP ${(paint.ms / 1000).toFixed(2)} s, over the ${GOALS.lcpMs / 1000} s goal, and ${(paint.withConnection / 1000).toFixed(2)} s with the connection of this computer`, { targets: [paint.element] });
+    const late = lateBy(target.url, paint);
+    if (late) add("speed", "warn", late, { targets: [paint.element] });
     if (paint.decorative) add("speed", "warn", "the largest paint is hidden from screen readers, so it is decoration, not content", { targets: [paint.element] });
   }
   const moved = Map.groupBy(runs.flatMap((r, run) => r.shifts.flatMap((s) => s.moved.map((m) => ({ ...m, run, fonts: s.fonts })))), (m) => m.path);

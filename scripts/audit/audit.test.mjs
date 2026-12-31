@@ -7,7 +7,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { auditPage, markdown } from "./audit.mjs";
-import { largestPaint } from "./checks.mjs";
+import { largestPaint, lateBy } from "./checks.mjs";
 import { serve } from "../serve.mjs";
 
 const work = mkdtempSync(path.join(tmpdir(), "audit-"));
@@ -116,4 +116,12 @@ test("the largest paint is judged without the time that this computer needs to c
   const { ms, withConnection, range } = largestPaint([run(2300, 700), run(1500, 0), run(2100, 200), {}]);
   assert.deepEqual([ms, withConnection, range], [1600, 2300, [1500, 1900]]);
   assert.equal(largestPaint([{}]), undefined);
+});
+
+test("the home page may take 2.0 s and every other page 1.5 s", () => {
+  const paint = (ms) => ({ ms, withConnection: ms + 700 });
+  assert.equal(lateBy("https://thejase.com/", paint(2000)), false);
+  assert.match(lateBy("https://thejase.com/", paint(2010)), /^LCP 2\.01 s, over the 2 s goal, and 2\.71 s with/);
+  assert.equal(lateBy("https://thejase.com/resume/", paint(1500)), false);
+  assert.match(lateBy("https://thejase.com/hgtv/", paint(1510)), /over the 1\.5 s goal/);
 });

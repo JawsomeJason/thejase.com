@@ -59,11 +59,12 @@ These lines only warn. The goals for speed are `GOALS` in `scripts/audit/checks.
 
 | What the reader feels | Line | Who measures it |
 | --- | --- | --- |
-| The main content is there | The largest paint comes within 1.5 s on a slow phone | `pnpm audit:page` |
+| The main content is there | The largest paint comes within 1.5 s on a slow phone, and on the home page within 2.0 s | `pnpm audit:page` |
 | Nothing moves while somebody reads | The layout shift is 0 | `pnpm audit:page` |
 | The page does not get heavier | No kind of file, such as fonts, weighs over 5 percent more than when the line was set. 1 KB is always free. | `pnpm audit:page` for the home page, HGTV and the resume, and `pnpm check` for all pages |
 
-- The 1.5 s is stricter than the 2.5 s that [web.dev calls good](https://web.dev/articles/lcp).
+- Both times are stricter than the 2.5 s that [web.dev calls good](https://web.dev/articles/lcp).
+- The home page has 2.0 s because it shows the whole wall. Six rounds on the live site gave 1.61, 1.67, 1.69, 1.79, 1.82 and 1.85 s. All of them miss 1.5 s, and all of them hold 2.0 s. On 31 December 2026, the owner of the site set this line with the words "Yes, 2.0 s".
 - The largest paint is the moment when the biggest text or picture of the first window appears. A layout shift is content that moves by itself.
 - 1 KB is 1,024 bytes here, after compression.
 - `pnpm audit:page` judges the largest paint without the time that the computer needs to open the connection, so that the number means the site. It prints both numbers.
@@ -71,7 +72,7 @@ These lines only warn. The goals for speed are `GOALS` in `scripts/audit/checks.
 - When a page has a good reason to get heavier, set its line again in the same commit, as `scripts/page-weights.mjs` says.
 - Each guard runs `pnpm check` and prints the weight lines that a page is over. No guard runs `pnpm audit:page`. A person starts it.
 
-Two of the three pages miss the goal of 1.5 s, and all of them miss the goal of no layout shift. The speed check of `pnpm audit:page` measured the live site on 31 December 2026. Each time is the median of five runs, with the fastest and the slowest run:
+The home page and the resume hold the goal for the largest paint, and HGTV misses it. All three miss the goal of no layout shift. The speed check of `pnpm audit:page` measured the live site on 31 December 2026. Each time is the median of five runs, with the fastest and the slowest run:
 
 | Page | Largest paint | With the connection | Layout shift | Weight |
 | --- | --- | --- | --- | --- |
@@ -79,7 +80,8 @@ Two of the three pages miss the goal of 1.5 s, and all of them miss the goal of 
 | HGTV | 2.2 s (2.1 to 2.3) | 2.5 s | 0.007 | 893 KB |
 | Resume | 1.0 s (1.0 to 1.0) | 1.3 s | 0.003 | 231 KB |
 
-- The home page misses the goal because of the time that a phone needs for its HTML, its styles and the picture of the paper. On a test server, no change that keeps the look brought it below 1.5 s.
+- A phone needs this time on the home page for the HTML, the styles and the picture of the paper. On a test server, no change that keeps the look brought it below 1.5 s.
+- The numbers of HGTV are older than its preload link for the photo of the kitchen. On a test server, this link saved 0.3 s.
 - On the home page, the headline moves up twice, by 5 px and by 4 px, when its two fonts arrive. When the moves come close together, the audit adds them up to 0.008. This stays as it is, because the cures change how the headline looks while the page loads.
 
 ### Goals without a check
@@ -130,7 +132,7 @@ The command opens the page five times with an empty cache. It slows the network 
 - Good, because an effect has a known way onto the site.
 - Bad, because the site can get slower without a red check. Somebody has to read the warnings and start the audit.
 - Good, because a warning about weight means that a page changed.
-- Bad, because a page can stay as heavy as it is, and nothing warns.
+- Bad, because nothing warns about a page that was already heavy when its line was set.
 
 ### Confirmation
 
