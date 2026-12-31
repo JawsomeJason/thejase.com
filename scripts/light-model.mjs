@@ -16,7 +16,7 @@ export const shapeOf = ({ high, rim }) => (high >= 0 ? (a) => high * curve(1 - a
 export function lightAcross({ high, rim, out, along = 0, fade = 0.4, wide = 40, at }) {
   const heightAt = shapeOf({ high, rim }), { high: tall, size, share } = LAMP;
   return at.map((a) => {
-    /* Swells up has a crisp rim: at the outline itself the slope belongs to the side that slopes. */
+    /* It has a crisp rim: at the outline itself the slope belongs to the side that slopes. */
     const z = heightAt(a), slope = (heightAt(a + 0.01) - heightAt(a - 0.01)) / 0.02, up = 1 / Math.hypot(1, slope), aside = -slope * up;
     const horizon = [-1, 1].map((way) => {
       let most = way * -slope > 0 ? 0 : Math.abs(slope);   // the tangent of what hides the sky on this side

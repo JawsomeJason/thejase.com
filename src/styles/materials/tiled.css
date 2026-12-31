@@ -8,8 +8,8 @@
    .tile .screen              goes on a box that lies on the tile: its corners follow those of the tile
    --thejase-tile-space      how far that box stands from the edge, on all sides where it is near one. 13px, and less where the corner is small
    .shine                goes on a layer that covers the tile: a mask lets it end softly along the outline, also round a cut. On a cut tile it needs --thejase-tile-across and -down as lengths, such as cqw, because a percentage in a mask means something else
-   --thejase-tile-soft-from  how far from the outline that layer begins to show. 5px
-   --thejase-tile-soft-to    where it is whole. 17px, and never more than the corner
+   --thejase-tile-fade-from  how far from the outline that layer begins to show. 5px
+   --thejase-tile-fade-to    where it is whole. 17px, and never more than the corner
    --thejase-tile-outline    is for reading: a clip-path along the outline of a [data-neighbor] tile. On all others the radius is the outline. A child that needs it says inherit
    Owns border-radius, mask with .shine, ::before (the ground), ::after (the ring of the keyboard), isolation. */
 @property --thejase-tile-across { syntax: "<length-percentage>"; inherits: false; initial-value: 0px }
@@ -191,8 +191,8 @@
   /* The mask of a layer that ends softly along the outline: four bows, the ramps, and the rows between them. The whole parts lie over the seams, where a browser could leave a hairline. */
   .shine {
     --_corner: round(var(--thejase-tile-corner, var(--thejase-radius-tile)), 1px);
-    --_from: calc(var(--thejase-tile-soft-from, 5px) * var(--thejase-relief-bevel, 0) - 2px * (1 - var(--thejase-relief-bevel, 0)));
-    --_to: calc(min(var(--thejase-tile-soft-to, 17px), var(--_corner)) * var(--thejase-relief-bevel, 0) - 1px * (1 - var(--thejase-relief-bevel, 0)));
+    --_from: calc(var(--thejase-tile-fade-from, 5px) * var(--thejase-relief-bevel, 0) - 2px * (1 - var(--thejase-relief-bevel, 0)));
+    --_to: calc(min(var(--thejase-tile-fade-to, 17px), var(--_corner)) * var(--thejase-relief-bevel, 0) - 1px * (1 - var(--thejase-relief-bevel, 0)));
     --_bow: #000 calc(var(--_corner) - var(--_to)), #0000 calc(var(--_corner) - var(--_from));
     --_ramp: #0000 var(--_from), #000 var(--_to);
     --_ramps: var(--_ramp) calc(100% - var(--_to)), #0000 calc(100% - var(--_from));

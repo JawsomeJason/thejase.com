@@ -48,6 +48,8 @@ for (const [name, problems, message] of [
   ["a look in the middle of a name", () => added(".save-tint-card { color: red }"), /the class "save-tint-card" says how/],
   ["a kept class in another file", () => added(".shine { color: red }"), /the class "shine" says how/],
   ["the word of a kept class in another name", () => page('<b class="save-shine"></b>'), /the class "save-shine" says how/],
+  ["the word of a shape in a class", () => page('<b class="pillow-button"></b>'), /the class "pillow-button" says how/],
+  ["an earlier word for a shape", () => added(".card { position: relative; isolation: isolate; --thejase-relief-shape: soft }"), /has no word "soft"/],
   ["a flag that is not registered", () => after(RELIEF, "style(--thejase-relief: debossed)", "style(--thejase-shiny: yes)"), /--thejase-shiny is no flag/],
   ["a flag that inherits", () => after(CONTRACT, 'syntax: "unlit | lit"; inherits: false', 'syntax: "unlit | lit"; inherits: true'), /the flag --thejase-lit inherits/],
   ["a wrong word for a flag", () => after(BUTTON, "--thejase-relief: embossed", "--thejase-relief: embosed"), /has no word "embosed"/],

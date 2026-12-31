@@ -3,6 +3,7 @@
    A parameter gives an aspect a value. What belongs to one surface does not inherit, so a ::before gets it with "inherit". What belongs to the scene or to all that lies on a thing inherits. */
 
 @property --thejase-relief { syntax: "flat | embossed | debossed | swollen | raised"; inherits: false; initial-value: flat }   /* it lies in the paper, stands out of it, is pressed into it, swells up softly from it, or stands on it as a sheet of its own */
+@property --thejase-relief-shape { syntax: "plain | plateau"; inherits: false; initial-value: plain }        /* the curve on which it rises: by the law of light alone, or to a flat top with a crisp rim, under a wide glow and a wide shade */
 @property --thejase-finish { syntax: "plain | foiled"; inherits: false; initial-value: plain }                  /* what its surface is made of */
 @property --thejase-ink { syntax: "plain | foiled | hologram"; inherits: false; initial-value: plain }      /* what the letters of a word are made of. They sit in one .word-ink inside it */
 @property --thejase-lit { syntax: "unlit | lit"; inherits: false; initial-value: unlit }                     /* it keeps the light of the scene, or answers the lamp at the pointer */
@@ -11,8 +12,8 @@
 @property --thejase-surface { syntax: "*"; inherits: false }                              /* the color of the surface. The background of the page */
 @property --thejase-sheet { syntax: "*"; inherits: false }                                /* the color that its shade falls on. The background of the page */
 @property --thejase-ambient { syntax: "<number>"; inherits: false; initial-value: 0 }     /* how dark the shade is that lies all round it and does not follow the light, from 0 to 1 */
-@property --thejase-relief-strength { syntax: "<number>"; inherits: false; initial-value: 0 }  /* how strong the soft glow and the soft shade round an embossed thing are: 0 is none, 1 is a light one, 1.5 is the one of a tile. Over 1 only the shade gets stronger */
-@property --thejase-relief-reach { syntax: "<number>"; inherits: false; initial-value: 1 }     /* how far they go out, as a number: 1 is the look of the site, and 2 is twice as far. A higher thing has them farther out */
+@property --thejase-plateau-strength { syntax: "<number>"; inherits: false; initial-value: 1.5 }  /* how strong the glow and the shade of a plateau are: 0 is none, 1 is a light one. Over 1 only the shade gets stronger */
+@property --thejase-plateau-reach { syntax: "<number>"; inherits: false; initial-value: 1 }       /* how far they go out, as a number: 1 is the look of the site, and 2 is twice as far. A higher thing has them farther out */
 @property --thejase-finish-strength { syntax: "<number>"; inherits: true; initial-value: 0.9 }  /* how much of the finish shows, from 0 to 1 */
 @property --thejase-thing-wide { syntax: "<number>"; inherits: false; initial-value: 0 }   /* its width and its height in px. Each side sees the lamp from its own place, so scripts/materials/lamp.js writes them on a lit thing */
 @property --thejase-thing-tall { syntax: "<number>"; inherits: false; initial-value: 0 }

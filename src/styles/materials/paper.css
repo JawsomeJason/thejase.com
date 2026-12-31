@@ -13,7 +13,7 @@
 @layer materials {
   body:not(.company) { background: var(--thejase-paper-grain), var(--thejase-color-background) }
   .table::before { background: var(--thejase-paper-grain), var(--thejase-relief-sheet) }
-  /* The light lies on the paper and under all things: a thing with a surface of its own keeps its colors, and a soft glow keeps its white. */
+  /* The light lies on the paper and under all things: a thing with a surface of its own keeps its colors, and the glow of a plateau keeps its white. */
   body:not(.company)::after { content: ""; position: fixed; z-index: -1; inset: 0; background: var(--thejase-paper-light); mix-blend-mode: multiply; pointer-events: none }
   :root[data-draws="paper"] body:not(.company)::after { z-index: -2 }
   :root[data-draws="paper"] body:not(.company) .table::before { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-relief-sheet); background-blend-mode: normal, multiply }

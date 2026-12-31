@@ -108,40 +108,32 @@ test("the lamp hangs high over the paper, higher over a tile and highest over a 
 test("every word on the paper keeps 4.5 to 1 where the shade is darkest, at each place of the lamp", async (t) => {
   const page = await open(t);
   await page.waitForSelector("[data-lamp]");
+  const part = (value) => ((value /= 255) <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  const light = ([r, g, b]) => 0.2126 * part(r) + 0.7152 * part(g) + 0.0722 * part(b);
+  const words = await page.evaluate(() => [...document.querySelectorAll("body > header a, body > header span, main h2, main p")]
+    .filter((node) => node.checkVisibility() && !node.closest(".sticker, .tile") && node.getBoundingClientRect().bottom < innerHeight)
+    .map((node) => {
+      const pen = document.createElement("canvas").getContext("2d"), { left, top, right, bottom } = node.getBoundingClientRect();
+      pen.fillStyle = getComputedStyle(node).color;
+      pen.fillRect(0, 0, 1, 1);
+      return { ink: [...pen.getImageData(0, 0, 1, 1).data], left, top, right, bottom, text: node.textContent };
+    }));
+  assert.ok(words.some(({ text }) => text.includes("Design engineer")), "the palest word is not here, so this proves nothing");
+  /* The paper as the screen shows it, with no word on it. */
+  await page.addStyleTag({ content: "body > header *, main h2, main p, main p * { color: #0000 !important; text-decoration-color: #0000 !important } body > header *::after { opacity: 0 !important }" });
   const least = [];
   for (const [x, y] of PLACES) {
     await page.mouse.move(x, y);
     await page.waitForTimeout(900);
-    least.push(await page.evaluate(() => {
-      const part = (value) => ((value /= 255) <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
-      const light = ([r, g, b]) => 0.2126 * part(r) + 0.7152 * part(g) + 0.0722 * part(b);
-      const drawing = document.querySelector("body > .relief-shade");
-      const copy = Object.assign(document.createElement("canvas"), { width: drawing.width / 2, height: drawing.height / 2 }).getContext("2d");
-      copy.drawImage(drawing, 0, 0, copy.canvas.width, copy.canvas.height);
-      const { data } = copy.getImageData(0, 0, copy.canvas.width, copy.canvas.height);
-      copy.fillStyle = getComputedStyle(document.body).backgroundColor;
-      copy.fillRect(0, 0, 1, 1);
-      const sheet = [...copy.getImageData(0, 0, 1, 1).data];
-      /* The warm light over the page takes most at the foot of the window. A tile that is open has the color of its company, and its own test. */
-      const LIGHT = [0xe6 / 255, 0xde / 255, 0xdb / 255];
-      const words = [...document.querySelectorAll("body > header a, body > header span, .blank, main h1, main h2, main p")].filter((node) => node.checkVisibility() && !node.closest(".sticker, .tile"));
-      return Math.min(...words.map((node) => {
-        copy.fillStyle = getComputedStyle(node).color;
-        copy.fillRect(0, 0, 1, 1);
-        const ink = light(copy.getImageData(0, 0, 1, 1).data), box = node.getBoundingClientRect(), scale = copy.canvas.width / drawing.offsetWidth;
-        /* The darkest paper anywhere behind the word. */
-        const [left, right, top, bottom] = [box.left, box.right, box.top + scrollY, box.bottom + scrollY].map((one) => Math.round(one * scale));
-        let paper = 1;
-        for (let y = Math.max(0, top); y < Math.min(copy.canvas.height, bottom); y += 2) for (let x = Math.max(0, left); x < Math.min(copy.canvas.width, right); x += 2) {
-          const at = (y * copy.canvas.width + x) * 4;
-          if (data[at] < 128) paper = Math.min(paper, light(sheet.slice(0, 3).map((one, i) => one * (1 - data[at + 3] / 255) * LIGHT[i])));
-        }
-        return (paper + 0.05) / (ink + 0.05);
-      }));
-    }));
+    const { data, info } = await sharp(await page.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    least.push(Math.min(...words.map(({ ink, left, top, right, bottom }) => {
+      let paper = 1;
+      for (let down = Math.floor(top); down < bottom; down++) for (let along = Math.floor(left); along < right; along++) { const at = (down * info.width + along) * 3; paper = Math.min(paper, light(data.subarray(at, at + 3))); }
+      return (paper + 0.05) / (light(ink) + 0.05);
+    })));
   }
   t.diagnostic(`the lowest contrast of a word: ${Math.min(...least).toFixed(1)} to 1`);
-  assert.ok(Math.min(...least) >= 4.5, `${least.map((ratio) => ratio.toFixed(2)).join(", ")} to 1`);
+  assert.ok(least.every((one) => one >= 4.5), `${least.map((one) => one.toFixed(2)).join(", ")} to 1`);
 });
 
 test("what is pressed into the paper keeps its shade under the lamp, on the page of each small thing", async (t) => {
@@ -251,7 +243,7 @@ test("under the physical lamp no side of a tile outshines the other from above i
   /* The rim is the darkest place, and the shade beyond it is paler. It ends where the light is back but for a tenth. */
   const shadeOf = (light) => { const out = light.slice(14), least = Math.min(...out), whole = Math.max(...out.slice(-6)); return out.findLastIndex((value) => value < whole - (whole - least) / 10) + 1; };
   assert.ok(shadeOf(far) >= shadeOf(right) + 6, `the shade is ${shadeOf(far)} px long with the lamp far away, and ${shadeOf(right)} with the lamp near`);
-  assert.ok(Math.max(...near.slice(0, 12)) > near[16], "the edge next to the lamp is not brighter than the paper beside it");
+  assert.ok(Math.max(...near.slice(0, 20)) > near.at(-1), "the edge next to the lamp is not brighter than the paper beyond its glow");
 });
 
 test("no line runs along the step of a stepped tile under the lowest lamp", async (t) => {

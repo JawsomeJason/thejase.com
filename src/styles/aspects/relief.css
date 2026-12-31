@@ -3,6 +3,7 @@
    The thing gives itself position: relative, isolation: isolate and a radius, because no style query reaches its own element. An input draws no ::before, so the box around it carries the flag.
    Owns box-shadow, background-color, border, outline and transition of ::before. */
 @property --_relief-depth { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-plateau { syntax: "<number>"; inherits: false; initial-value: 0 }
 @property --_relief-paint { syntax: "<color>"; inherits: false; initial-value: #0000 }
 /* The steps of the light are registered, so a browser works each of them out once. Without that it writes every step into the next, and a moving mouse costs more style work. */
 @property --_relief-x { syntax: "<number>"; inherits: false; initial-value: 0 }
@@ -57,8 +58,8 @@
       --thejase-surface: inherit;
       --thejase-sheet: inherit;
       --thejase-ambient: inherit;
-      --thejase-relief-strength: inherit;
-      --thejase-relief-reach: inherit;
+      --thejase-plateau-strength: inherit;
+      --thejase-plateau-reach: inherit;
       --thejase-thing-wide: inherit;
       --thejase-thing-tall: inherit;
       --_sheet: var(--thejase-sheet, var(--thejase-color-background));
@@ -125,11 +126,11 @@
       --_along-x: calc(var(--_relief-x) / hypot(var(--_relief-x), var(--_relief-y), 0.01));
       --_along-y: calc(var(--_relief-y) / hypot(var(--_relief-x), var(--_relief-y), 0.01));
       background-color: var(--_relief-paint);
-      /* The soft glow toward the light and the soft shade away from it come first, so they lie over the crisp edge. scripts/materials/shade.js draws the same two for tiles and stickers. */
-      --_glows: calc(var(--_raised) * var(--thejase-relief-reach));
+      /* The wide glow of a plateau toward the light and its wide shade away from it come first, so they lie over the crisp rim. scripts/materials/shade.js draws the same two on the paper of the lamp. */
+      --_relief-wide: calc(var(--_raised) * var(--thejase-plateau-reach));
       box-shadow:
-        calc(0.7 * var(--_along-x) * var(--_glows)) calc(0.7 * var(--_along-y) * var(--_glows)) calc(1.8 * var(--_glows)) oklch(from #fbfafa l c h / calc(0.7 * min(1, var(--thejase-relief-strength)))),
-        calc(-1 * var(--_along-x) * var(--_glows)) calc(-1 * var(--_along-y) * var(--_glows)) calc(2.4 * var(--_glows)) oklch(from #3a4160 l c h / calc(0.14245 * var(--thejase-relief-strength))),
+        calc(0.7 * var(--_along-x) * var(--_relief-wide)) calc(0.7 * var(--_along-y) * var(--_relief-wide)) calc(1.8 * var(--_relief-wide)) oklch(from #fbfafa l c h / calc(0.7 * min(1, var(--_relief-plateau)))),
+        calc(-1 * var(--_along-x) * var(--_relief-wide)) calc(-1 * var(--_along-y) * var(--_relief-wide)) calc(2.4 * var(--_relief-wide)) oklch(from #3a4160 l c h / calc(0.14245 * var(--_relief-plateau))),
         calc(0.571 * var(--_rim) * var(--_raised)) 0 calc(0.632 * var(--_rim) * var(--_raised)) calc(-0.244 * var(--_rim) * var(--_raised)) oklch(from var(--_sheet) calc(max(0, -1 * sign(var(--_relief-east-dim))) * (l + 0.8 * (1 - l))) calc(max(0, -1 * sign(var(--_relief-east-dim))) * c) h / calc(2.556 * max(0, var(--_relief-east-dim)) + min(1, 5 * max(0, -1 * var(--_relief-east-dim)) * l * (1 + 1.5 * max(0, 0.94 - l)) / (0.8 * (1.02 - l))))),
         calc(-0.571 * var(--_rim) * var(--_raised)) 0 calc(0.632 * var(--_rim) * var(--_raised)) calc(-0.244 * var(--_rim) * var(--_raised)) oklch(from var(--_sheet) calc(max(0, -1 * sign(var(--_relief-west-dim))) * (l + 0.8 * (1 - l))) calc(max(0, -1 * sign(var(--_relief-west-dim))) * c) h / calc(2.556 * max(0, var(--_relief-west-dim)) + min(1, 5 * max(0, -1 * var(--_relief-west-dim)) * l * (1 + 1.5 * max(0, 0.94 - l)) / (0.8 * (1.02 - l))))),
         0 calc(0.571 * var(--_rim) * var(--_raised)) calc(0.632 * var(--_rim) * var(--_raised)) calc(-0.244 * var(--_rim) * var(--_raised)) oklch(from var(--_sheet) calc(max(0, -1 * sign(var(--_relief-south-dim))) * (l + 0.8 * (1 - l))) calc(max(0, -1 * sign(var(--_relief-south-dim))) * c) h / calc(2.556 * max(0, var(--_relief-south-dim)) + min(1, 5 * max(0, -1 * var(--_relief-south-dim)) * l * (1 + 1.5 * max(0, 0.94 - l)) / (0.8 * (1.02 - l))))),
@@ -148,6 +149,7 @@
       transition: --_relief-depth var(--thejase-duration-normal) var(--thejase-ease-glide), --_relief-paint var(--thejase-duration-normal);
     }
   }
+  @container style(--thejase-relief-shape: plateau) { ::before { --_relief-plateau: var(--thejase-plateau-strength) } }
   @container style(--thejase-relief: debossed) { ::before { --_relief-depth: calc(-1 * var(--thejase-elevation)) } }
   @container style(--thejase-relief: embossed) {
     ::before { --_relief-depth: var(--thejase-elevation) }

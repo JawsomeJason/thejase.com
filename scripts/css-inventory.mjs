@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readCss, readSources } from "./read-css.mjs";
 
-export const ASPECTS = ["formed", "foiled", "tiled", "parallax", "hologram", "cut", "casts", "tint", "foil", "shine"];
+export const ASPECTS = ["formed", "foiled", "tiled", "parallax", "hologram", "cut", "casts", "tint", "foil", "shine", "plateau", "dome", "blister", "bubble", "pillow"];
 const LOOKS = /^(?:is-)?(?:big|small|large|wide|narrow|tall|short|round|square|bold|thin|thick|italic|dark|light|bright|pale|soft|flat|low|high|left|right|top|bottom|center|centered|padded|framed|branded|tint|paint|over|cover|twice|red|green|blue|orange|yellow|purple|pink|gr[ae]y|white|black|raised|swollen|sunken|embossed|debossed|neumorphic|lit|unlit|outline|outlined|solid|filled|ghost|plain|loud|shiny)$/;
 const FOIL_CARD = { why: "The small thing is called Foil card, and this is a part of it.", in: ["src/small-things/code/foil.html", "src/components/table/Table.astro", "src/pages/labs/[thing].astro"] };
 export const KEPT = {

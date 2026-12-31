@@ -34,8 +34,9 @@ const NO_PLACE = {
   finish: "A flag. A foil is a picture that follows the pointer, and the format has no type for it.",
   "finish-strength": "A parameter of one thing.",
   ink: "A flag. The foil and the hologram of a word follow the pointer, and the format has no type for them.",
-  "relief-strength": "A parameter of one thing. The shadow of a tile has it.",
-  "relief-reach": "A parameter of one thing.",
+  "relief-shape": "A flag. The shadow of a tile is a plateau.",
+  "plateau-strength": "A parameter of one thing. The shadow of a tile has it.",
+  "plateau-reach": "A parameter of one thing.",
   "hologram-shine": "A parameter of one word.",
   "hologram-depth": "A parameter of one word.",
   "hologram-grain": "A parameter of one word.",
@@ -133,16 +134,16 @@ export function designTokens(css) {
     if (!found.length) throw new Error(`${FILES[sheet]} has no rule "${selector}" ${within && `in "${within}"`}. A shadow of the tokens comes from it`);
     return Object.fromEntries(found.filter(({ value }) => value !== "inherit").map(({ name, value }) => [name, value]));
   };
-  const relief = (kind, own) => {
+  const relief = (kind, own, shape) => {
     const drawn = rule("relief", "::before", "style(--thejase-relief: embossed) or style(--thejase-relief: debossed)");
-    return shadowOf(drawn["box-shadow"], { ...known, ...drawn, ...rule("relief", "::before", `style(--thejase-relief: ${kind})`), ...own });
+    return shadowOf(drawn["box-shadow"], { ...known, ...drawn, ...rule("relief", "::before", `style(--thejase-relief: ${kind})`), "--_relief-plateau": "0", ...(shape && rule("relief", "::before", `style(--thejase-relief-shape: ${shape})`)), ...own });
   };
   const field = { ...known, ...rule("formed", ".field"), "--thejase-relief-height": rule("contact", ":is(textarea, input)")["--thejase-relief-height"] };
   const button = { "--thejase-elevation": known["--thejase-elevation-low"], "--thejase-lamp-fade": known["--thejase-lamp-fade-button"] };
   const shadows = {
     embossed: [`A thing that stands out of ${PAPER.name} paper, at elevation.low, in the light of the scene.`, relief("embossed", button)],
     debossed: [`A thing that is pressed into ${PAPER.name} paper, at elevation.low, in the light of the scene.`, relief("debossed", button)],
-    tile: ["A tile of the wall while nobody touches it, at elevation.high, as the site draws it without its lamp.", relief("embossed", { ...rule("formed", ".tile:not([data-open])") })],
+    tile: ["A tile of the wall while nobody touches it, at elevation.high, as the site draws it without its lamp.", relief("embossed", { ...rule("formed", ".tile:not([data-open])") }, "plateau")],
     field: [`A field of a form, pressed into ${PAPER.name} paper.`, shadowOf(field["box-shadow"], field)],
   };
   all.shadow = Object.fromEntries(Object.entries(shadows).map(([name, [$description, $value]]) => [name, { $type: "shadow", $description, $value }]));

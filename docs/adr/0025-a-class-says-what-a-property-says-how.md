@@ -33,6 +33,7 @@ Chosen option: "A registered property that a style query reads", because it keep
 | Property | Kind | Inherits | Values |
 | --- | --- | --- | --- |
 | `--thejase-relief` | Flag | No | `flat`, `embossed`, `debossed`, `swollen`, `raised` |
+| `--thejase-relief-shape` | Flag | No | `plain`, `plateau` |
 | `--thejase-finish` | Flag | No | `plain`, `foiled` |
 | `--thejase-ink` | Flag | No | `plain`, `foiled`, `hologram` |
 | `--thejase-lit` | Flag | No | `unlit`, `lit` |
@@ -40,7 +41,7 @@ Chosen option: "A registered property that a style query reads", because it keep
 | `--thejase-surface`, `--thejase-sheet` | Parameter of a thing | No | A color |
 | `--thejase-finish-strength` | Parameter of a thing | Yes | A number from 0 to 1 |
 | `--thejase-ambient` | Parameter of a thing | No | A number from 0 to 1 |
-| `--thejase-relief-strength`, `--thejase-relief-reach` | Parameter of a thing | No | A number |
+| `--thejase-plateau-strength`, `--thejase-plateau-reach` | Parameter of a thing | No | A number |
 | `--thejase-thing-wide`, `--thejase-thing-tall` | Parameter of a thing, from a script | No | A number of px |
 | `--thejase-edge-width` | Parameter of a thing | Yes | A number of px |
 | `--thejase-thing-turn` | Parameter of a thing | Yes | An angle |
@@ -55,6 +56,7 @@ Chosen option: "A registered property that a style query reads", because it keep
 - A flag switches an aspect on. It has a closed list of words, and the first word means off. The browser takes a wrong word for the first one.
 - A parameter gives an aspect a value. It switches nothing on.
 - One flag answers one question. So two materials cannot stand on one surface.
+- The relief has a second question, the curve on which a thing rises. `--thejase-relief-shape` answers it, so a thing can be embossed as a plateau, and pressed in as the hollow of one. The owner of the site named it: "call one plateau (the soft raised)", and "these styles could be chosen and used on anything: buttons or cards". The first word, `plain`, keeps the edge as it was.
 - A flag does not inherit. Without this, each child of an embossed tile would be embossed.
 - The light inherits, so the root or a section sets it once. The turn inherits, because all that lies on a turned thing turns with it.
 - A `::before` does not get a value that does not inherit. It gets it with `inherit`.
