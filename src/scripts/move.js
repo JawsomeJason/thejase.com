@@ -63,11 +63,11 @@
   const polygon = (points) => `clip-path: polygon(${points.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",")})`;
 
   /* ---------------------------------------------------------------- where things stand */
-  const CUTS = { "cut-top-left": "tl", "cut-bottom-left": "bl", "cut-bottom-right": "br" };
+  const CORNERS = { "top-left": "tl", "bottom-left": "bl", "bottom-right": "br" };
   const cutsOf = (tile) => {
     const look = getComputedStyle(one(".tiled-fade", tile));
     const [width, height, inner] = ["wide", "high", "hollow"].map((side) => px(look.getPropertyValue(`--thejase-tiled-cut-${side}`)));
-    return height ? Object.fromEntries(Object.entries(CUTS).flatMap(([name, corner]) => (tile.classList.contains(name) ? [[corner, { width, height, inner }]] : []))) : {};
+    return height ? { [CORNERS[tile.dataset.neighbor]]: { width, height, inner } } : {};
   };
   const within = (box, top, bottom) => ({ top: top - box.y, bottom: bottom - box.y });
   /* An open picture leans to the pointer. This gives its box without that, and the turn as numbers for a matrix, about the corner of the box. */

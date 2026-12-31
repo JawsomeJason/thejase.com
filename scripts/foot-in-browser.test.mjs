@@ -73,7 +73,7 @@ test("the paper is plain and has borders in print, in forced colors and with mor
         return {
           grained: looks.some(({ backgroundImage }) => backgroundImage.includes("/linen.")),
           isLit: !["none", "normal"].includes(getComputedStyle(document.body, "::after").content),
-          bare: [...document.querySelectorAll(".tile:not(.cut)")].filter((tile) => ![null, "::before"].some((part) => edged(getComputedStyle(tile, part)))).length,
+          bare: [...document.querySelectorAll(".tile:not([data-neighbor])")].filter((tile) => ![null, "::before"].some((part) => edged(getComputedStyle(tile, part)))).length,
         };
       });
       if (grained) faults.push(`${route} in ${name}: threads of the paper`);

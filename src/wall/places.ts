@@ -84,5 +84,5 @@ export function bitesOf(name: TileName, places: Record<string, Place> = PLACES):
 }
 
 const CORNER_NAMES: Record<Corner, string> = { tl: "top-left", tr: "top-right", br: "bottom-right", bl: "bottom-left" };
-/** The classes that tell the material `tiled` which corner of a tile is cut out. */
-export const cutOf = (name: TileName) => (Object.keys(bitesOf(name)) as Corner[]).slice(0, 1).flatMap((corner) => ["cut", `cut-${CORNER_NAMES[corner]}`]);
+/** The corner of a tile in which a neighbor stands. The material `tiled` cuts it out. */
+export const neighborOf = (name: TileName) => { const [corner] = Object.keys(bitesOf(name)) as Corner[]; return corner && CORNER_NAMES[corner]; };

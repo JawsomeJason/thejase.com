@@ -31,7 +31,7 @@ const bite = R + G;
   <section id="cut">
     <h2>{say.cut}</h2>
     <p>{say.cutSays}</p>
-    <div class="card cut-corner">
+    <div class="card neighbors">
       <svg viewBox="0 0 640 300" role="img" aria-label={`${say.cutParts.sum}: ${bite}. ${say.cutParts.radius}: ${R}. ${say.cutParts.gap}: ${G}.`}>
         <path d={`M ${R} 0 H ${400 - R} A ${R} ${R} 0 0 1 400 ${R} V ${150 - R} A ${R} ${R} 0 0 1 ${400 - R} 150 H ${240 + bite} A ${bite} ${bite} 0 0 0 240 ${150 + bite} V ${300 - R} A ${R} ${R} 0 0 1 ${240 - R} 300 H ${R} A ${R} ${R} 0 0 1 0 ${300 - R} V ${R} A ${R} ${R} 0 0 1 ${R} 0 Z`} />
         <path d={`M ${264 + R} 174 H ${640 - R} A ${R} ${R} 0 0 1 640 ${174 + R} V ${300 - R} A ${R} ${R} 0 0 1 ${640 - R} 300 H ${264 + R} A ${R} ${R} 0 0 1 264 ${300 - R} V ${174 + R} A ${R} ${R} 0 0 1 ${264 + R} 174 Z`} />
@@ -93,7 +93,7 @@ const bite = R + G;
       input { inline-size: 100%; accent-color: var(--thejase-color-text) }
       @media (width < 900px) { grid-template-columns: minmax(0, 1fr); label { grid-template-columns: minmax(0, 1fr) 4rem; > input { grid-column: 1; grid-row: 2 } > output { grid-area: 2 / 2 } } }
     }
-    .cut-corner {
+    .neighbors {
       padding: var(--thejase-spacing-lg);
       > svg { inline-size: 100%; max-inline-size: 40rem; block-size: auto; overflow: visible }
       path:not(.measure) { fill: var(--thejase-color-text) }

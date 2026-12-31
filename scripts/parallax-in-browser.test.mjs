@@ -60,7 +60,7 @@ test("the press area of every tile, and what lies on it, follow its outline", as
     const isRight = await tile.evaluate((node) => {
       const parts = [getComputedStyle(node.querySelector("a"), "::before"), getComputedStyle(node.querySelector("a"))];
       const round = getComputedStyle(node).borderRadius;
-      return parts.every(({ clipPath, borderRadius }) => (node.matches(".cut") ? clipPath.startsWith("shape(") : clipPath === "none" && borderRadius === round));
+      return parts.every(({ clipPath, borderRadius }) => (node.matches("[data-neighbor]") ? clipPath.startsWith("shape(") : clipPath === "none" && borderRadius === round));
     });
     if (!isRight) wrong.push(await tile.getAttribute("data-brand"));
   }

@@ -51,7 +51,7 @@ const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase
       <div class="option">
         <h3><code>{option}</code></h3>
         <p><Terms text={does} />. {say.without}: {without}.</p>
-        <ul class="swatches">{values.map((value) => <li><div class:list={["swatch", T, F, option.includes(O!) && O, /parallax/.test(option) && P, isCut(option) && "cut cut-bottom-left"]} style={styleOf(option, value)}>{/parallax/.test(option) && [1, 2].map((level) => <i class="layer casts" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{value}</code></li>)}</ul>
+        <ul class="swatches">{values.map((value) => <li><div class:list={["swatch", T, F, option.includes(O!) && O, /parallax/.test(option) && P]} data-neighbor={isCut(option) ? "bottom-left" : undefined} style={styleOf(option, value)}>{/parallax/.test(option) && [1, 2].map((level) => <i class="layer casts" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{value}</code></li>)}</ul>
       </div>
     ))}
   </section>

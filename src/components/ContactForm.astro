@@ -1,5 +1,5 @@
 ---
-import { cutOf } from "../wall/places.ts";
+import { neighborOf } from "../wall/places.ts";
 import X from "@lucide/astro/icons/x";
 import Button from "./Button.astro";
 import { HONEYPOT_FIELD, LONGEST, MAIL } from "../site/contact.ts";
@@ -16,8 +16,8 @@ const { form, buttons, home } = deck;
 const Title = isTile ? "h2" : "h1";
 ---
 
-<form class:list={["ask", isTile && ["tile tiled formed formed-inside yours", cutOf("yours")]]} id="ask" action="/api/contact" method="post" data-open={!isTile || undefined}>
-  {isTile && cutOf("yours").length > 0 && <i class="formed-foot"><i /></i>}
+<form class:list={["ask", isTile && "tile tiled formed formed-inside yours"]} data-neighbor={isTile ? neighborOf("yours") : undefined} id="ask" action="/api/contact" method="post" data-open={!isTile || undefined}>
+  {isTile && neighborOf("yours") && <i class="formed-foot"><i /></i>}
   {isTile && <p class="blank">{typeset(home.ending)}</p>}
   <div class="fields" tabindex={isTile ? -1 : undefined}>
     <Title><label for="idea">{typeset(form.message)}</label></Title>

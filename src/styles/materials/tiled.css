@@ -1,6 +1,6 @@
 /* tiled: the shape of a tile, without a material. The outline has one source, and whatever lies on the tile is cut along it.
    --thejase-tiled-corner     the radius. The radius of a tile
-   .cut .cut-top-left         go with it on a tile that has a corner cut out, and so on for the other three. The browser has to clip only then
+   data-neighbor              the corner that is cut out, because a neighbor stands there: top-left, bottom-left or bottom-right. The browser has to clip only then
    --thejase-tiled-across     how much of that corner, more than 0 from the right and less than 0 from the left. 0px
    --thejase-tiled-down       the same from the bottom and from the top. 0px
    --thejase-tiled-gap        the room round the neighbor that stands in the cut. The gutter
@@ -10,7 +10,7 @@
    .tiled-fade                goes on a layer that covers the tile: a mask lets it end softly along the outline, also round a cut. On a cut tile it needs --thejase-tiled-across and -down as lengths, such as cqw, because a percentage in a mask means something else
    --thejase-tiled-soft-from  how far from the outline that layer begins to show. 5px
    --thejase-tiled-soft-to    where it is whole. 17px, and never more than the corner
-   --thejase-tiled-outline    is for reading: a clip-path along the outline of a .cut tile. On all others the radius is the outline. A child that needs it says inherit
+   --thejase-tiled-outline    is for reading: a clip-path along the outline of a [data-neighbor] tile. On all others the radius is the outline. A child that needs it says inherit
    Owns border-radius, mask with .tiled-fade, ::before (the ground), ::after (the ring of the keyboard), isolation. */
 @property --thejase-tiled-across { syntax: "<length-percentage>"; inherits: false; initial-value: 0px }
 @property --thejase-tiled-down { syntax: "<length-percentage>"; inherits: false; initial-value: 0px }
@@ -33,10 +33,10 @@
     border-radius: var(--_corner);
 
     &::before { --thejase-tiled-outline: inherit; content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; clip-path: var(--thejase-tiled-outline); background-color: var(--thejase-tiled-color, var(--thejase-color-background)); pointer-events: none }
-    &:not(.cut):is(:focus-visible, :has(> :focus-visible)) { outline: var(--thejase-line-thick) solid var(--thejase-color-text); outline-offset: 2px }
+    &:not([data-neighbor]):is(:focus-visible, :has(> :focus-visible)) { outline: var(--thejase-line-thick) solid var(--thejase-color-text); outline-offset: 2px }
     &:is(:focus-visible, :has(> :focus-visible)) { z-index: var(--thejase-z-focus) }
-    &.cut::before { --thejase-tiled-across: inherit; --thejase-tiled-down: inherit }
-    &.cut::after {
+    &[data-neighbor]::before { --thejase-tiled-across: inherit; --thejase-tiled-down: inherit }
+    &[data-neighbor]::after {
       --thejase-tiled-across: inherit;
       --thejase-tiled-down: inherit;
       position: absolute;
@@ -48,14 +48,14 @@
       display: none;
       @media (forced-colors: active) { forced-color-adjust: none; background: CanvasText; box-shadow: 0 0 0 6px CanvasText }
     }
-    &.cut:is(:focus-visible, :has(> :focus-visible))::after { content: ""; display: block }
-    @media (forced-colors: active), (prefers-contrast: more) { &.cut.formed::after { content: ""; display: block } }
+    &[data-neighbor]:is(:focus-visible, :has(> :focus-visible))::after { content: ""; display: block }
+    @media (forced-colors: active), (prefers-contrast: more) { &[data-neighbor].formed::after { content: ""; display: block } }
 
-    &.cut, &.cut::before, &.cut::after {
+    &[data-neighbor], &[data-neighbor]::before, &[data-neighbor]::after {
       --thejase-tiled-cut-hollow: min(var(--_corner) + var(--_gap), var(--thejase-tiled-cut-high), var(--thejase-tiled-cut-wide));
       --_cut-inner: min(var(--_corner), 999 * var(--thejase-tiled-cut-high));
     }
-    &.cut-top-left {
+    &[data-neighbor="top-left"] {
       &, &::before, &::after { --thejase-tiled-cut-wide: calc(-1 * var(--thejase-tiled-across)); --thejase-tiled-cut-high: calc(-1 * var(--thejase-tiled-down)) }
       --thejase-tiled-outline: shape(from calc(0px) calc(var(--thejase-tiled-cut-high) + var(--_corner)),
         arc to calc(var(--_corner)) calc(var(--thejase-tiled-cut-high)) of calc(var(--_corner)) cw,
@@ -97,7 +97,7 @@
         arc to calc(0px - 2px) calc(100% - ((var(--_corner) + 2px)) + 2px) of calc((var(--_corner) + 2px)) cw,
         close) }
     }
-    &.cut-bottom-right {
+    &[data-neighbor="bottom-right"] {
       &, &::before, &::after { --thejase-tiled-cut-wide: calc(var(--thejase-tiled-across)); --thejase-tiled-cut-high: calc(var(--thejase-tiled-down)) }
       --thejase-tiled-outline: shape(from calc(100% - (0px)) calc(100% - (var(--thejase-tiled-cut-high) + var(--_corner))),
         arc to calc(100% - (var(--_corner))) calc(100% - (var(--thejase-tiled-cut-high))) of calc(var(--_corner)) cw,
@@ -139,7 +139,7 @@
         arc to calc(100% - (0px) + 2px) calc((var(--_corner) + 2px) - 2px) of calc((var(--_corner) + 2px)) cw,
         close) }
     }
-    &.cut-bottom-left {
+    &[data-neighbor="bottom-left"] {
       &, &::before, &::after { --thejase-tiled-cut-wide: calc(-1 * var(--thejase-tiled-across)); --thejase-tiled-cut-high: calc(var(--thejase-tiled-down)) }
       --thejase-tiled-outline: shape(from calc(0px) calc(100% - (var(--thejase-tiled-cut-high) + var(--_corner))),
         arc to calc(var(--_corner)) calc(100% - (var(--thejase-tiled-cut-high))) of calc(var(--_corner)) ccw,
@@ -205,11 +205,11 @@
       linear-gradient(to right, var(--_ramps)) center / 100% var(--_between) no-repeat;
   }
   /* The same mask round a cut, in rows from the side of the cut: -h and -v name that corner, and -oh and -ov the one across. */
-  .cut-top-left .tiled-fade, .cut-bottom-left .tiled-fade { --_h: left; --_oh: right }
-  .cut-bottom-right .tiled-fade { --_h: right; --_oh: left }
-  .cut-top-left .tiled-fade { --_v: top; --_ov: bottom }
-  .cut-bottom-left .tiled-fade, .cut-bottom-right .tiled-fade { --_v: bottom; --_ov: top }
-  .cut .tiled-fade {
+  [data-neighbor="top-left"] .tiled-fade, [data-neighbor="bottom-left"] .tiled-fade { --_h: left; --_oh: right }
+  [data-neighbor="bottom-right"] .tiled-fade { --_h: right; --_oh: left }
+  [data-neighbor="top-left"] .tiled-fade { --_v: top; --_ov: bottom }
+  [data-neighbor="bottom-left"] .tiled-fade, [data-neighbor="bottom-right"] .tiled-fade { --_v: bottom; --_ov: top }
+  [data-neighbor] .tiled-fade {
     --thejase-tiled-cut-wide: round(max(var(--thejase-tiled-across), -1 * var(--thejase-tiled-across)), 1px);
     --thejase-tiled-cut-high: round(max(var(--thejase-tiled-down), -1 * var(--thejase-tiled-down)), 1px);
     --thejase-tiled-cut-hollow: min(var(--_corner) + round(var(--thejase-tiled-gap, var(--thejase-spacing-gutter)), 1px), var(--thejase-tiled-cut-high), var(--thejase-tiled-cut-wide));

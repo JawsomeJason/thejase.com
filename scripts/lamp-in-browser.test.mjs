@@ -171,7 +171,7 @@ test("every tile answers the lamp", async (t) => {
       copy.drawImage(drawing, x * ratio, y * ratio, 2 * ratio, high * ratio, 0, 0, 1, 20);
       return copy.getImageData(0, 0, 1, 20).data.reduce((sum, one, i) => sum + (i % 4 === 0 ? 255 - one : 0), 0) / 20;
     };
-    return Object.fromEntries([...document.querySelectorAll(".tile:not(.cut)")].map((tile) => [tile.id, tile.getBoundingClientRect()]).filter(([, box]) => box.top > 0 && box.bottom < innerHeight).map(([id, box]) => {
+    return Object.fromEntries([...document.querySelectorAll(".tile:not([data-neighbor])")].map((tile) => [tile.id, tile.getBoundingClientRect()]).filter(([, box]) => box.top > 0 && box.bottom < innerHeight).map(([id, box]) => {
       const [top, high] = [box.top + scrollY + box.height / 4, box.height / 2];
       return [id, darkness(box.right + 2, top, high) - darkness(box.left - 4, top, high)];
     }));
@@ -256,7 +256,7 @@ test("no line runs along the step of a stepped tile under the lowest lamp", asyn
   await page.waitForSelector("[data-lamp]");
   await page.evaluate(() => { document.documentElement.style.cssText = "--thejase-paper-grain:none;--thejase-paper-light:none;--thejase-lamp-height:60"; dispatchEvent(new Event("look")); });
   await page.addStyleTag({ content: "body * { pointer-events: none !important }" });   // no tile may open under the mouse
-  const faults = [], tiles = page.locator(".tile.cut");
+  const faults = [], tiles = page.locator(".tile[data-neighbor]");
   assert.ok(await tiles.count(), "no stepped tile to look at");
   const lineOf = async (x, y) => {   // how much lighter the edge is than the tile and the paper beside it
     const { data, info } = await sharp(await page.screenshot({ clip: { x, y: y - 12, width: 1, height: 24 } })).greyscale().raw().toBuffer({ resolveWithObject: true });
@@ -269,7 +269,7 @@ test("no line runs along the step of a stepped tile under the lowest lamp", asyn
       probe.style.cssText = `position:absolute;visibility:hidden;--thejase-tiled-across:inherit;--thejase-tiled-down:inherit;inline-size:${size("across")};block-size:${size("down")}`;
       const box = node.getBoundingClientRect(), { width: across, height: down } = probe.getBoundingClientRect();
       probe.remove();
-      const isLeft = node.matches(".cut-top-left, .cut-bottom-left"), isTop = node.matches(".cut-top-left, .cut-top-right");
+      const isLeft = node.matches("[data-neighbor=top-left], [data-neighbor=bottom-left]"), isTop = node.matches("[data-neighbor=top-left], [data-neighbor=top-right]");
       return { from: isLeft ? box.left : box.right - across, across, y: isTop ? box.top + down : box.bottom - down, out: isTop ? -1 : 1 };
     });
     const moved = await page.evaluate((by) => { const before = scrollY; scrollBy({ top: by, behavior: "instant" }); return scrollY - before; }, step.y - 450);

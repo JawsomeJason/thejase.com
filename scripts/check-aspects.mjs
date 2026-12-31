@@ -14,7 +14,7 @@ const OLDER_ASPECT = /^src\/styles\/materials\//;
 
 export const STILL_NAME_A_LOOK = new Set([
   "formed", "formed-inside", "formed-foot", "formed-own", "foiled", "foiled-ink", "tiled", "tiled-inside", "tiled-fade", "hologram", "parallax",
-  "cut", "cut-top-left", "cut-bottom-left", "cut-bottom-right", "cut-corner", "is-over", "is-cover", "is-round", "is-twice",
+  "is-over", "is-cover", "is-round", "is-twice",
   "branded", "framed", "high", "large", "low", "padded", "paint", "tint", "top", "wide",
 ]);
 
