@@ -17,7 +17,6 @@ const TABLET = [900, 1080];
 const LAPTOP = [1512, 830];
 const LARGE = [3078, 1324];
 const AT_ONCE = 8;
-/* The browser waits for no screen, so a page scrolls as fast as it can be drawn. */
 const AS_FAST_AS_IT_DRAWS = ["--disable-frame-rate-limit", "--disable-gpu-vsync"];
 const CLOSEST_PX = 4;
 const MOST_STRETCH = 1.02;
@@ -169,12 +168,16 @@ async function lookInPage({ closest, mostStretch }) {
   return { touching, holding, broken, small };
 }
 
+/** With too little time, another run looks at the pages that this one leaves out. */
+function fromARandomPage(routes) {
+  const first = Math.floor(Math.random() * routes.length);
+  return [...routes.slice(first), ...routes.slice(0, first)];
+}
+
 export async function pageProblems(browser, dist, { sizes = [PHONE, SMALLEST_TABLE, TABLET, LAPTOP, LARGE], longestMs = TIME_FOR_ALL_PAGES_MS } = {}) {
   const files = readdirSync(dist, { recursive: true }).map((file) => file.split(path.sep).join("/"));
   const routes = files.filter((file) => file.endsWith(".html") && !TEXT_AT_THE_SIDE_BY_DESIGN.test(file)).sort().map((file) => `/${file.replace(/(^|\/)index\.html$/, "$1")}`);
-  /* Each run begins at another page. When the time is too short, it is never the same pages that nobody looks at. */
-  const first = Math.floor(Math.random() * routes.length);
-  const waiting = [...routes.slice(first), ...routes.slice(0, first)];
+  const waiting = fromARandomPage(routes);
   const seen = new Set();
   const problems = new Set();
   const smallest = new Map();

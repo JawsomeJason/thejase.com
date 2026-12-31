@@ -235,7 +235,6 @@ export function report(problems, warnings) {
   if (problems.length)
     console.error(`\ncheck failed, ${problems.length} problem(s):\n${problems.map((p) => `  ${p}`).join("\n")}`);
   else {
-    /* The last line is the one that people read, so it says what nobody looked at. */
     const unseen = warnings.filter((warning) => warning.startsWith(NOT_SEEN) || warning.startsWith(UNFINISHED));
     console.log(unseen.length ? `\ncheck passed only in part: ${unseen.join(". ")}` : "\ncheck passed");
   }

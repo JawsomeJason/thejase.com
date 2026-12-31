@@ -157,7 +157,6 @@
     }
   }
 
-  /* The cap goes with its key: higher with the focus, and turned over under a finger. */
   .keyboard-keys button {
     --_lift: 1;
     position: absolute;
@@ -183,9 +182,15 @@
   }
   .keyboard-keys button:focus-visible {
     --_lift: 1.5;
+    z-index: 1;
+    outline: 0;
+  }
+  .keyboard-keys button:focus-visible .keyboard-cap {
+    outline: 2px solid;
+    outline-offset: 2px;
   }
   .keyboard-keys button:active {
-    --_lift: -0.5;
+    --_lift: 1;
   }
   .keyboard-keys .is-away {
     pointer-events: none;
@@ -208,15 +213,12 @@
     align-content: center;
     padding-inline: 0.03em;
     text-align: center;
-    pointer-events: none; /* the pointer meets the cap */
+    pointer-events: none;
   }
+  .keyboard-keys button:active .keyboard-cap,
   .keyboard-keys .is-down .keyboard-cap,
   .keyboard-keys .is-locked .keyboard-cap {
     --thejase-formed-height: calc(var(--_step) * -2.6 * var(--_lift));
-    --thejase-formed-color: color-mix(in srgb, var(--thejase-keyboard-ink) 9%, transparent);
-  }
-  .keyboard-keys button:active .keyboard-cap {
-    --thejase-formed-height: calc(var(--_step) * 5.2 * var(--_lift));
     --thejase-formed-color: color-mix(in srgb, var(--thejase-keyboard-ink) 9%, transparent);
   }
   .keyboard-keys .is-down b {

@@ -269,6 +269,13 @@ const USES = {
     await page.keyboard.up(real);
     await key(isPhone ? "Numpad2" : "KeyB").click();
     assert.equal(await field.inputValue(), isPhone ? "12" : "ab");
+    const keys = page.locator(".keyboard-keys button");
+    const names = await keys.evaluateAll((all) => all.map((one) => one.ariaLabel ?? one.textContent.trim()));
+    assert.ok(names.length > 100 && names.every(Boolean), `${names.filter(Boolean).length} of ${names.length} keys have a name`);
+    await page.keyboard.press("Tab");
+    const ring = await key(onScreen).evaluate((one) => { one.focus({ focusVisible: true }); return [one, one.firstElementChild].map((part) => getComputedStyle(part).outlineStyle); });
+    assert.deepEqual(ring, ["none", "solid"], "the ring of a key does not sit on its cap");
+    await field.focus();
     const narrowest = () => page.evaluate(() => Math.min(...[...document.querySelectorAll(".keyboard-keys button:not(.is-away)")].flatMap((one) => [one.getBoundingClientRect().width, one.getBoundingClientRect().height])));
     assert.ok((await narrowest()) >= 24, "a key is smaller than 24 px");
     const taken = await field.evaluate((el) => ["Tab", "f", "r"].map((key) => !el.dispatchEvent(new KeyboardEvent("keydown", { key, ctrlKey: key !== "Tab", bubbles: true, cancelable: true }))));

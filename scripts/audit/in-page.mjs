@@ -132,7 +132,6 @@ export function install() {
 
   function clippedText() {
     const found = new Map();
-    /* A listing has thousands of words in the same few boxes, so each box is asked once. */
     const facts = new Map();
     const factsOf = (e) => {
       if (!facts.has(e)) {

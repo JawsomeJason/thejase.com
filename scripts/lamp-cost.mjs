@@ -1,17 +1,18 @@
 /**
  * Measures how long the main thread works for each frame while the mouse moves and the lamp goes with it, with the processor slowed four times.
  * A page over its line gives a warning and never an error, because a time changes with the computer that measures it.
- * Run after a build, on a quiet computer: node scripts/lamp-cost.mjs [folder of a build]
+ * Run after a build, on a quiet computer: node scripts/lamp-cost.mjs [folder of a build, or an address such as https://thejase.com]
  */
 import path from "node:path";
 import { chromium } from "playwright";
 import { serve } from "./serve.mjs";
 
-/** The median on 31 December 2026, plus 10 percent, in ms. */
-const LINES = { "/": 12.9, "/labs/keyboard/": 28.7 };
+const MEDIANS_OF_31_DECEMBER_2026_MS = { "/": 11.7, "/labs/keyboard/": 26.1 }, MARGIN = 1.1;
+const LINES = Object.fromEntries(Object.entries(MEDIANS_OF_31_DECEMBER_2026_MS).map(([address, median]) => [address, Number((median * MARGIN).toFixed(1))]));
 const RUNS = 5, FRAMES = 60;
 
-const site = await serve(path.resolve(process.argv[2] ?? path.join(import.meta.dirname, "../dist")));
+const given = process.argv[2] ?? path.join(import.meta.dirname, "../dist");
+const site = given.startsWith("http") ? { origin: new URL(given).origin, close() {} } : await serve(path.resolve(given));
 const browser = await chromium.launch({ args: ["--use-angle=metal"] });
 const costs = Object.fromEntries(Object.keys(LINES).map((address) => [address, []]));
 for (let run = 0; run < RUNS; run++) for (const address of Object.keys(LINES)) {
