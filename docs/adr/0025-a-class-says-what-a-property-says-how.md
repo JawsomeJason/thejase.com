@@ -33,9 +33,11 @@ Chosen option: "A registered property that a style query reads", because it keep
 | Property | Kind | Inherits | Values |
 | --- | --- | --- | --- |
 | `--thejase-relief` | Flag | No | `flat`, `embossed`, `debossed` |
+| `--thejase-finish` | Flag | No | `plain`, `foiled` |
 | `--thejase-lit` | Flag | No | `unlit`, `lit` |
 | `--thejase-elevation` | Parameter of a thing | No | A token `--thejase-elevation-*` |
 | `--thejase-surface`, `--thejase-sheet` | Parameter of a thing | No | A color |
+| `--thejase-finish-strength` | Parameter of a thing | No | A number from 0 to 1 |
 | `--thejase-ambient` | Parameter of a thing | No | A number from 0 to 1 |
 | `--thejase-thing-turn` | Parameter of a thing | Yes | An angle |
 | `--thejase-light-azimuth`, `--thejase-light-altitude` | Parameter of the scene | Yes | An angle |
@@ -66,8 +68,9 @@ An exhibit is a system of its own, as [0016](0016-each-exhibit-stands-alone.md) 
 
 1. Register the flag in `contract.css` with a closed list. Put the word for off first, and write `inherits: false`.
 2. Write `src/styles/aspects/{name}.css`. Put each rule inside a style query, and style only `::before` and `::after`.
-3. Say at the top of the file which CSS properties it owns.
-4. Set the flag in the component, at the line of its variant.
+3. Add `0cqw` to one length of `::before`. Without a container unit, WebKit 27.2 keeps the old look when a property of the thing changes.
+4. Say at the top of the file which CSS properties it owns.
+5. Set the flag in the component, at the line of its variant.
 
 ### Numbers that decided
 

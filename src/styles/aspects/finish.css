@@ -1,0 +1,33 @@
+/* finish: draws --thejase-finish on ::before of the thing, from the one color --thejase-surface.
+   Owns background-image, background-position and background-size of ::before. */
+
+@layer base {
+  @container style(--thejase-finish: foiled) {
+    ::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none }
+  }
+}
+
+@layer materials {
+  @container style(--thejase-finish: foiled) {
+    ::before {
+      --thejase-surface: inherit;
+      --thejase-finish-strength: inherit;
+      --thejase-light-x: inherit;
+      --thejase-light-y: inherit;
+      --_foil: var(--thejase-surface, #cfd1d4);
+      --_shows: min(1, 1.35 * var(--thejase-finish-strength));
+      --_line: calc(var(--thejase-finish-strength) * (1.6 - 0.6 * var(--thejase-finish-strength)) * (0.5 + 0.5 * var(--thejase-finish-strength)));
+      --_spot: circle at calc(50% + var(--thejase-light-x) * 50%) calc(50% + var(--thejase-light-y) * 50%);
+      background-image:
+        repeating-linear-gradient(115deg, #0000, oklch(from var(--_foil) 0 0 0 / calc(0.14 / l * var(--_line))) 1px, #0000 2px 4px),
+        radial-gradient(var(--_spot), oklch(from var(--_foil) l c h / calc(1 - var(--_shows))) 12%, oklch(from var(--_foil) l c h / calc(1 - 0.65 * var(--_shows))) 55%, oklch(from var(--_foil) l c h / calc(1 - 0.25 * var(--_shows))) 105%),
+        linear-gradient(calc(115deg + var(--thejase-light-x) * 14deg) in oklab, oklch(from var(--_foil) calc(l * 0.98) calc(c * 1.15) calc(h - 3)), oklch(from var(--_foil) calc(l * 0.86) calc(c * 1.15) calc(h + 6)), oklch(from var(--_foil) l calc(c * 1.2) calc(h + 16)), oklch(from var(--_foil) calc(l * 0.84) calc(c * 1.15) calc(h + 26)), oklch(from var(--_foil) l calc(c * 1.15) calc(h + 10)), oklch(from var(--_foil) calc(l * 0.86) calc(c * 1.1) calc(h - 3)), oklch(from var(--_foil) l calc(c * 1.2) calc(h + 20)), oklch(from var(--_foil) calc(l * 0.84) calc(c * 1.15) calc(h + 2)), oklch(from var(--_foil) calc(l * 0.98) calc(c * 1.15) calc(h - 3)));
+      background-position: 0 0, 0 0, calc(50% - var(--thejase-light-x) * 50%) calc(50% - var(--thejase-light-y) * 50%);
+      /* 0cqw is 0. Without a container unit WebKit 27.2 keeps the old foil when the surface of the thing changes. */
+      background-size: auto, auto, calc(200% + 0cqw) 200%;
+    }
+  }
+  @media (forced-colors: active) {
+    @container style(--thejase-finish: foiled) { ::before { background-image: none } }
+  }
+}

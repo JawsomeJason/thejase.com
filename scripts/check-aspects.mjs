@@ -149,6 +149,7 @@ export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
   const owners = {};
   for (const [file, text] of Object.entries(files)) if (ASPECT.test(file) && file !== CONTRACT) {
     const { declarations, blocks } = readCss(text);
+    if (declarations.some(({ name, value }) => name.startsWith("--thejase-") && value === "inherit") && !/\b0cqw\b|,\s*inherit\)/.test(text.replace(/\/\*[\s\S]*?\*\//g, ""))) problems.push(`${file}: WebKit 27.2 keeps the old look when a property of the thing changes. Add 0cqw to one length of ::before`);
     for (const { prelude, line, within } of blocks) {
       if (prelude.startsWith("@") || within.some((one) => /^@keyframes/.test(one))) continue;
       const isAsked = within.some((one) => /^@container.*style\(/.test(one));

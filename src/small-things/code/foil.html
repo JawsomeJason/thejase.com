@@ -1,6 +1,5 @@
 <!-- A gift card. Somebody types the amount on the card itself, from 0 to 999. For a member card with a name, change the words and take out `inputmode` and the `beforeinput` listener. -->
 <div class="foil-card formed formed-inside">
-  <i class="foiled is-over"></i>
   <span class="foil-kind">Gift card</span>
   <div class="foil-colors" role="radiogroup" aria-label="Color">
     <input type="radio" name="foil-color" aria-label="Blue" value="blue" checked>
@@ -16,16 +15,18 @@
   /* shared: light.css */
   /* shared: formed.css */
   /* shared: foiled.css */
+  /* shared: finish.css */
 
   .foil-card {
     --_blue: #1d3a8a; /* the colors of the card. Deep ones shine most */
     --_plum: #7a1450;
     --_green: #0b5c4a;
     --_violet: #4a1d8a;
-    --thejase-foiled-ground: var(--_blue);
-    --thejase-foiled-strength: 0.74; /* how much it shines, from 0 to 1 */
+    --thejase-finish: foiled;
+    --thejase-surface: var(--_blue);
+    --thejase-finish-strength: 0.74; /* how much it shines, from 0 to 1 */
 
-    --thejase-formed-color: var(--thejase-foiled-ground);
+    --thejase-formed-color: var(--thejase-surface);
     --thejase-pull: 1;
     position: relative;
     isolation: isolate;
@@ -42,7 +43,6 @@
     touch-action: pan-y;
   }
   .foil-card > * { --thejase-light-x: inherit; --thejase-light-y: inherit }
-  .foil-card > i { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit }
   .foil-kind { font: 500 0.27em / 1.3 system-ui, sans-serif }
   .foil-card > strong { --thejase-foiled-ground: white; grid-column: 1 / -1; place-self: end start; font-size: 1.5em; line-height: 1.15; white-space: nowrap }
   .foil-card [contenteditable] { outline: 0; caret-color: white }
@@ -67,9 +67,9 @@
   .foil-card [value="plum"] { --_dot: var(--_plum) }
   .foil-card [value="green"] { --_dot: var(--_green) }
   .foil-card [value="violet"] { --_dot: var(--_violet) }
-  .foil-card:has([value="plum"]:checked) { --thejase-foiled-ground: var(--_plum) }
-  .foil-card:has([value="green"]:checked) { --thejase-foiled-ground: var(--_green) }
-  .foil-card:has([value="violet"]:checked) { --thejase-foiled-ground: var(--_violet) }
+  .foil-card:has([value="plum"]:checked) { --thejase-surface: var(--_plum) }
+  .foil-card:has([value="green"]:checked) { --thejase-surface: var(--_green) }
+  .foil-card:has([value="violet"]:checked) { --thejase-surface: var(--_violet) }
 </style>
 
 <script type="module">

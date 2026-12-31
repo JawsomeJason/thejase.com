@@ -27,6 +27,8 @@ const NO_PLACE = {
   ambient: "A parameter of one thing.",
   "thing-turn": "A parameter of one thing.",
   "lamp-azimuth": "A script works it out from the pointer.",
+  finish: "A flag. A foil is a picture that follows the pointer, and the format has no type for it.",
+  "finish-strength": "A parameter of one thing.",
   "lit-found": "It tells a script that a thing is lit.",
   "paper-hills": "A switch. With 1, a script shows hills in the paper.",
   "lamp-model": "A word from a list, and the format has no type for it.",

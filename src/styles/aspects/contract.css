@@ -3,12 +3,14 @@
    A parameter gives an aspect a value. What belongs to one surface does not inherit, so a ::before gets it with "inherit". What belongs to the scene or to all that lies on a thing inherits. */
 
 @property --thejase-relief { syntax: "flat | embossed | debossed"; inherits: false; initial-value: flat }   /* it lies in the paper, stands out of it, or is pressed into it */
+@property --thejase-finish { syntax: "plain | foiled"; inherits: false; initial-value: plain }                  /* what its surface is made of */
 @property --thejase-lit { syntax: "unlit | lit"; inherits: false; initial-value: unlit }                     /* it keeps the light of the scene, or answers the lamp at the pointer */
 
 @property --thejase-elevation { syntax: "<number>"; inherits: false; initial-value: 3 }   /* how far it stands out or goes in: one of the tokens --thejase-elevation-* */
 @property --thejase-surface { syntax: "*"; inherits: false }                              /* the color of the surface. The background of the page */
 @property --thejase-sheet { syntax: "*"; inherits: false }                                /* the color that its shade falls on. The background of the page */
 @property --thejase-ambient { syntax: "<number>"; inherits: false; initial-value: 0 }     /* how dark the shade is that lies all round it and does not follow the light, from 0 to 1 */
+@property --thejase-finish-strength { syntax: "<number>"; inherits: false; initial-value: 0.9 }  /* how much of the finish shows, from 0 to 1 */
 @property --thejase-thing-turn { syntax: "<angle>"; inherits: true; initial-value: 0deg } /* how far it is turned. All that lies on it is turned too, so it inherits */
 
 @property --thejase-light-azimuth { syntax: "<angle>"; inherits: true; initial-value: 330deg }   /* the side the light comes from: 0deg is the top, 90deg the right */

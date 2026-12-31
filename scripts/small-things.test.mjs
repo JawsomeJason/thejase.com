@@ -348,10 +348,12 @@ const USES = {
       return first - from;
     });
     assert.ok(back <= 0, `the first frame goes ${back} the wrong way`);
-    const color = () => page.locator(".foil-card > i").evaluate((foil) => getComputedStyle(foil).backgroundColor);
+    const color = () => page.locator(".foil-card").evaluate((card) => [getComputedStyle(card).backgroundColor, getComputedStyle(card, "::before").backgroundImage]);
     const before = await color();
     await press(page, ".foil-card :checked", "ArrowRight");
-    assert.notEqual(await color(), before, "another choice gives no other color");
+    await page.waitForTimeout(400);   // the color of the card moves
+    const after = await color();
+    assert.ok(after[0] !== before[0] && after[1] !== before[1], "another choice gives the card or its foil no other color");
     const amount = page.getByRole("textbox", { name: "Amount in dollars" });
     await amount.press("ControlOrMeta+a");
     await page.keyboard.press("Backspace");

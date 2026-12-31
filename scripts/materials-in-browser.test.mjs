@@ -73,7 +73,7 @@ test("the foil shows the same bands in every browser", async () => {
     const foil = page.locator(".foil-card");
     await foil.scrollIntoViewIfNeeded();
     await foil.evaluate((node) => { node.style.setProperty("--thejase-light-x", 0.2); node.style.setProperty("--thejase-light-y", 0.1); });
-    await page.addStyleTag({ content: ".foil-card > :not(i) { visibility: hidden }" });   // the bands alone, without the words on them
+    await page.addStyleTag({ content: ".foil-card > * { visibility: hidden }" });   // the bands alone, without the words on them
     await page.waitForTimeout(500);
     const { data, info } = await sharp(await foil.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     await browser.close();
@@ -241,20 +241,24 @@ test("the amount on the gift card and the number of the hologram can be read at 
   assert.ok(least.foil >= 0.9 && least.hologram >= 0.5, JSON.stringify(least));
 });
 
-test("a thing that is not lit takes a new elevation and a new surface at once, in every browser", async () => {
+test("a thing that is not lit takes a new elevation and a new surface at once, in every browser", async (t) => {
+  /* Each aspect alone, because one that is painted again takes the others on the same ::before with it. */
+  const ASPECTS = { boxShadow: "--thejase-relief: embossed", backgroundImage: "--thejase-relief: flat; --thejase-finish: foiled" };
   for (const engine of ["chromium", "webkit", "firefox"]) {
     const browser = await playwright[engine].launch();
-    const page = await browser.newPage({ reducedMotion: "reduce" });
-    await page.goto(new URL("/contact/", home).href);
-    await page.addStyleTag({ content: "@layer page { .button[type=submit] { --thejase-lit: unlit; &.is-changed { --thejase-elevation: 9; --thejase-surface: rgb(200, 0, 0) } } }" });
-    const button = page.locator(".button[type=submit]");
-    const look = () => button.evaluate((node) => { const { boxShadow, backgroundColor } = getComputedStyle(node, "::before"); return { boxShadow, backgroundColor }; });
-    const before = await look();
-    await button.evaluate((node) => node.classList.add("is-changed"));
-    await page.waitForTimeout(100);
-    const after = await look();
-    await browser.close();
-    assert.notEqual(after.boxShadow, before.boxShadow, `${engine}: the shade keeps the old elevation`);
-    assert.match(after.backgroundColor, /^rgb\(200, 0, 0\)$|0\.784/, `${engine}: the surface keeps the old color`);
+    t.after(() => browser.close());
+    for (const [paints, flags] of Object.entries(ASPECTS)) {
+      const page = await browser.newPage({ reducedMotion: "reduce" });
+      await page.goto(new URL("/contact/", home).href);
+      await page.addStyleTag({ content: `@layer page { .button[type=submit] { ${flags}; --thejase-lit: unlit; &.is-changed { --thejase-elevation: 9; --thejase-surface: rgb(200, 0, 0) } } }` });
+      const button = page.locator(".button[type=submit]");
+      const look = () => button.evaluate((node, paints) => getComputedStyle(node, "::before")[paints], paints);
+      const before = await look();
+      await button.evaluate((node) => node.classList.add("is-changed"));
+      await page.waitForTimeout(100);
+      const after = await look();
+      await page.close();
+      assert.ok(before !== "none" && after !== before, `${engine}: ${paints} keeps the old look`);
+    }
   }
 });

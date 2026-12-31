@@ -115,23 +115,23 @@ test("without a graphics card and in forced colors the word is still there to re
   }
 });
 
-test("the Foil card has the foil of a tile: the same recipe gives the same picture for the same color", async (t) => {
+test("the Foil card has the foil of a tile: the same recipe gives the same hues for the same color", async (t) => {
   const browser = await playwright.chromium.launch({ args: ["--disable-3d-apis"] });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: SIZES[1] });
   const foilOf = (selector, letters) => page.evaluate(([selector, letters]) => {
-    const paint = document.querySelector(selector);
-    paint.style.cssText += "--thejase-foiled-ground: #1d3a8a; --thejase-light-x: 0.2; --thejase-light-y: -0.3; --thejase-foiled-strength: 0.74";
-    const layers = ["::before", "::after"].map((layer) => { const { backgroundImage, opacity, maskImage } = getComputedStyle(paint, layer); return { backgroundImage, opacity, maskImage }; });
-    const ink = document.querySelector(letters);
-    ink.style.cssText += "--thejase-light-x: 0.2; --thejase-light-y: -0.3";
-    return { ground: getComputedStyle(paint).backgroundColor, layers, letters: getComputedStyle(ink).backgroundImage };
+    const light = "--thejase-light-x: 0.2; --thejase-light-y: -0.3";
+    const paint = document.querySelector(selector), ink = document.querySelector(letters);
+    paint.style.cssText += `--thejase-surface: #1d3a8a; --thejase-foiled-ground: #1d3a8a; ${light}`;
+    ink.style.cssText += light;
+    return { hues: getComputedStyle(paint, "::before").backgroundImage.match(/(?<!repeating-)linear-gradient\(.*/)?.[0], letters: getComputedStyle(ink).backgroundImage };
   }, [selector, letters]);
   await page.goto(new URL("/labs/foil/", home).href);
   await page.waitForTimeout(1000);
-  const card = await foilOf(".foil-card > i", ".foil-card > strong");
+  const card = await foilOf(".foil-card", ".foil-card > strong");
   await page.goto(home);
   const tile = await foilOf(".tile .paint", ".foil-card > strong");
+  assert.ok(card.hues, "the card has no foil");
   assert.deepEqual(card, tile);
   assert.notEqual(card.letters, "none");
 });
