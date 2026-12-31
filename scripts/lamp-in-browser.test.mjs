@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 import playwright from "playwright";
 import sharp from "sharp";
 import { home, PAGES } from "./in-browser.mjs";
 
+const FRAMES = path.join(import.meta.dirname, "../dist/design-system/frames");
 const PLACES = [[500, 640], [60, 480], [950, 890], [1425, 385]];
 const open = async (t, { args = ["--use-angle=metal"], ...options } = {}) => {
   const browser = await playwright.chromium.launch({ args });
@@ -341,4 +344,15 @@ test("the drawing reaches the top edge of a page of any length", async (t) => {
     return faults;
   });
   assert.deepEqual(empty, []);
+});
+
+test("each example frame draws its shades without a script error, also one without a footer", async (t) => {
+  const page = await open(t), wrong = [], frames = readdirSync(FRAMES, { recursive: true }).filter((file) => file.endsWith("index.html")).map((file) => `/design-system/frames/${file.replace("index.html", "")}`);
+  page.on("pageerror", ({ message }) => wrong.push(`${new URL(page.url()).pathname}: ${message}`));
+  assert.ok(frames.length, "no page is a frame, so this proves nothing");
+  for (const address of frames) {
+    await page.goto(home + address);
+    await page.waitForTimeout(300);
+  }
+  assert.deepEqual(wrong, []);
 });
