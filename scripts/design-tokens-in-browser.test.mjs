@@ -16,7 +16,7 @@ const SHADOWS = {
   embossed: '<button style="--thejase-relief:embossed;--thejase-elevation:var(--thejase-elevation-low);--thejase-lamp-fade:var(--thejase-lamp-fade-button)"></button>',
   debossed: '<button style="--thejase-relief:debossed;--thejase-elevation:var(--thejase-elevation-low);--thejase-lamp-fade:var(--thejase-lamp-fade-button)"></button>',
   tile: '<div class="tile formed formed-inside"></div>',
-  field: '<div class="ask"><input class="formed formed-inside"></div>',
+  field: '<div class="ask"><input class="field"></div>',
 };
 let browser, measured;
 

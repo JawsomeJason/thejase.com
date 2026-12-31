@@ -21,9 +21,9 @@ const Title = isTile ? "h2" : "h1";
   {isTile && <p class="blank">{typeset(home.ending)}</p>}
   <div class="fields" tabindex={isTile ? -1 : undefined}>
     <Title><label for="idea">{typeset(form.message)}</label></Title>
-    <textarea class="formed formed-inside" id="idea" name="message" rows="1" required maxlength={LONGEST.message} placeholder={form.placeholder}></textarea>
-    <label>{form.name}<input class="formed formed-inside" name="name" autocomplete="name" required maxlength={LONGEST.name} /></label>
-    <label>{form.email}<input class="formed formed-inside" name="email" type="email" autocomplete="email" required maxlength={LONGEST.email} /></label>
+    <textarea class="field" id="idea" name="message" rows="1" required maxlength={LONGEST.message} placeholder={form.placeholder}></textarea>
+    <label>{form.name}<input class="field" name="name" autocomplete="name" required maxlength={LONGEST.name} /></label>
+    <label>{form.email}<input class="field" name="email" type="email" autocomplete="email" required maxlength={LONGEST.email} /></label>
     <input name={HONEYPOT_FIELD} hidden />
     <Button variant="primary" type="submit">{buttons.send}</Button>
   </div>

@@ -129,17 +129,13 @@ export function designTokens(css) {
     const drawn = rule("relief", "::before", "style(--thejase-relief: embossed) or style(--thejase-relief: debossed)");
     return shadowOf(drawn["box-shadow"], { ...known, ...drawn, ...rule("relief", "::before", `style(--thejase-relief: ${kind})`), ...own });
   };
-  const formed = (selector, high) => {
-    const ground = { ...rule("formed", ".formed"), ...rule("formed", ".formed, .formed.tiled:not(.tile)::before"), ...rule("formed", ".formed-inside") };
-    const drawn = rule("formed", selector);
-    return shadowOf(drawn["box-shadow"], { ...known, ...ground, ...drawn, "--thejase-formed-height": high["--thejase-formed-height"] });
-  };
+  const field = { ...known, ...rule("formed", ".field"), "--thejase-formed-height": rule("contact", ":is(textarea, input)")["--thejase-formed-height"] };
   const button = { "--thejase-elevation": known["--thejase-elevation-low"], "--thejase-lamp-fade": known["--thejase-lamp-fade-button"] };
   const shadows = {
     embossed: [`A thing that stands out of ${PAPER.name} paper, at elevation.low, in the light of the scene.`, relief("embossed", button)],
     debossed: [`A thing that is pressed into ${PAPER.name} paper, at elevation.low, in the light of the scene.`, relief("debossed", button)],
     tile: ["A tile of the wall while nobody touches it, at elevation.high, as the site draws it without its lamp.", relief("embossed", { ...rule("formed", ".tile.formed.formed.formed") })],
-    field: [`A field of a form, pressed into ${PAPER.name} paper.`, formed(".formed-inside.formed.formed:is(input, textarea)", rule("contact", ":is(textarea, input)"))],
+    field: [`A field of a form, pressed into ${PAPER.name} paper.`, shadowOf(field["box-shadow"], field)],
   };
   all.shadow = Object.fromEntries(Object.entries(shadows).map(([name, [$description, $value]]) => [name, { $type: "shadow", $description, $value }]));
 

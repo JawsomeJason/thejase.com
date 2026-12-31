@@ -10,7 +10,7 @@ const NOT_ON_PAPER = "dialog, [popover], .screen";
 const STEP = 2;
 const STEP_PX = 18;   // moves the shade of a button by a quarter of a pixel
 const SMALL = "a, button, input, textarea, .strip, .is-pressed-in, :is(a, button) > *";
-const STANDS = ".formed";
+const STANDS = ".formed, .field";
 
 const PALE = 0.4;
 

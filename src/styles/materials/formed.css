@@ -24,7 +24,7 @@
     transition: --thejase-formed-now var(--thejase-duration-normal) var(--thejase-ease-glide), --thejase-formed-print var(--thejase-duration-normal);
   }
   @media (hover: hover) { .formed:is(a, button):hover, .formed:has(> :is(a, button):not(.parallax):hover), :is(a, button):not(.parallax):hover > .formed { --_state: calc(1 + 0.5 * var(--thejase-formed-bevel, 0)) } }
-  .formed:is(a, button):focus-visible, .formed:has(> :is(a, button):not(.parallax):focus-visible), :is(a, button):not(.parallax):focus-visible > .formed, .formed:is(input, textarea):focus { --_state: 1.5 }
+  .formed:is(a, button):focus-visible, .formed:has(> :is(a, button):not(.parallax):focus-visible), :is(a, button):not(.parallax):focus-visible > .formed { --_state: 1.5 }
   .formed:is(a, button):active, .formed:has(> :is(a, button):not(.parallax):active), :is(a, button):not(.parallax):is(:active, [aria-expanded="true"], :has(+ :popover-open)) > .formed { --_state: -0.5 }
   .formed.formed:has(> .parallax.parallax), .parallax.parallax.parallax > .formed.parallax { --_state: 1; transition: none }
 
@@ -78,7 +78,6 @@
   .formed-foot { z-index: -2 }
   .formed-foot > i::before { content: ""; clip-path: var(--thejase-tiled-outline); background-color: var(--thejase-formed-print) }
 
-  .formed:is(input, textarea) { border: 0 }
   .formed-inside.tiled:not(.tile)::before {
     --_bevel: calc(var(--thejase-formed-bevel, 0) * clamp(0, var(--thejase-pull, 0), 1));
     --_dark: color(from var(--thejase-formed-print) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4) / calc(0.2 * var(--_bevel)));
@@ -90,13 +89,27 @@
       inset calc(var(--_east) * 1.4 * var(--_far)) calc(var(--_south) * 1.5 * var(--_far)) calc(2.4 * var(--_far)) var(--_lit),
       inset 0 0 calc(2.4 * var(--_far)) calc(0.4 * var(--_far)) color(from var(--_dark) srgb r g b / calc(0.11 * var(--_bevel)));
   }
-  /* What is pressed in does the opposite: the shade lies inside, deepest under the edge next to the lamp, and the paper round it is clean. It goes all round, so the shape is closed. */
-  .formed-inside.formed.formed:is(input, textarea) {
+  /* A field is pressed in: the shade lies inside, deepest under the edge next to the lamp, and the paper round it is clean. It goes all round, so the shape is closed.
+     It draws no ::before, so no flag can do this. */
+  .field {
+    --thejase-formed-now: calc(var(--thejase-formed-height) * var(--_state, 1));
+    --thejase-formed-print: var(--thejase-formed-color, var(--thejase-tiled-color, var(--thejase-formed-sheet, var(--thejase-color-background))));
+    --_east: calc(sin(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--thejase-light-slant, 1));
+    --_south: calc(-1 * cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--thejase-light-slant, 1));
+    --_far: calc(-1px * var(--thejase-formed-now));
     --_dark: color(from var(--thejase-formed-print) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4) / 0.2);
+    position: relative;
+    isolation: isolate;
+    border: 0;
+    background-color: var(--thejase-formed-print);
     box-shadow:
       inset calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.9 * var(--_far)) calc(2 * var(--_far)) var(--_dark),
       inset 0 0 calc(2.2 * var(--_far)) var(--_dark),
       inset 0 0 calc(0.8 * var(--_far)) color(from var(--_dark) srgb r g b / 0.07);
+    transition: --thejase-formed-now var(--thejase-duration-normal) var(--thejase-ease-glide), --thejase-formed-print var(--thejase-duration-normal);
+    &:focus { --_state: 1.5 }
+    @media (forced-colors: active) { border: var(--thejase-line-thin) solid ButtonText }
+    @media (prefers-contrast: more) { &:not(:focus-visible) { outline: var(--thejase-line-thin) solid var(--thejase-color-text) } }
   }
 
   /* Tiles and small things stand out of the sheet like a button (aspects/relief.css). The lamp draws them (scripts/materials/shade.js), and without a graphics card their ::before does. */
