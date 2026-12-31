@@ -115,7 +115,7 @@
     return all(".part").map((element) => [element, seen(boxOf(element))]).reduce((best, next) => (next[1] > best[1] ? next : best), [first, 0])[0];
   };
   const onCard = (section) => {
-    const [near, far] = one(".sheet").matches(".turned") ? ["right", "left"] : ["left", "right"];
+    const [near, far] = one(".sheet").matches('[data-layout="turned"]') ? ["right", "left"] : ["left", "right"];
     return [[one(".cap", section), near, "top"], [one(".play", section), far, "bottom"], ...[...one(".edge", section).children].map((part) => [part, far, "top"])]
       .filter(([part]) => part?.offsetHeight)
       .map(([part, side, end], at) => ({ part, box: boxOf(part), side, end, isFrame: at > 0 }));
@@ -131,7 +131,7 @@
     const top = boxOf(edge).y;
     const end = foot?.offsetHeight ? foot.getBoundingClientRect().bottom - px(getComputedStyle(foot).borderBottomWidth) : holds.y + holds.height;
     const bottom = Math.min(end, innerHeight + 2 * R);
-    const side = sheet.matches(".turned") ? "r" : "l";
+    const side = sheet.matches('[data-layout="turned"]') ? "r" : "l";
     /* At the end of its way the hollow under the tab closes, and the frame's corner beside it, as in page.css.
        That is worked out here, because a page that just comes has not drawn its scroll animations yet. */
     const cut = (height) => {

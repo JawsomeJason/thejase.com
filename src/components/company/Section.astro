@@ -155,15 +155,15 @@ const cells =
       view-timeline-name: --_part;
       view-timeline-inset: 0px;                      /* by itself it would start under the scroll padding. In Safari the short form drops it */
 
-      .turned > & { grid-template: "frame rail" minmax(0, 1fr) "frame under" auto / minmax(0, 1fr) var(--thejase-company-split) }
+      [data-layout="turned"] > & { grid-template: "frame rail" minmax(0, 1fr) "frame under" auto / minmax(0, 1fr) var(--thejase-company-split) }
       &.long-title { --_cap-height: 8rem }
       &.told { min-block-size: 0 }
       &:only-of-type:not(:has(> figure > .plays)) { min-block-size: max(min(118svh, 72vw), 100svh - var(--thejase-company-rest) - var(--thejase-company-low), 38.75rem) }   /* a page of one section is a little longer, so that its window has a way to go, but not longer than an old page of this width. One that plays stays inside the screen. */
     }
     .first {
-      .low > & { --_cap-height: 8.5rem }
-      .high > & { --_cap-height: clamp(10.5rem, 25svh, 15rem) }
-      .turned > & { --_cap-height: clamp(9.5rem, 22svh, 12rem) }
+      [data-layout="low"] > & { --_cap-height: 8.5rem }
+      [data-layout="high"] > & { --_cap-height: clamp(10.5rem, 25svh, 15rem) }
+      [data-layout="turned"] > & { --_cap-height: clamp(9.5rem, 22svh, 12rem) }
     }
     .tab, .frame { --_painted: color-mix(in srgb, var(--thejase-color-brand) calc(var(--thejase-company-paint) * 100%), #0000) }
     /* The rail is as high as the frame. The tab may go all the way down in it, and the words stop above the caption. What the tab draws over and under itself ends with the rail. */
@@ -309,7 +309,7 @@ const cells =
         clip-path: inset(var(--_end) var(--_end) var(--_lap) var(--_lap));
         pointer-events: none;
       }
-      .turned {
+      [data-layout="turned"] {
         > .part { --_left: var(--thejase-radius-tile); --_right: 0px }
         .cap { margin-inline: calc(-1 * var(--_lap)) 0; border-radius: 0 var(--thejase-radius-tile) var(--thejase-radius-tile) 0; box-shadow: calc(-1 * var(--thejase-radius-tile)) 0 var(--_painted); &::before { inset-inline: var(--_lap) var(--thejase-company-inset) } }
         .cap::after { inset-inline: var(--_lap) auto; border-radius: var(--thejase-company-round) 0 0; clip-path: inset(var(--_end) var(--_lap) var(--_lap) var(--_end)) }
@@ -464,10 +464,10 @@ const cells =
     @media (width < 900px) {
       :root { --thejase-company-inset: round(0.5rem, 1px); --thejase-company-foot: round(3rem, 1px) }
       .sheet { --thejase-company-pad: 1.25rem; --thejase-company-gap: 3.5rem }
-      .part, .turned > .part { display: flex; flex-direction: column; min-block-size: 0; border-radius: var(--thejase-radius-tile) }
+      .part, [data-layout="turned"] > .part { display: flex; flex-direction: column; min-block-size: 0; border-radius: var(--thejase-radius-tile) }
       .rail, .lead { display: contents }
       .tab { position: static; min-block-size: 0; &::before { display: none } .first & { inline-size: min(100%, 21.25rem) } }   /* the logo takes its size from the tab, so the tab has one of its own */
-      .first { .low > &, .high > &, .turned > & { --_cap-height: 6.75rem } }
+      .first { [data-layout="low"] > &, [data-layout="high"] > &, [data-layout="turned"] > & { --_cap-height: 6.75rem } }
       .cap { min-block-size: var(--_cap); .part:not(.first) & { min-block-size: 4.5rem } }
       .logo { inline-size: min(100%, (var(--_cap) - 3rem) * var(--thejase-aspect-logo), 15rem) }
       .title, .long-title .title { font-size: var(--thejase-text-3xl); line-height: var(--thejase-leading-tight) }

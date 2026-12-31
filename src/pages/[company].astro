@@ -40,7 +40,7 @@ const brands = COMPANIES.filter((name, index) => Math.abs(index - at) < 2 || (co
   </head>
   <body class="company">
     <Breadcrumb company={company} />
-    <main class:list={["sheet", LAYOUT[company].layout]} data-brand={company}>
+    <main class="sheet" data-layout={LAYOUT[company].layout} data-brand={company}>
       <Pager company={company} />
       {sections.map((section, at) => <Section company={company} section={section} isFirst={at === 0} />)}
     </main>
