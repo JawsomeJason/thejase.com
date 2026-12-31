@@ -57,6 +57,7 @@ for (const [name, problems, message] of [
   ["a script that writes a flag", () => aspectProblems({ ...files, "src/scripts/x.js": 'tile.style.setProperty("--thejase-relief", "flat")' }), /a script writes the flag --thejase-relief/],
   ["an aspect that WebKit does not paint again", () => after("src/styles/aspects/finish.css", " + 0cqw", ""), /finish\.css: WebKit 27\.2 keeps the old look/],
   ["an ink that styles more than its letters", () => aspectProblems({ ...files, [INK]: `${files[INK]}\n@container style(--thejase-ink: foiled) { .price { color: red } }` }), /"\.price" is not of this aspect/],
+  ["a relief that styles the stops of a logo", () => aspectProblems({ ...files, [RELIEF]: `${files[RELIEF]}\n@container style(--thejase-relief: embossed) { stop { stop-color: red } }` }), /"stop" is not of this aspect/],
   ["a relief that styles the letters of a word", () => aspectProblems({ ...files, [RELIEF]: `${files[RELIEF]}\n@container style(--thejase-relief: embossed) { .word-ink { color: red } }` }), /"\.word-ink" is not of this aspect/],
   ["a flag on an input", () => added(".ask input { position: relative; isolation: isolate; --thejase-relief: debossed }"), /draws no ::before/],
   ["a thing without the box that a flag needs", () => added(".card { position: relative; --thejase-relief: embossed }"), /has no isolation/],
