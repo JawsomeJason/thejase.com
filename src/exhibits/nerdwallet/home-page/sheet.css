@@ -3,7 +3,7 @@
 @media (prefers-reduced-motion:reduce){.film{--thejase-turn:0!important}}
 *{box-sizing:border-box;margin:0;padding:0}
 img,svg{display:block} li{list-style:none}
-.page{min-height:100%;background:#fff;color:#404040;font:500 14px/20px "Old NerdWallet",Montserrat,Gotham,sans-serif;text-align:left;text-size-adjust:none;-webkit-text-size-adjust:none}
+.page{min-height:100%;background:#fff;color:#404040;font:500 14px/20px "Old NerdWallet",Gotham,sans-serif;text-align:left;text-size-adjust:none;-webkit-text-size-adjust:none}
 .green{border-radius:3px;background:#6bc651;color:#fff;font-weight:600;text-align:center;white-space:nowrap}
 .top{display:none}
 .bar{position:relative;z-index:2;display:flex;align-items:center;height:52px;padding:0 16px;background:#fff;box-shadow:0 1px 4px #0005} .bar .logo{width:140px} .bar .find{margin-left:auto;width:20px}

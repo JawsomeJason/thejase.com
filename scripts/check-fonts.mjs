@@ -60,6 +60,17 @@ export function fontProblems({ namesByFile, licenseTexts, list }) {
   });
 }
 
+const familiesOf = (css) => [...css.matchAll(/@font-face\s*{[^}]*?font-family:\s*["']?([^"';}]+)/g)].map(([, name]) => name);
+
+export function siteFontsInExhibits(sources) {
+  const inFolder = (folder) => Object.entries(sources).filter(([file]) => file.startsWith(folder) && file.endsWith(".css"));
+  const site = inFolder("src/styles/").flatMap(([, css]) => familiesOf(css)), exhibits = inFolder("src/exhibits/");
+  const own = new Set(exhibits.flatMap(([, css]) => familiesOf(css)));
+  return exhibits.flatMap(([file, css]) => [...css.matchAll(/["']([^"',]+)["']\s*,\s*["']?([^"',;}]+)/g)]
+    .filter(([, first, next]) => own.has(first) && site.includes(next.trim()))
+    .map(([, first, next]) => `${file}: "${next.trim()}" after "${first}" is a font of the site. The home page holds back "${first}" at first, and a reader would load both. Name a font of the computer there`));
+}
+
 export function readFonts(root) {
   const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "--deduplicate"], { cwd: root, encoding: "utf8" }).split("\n");
   const read = (file) => readFileSync(path.join(root, file));

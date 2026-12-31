@@ -2,14 +2,14 @@
 :host(:hover){--thejase-turn:1}
 @media (prefers-reduced-motion:reduce){.film{--thejase-turn:0!important}}
 *{box-sizing:border-box;margin:0;padding:0}
-.page{min-height:100%;background:#fff;color:#000;font:15px/22px "Old Inter",Inter,Arial,sans-serif;text-align:center;text-size-adjust:none;-webkit-text-size-adjust:none;--head:32px;--row:56px;--gap:14px;--top:40px}
+.page{min-height:100%;background:#fff;color:#000;font:15px/22px "Old Inter",Arial,sans-serif;text-align:center;text-size-adjust:none;-webkit-text-size-adjust:none;--head:32px;--row:56px;--gap:14px;--top:40px}
 svg,img{display:block}
 .news{background:#054ada;color:#fff;font-size:13px;line-height:18px;padding:6px 10px} .news .long{display:none}
 header{display:flex;align-items:center;gap:20px;height:50px;padding:0 14px;box-shadow:0 1px 6px #0000000f}
 .logo{width:88px;margin-right:auto} .logo svg{width:100%}
 nav{display:none} .join{padding:6px 12px;border:1px solid #ddd;border-radius:7px;font-size:13px;line-height:18px;white-space:nowrap}
 .hero{padding:22px 14px 18px}
-h1{font:400 clamp(30px,12.2cqw,46px)/.98 "Old Newsreader",Newsreader,Georgia,serif;letter-spacing:-.045em;color:#054ada;text-wrap:balance}
+h1{font:400 clamp(30px,12.2cqw,46px)/.98 "Old Newsreader",Georgia,serif;letter-spacing:-.045em;color:#054ada;text-wrap:balance}
 .sub{padding:20px 18px 26px;text-wrap:balance}
 .app{margin:0 12px;border-radius:10px;background:#fff;box-shadow:0 0 8px #0000001f;text-align:left;overflow:hidden}
 .course{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #e3e3e3;font-size:13px;line-height:17px} .course img{width:34px;height:34px;border-radius:6px} .course small{display:block;font-size:11px;line-height:14px;color:#777} .code{padding:4px 8px;border:1px solid #ddd;border-radius:4px;font:600 11px/16px Inconsolata,Menlo,Consolas,monospace;white-space:nowrap}
@@ -19,7 +19,7 @@ h1{font:400 clamp(30px,12.2cqw,46px)/.98 "Old Newsreader",Newsreader,Georgia,ser
 h2{height:var(--top);padding-top:12px;font:400 19px/24px "Inbox Serif",Georgia,serif}
 h3{height:var(--head);padding-top:9px;font:500 14px/18px "Inbox Serif",Georgia,serif} h3+.row{border-top:1px solid #ddd} .w2 h3{margin-top:var(--gap)}
 .row{display:grid;grid-template-columns:94px 1fr;white-space:normal;height:var(--row);border-bottom:1px solid #ddd} .row>*{display:flex;flex-direction:column;justify-content:center;padding-left:8px;overflow:hidden} .row>span{white-space:nowrap} .row p{border-left:1px solid #ddd} .row u{color:#2f63dc}
-.more{padding:10px 18px 30px;font-size:14px;color:#333} .more h4{font:400 28px/30px "Old Newsreader",Newsreader,Georgia,serif;letter-spacing:-.03em;color:#054ada;margin-bottom:10px}
+.more{padding:10px 18px 30px;font-size:14px;color:#333} .more h4{font:400 28px/30px "Old Newsreader",Georgia,serif;letter-spacing:-.03em;color:#054ada;margin-bottom:10px}
 .logo{display:var(--thejase-tile-own-logo, block)}
 @container site (max-width:239px){
   .page{--row:58px} .news{font-size:12px;text-wrap:balance} header{gap:8px;padding:0 10px} .logo{width:66px} .join{padding:5px 8px;font-size:12px}

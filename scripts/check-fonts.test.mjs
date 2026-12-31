@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { fontNames, fontProblems, reservedNames } from "./check-fonts.mjs";
+import { fontNames, fontProblems, reservedNames, siteFontsInExhibits } from "./check-fonts.mjs";
 
 const LIST = `| Font | Copyright | Where |
 | Slab, as "Country Slab" | Copyright 2010, with Reserved Font Name 'Slab One' | brands |
@@ -27,3 +27,13 @@ for (const [name, names] of [
   ["a font without a reserved name, also in one weight", { 1: "Plain Bold" }],
 ])
   test(`passes ${name}`, () => assert.equal(check(names), ""));
+
+test("catches a font of the site behind the font of an exhibit", () => {
+  const sources = (list) => ({
+    "src/styles/thejase/fonts.css": '@font-face { font-family: "Plain"; src: url(plain.woff2) }',
+    "src/exhibits/shop/sheet.css": `@font-face{font-family:"Old Plain";src:url(old.woff2)} h1{font:400 1em ${list}}`,
+  });
+  assert.match(siteFontsInExhibits(sources('"Old Plain",Plain,serif')).join(), /"Plain" after "Old Plain"/);
+  assert.deepEqual(siteFontsInExhibits(sources('"Old Plain",Georgia,serif')), []);
+  assert.deepEqual(siteFontsInExhibits(sources('"Trebuchet MS", "Plain", serif')), []);
+});

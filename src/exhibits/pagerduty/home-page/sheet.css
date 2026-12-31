@@ -2,7 +2,7 @@
 :host(:hover){--thejase-turn:1}
 @media (prefers-reduced-motion:reduce){.film,.ok,.next{--thejase-turn:0!important}}
 *{box-sizing:border-box;margin:0;padding:0}
-.page{min-height:100%;background:#ebeef0;color:#1f293a;font:500 17px/24px 'PD Barlow',Barlow,'Helvetica Neue',Arial,sans-serif;text-align:center;text-size-adjust:none;-webkit-text-size-adjust:none}
+.page{min-height:100%;background:#ebeef0;color:#1f293a;font:500 17px/24px 'PD Barlow','Helvetica Neue',Arial,sans-serif;text-align:center;text-size-adjust:none;-webkit-text-size-adjust:none}
 a{color:#1a62ff} li{list-style:none} h1,h2,h3{font-weight:700}
 header{display:flex;align-items:center;gap:16px;height:56px;padding:0 14px;background:#fff;white-space:nowrap}
 .logo{flex:none;width:122px;margin-right:auto;color:#46b904} .logo svg{display:block;width:100%}

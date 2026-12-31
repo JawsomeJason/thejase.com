@@ -33,7 +33,7 @@ pre { font-size: 0.9375em; line-height: 1.7; white-space: pre-wrap }
 [role="status"] { min-block-size: 1.4em; margin-block-start: 0.75em; text-wrap: pretty }
 
 /* The white sheet is a page. The component is a part of it, or lies over it as a dialog. */
-.page { position: relative; flex: 1; min-block-size: 0; overflow: clip; border-radius: 0.875em 0.875em 0 0; background: #fff; font-family: "Old Barlow", Barlow, Arial, sans-serif; font-weight: 600 }
+.page { position: relative; flex: 1; min-block-size: 0; overflow: clip; border-radius: 0.875em 0.875em 0 0; background: #fff; font-family: "Old Barlow", Arial, sans-serif; font-weight: 600 }
 .page > svg { position: absolute }
 .engagement { padding: 1.25em 1.5em 0; transition: opacity var(--_move) }
 .page::before { content: ""; position: absolute; inset: 0; background: rgb(5 5 48 / 0.5); opacity: 0; transition: opacity var(--_move) }
