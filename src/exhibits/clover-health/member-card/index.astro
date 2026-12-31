@@ -1,0 +1,27 @@
+---
+import markup from "./markup.html?raw";
+import sheet from "./sheet.css?inline";
+import fonts from "../shared/fonts.css?inline";
+
+/** Fonts belong to the document, so the page writes these rules in its head. */
+export { fonts };
+export const address = "my.cloverhealth.com";
+export const date = "2018-12";
+export const height = 864;
+const html = markup.replace('<template shadowrootmode="open">', (root) => `${root}<style>${sheet}</style>`);
+---
+
+<Fragment set:html={html} />
+<script>
+  const host = document.querySelector<HTMLElement>(".my-clover")!;
+  const root = host.shadowRoot!;
+  const card = root.querySelector("dialog")!;
+  const view = root.querySelector<HTMLElement>("#view")!;
+  view.addEventListener("click", () => {
+    card.show();
+    card.scrollTop = 0;
+  });
+  card.addEventListener("close", () => view.focus());
+  card.addEventListener("keydown", ({ key }) => key === "Escape" && card.close());
+  host.dataset.ready = "";
+</script>

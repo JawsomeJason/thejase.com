@@ -1,0 +1,71 @@
+:host{display:block;width:100%;height:100%;overflow:hidden;container:clover/size;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+svg{display:block} ul{list-style:none} h3,h4{font:inherit}
+.screen{
+  position:relative;height:100%;background:#fff;color:#424242;
+  font:390 17.05px/27.8px "Old Clover",Calibre,sans-serif;text-align:left;text-size-adjust:none;-webkit-text-size-adjust:none
+}
+a,button{color:inherit;font:inherit;text-align:inherit}
+button{border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid #0f6eb8;outline-offset:-3px}
+
+.home{display:grid;grid-template-columns:1fr min(375px,100%) 1fr;align-content:start;height:100%;overflow:auto;padding-bottom:24px;transition:visibility 0s}
+.screen:has(dialog[open]) .home{visibility:hidden;transition-delay:.16s}
+.home>*{grid-column:2}
+.home header{grid-column:1/-1;display:flex;align-items:end;height:93px;padding-inline:25px 29px;background:#563b65;color:#d3c4dc}
+.mark{flex:none;width:17px;margin-bottom:20px;fill:#fff}
+.home header ul{display:flex;flex:1;gap:37px;margin-left:17.5px}
+.home header a{display:block;padding:0 5.6px 14px;border-bottom:3px solid transparent;font-size:15px;line-height:24px;font-weight:600;letter-spacing:.025em}
+.home header li:first-child{margin-right:auto}
+.home header [aria-current]{border-color:#63cddf;color:#fff}
+.home h3{grid-row:2;width:230px;margin:40px 0 0 24px;font-size:29px;line-height:39.6px;font-weight:650}
+.shapes{grid-row:2/4;justify-self:end;margin:47px 27px 0 0;width:116px}
+.home h4{grid-row:3;margin:38px 0 11px 24px;color:#757171;font-size:17.9px;line-height:24px;font-weight:600}
+.ways{display:grid;gap:9px;padding-inline:17px 20px}
+.ways :is(a,button){
+  display:flex;align-items:center;gap:17px;width:100%;height:61px;padding-inline:16px;
+  border:1px solid #cbc9c9;border-radius:3px;background:#fff;box-shadow:0 2px 3px #0002;font-size:19px;font-weight:600;
+  svg{width:42px;flex:none}
+  &::after{content:"";width:9px;height:9px;margin-inline:auto 4px;border:solid #adaaaa;border-width:3px 3px 0 0;rotate:45deg}
+}
+.ways button:hover{border-color:#8d8a8a}
+.home .contact{grid-row:auto;margin:160px 0 4px 28px;color:#645e5e;font-size:19.5px;letter-spacing:-.015em}
+.call{margin-left:28px;color:#645e5e;font-size:19.2px;letter-spacing:-.024em}
+.call a,dialog p a{color:#0f6eb8}
+.call i{display:inline-block;width:6px;height:6px;margin:0 6px 3px;border-radius:50%;background:#adaaaa}
+
+@container clover (width < 366px){.shapes{display:none} .home header ul{gap:14px}}
+
+dialog{
+  position:absolute;inset:0;width:100%;max-width:none;height:100%;max-height:none;padding:53.3px max(min(25px,50cqw - 132px),50cqw - 162.5px) 24px;overflow:auto;border:0;background:#fff;color:inherit;
+  opacity:0;transition:opacity .16s,display .16s allow-discrete;
+  &[open]{opacity:1;@starting-style{opacity:0}}
+  form{position:absolute;top:10px;right:max(16.4px,50cqw - 171.1px)}
+  form button{display:grid;place-items:center;width:48px;height:48px;stroke:#adaaaa;stroke-width:5;stroke-linecap:round}
+  form button:hover{stroke:#757171}
+  form svg{width:18.4px}
+  h3{font-size:28.4px;line-height:34px;font-weight:680;letter-spacing:-.01em}
+  p{margin-top:8.4px}
+  p+p{margin-top:23.4px}
+}
+
+.card{
+  --_deep:#00667d;--_aqua:#60cde0;
+  display:flow-root;margin-top:38.6px;border-radius:19.8px;background:var(--_aqua);color:#fff;font-weight:690;letter-spacing:-.006em;
+  h4{margin:33px 22.5px 0;color:var(--_deep);font-size:22px;line-height:26px;letter-spacing:.002em}
+  h4 svg{width:84.7px;margin-bottom:7px;fill:#fff}
+  .member{margin:46.8px 22.5px 59.9px;font-size:34.2px;line-height:48px}
+  dl{display:grid;grid-template-columns:minmax(max-content,187.8fr) minmax(max-content,137.2fr);gap:2px}
+  dl div{padding:10.2px 8px 12.4px 22.5px;background:var(--_deep)}
+  dl div:nth-child(-n+2){padding-block:12.4px 11.2px}
+  dl div:nth-child(n+5){padding-bottom:14.2px}
+  dl div:nth-child(even){padding-left:16px}
+  dt{color:var(--_aqua);font-size:18.6px;line-height:22px}
+  dd{font-size:17.3px;line-height:20px;letter-spacing:.008em}
+  dl div:nth-child(-n+2) dd{font-size:21.7px;line-height:26px;letter-spacing:-.01em}
+  .drugs{display:grid;justify-items:end;margin:37px 13px 29.4px;font:400 26px/20px Didot,"Bodoni 72","Bodoni MT",Georgia,serif}
+  .drugs i{position:relative;top:.42em;left:-.08em;font-style:normal}
+  .drugs small{margin-right:18px;font-size:10px;line-height:10px}
+}
+:host(:not(.used)) :is(.home,dialog){overflow:hidden}
+@media (prefers-reduced-motion:reduce){dialog,.home{transition:none!important}}

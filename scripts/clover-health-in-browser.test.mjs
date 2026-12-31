@@ -232,3 +232,55 @@ for (const height of [1063, 860])
       assert.deepEqual(wrong, []);
     });
   });
+
+for (const engine of ENGINES) {
+  test(`${engine}: the member card closes and opens by keys, and focus goes with it`, async () => {
+    await inBrowser(engine, ["/clover-health/"], async (page) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(`${home}/clover-health/`);
+      const part = (selector) => page.locator(`.my-clover ${selector}`);
+      const focusComesBack = () => page.waitForFunction(() => document.querySelector(".my-clover").shadowRoot.activeElement?.id === "view", null, { timeout: 3000 });
+      await page.waitForSelector(".my-clover[data-ready]");
+      await part("dialog").scrollIntoViewIfNeeded();
+      assert.ok(await part(".card").isVisible(), "the card is there at first");
+      assert.ok(!(await part("#view").isVisible()), "nothing behind the card can be reached");
+
+      await part("dialog form button").focus();
+      await page.keyboard.press("Enter");
+      await part("#view").waitFor({ state: "visible", timeout: 3000 });
+      assert.ok(!(await part(".card").isVisible()));
+      await focusComesBack();
+
+      await page.keyboard.press("Enter");
+      await part(".card").waitFor({ state: "visible", timeout: 3000 });
+      await page.keyboard.press("Escape");
+      await part("#view").waitFor({ state: "visible", timeout: 3000 });
+      await focusComesBack();
+    });
+  });
+}
+
+test("the member card stands whole at each width, in type of one size", async () => {
+  await inBrowser("chromium", ["/clover-health/"], async (page) => {
+    const wrong = [], sizes = new Set();
+    await page.goto(`${home}/clover-health/`);
+    for (let width = 320; width <= 1920; width += 40) {
+      await page.setViewportSize({ width, height: 1063 });
+      wrong.push(...(await page.locator(".my-clover").evaluate((host, width) => {
+        const root = host.shadowRoot, faults = [], dialog = root.querySelector("dialog"), card = root.querySelector(".card").getBoundingClientRect();
+        if (dialog.scrollWidth > dialog.clientWidth) faults.push(`${width}: the card scrolls sideways`);
+        for (const node of root.querySelectorAll(".card :is(h4, .member, dt, dd, .drugs)")) {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const words = range.getBoundingClientRect(), cell = (node.closest("dl > div") ?? node).getBoundingClientRect();
+          if (words.right > Math.min(cell.right, card.right) + 0.5) faults.push(`${width}: "${node.textContent}" leaves its place`);
+          if (node.matches(card.width < 325 ? "dt, dd" : "dt, dd, .member") && words.height > 1.9 * parseFloat(getComputedStyle(node).lineHeight)) faults.push(`${width}: "${node.textContent}" breaks`);
+        }
+        return faults;
+      }, width)));
+      sizes.add(await page.locator(".my-clover").evaluate(({ shadowRoot }) => [...shadowRoot.querySelectorAll("h3, h4, p, dt, dd, button")].map((node) => getComputedStyle(node).fontSize).join()));
+    }
+    assert.deepEqual(wrong, []);
+    assert.equal(sizes.size, 1, "the app does not grow or shrink with its window");
+  });
+});

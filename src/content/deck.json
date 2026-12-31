@@ -229,6 +229,13 @@
           "caption": "Pasting claims from a spreadsheet."
         },
         {
+          "id": "member-card",
+          "title": "The member card",
+          "text": "I built the member card of My Clover, the member app.",
+          "caption": "A member's ID card in My Clover.",
+          "link": { "text": "Eugenia Ho designed the app", "href": "https://www.eugeniaho.net/project/clover-health-member-experience" }
+        },
+        {
           "id": "integrity",
           "title": "Payment Integrity",
           "text": "I defined the interface requirements. The team found payments with a wrong code, and offices that used a code too often.",
