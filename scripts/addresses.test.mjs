@@ -9,7 +9,7 @@ const DIST = path.join(import.meta.dirname, "../dist");
 const ADDRESSES = [
   "/", "/resume/", "/resume.pdf", "/resume-lcars/", "/resume-lcars/design/", "/contact/sent/", "/contact/not-sent/", "/labs/", "/labs/live-chat/", "/labs/plug/", "/labs/bump/", "/labs/corner/", "/labs/thermostat/", "/labs/knob/", "/labs/pull-menu/", "/labs/offline-chat", "/labs/offline-chat/",
   ...["accordion", "anchored-menu", "chat-log", "dialog", "form-errors", "growing-textarea", "local-time", "long-list", "page-morph", "readable-text", "scroll-reveal", "theme-switch"].flatMap((lab) => ["", "/", "/demo.html", "/fallback.html"].map((end) => `/labs/${lab}${end}`)),
-  "/jason-featheringham-resume.pdf", "/contact-form.txt", "/robots.txt", "/social.jpg", "/share.jpg", "/favicon.svg",
+  "/jason-featheringham-resume.pdf", "/contact-form.txt", "/robots.txt", "/social.jpg", "/share.jpg", "/favicon.svg", "/design-system/tokens.json",
 ];
 
 test("every address of the site answers or leads somewhere", () => {

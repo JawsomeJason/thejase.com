@@ -2,6 +2,15 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "fluid": true,
   "git": { "deploymentEnabled": { "**": false, "master": true } },
+  "headers": [
+    {
+      "source": "/design-system/tokens.json",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" }
+      ]
+    }
+  ],
   "redirects": [
     { "source": "/social.jpg", "destination": "/share.jpg", "permanent": true },
     { "source": "/jason-featheringham-resume.pdf", "destination": "/resume.pdf", "permanent": false },

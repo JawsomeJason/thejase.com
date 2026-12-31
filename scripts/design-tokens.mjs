@@ -1,0 +1,157 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { cut, fillIn, solve, WINDOW } from "./css-value.mjs";
+import { readCss } from "./read-css.mjs";
+
+export const FILES = {
+  tokens: "src/styles/thejase/tokens.css",
+  contract: "src/styles/aspects/contract.css",
+  relief: "src/styles/aspects/relief.css",
+  formed: "src/styles/materials/formed.css",
+  contact: "src/components/ContactForm.astro",
+};
+export const readFiles = (root) => Object.fromEntries(Object.entries(FILES).map(([key, file]) => [key, readFileSync(path.join(root, file), "utf8")]));
+
+export const PAPER = { hex: "#f1f0ef", name: "warm, pale" };
+const OURS = "com.thejase";
+const PREFIX = "--thejase-";
+
+const NO_PLACE = {
+  "ease-glide": "The format knows a cubic Bézier curve and no linear() curve with many stops.",
+  "focus-ring": "The ring takes the color of the text around it, and the format has no currentcolor.",
+  relief: "A flag that a style query reads. The format has no type for a word from a list. The shadows embossed and debossed show its two results.",
+  lit: "A flag. The shade of a lit thing follows the pointer, and a token has one value.",
+  elevation: "A parameter of one thing. The token for it is elevation.low.",
+  surface: "A parameter of one thing, with no value of its own.",
+  sheet: "A parameter of one thing, with no value of its own.",
+  ambient: "A parameter of one thing.",
+  "thing-turn": "A parameter of one thing.",
+  "lamp-azimuth": "A script works it out from the pointer.",
+  "lit-found": "It tells a script that a thing is lit.",
+  "paper-hills": "A switch. With 1, a script shows hills in the paper.",
+  "lamp-model": "A word from a list, and the format has no type for it.",
+};
+const whyNoPlace = (short) => NO_PLACE[short] ?? (short.startsWith("paper-grain") ? "A picture of the paper, and the format has no type for a picture." : undefined);
+
+const round = (value) => Number(value.toFixed(4)) || 0;
+const pathOf = (name) => name.replace(/^(font-weight|[a-z]+)-/, "$1.");
+const referTo = (value) => { const [, name] = /^var\(--thejase-([\w-]+)\)$/.exec(value) ?? []; return name && `{${pathOf(name)}}`; };
+const families = (value) => value.split(",").map((family) => family.trim().replaceAll('"', ""));
+const px = ({ value }) => ({ value: round(value), unit: "px" });
+const paint = ({ rgb, alpha }) => {
+  const components = rgb.map((part) => round(Math.min(1, Math.max(0, part))));
+  return { colorSpace: "srgb", components, alpha: round(alpha), hex: `#${components.map((part) => Math.round(part * 255).toString(16).padStart(2, "0")).join("")}` };
+};
+
+function typographyOf(value, known) {
+  const [weight, size, leading, family] = /^(?:(\S+) )?(\S+) \/ (\S+) (.+)$/.exec(value).slice(1);
+  const high = solve(fillIn(leading, known)), wide = solve(fillIn(size, known));
+  return {
+    fontFamily: referTo(family) ?? families(family),
+    fontSize: referTo(size) ?? dimension(size, known),
+    fontWeight: weight ? referTo(weight) ?? Number(weight) : 400,
+    letterSpacing: { value: 0, unit: "px" },
+    lineHeight: referTo(leading) ?? round(high.unit ? high.value / wide.value : high.value),
+  };
+}
+
+const dimension = (value, known) => {
+  const [, amount, unit] = /^(-?[\d.]+)(px|rem)$/.exec(value) ?? [];
+  return amount ? { value: Number(amount), unit } : px(solve(fillIn(value, known)));
+};
+
+const stopsOf = (value) => {
+  const [, ...stops] = cut(/^radial-gradient\((.*)\)$/.exec(value)[1], /,/);
+  return stops.map((stop, at) => {
+    const [color, place] = cut(stop, /\s/);
+    return { color: paint(solve(color)), position: place ? solve(place).value / 100 : at / (stops.length - 1) };
+  });
+};
+
+function tokenOf(name, value, known) {
+  const alias = referTo(value);
+  if (name.startsWith("paper-light")) return { $type: "gradient", $value: alias ?? stopsOf(value), $description: "The light on the paper. It multiplies the colors under it. The format keeps only its stops, and the CSS beside it has its shape." };
+  if (/^font-(?!weight)/.test(name)) return value.includes(" / ") ? { $type: "typography", $value: typographyOf(value, known) } : { $type: "fontFamily", $value: alias ?? families(value) };
+  const found = solve(fillIn(value, known));
+  if (found.rgb) return { $type: "color", $value: alias ?? paint(found) };
+  if (found.unit === "px") return { $type: "dimension", $value: alias ?? dimension(value, known) };
+  if (found.unit === "ms") return { $type: "duration", $value: alias ?? { value: found.value, unit: "ms" } };
+  if (name.startsWith("font-weight")) return { $type: "fontWeight", $value: found.value };
+  return { $type: "number", $value: alias ?? round(found.value), ...(found.unit && { $description: { em: "In em: a share of the size of the text.", deg: "In degrees." }[found.unit] }) };
+}
+
+const shadowOf = (value, known) => cut(fillIn(value, known), /,/).map((layer) => {
+  const parts = cut(layer, /\s/);
+  const inset = parts[0] === "inset" && Boolean(parts.shift());
+  const [offsetX, offsetY, blur, spread, tint] = parts.length === 5 ? parts : [...parts.slice(0, 3), "0px", parts[3]];
+  return { color: paint(solve(tint)), offsetX: px(solve(offsetX)), offsetY: px(solve(offsetY)), blur: px(solve(blur)), spread: px(solve(spread)), inset };
+}).filter(({ color }) => color.alpha > 0);
+
+export function designTokens(css) {
+  const sheets = Object.fromEntries(Object.entries(css).map(([key, text]) => [key, readCss(key === "contact" ? /<style[^>]*>([\s\S]*)<\/style>/.exec(text)[1] : text)]));
+  const plain = sheets.tokens.declarations.filter(({ name, within }) => name.startsWith(PREFIX) && !within.some((at) => at.startsWith("@media")));
+  const registered = sheets.contract.blocks.filter(({ prelude }) => prelude.startsWith("@property --thejase-")).map(({ prelude }) => {
+    const first = sheets.contract.declarations.find(({ name, within }) => name === "initial-value" && within.at(-1) === prelude);
+    return { name: prelude.replace("@property ", ""), value: first?.value };
+  });
+  const known = Object.fromEntries([...registered, ...plain].filter(({ value }) => value).map(({ name, value }) => [name, value]));
+
+  const all = {};
+  const notInFormat = {};
+  for (const { name, value } of [...plain, ...registered]) {
+    const short = name.slice(PREFIX.length);
+    if (whyNoPlace(short)) { notInFormat[name] = { css: value ?? "", why: whyNoPlace(short) }; continue; }
+    if (!short.includes("-")) throw new Error(`${name} belongs to no group of tokens. Give it a name with a group, or say in NO_PLACE why it is no token`);
+    const token = tokenOf(short, value, known);
+    const narrow = sheets.tokens.declarations.filter((other) => other.name === name && other.within.some((at) => at.startsWith("@media")));
+    const own = {
+      ...(value.replace(/var\(--[\w-]+\)/g, "").includes("(") && { css: value }),
+      ...(narrow.length && { when: Object.fromEntries(narrow.map((other) => [other.within.find((at) => at.startsWith("@media")).replace("@media ", ""), other.value])) }),
+    };
+    const [group, key] = pathOf(short).split(".");
+    (all[group] ??= {})[key] = { ...token, ...(Object.keys(own).length && { $extensions: { [OURS]: own } }) };
+  }
+  const { hex } = all.color.background.$value;
+  if (hex !== PAPER.hex) throw new Error(`The paper is now ${hex}. Give it its name in PAPER in scripts/design-tokens.mjs, and run "pnpm figma:file" and "pnpm design:md"`);
+  all.font.serif.$description = "Voice is the name of the site for the typeface Besley.";
+
+  const rule = (sheet, selector, within = "") => {
+    const found = sheets[sheet].declarations.filter((one) => one.within.at(-1) === selector && one.within.some((at) => at.includes(within)));
+    if (!found.length) throw new Error(`${FILES[sheet]} has no rule "${selector}" ${within && `in "${within}"`}. A shadow of the tokens comes from it`);
+    return Object.fromEntries(found.filter(({ value }) => value !== "inherit").map(({ name, value }) => [name, value]));
+  };
+  const relief = (kind, own = { "--thejase-elevation": known["--thejase-elevation-low"] }) => {
+    const drawn = rule("relief", "::before", "not style(--thejase-relief: flat)");
+    return shadowOf(drawn["box-shadow"], { ...known, ...drawn, ...rule("relief", "::before", `style(--thejase-relief: ${kind})`), ...own });
+  };
+  const formed = (selector, high) => {
+    const ground = { ...rule("formed", ".formed"), ...rule("formed", ".formed, .formed.tiled:not(.tile)::before"), ...rule("formed", ".formed-inside") };
+    const drawn = rule("formed", selector);
+    return shadowOf(drawn["box-shadow"], { ...known, ...ground, ...drawn, "--thejase-formed-height": high["--thejase-formed-height"] });
+  };
+  const shadows = {
+    embossed: [`A thing that stands out of ${PAPER.name} paper, at elevation.low, in the light of the scene.`, relief("embossed")],
+    debossed: [`A thing that is pressed into ${PAPER.name} paper, at elevation.low, in the light of the scene.`, relief("debossed")],
+    tile: ["A tile of the wall while nobody touches it, at elevation.high, as the site draws it without its lamp.", relief("embossed", { ...rule("formed", ":is(.tile, .sticker, .relief-recipe)"), ...rule("formed", ".tile.formed.formed.formed") })],
+    field: [`A field of a form, pressed into ${PAPER.name} paper.`, formed(".formed-inside.formed.formed:is(input, textarea)", rule("contact", ":is(textarea, input)"))],
+  };
+  all.shadow = Object.fromEntries(Object.entries(shadows).map(([name, [$description, $value]]) => [name, { $type: "shadow", $description, $value }]));
+
+  return {
+    $schema: "https://www.designtokens.org/schemas/2025.10/format.json",
+    $description: `The design tokens of thejase.com. The build makes this file from the CSS of the site, so the CSS is the source. A fluid size is taken in a window of ${WINDOW.width} by ${WINDOW.height} px.`,
+    $extensions: { [OURS]: { window: WINDOW, notInFormat } },
+    ...all,
+  };
+}
+
+export const listOf = (tokens) => Object.entries(tokens).filter(([group]) => !group.startsWith("$")).flatMap(([group, all]) => Object.entries(all).map(([key, token]) => ({ group, key, name: `${PREFIX}${group}-${key}`, ...token })));
+
+export function resolve(tokens, value) {
+  if (Array.isArray(value)) return value.map((one) => resolve(tokens, one));
+  const [, group, key] = /^\{([^.]+)\.([^}]+)\}$/.exec(value) ?? [];
+  if (group) return resolve(tokens, tokens[group][key].$value);
+  return value && typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([name, one]) => [name, resolve(tokens, one)])) : value;
+}
+
+export const inPx = ({ value, unit }) => value * (unit === "rem" ? 16 : 1);

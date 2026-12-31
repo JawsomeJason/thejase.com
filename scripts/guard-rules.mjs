@@ -31,6 +31,7 @@ export const RULES = [
   [/^scripts\/(?:aspect-support|css-inventory)\.mjs$/, NOTHING],
   [/^scripts\/move-(?:parts|way)\.mjs$/, ["move-in-browser"]],
   [/^scripts\/frame-fit\.mjs$/, ["frame-fit-in-browser"]],
+  [/^scripts\/(?:css-value|design-tokens)\.mjs$|^src\/pages\/design-system\/tokens\./, ["design-tokens-in-browser", "check-pages", "addresses"]],
   [/^scripts\/headings-code\.mjs$/, ["headings-in-browser"]],
   [/^scripts\/tile-(?:pieces|sheet)\.mjs$/, ["tile-picture-in-browser", "tiles-whole-in-browser"]],
   [/^src\/content\/design-system\//, ["check-pages"]],
@@ -53,7 +54,7 @@ export const RULES = [
   [/^src\/scripts\/(?:address-bar|hotspots|play|story|sound|wheel|scroll)[\w-]*\.js$/, [...EXHIBITS, "company-in-browser"]],
 
   [/^src\/(?:components\/wall|wall)\/|^src\/pages\/index\.astro$|^src\/styles\/wall\.css$|^src\/scripts\/(?:tile|tilt|shows|levels|lean|wall|last-tile|sides)\.js$/, WALL],
-  [/^src\/(?:components\/ContactForm\.astro|scripts\/contact\.js|site\/contact\.ts|styles\/contact\.css|pages\/contact\/)|^api\/contact\.ts$/, ["contact-in-browser", "last-tile-in-browser", "check-pages"]],
+  [/^src\/(?:components\/ContactForm\.astro|scripts\/contact\.js|site\/contact\.ts|styles\/contact\.css|pages\/contact\/)|^api\/contact\.ts$/, ["contact-in-browser", "last-tile-in-browser", "check-pages", "design-tokens-in-browser"]],
   [/^api\//, TABLE],
   [/^src\/scripts\/(?:move|walk|order|header|hold|turn)\.js$|^src\/styles\/page\//, ["walk", ...COMPANY, "wall-opens-in-browser"]],
   [/^src\/components\/LoadAhead\.astro$|^src\/scripts\/(?:address|company|early|when-shown)\.js$/, ["load-ahead-webkit-in-browser", ...COMPANY]],

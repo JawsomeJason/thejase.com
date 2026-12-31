@@ -29,5 +29,6 @@
   "scripts/exhibits-in-browser.test.mjs": 5,
   "scripts/hgtv-diy-in-browser.test.mjs": 5,
   "scripts/travel-channel-in-browser.test.mjs": 5,
-  "scripts/addresses.test.mjs": 5
+  "scripts/addresses.test.mjs": 5,
+  "scripts/design-tokens-in-browser.test.mjs": 5
 }

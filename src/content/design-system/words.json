@@ -92,6 +92,11 @@
     "name": "Token",
     "value": "Value",
     "narrow": "Some values change in a narrow or a very wide window. The table shows the value for a window of 900 to 2200 px.",
+    "download": {
+      "link": "Download the tokens as JSON",
+      "says": ", in the format of the Design Tokens Community Group (DTCG), version 2025.10, which design tools and build tools can read.",
+      "file": "thejase-tokens.json"
+    },
     "groups": {
       "color": "Color",
       "font": "Typeface",
