@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import playwright from "playwright";
@@ -96,19 +97,24 @@ test("a planted fault in a color, a size, a type style and a shadow is found", (
   assert.deepEqual(faults(planted), ["color.hint", "paper.light", "paper.light-warm", "font.title", "spacing.md", "shadow.embossed", "shadow.field"]);
 });
 
-test("the page of the tokens has one link to the file, the Tab key reaches it, and the build wrote these tokens", async () => {
+test("the page has one link to each file, the Tab key reaches both, and the build wrote these tokens", async () => {
   const site = await serve(path.join(ROOT, "dist"));
   const page = await browser.newPage();
   try {
     await page.goto(`${site.origin}/design-system/tokens/`);
-    const link = page.getByRole("link", { name: "Download the tokens as JSON", exact: true });
-    assert.equal(await link.count(), 1);
     await page.locator(".body").evaluate((body) => { body.tabIndex = -1; body.focus(); });
-    await page.keyboard.press("Tab");
-    assert.ok(await link.evaluate((node) => node === document.activeElement), "the Tab key goes past the link");
-    const answer = await page.request.get(await link.evaluate((node) => node.href));
-    assert.equal(answer.headers()["content-type"], "application/json");
-    assert.deepEqual(await answer.json(), made);
+    const answers = [];
+    for (const name of ["Download the tokens as JSON", "Download the Figma file"]) {
+      const link = page.getByRole("link", { name, exact: true });
+      assert.equal(await link.count(), 1, name);
+      await page.keyboard.press("Tab");
+      assert.ok(await link.evaluate((node) => node === document.activeElement), `the Tab key goes past "${name}"`);
+      answers.push(await page.request.get(await link.evaluate((node) => node.href)));
+    }
+    const [json, fig] = answers;
+    assert.equal(json.headers()["content-type"], "application/json");
+    assert.deepEqual(await json.json(), made);
+    assert.deepEqual(await fig.body(), readFileSync(path.join(ROOT, "public/design-system/thejase-design-system.fig")));
   } finally {
     await page.close();
     site.close();

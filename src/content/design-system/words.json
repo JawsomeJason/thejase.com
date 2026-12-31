@@ -97,6 +97,10 @@
       "says": ", in the format of the Design Tokens Community Group (DTCG), version 2025.10, which design tools and build tools can read.",
       "file": "thejase-tokens.json"
     },
+    "figma": {
+      "link": "Download the Figma file",
+      "says": "It has the same colors, sizes, type styles and shadows, and a button, a tile and a field."
+    },
     "groups": {
       "color": "Color",
       "font": "Typeface",

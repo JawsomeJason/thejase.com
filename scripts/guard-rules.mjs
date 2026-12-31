@@ -22,6 +22,7 @@ export const NOTHING = [], EVERYTHING = "everything";
 export const RULES = [
   [/^(?:docs|\.rulesync|\.claude|\.agents|\.github|labs\/live-chat)\/|^[^/]+\.(?:md|jsonc)$|^LICENSE$|^\.githooks\/|^\.gitignore$/, NOTHING],
   [/^scripts\/(hotspots|scroll)\.mjs$/, EXHIBITS],
+  [/^public\/design-system\//, ["design-tokens-in-browser", "addresses"]],
   [/^public\/(?:resume\.pdf|share\.jpg)$|^src\/data\/(?:share-picture|resume-printed)\.json$/, ["check-pages"]],
 
   [/^(?:package\.json|pnpm-lock\.yaml|astro\.config\.mjs|tsconfig\.json|\.nvmrc|src\/content\.config\.ts|src\/env\.d\.ts)$|^src\/assets\/fonts\//, EVERYTHING],
@@ -32,6 +33,7 @@ export const RULES = [
   [/^scripts\/move-(?:parts|way)\.mjs$/, ["move-in-browser"]],
   [/^scripts\/frame-fit\.mjs$/, ["frame-fit-in-browser"]],
   [/^scripts\/(?:css-value|design-tokens)\.mjs$|^src\/pages\/design-system\/tokens\./, ["design-tokens-in-browser", "check-pages", "addresses"]],
+  [/^scripts\/(?:figma-file\/|make-figma-file\.mjs$)/, NOTHING],
   [/^scripts\/headings-code\.mjs$/, ["headings-in-browser"]],
   [/^scripts\/tile-(?:pieces|sheet)\.mjs$/, ["tile-picture-in-browser", "tiles-whole-in-browser"]],
   [/^src\/content\/design-system\//, ["check-pages"]],
