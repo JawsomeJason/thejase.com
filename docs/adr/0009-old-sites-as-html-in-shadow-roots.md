@@ -29,6 +29,7 @@ The rules:
 
 - A page shows no name of a private person. A singer or a TV host keeps the name.
 - Make the old page inert, so that it takes no focus.
+- The window of an exhibit is the browser window of its site. Write each width rule of the site as a container query with the same number. Do not use a media query for a width, and do not zoom or scale the site to fit.
 
 Support for [declarative shadow roots](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/template#shadowrootmode): Chrome 111, Edge 111, Firefox 123, Safari 16.4. The source is MDN browser-compat-data 8.1.14 of 2026-12-17, read on 2026-12-27.
 
@@ -45,4 +46,10 @@ The command prints nothing.
 
 ```sh
 grep -L 'shadowrootmode="open"' src/exhibits/*/home-page/markup.html
+```
+
+This command prints `windows: ok`. The script lists the exhibits from before the rule for windows.
+
+```sh
+node scripts/check-windows.mjs
 ```
