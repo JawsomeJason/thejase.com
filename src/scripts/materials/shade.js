@@ -263,7 +263,8 @@ export async function sheetOn(host, nodes) {
       const rows = part === "page" ? [[0, size[1]]] : (part?.map((node) => node.getBoundingClientRect()) ?? [{ top: 0, bottom: innerHeight }]).map(({ top, bottom }) => [top, bottom].map((edge) => edge + scrollY - origin[1]));
       const [from, to] = [Math.max(0, Math.min(...rows.map(([top]) => top)) - 40), Math.min(size[1], Math.max(...rows.map(([, bottom]) => bottom)) + 40)];
       if (to <= from) return;
-      gl.scissor(0, Math.floor((size[1] - to) * ratio), canvas.width, Math.ceil((to - from) * ratio));
+      const foot = Math.floor((size[1] - to) * ratio);
+      gl.scissor(0, foot, canvas.width, Math.ceil((size[1] - from) * ratio) - foot);
       set("lamp", x - origin[0], y - origin[1]);
       for (const [name, value] of Object.entries(looks)) set(name, ...[value].flat());
       gl.drawArrays(gl.TRIANGLES, 0, 3);

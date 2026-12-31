@@ -322,3 +322,23 @@ test("the drawn lamp rises over a key, a question and a tile, and sinks again on
   for (const [address, thing] of [["/labs/keyboard/", ".keyboard-keys button:not(.is-away)"], ["/labs/answer-questions/", ".answer-question"], ["/", ".tile > a"]])
     assert.deepEqual(await heightOver(address, thing), [210, 130], address);
 });
+
+test("the drawing reaches the top edge of a page of any length", async (t) => {
+  const page = await open(t);
+  await page.goto(new URL("/labs/foil/", home).href);
+  await page.waitForSelector("[data-lamp]");
+  const empty = await page.evaluate(async () => {
+    const drawing = document.querySelector("body > .formed-shade"), code = document.querySelector("pre"), faults = [];
+    const row = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
+    code.style.cssText = "box-sizing:border-box;overflow:hidden";
+    for (let tall = 6000; tall < 6400; tall += 13) {
+      code.style.blockSize = `${tall}px`;
+      await new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))); });
+      row.clearRect(0, 0, 1, 1);
+      row.drawImage(drawing, 5, 0, 1, 1, 0, 0, 1, 1);
+      if (!row.getImageData(0, 0, 1, 1).data[3]) faults.push(drawing.style.blockSize);
+    }
+    return faults;
+  });
+  assert.deepEqual(empty, []);
+});
