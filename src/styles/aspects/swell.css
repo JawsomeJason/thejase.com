@@ -83,7 +83,6 @@
 
   @container style(--thejase-relief: swollen) or style(--thejase-relief: raised) {
     [data-drawn]::before { box-shadow: none }
-    /* The border of the thing marks its edge there, and a shade would lie over it. */
     @media (forced-colors: active) { ::before { box-shadow: none } }
   }
 }

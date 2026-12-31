@@ -61,7 +61,7 @@ The parent sets the distance between its children with `gap`. An element has no 
 
 ## Elevation & Depth
 
-A thing has one of three reliefs: `embossed` stands out of the paper, `debossed` is pressed into it, and `flat` has no shade. In the code this is the property `--thejase-relief`. It has two more words for the parts of a small thing and for a strip: `swollen` is a soft swell in the paper, and `raised` is a sheet that lies on it. No outline is drawn around an embossed thing. Its shades and a pale glow on the lit side make the edge.
+A thing has one of five reliefs. An `embossed` thing stands out of the paper, a `debossed` one is pressed into it, and a `flat` one has no shade. A part of a small thing is `swollen`, so the paper swells up softly under it. A strip is `raised`, so it lies on the paper like a sheet of its own. In the code this is the property `--thejase-relief`. No outline is drawn around an embossed thing. Its shades and a pale glow on the lit side make the edge.
 
 The height of a thing is a number without a unit. A button and a control have {{raw:elevation.low}}, a small thing of Labs has {{raw:elevation.middle}}, and a tile has {{raw:elevation.high}}. A higher thing has a longer and softer shade.
 
