@@ -62,6 +62,8 @@ A style query cannot style the element that carries the flag. It reaches `::befo
 - Its outline for the focus and its typeface.
 - Its cut corner. The attribute `data-neighbor` says in which corner of a tile a neighbor stands, and `tiled.css` cuts that corner out.
 - The layers of a tile, because they move the elements themselves.
+- The foil and the hologram of letters, because `background-clip: text` works on the element itself alone. The classes `foil-word` and `hologram-word` name such a word.
+- The foil on the ground of a tile, in the class `shine`. It needs `::before` and `::after`, and a mask ends it softly along the outline.
 - The relief of an input, a textarea or a select. They draw no `::before`. So the box around them carries the flag, or the class `field` has the rule.
 
 An exhibit is a system of its own, as [0016](0016-each-exhibit-stands-alone.md) says. It sets no flag. No flag inherits, so everything in it is flat and unlit.

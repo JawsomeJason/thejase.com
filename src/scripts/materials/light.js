@@ -53,7 +53,7 @@ const ask = () => {
   waits = true;
   requestAnimationFrame(shine);
 };
-const shining = [...document.querySelectorAll(".foiled")].filter((node) => !node.closest(".parallax"));
+const shining = [...document.querySelectorAll(".foil-word, .foil-sheet")].filter((node) => !node.closest(".parallax"));
 if (shining.length || document.querySelector(".parallax")) {
   const views = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) inView[isIntersecting ? "add" : "delete"](target);

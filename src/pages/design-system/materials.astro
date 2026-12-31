@@ -41,7 +41,7 @@ const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase
     <dl class="classes">{say.classes.map(({ name, says }) => <div><dt><code>{name}</code></dt><dd>{says}</dd></div>)}</dl>
     <ul class="swatches">
       {mixes.map((mix) => <li><div {...swatch(mix)}>{mix.includes(P!) && [1, 2].map((level) => <i class="layer casts" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{mix.join(", ")}</code></li>)}
-      <li><p class="swatch letters"><em class={O}>{say.word}</em></p><code>{O}</code></li>
+      <li><p class="swatch letters"><em class="foil-word">{say.word}</em></p><code>foil-word</code></li>
     </ul>
   </section>
 
@@ -52,7 +52,7 @@ const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase
       <div class="option">
         <h3><code>{option}</code></h3>
         <p><Terms text={does} />. {say.without}: {without}.</p>
-        <ul class="swatches">{values.map((value) => <li><div {...swatch([T, R, option.includes(O!) && O, /parallax/.test(option) && P])} data-neighbor={isCut(option) ? "bottom-left" : undefined} style={styleOf(option, value)}>{/parallax/.test(option) && [1, 2].map((level) => <i class="layer casts" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{value}</code></li>)}</ul>
+        <ul class="swatches">{values.map((value) => <li><div {...swatch([T, R, /foiled/.test(option) && O, /parallax/.test(option) && P])} data-neighbor={isCut(option) ? "bottom-left" : undefined} style={styleOf(option, value)}>{/parallax/.test(option) && [1, 2].map((level) => <i class="layer casts" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{value}</code></li>)}</ul>
       </div>
     ))}
   </section>
@@ -95,8 +95,8 @@ const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase
     .swatch {
       block-size: 8.5rem;
       &[data-shows~="tile"] { --thejase-tiled-color: #c9d6ea; border-radius: var(--thejase-tiled-corner, var(--thejase-radius-tile)) }
-      &[data-shows="tile"]:not(.foiled) { background: var(--thejase-tiled-color) }
-      &[data-shows~="relief"] { --thejase-relief: swollen; position: relative; isolation: isolate; &.foiled { --thejase-formed-color: #0000 } }
+      &[data-shows="tile"]:not(.foil-sheet) { background: var(--thejase-tiled-color) }
+      &[data-shows~="relief"] { --thejase-relief: swollen; position: relative; isolation: isolate; &.foil-sheet { --thejase-formed-color: #0000 } }
       &.letters { display: grid; place-items: center; font: var(--thejase-font-page-title) }
     }
     .layer { position: absolute; inset: 24% 34% 24% 12%; border-radius: var(--thejase-radius-lg); background: var(--thejase-color-background); + .layer { inset: 36% 12% 36% 46%; background: var(--thejase-color-text) } }

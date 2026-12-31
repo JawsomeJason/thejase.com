@@ -1,18 +1,18 @@
-/* foiled: a hologram. All hues lie on it at one time and slide against the light. It shines most where the light is, and fine lines are cut into it.
-   On words the letters are the foil, on all else it covers the face.
+/* foiled: the foil on surfaces and in logos. The letters of a word are in foil-word.css.
+   .foil-sheet                a hologram. All hues lie on it at one time and slide against the light. It shines most where the light is, and fine lines are cut into it
    .shine                     the foil on the ground of a tile or a strip, over the color of the company
    --thejase-foiled-depth     how much deeper than its color the ground of a tile gets, from 0 to 2. 1
-   .foiled-ink                on a gradient of an SVG, and --thejase-foiled-at on each of its stops to count them: a drawing that is filled with it turns to foil while its .parallax is pulled out
+   .logo-foil                 on a gradient of an SVG, and --thejase-foiled-at on each of its stops to count them: a drawing that is filled with it turns to foil while its .parallax is pulled out
    --thejase-foiled-shine     more or less of the foil than its place on the site has, as a number: 0 is none, and 1 is the look of the site. 1
    --thejase-foiled-strength  how much of the foil shows, from 0 to 1. 0.9
-   --thejase-foiled-light     how light its colors are, from 0 to 1. Words on it need a value far from their own. Letters and drawings that are foil do not use it. 0.8
-   --thejase-foiled-ground    the paper under it, and on words the letters themselves. Silver, and white on words
-   --thejase-foiled-glint     how white it gets right under the light, from 0 to 1. 0.85, and none on letters and on .shine
-   Owns background-image and background-color, on words background-clip and -webkit-text-fill-color, and mask of ::after of .shine. */
+   --thejase-foiled-light     how light its colors are, from 0 to 1. Words on it need a value far from their own. Drawings that are foil do not use it. 0.8
+   --thejase-foiled-ground    the paper under it. Silver
+   --thejase-foiled-glint     how white it gets right under the light, from 0 to 1. 0.85, and none on .shine
+   Owns background-image and background-color, and mask of ::after of .shine. */
 @property --thejase-foiled-strength { syntax: "<number>"; inherits: true; initial-value: 0.9 }
 
 @layer materials {
-  .foiled {
+  .foil-sheet {
     --_x: var(--thejase-light-x);
     --_y: var(--thejase-light-y);
     --_strength: min(1, var(--thejase-foiled-strength) * max(0, var(--thejase-foiled-shine, 1)));
@@ -52,31 +52,13 @@
     }
   }
 
-  /* White drawings and letters are one foil: seven hues of the same brightness flow into each other over the whole of it. */
-  .foiled-ink > stop, .foiled.foiled:is(em, strong, b, span, a, h1, h2, h3) {
+  .logo-foil, .logo-foil > stop { --thejase-pull: inherit; --thejase-light-x: inherit; --thejase-light-y: inherit }
+  /* It shines like the letters of foil-word.css: seven hues of the same brightness flow into each other over the whole drawing. */
+  .logo-foil > stop {
     --_first: calc(20 + 150 * var(--thejase-light-x) + 70 * var(--thejase-light-y));
-  }
-  .foiled.foiled:is(em, strong, b, span, a, h1, h2, h3) {
-    --_ink: var(--thejase-foiled-ground, white);
-    background: linear-gradient(
-      98deg,
-      oklch(from var(--_ink) calc(0.925 * l) 0.12 var(--_first)),
-      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 45)),
-      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 90)),
-      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 135)),
-      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 180)),
-      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 225)),
-      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 270)));
-    background-clip: text;
-    -webkit-text-fill-color: #0000;
-  }
-  .foiled::selection { -webkit-text-fill-color: var(--thejase-color-background) }
-
-  .foiled-ink, .foiled-ink > stop { --thejase-pull: inherit; --thejase-light-x: inherit; --thejase-light-y: inherit }
-  .foiled-ink > stop {
     --_turned: oklch(from var(--thejase-color-logo) calc(0.925 * l) 0.12 calc(var(--_first) + 45 * var(--thejase-foiled-at)));
     stop-color: color-mix(in oklab, var(--_turned) calc(100% * clamp(0, var(--thejase-pull) * var(--thejase-foiled-shine, 1), 1)), currentcolor);
   }
 
-  @media (forced-colors: active) { .foiled.foiled.foiled.foiled { background-image: none; -webkit-text-fill-color: currentcolor } }
+  @media (forced-colors: active) { .foil-sheet { background-image: none } }
 }

@@ -217,7 +217,7 @@ test("the amount on the gift card and the number of the hologram can be read at 
       await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
       await page.waitForTimeout(350);
       const shot = async (css) => { const sheet = await page.addStyleTag({ content: css || "x {}" }); await page.waitForTimeout(60); const raw = await sharp(await page.screenshot({ clip: box })).removeAlpha().raw().toBuffer(); await sheet.evaluate((node) => node.remove()); return raw; };
-      const [words, ground] = [await shot(""), await shot(`[data-thing="${name}"] :is(.foiled:not(i), .hologram-word) { visibility: hidden !important }`)];
+      const [words, ground] = [await shot(""), await shot(`[data-thing="${name}"] :is(.foil-word, .hologram-word) { visibility: hidden !important }`)];
       const ratios = [];
       for (let i = 0; i < words.length; i += 3) {
         if (Math.max(...[0, 1, 2].map((c) => Math.abs(words[i + c] - ground[i + c]))) < 24) continue;

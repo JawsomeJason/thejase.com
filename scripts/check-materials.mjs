@@ -16,7 +16,7 @@ const RULES = [
   { finds: /(?<![\w-])perspective(?:\(|:)/g, use: 'the class "parallax", and --thejase-parallax-level for each layer' },
   { finds: /box-shadow:\s*([^;}]+)/g, when: ([, value]) => soft(value), use: 'the flag "--thejase-relief" of src/styles/aspects/contract.css' },
   { finds: /\b(?:drop-shadow\([^)]*\)|text-shadow:\s*(?!none)[^;}]+)/g, use: 'the flag "--thejase-relief" of src/styles/aspects/contract.css' },
-  { finds: /(?:longer hue|(?:-webkit-)?background-clip:\s*text)/g, use: 'the class "foiled", or "hologram-word" for a black word' },
+  { finds: /(?:longer hue|(?:-webkit-)?background-clip:\s*text)/g, use: 'the class "foil-word", "foil-sheet" or "hologram-word"' },
   { finds: /setProperty\(\s*["'`]--(?:thejase-light-|_light)[\w-]*/g, use: "the one lamp of src/scripts/materials/lamp.js, and read --thejase-light-azimuth, -x and -y" },
 ];
 

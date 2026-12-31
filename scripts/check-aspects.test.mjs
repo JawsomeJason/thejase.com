@@ -39,7 +39,7 @@ for (const [name, problems, message] of [
   ["a wrong word in a style attribute", () => page('<i style="--thejase-relief: embosed" />'), /has no word "embosed"/],
   ["two aspects that write a part of one property", () => after("src/styles/aspects/lit.css", "animation: lit 1ms paused", "animation: lit 1ms paused; outline-color: red"), /outline(?:-color)? of ::before belongs to/],
   ["a class that names a look", () => added(".raised { color: red }"), /new\.css:1: the class "raised" says how a thing looks/],
-  ...["formed", "formed-inside", "tiled", "tiled-fade", "cut", "cut-bottom-left"].map((name) => [`the class ${name}, which left`, () => after(BUTTON, "<slot />", `<i class="${name}" /><slot />`), new RegExp(`the class "${name}" says how`)]),
+  ...["formed", "formed-inside", "tiled", "tiled-fade", "cut", "cut-bottom-left", "foiled", "foiled-ink", "hologram"].map((name) => [`the class ${name}, which left`, () => after(BUTTON, "<slot />", `<i class="${name}" /><slot />`), new RegExp(`the class "${name}" says how`)]),
   ["a class that names a look, in the markup alone", () => after(BUTTON, "<slot />", '<i class="embossed" /><slot />'), /the class "embossed" says how/],
   ["a variant that names a look, in the type", () => after(BUTTON, '"secondary"', '"outline"'), /the variant "outline" says how/],
   ["a variant that names a look, in the CSS", () => added('.card[data-variant="solid"] { color: red }'), /the variant "solid" says how/],

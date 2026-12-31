@@ -1,0 +1,22 @@
+/* foil-word: a word whose letters are foil. Seven hues of the same brightness flow into each other over the whole of it, and they turn with the light.
+   --thejase-foiled-ground    the letters themselves. White
+   Owns background, background-clip and -webkit-text-fill-color. */
+@layer materials {
+  .foil-word {
+    --_first: calc(20 + 150 * var(--thejase-light-x) + 70 * var(--thejase-light-y));
+    --_ink: var(--thejase-foiled-ground, white);
+    background: linear-gradient(
+      98deg,
+      oklch(from var(--_ink) calc(0.925 * l) 0.12 var(--_first)),
+      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 45)),
+      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 90)),
+      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 135)),
+      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 180)),
+      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 225)),
+      oklch(from var(--_ink) calc(0.925 * l) 0.12 calc(var(--_first) + 270)));
+    background-clip: text;
+    -webkit-text-fill-color: #0000;
+  }
+  .foil-word::selection { -webkit-text-fill-color: var(--thejase-color-background) }
+  @media (forced-colors: active) { .foil-word { background-image: none; -webkit-text-fill-color: currentcolor } }
+}
