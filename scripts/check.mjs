@@ -14,8 +14,7 @@ import { lookAtPages } from "./check-pages.mjs";
 import { readSources } from "./read-css.mjs";
 import { readPieces, unusedCss } from "./check-unused-css.mjs";
 import { pictureProblems } from "./share-picture.mjs";
-
-export const WEIGHT_GOALS_KIB = { html: 15, css: 20, js: 15, fonts: 70, images: 40, total: 150 };
+import { overLine, readWeights } from "./page-weights.mjs";
 
 export const BEFORE_PAINT_GOAL_KIB = 95;
 const TILES_IN_FIRST_PHONE_WINDOW = 5;
@@ -109,10 +108,10 @@ export function beforePaint(html) {
   return html;
 }
 
-export function siteProblems(dist) {
+export function siteProblems(dist, lines = {}) {
   const problems = [];
   const warnings = [];
-  const heavy = {};
+  const weights = {};
   const files = new Set(readdirSync(dist, { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile())
     .map((e) => path.relative(dist, path.join(e.parentPath, e.name)).split(path.sep).join("/")));
@@ -219,20 +218,15 @@ export function siteProblems(dist) {
       if (kib > BEFORE_PAINT_GOAL_KIB) warnings.push(`${route}: a phone needs ${kib.toFixed(1)} KB of HTML before it paints, over the ${BEFORE_PAINT_GOAL_KIB} KB goal`);
     }
 
-    const bytes = { html: size(readFileSync(path.join(dist, file))) };
-    for (const [kind, set] of Object.entries(assets))
-      bytes[kind] = [...set].reduce((sum, f) => sum + size(readFileSync(path.join(dist, f))), 0);
-    bytes.total = Object.values(bytes).reduce((a, b) => a + b, 0);
-    for (const [kind, goal] of Object.entries(WEIGHT_GOALS_KIB))
-      if (bytes[kind] > goal * 1024)
-        (heavy[kind] ??= []).push({ route, kib: bytes[kind] / 1024 });
+    const kib = (files) => Math.round([...files].reduce((sum, f) => sum + size(readFileSync(path.join(dist, f))), 0) / 102.4) / 10;
+    weights[route] = { html: kib([file]), ...Object.fromEntries(Object.entries(assets).map(([kind, set]) => [kind, kib(set)])) };
   }
   if (!pages.size) problems.push("dist: no HTML pages built");
-  for (const [kind, over] of Object.entries(heavy)) {
-    const [{ route, kib }, ...lighter] = over.sort((a, b) => b.kib - a.kib);
-    warnings.push(`${route}: ${kind} weight ${kib.toFixed(1)} KB, over the ${WEIGHT_GOALS_KIB[kind]} KB goal${lighter.length ? `, and ${lighter.length} lighter page(s) over it` : ""}`);
-  }
-  return { problems: [...new Set(problems)], warnings };
+  const [over, ...others] = Object.entries(weights).map(([route, now]) => [route, lines[route] && overLine(now, lines[route])]).filter(([, message]) => message);
+  if (over) warnings.push(`${over.join(": ")}${others.length ? `, and ${others.length} more page(s) are over their line` : ""}`);
+  const added = Object.keys(weights).filter((route) => !lines[route]);
+  if (added.length) warnings.push(`${added.length} page(s) without a line for the weight, such as ${added[0]}. Run node scripts/page-weights.mjs`);
+  return { problems: [...new Set(problems)], warnings, weights };
 }
 
 export function report(problems, warnings) {
@@ -254,7 +248,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let warnings = facts.warnings;
   if (!astro("build")) problems.push("build: astro build failed (run `pnpm install` if node_modules is missing)");
   else {
-    const site = siteProblems(path.join(root, "dist"));
+    const site = siteProblems(path.join(root, "dist"), readWeights().namedByPage);
     const seen = lookAtPages(path.join(root, "dist"));
     const states = await stateProblems(path.join(root, "dist"));
     const { brands } = JSON.parse(readFileSync(path.join(root, "src/content/deck.json"), "utf8"));

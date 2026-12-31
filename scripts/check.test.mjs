@@ -8,14 +8,14 @@ import { beforePaint, report, repoProblems, siteProblems } from "./check.mjs";
 const page = (body, head = '<title>T</title><link rel="canonical" href="https://thejase.com/">', lang = ' lang="en"') =>
   `<!doctype html><html${lang}><head>${head}</head><body>${body}</body></html>`;
 
-function check(files) {
+function check(files, lines) {
   const dist = mkdtempSync(path.join(tmpdir(), "check-"));
   for (const [name, content] of Object.entries(files)) {
     mkdirSync(path.dirname(path.join(dist, name)), { recursive: true });
     writeFileSync(path.join(dist, name), content);
   }
   try {
-    return siteProblems(dist);
+    return siteProblems(dist, lines);
   } finally {
     rmSync(dist, { recursive: true });
   }
@@ -46,22 +46,20 @@ test("relative refs resolve from the page file, and srcset weighs one candidate"
   assert.deepEqual(problems({ "r/index.html": page(body), "r/a.png": big, "r/b.png": big }), []);
 });
 
-test("over a weight goal warns and exits 0, a real problem exits 1", (t) => {
+test("a page over the line for its weight warns and does not fail", (t) => {
   for (const method of ["log", "warn", "error"]) t.mock.method(console, method, () => {});
-  const noise = Buffer.from(Array.from({ length: 71 * 1024 }, () => Math.random() * 256));
-  const head = '<title>T</title><link rel="canonical" href="/"><link rel="preload" as="font" href="/f.woff2">';
-  const heavy = check({ "index.html": page("<h1>x</h1>", head), "f.woff2": noise });
-  assert.deepEqual(heavy.problems, []);
-  assert.match(heavy.warnings.join(), /^\/: fonts weight 71\.0 KB, over the 70 KB goal$/);
-  assert.equal(report(heavy.problems, heavy.warnings), 0);
-  assert.equal(report(["/: missing <title>"], heavy.warnings), 1);
-});
-
-test("pages over the same weight goal share one warning, which names the heaviest", () => {
   const noise = (kib) => Buffer.from(Array.from({ length: kib * 1024 }, () => Math.random() * 256));
   const head = (font) => `<title>T</title><link rel="canonical" href="/"><link rel="preload" as="font" href="/${font}">`;
-  const { warnings } = check({ "index.html": page("<h1>x</h1>", head("a.woff2")), "b/index.html": page("<h1>x</h1>", head("b.woff2")), "a.woff2": noise(71), "b.woff2": noise(80) });
-  assert.deepEqual(warnings, ["/b: fonts weight 80.0 KB, over the 70 KB goal, and 1 lighter page(s) over it"]);
+  const files = { "index.html": page("<h1>x</h1>", head("a.woff2")), "b/index.html": page("<h1>x</h1>", head("b.woff2")), "a.woff2": noise(71), "b.woff2": noise(80) };
+  const { weights, warnings: unknown } = check(files);
+  assert.match(unknown.join(), /^2 page\(s\) without a line for the weight, such as \/\. Run node/);
+  assert.deepEqual(check(files, weights).warnings, []);
+  const heavy = check(files, { "/": { ...weights["/"], fonts: 60 }, "/b": { ...weights["/b"], fonts: 78 } });
+  assert.deepEqual(heavy.problems, []);
+  assert.match(heavy.warnings.join(), /^\/: fonts weight 71\.0 KB, over the line of 63\.0 KB$/);
+  assert.match(check(files, { "/": { html: 1 }, "/b": { html: 1 } }).warnings.join(), /, and 1 more page\(s\) are over their line$/);
+  assert.equal(report(heavy.problems, heavy.warnings), 0);
+  assert.equal(report(["/: missing <title>"], heavy.warnings), 1);
 });
 
 test("two lockfiles and a stray root file fail", () => {

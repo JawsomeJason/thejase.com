@@ -29,7 +29,7 @@ async function pagesOf(arg) {
   };
 }
 
-export async function auditPage(browser, { url, name, ready }, folder, only = Object.keys(CHECKS)) {
+export async function auditPage(browser, { url, name, ready, line }, folder, only = Object.keys(CHECKS)) {
   mkdirSync(folder, { recursive: true });
   const found = new Map();
   const measures = { axe: {}, contrast: {}, keyboard: {} };
@@ -56,7 +56,7 @@ export async function auditPage(browser, { url, name, ready }, folder, only = Ob
   };
   for (const check of only) {
     try {
-      await CHECKS[check]({ browser, url, ready }, out);
+      await CHECKS[check]({ browser, url, ready, line }, out);
     } catch (error) {
       out.add(check, "fail", `the check could not finish: ${error.message.split("\n")[0]}`);
     }
@@ -85,7 +85,7 @@ export function markdown(pages) {
     const { speed, contrast, keyboard } = measures;
     lines.push("", "### Measured", "");
     if (speed) {
-      if (speed.lcpMs !== null) lines.push(`- LCP ${speed.lcpMs} ms (${speed.lcpRange.join(" to ")}), on \`${speed.lcpElement}\``);
+      if (speed.lcpMs !== null) lines.push(`- LCP ${speed.lcpMs} ms (${speed.lcpRange.join(" to ")}), and ${speed.lcpWithConnectionMs} ms with the connection of this computer, on \`${speed.lcpElement}\``);
       lines.push(`- Layout shift ${speed.cls}`, `- Transfer in KB: ${Object.entries(speed.kib).map(([k, v]) => `${k} ${v}`).join(", ")}`, `- ${THROTTLE}`);
     }
     const lowest = Object.entries(contrast).filter(([, c]) => c.lowest).map(([where, c]) => `${where} ${c.lowest}`);

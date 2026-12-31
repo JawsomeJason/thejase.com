@@ -55,30 +55,32 @@ In this record, a move is the animation between a tile and its page. The lamp is
 
 ### Lines that warn
 
-These lines are goals. The code calls them `GOALS` in `scripts/audit/checks.mjs` and `WEIGHT_GOALS_KIB` in `scripts/check.mjs`.
+These lines only warn. The goals for speed are `GOALS` in `scripts/audit/checks.mjs`. The lines for weight are in `scripts/page-weights.json`.
 
 | What the reader feels | Line | Who measures it |
 | --- | --- | --- |
 | The main content is there | The largest paint comes within 1.5 s on a slow phone | `pnpm audit:page` |
 | Nothing moves while somebody reads | The layout shift is 0 | `pnpm audit:page` |
-| The page arrives soon and uses little data | HTML 15 KB, CSS 20, scripts 15, fonts 70, images 40, together 150 | `pnpm audit:page`, and `pnpm check`, which sees almost no images |
+| The page does not get heavier | No kind of file, such as fonts, weighs over 5 percent more than when the line was set. 1 KB is always free. | `pnpm audit:page` for the home page, HGTV and the resume, and `pnpm check` for all pages |
 
 - The 1.5 s is stricter than the 2.5 s that [web.dev calls good](https://web.dev/articles/lcp).
 - The largest paint is the moment when the biggest text or picture of the first window appears. A layout shift is content that moves by itself.
 - 1 KB is 1,024 bytes here, after compression.
-- Each guard runs `pnpm check` and prints the weight goals that it missed. No guard runs `pnpm audit:page`. A person starts it.
+- `pnpm audit:page` judges the largest paint without the time that the computer needs to open the connection, so that the number means the site. It prints both numbers.
+- `pnpm check` weighs all files that a page names. `pnpm audit:page` weighs only the files that a phone loads.
+- When a page has a good reason to get heavier, set its line again in the same commit, as `scripts/page-weights.mjs` says.
+- Each guard runs `pnpm check` and prints the weight lines that a page is over. No guard runs `pnpm audit:page`. A person starts it.
 
-The site misses these goals today. `pnpm audit:page` measured the live site on 30 December 2026. Each time is the median of five runs, with the fastest and the slowest run:
+Two of the three pages miss the goal of 1.5 s, and all of them miss the goal of no layout shift. The speed check of `pnpm audit:page` measured the live site on 31 December 2026. Each time is the median of five runs, with the fastest and the slowest run:
 
-| Page | Largest paint | Layout shift | Weight |
-| --- | --- | --- | --- |
-| Home page | 2.3 s (2.0 to 2.4) | 0.008 | 1,765 KB |
-| HGTV | 2.7 s (2.7 to 2.7) | 0.004 | 677 KB |
-| Resume | 1.7 s (1.6 to 1.7) | 0.003 | 236 KB |
+| Page | Largest paint | With the connection | Layout shift | Weight |
+| --- | --- | --- | --- | --- |
+| Home page | 1.8 s (1.6 to 1.9) | 2.6 s | 0.004 | 1,475 KB |
+| HGTV | 2.2 s (2.1 to 2.3) | 2.5 s | 0.007 | 893 KB |
+| Resume | 1.0 s (1.0 to 1.0) | 1.3 s | 0.003 | 231 KB |
 
-- About 0.7 s of each largest paint is the time in which the test browser of that computer opens the connection. Firefox on the same computer needs less than 0.1 s, so the site does not cause it.
-- Without that time, from a server on the same computer, the largest paint of the home page came after 1.6 to 1.7 s. This also misses the goal.
-- On the home page, the headline moves up twice, by 5 px and by 4 px, when its two fonts arrive.
+- The home page misses the goal because of the time that a phone needs for its HTML, its styles and the picture of the paper. On a test server, no change that keeps the look brought it below 1.5 s.
+- On the home page, the headline moves up twice, by 5 px and by 4 px, when its two fonts arrive. When the moves come close together, the audit adds them up to 0.008. This stays as it is, because the cures change how the headline looks while the page loads.
 
 ### Goals without a check
 
@@ -116,7 +118,6 @@ The command opens the page five times with an empty cache. It slows the network 
 - Do not use the default time of Lighthouse. Lighthouse loads the page fast and [calculates the slow time](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md).
 - Measure over the protocol that the live site speaks, which is HTTP/2. `pnpm preview` speaks HTTP/1.1. There a page can look fast that is slow on the live site.
 - A test server is no proof for the live site. After a release, measure the live site. Say that a goal is reached only when the live site reaches it.
-- Say how much of a live number is the time that your computer needs to open the connection. In the console of the page, `performance.getEntriesByType("navigation")[0]` gives it as `connectEnd` minus `connectStart`.
 - Close other heavy programs first. If the fastest and the slowest run are far apart, measure again.
 - Compare only numbers from the same command. Measure two versions in turns on the same computer, and run the command at least three times for each. Call one faster only when all its medians are below all medians of the other.
 - For frames, record the page in the **Performance** panel of the Chromium tools, with the processor slowed four times. Look at the page in WebKit and Firefox too. A shadow made with `filter` can be fast in one engine and slow in another.
@@ -128,7 +129,8 @@ The command opens the page five times with an empty cache. It slows the network 
 - Good, because a busy computer seldom stops a release. A few tests have a time limit, and the repeats make a false alarm less likely.
 - Good, because an effect has a known way onto the site.
 - Bad, because the site can get slower without a red check. Somebody has to read the warnings and start the audit.
-- Bad, because 69 pages miss the goal for HTML today. A new warning is hard to see among the old ones.
+- Good, because a warning about weight means that a page changed.
+- Bad, because a page can stay as heavy as it is, and nothing warns.
 
 ### Confirmation
 

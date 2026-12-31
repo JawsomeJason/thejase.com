@@ -1,6 +1,6 @@
 import axe from "axe-core";
 import sharp from "sharp";
-import { WEIGHT_GOALS_KIB } from "../check.mjs";
+import { overLine, pathOf, readWeights } from "../page-weights.mjs";
 import { install } from "./in-page.mjs";
 import { keepFromOtherApps } from "./other-apps.mjs";
 
@@ -450,7 +450,9 @@ function readSpeed() {
     last = s.startTime;
     cls = Math.max(cls, session);
   }
+  const { domainLookupStart, connectEnd } = performance.getEntriesByType("navigation")[0];
   return {
+    connection: connectEnd - domainLookupStart,
     lcp: lcp && {
       ms: lcp.startTime, element: __audit.pathOf(lcp.element), url: lcp.url,
       decorative: Boolean(lcp.element?.closest("[aria-hidden=true]")),
@@ -488,22 +490,27 @@ async function speedRun(target) {
   });
 }
 
+/** The number stands for the site, so the time that this computer needs to connect comes off. */
+export function largestPaint(runs) {
+  const timed = runs.filter((r) => r.lcp).map(({ lcp, connection }) => ({ ...lcp, ms: lcp.ms - connection, withConnection: lcp.ms }));
+  const times = timed.map(({ ms }) => ms), middle = timed.find(({ ms }) => ms === median(times));
+  return middle && { ...middle, range: [Math.min(...times), Math.max(...times)] };
+}
+
 async function speedCheck(target, { add, measures }) {
   const runs = [];
   for (let i = 0; i < RUNS; i++) runs.push(await speedRun(target));
-  const timed = runs.filter((r) => r.lcp);
-  const lcps = timed.map((r) => r.lcp.ms);
-  const middle = timed.find((r) => r.lcp.ms === median(lcps));
+  const paint = largestPaint(runs);
   const cls = median(runs.map((r) => r.cls));
   const kib = Object.fromEntries(Object.keys(runs[0].bytes).map((k) => [k, Math.round((median(runs.map((r) => r.bytes[k])) / 1024) * 10) / 10]));
   measures.speed = {
-    lcpMs: middle ? Math.round(middle.lcp.ms) : null, lcpRange: middle ? [Math.min(...lcps), Math.max(...lcps)].map(Math.round) : null,
-    lcpElement: middle?.lcp.element ?? null, cls: Math.round(cls * 10000) / 10000, kib, runs,
+    lcpMs: paint ? Math.round(paint.ms) : null, lcpWithConnectionMs: paint ? Math.round(paint.withConnection) : null, lcpRange: paint?.range.map(Math.round) ?? null,
+    lcpElement: paint?.element ?? null, cls: Math.round(cls * 10000) / 10000, kib, runs,
   };
-  if (!middle) add("speed", "review", "the browser reported no largest paint");
+  if (!paint) add("speed", "review", "the browser reported no largest paint");
   else {
-    if (middle.lcp.ms > GOALS.lcpMs) add("speed", "warn", `LCP ${(middle.lcp.ms / 1000).toFixed(2)} s, over the ${GOALS.lcpMs / 1000} s goal`, { targets: [middle.lcp.element] });
-    if (middle.lcp.decorative) add("speed", "warn", "the largest paint is hidden from screen readers, so it is decoration, not content", { targets: [middle.lcp.element] });
+    if (paint.ms > GOALS.lcpMs) add("speed", "warn", `LCP ${(paint.ms / 1000).toFixed(2)} s, over the ${GOALS.lcpMs / 1000} s goal, and ${(paint.withConnection / 1000).toFixed(2)} s with the connection of this computer`, { targets: [paint.element] });
+    if (paint.decorative) add("speed", "warn", "the largest paint is hidden from screen readers, so it is decoration, not content", { targets: [paint.element] });
   }
   const moved = Map.groupBy(runs.flatMap((r, run) => r.shifts.flatMap((s) => s.moved.map((m) => ({ ...m, run, fonts: s.fonts })))), (m) => m.path);
   if (Math.max(...runs.map((r) => r.cls)) > GOALS.cls) {
@@ -513,8 +520,9 @@ async function speedCheck(target, { add, measures }) {
       targets: [...moved].map(([path, list]) => `${path} (${new Set(list.map((m) => m.run)).size} of ${RUNS} runs, ${list[0].from} to ${list[0].to})`),
     });
   }
-  for (const [kind, goal] of Object.entries(WEIGHT_GOALS_KIB))
-    if (kib[kind] > goal) add("weight", "warn", `${kind} ${kib[kind]} KB, over the ${goal} KB goal`);
+  const { total: _, ...kinds } = kib, line = target.line ?? readWeights().loadedByPhone[pathOf(target.url)];
+  const over = line && overLine(kinds, line);
+  if (over) add("weight", "warn", over);
 }
 
 export const CHECKS = {

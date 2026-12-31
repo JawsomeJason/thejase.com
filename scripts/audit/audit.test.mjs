@@ -7,6 +7,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { auditPage, markdown } from "./audit.mjs";
+import { largestPaint } from "./checks.mjs";
 import { serve } from "../serve.mjs";
 
 const work = mkdtempSync(path.join(tmpdir(), "audit-"));
@@ -18,7 +19,7 @@ before(async () => {
   try {
     for (const [name, only] of [["broken"], ["clean"], ["trap", ["keyboard"]], ["frame", ["keyboard"]], ["leaves", ["keyboard"]], ["moves", ["keyboard"]]]) {
       const site = await serve(path.join(work, name));
-      audits[name] = await auditPage(browser, { url: `${site.origin}/`, name }, path.join(work, "out", name), only);
+      audits[name] = await auditPage(browser, { url: `${site.origin}/`, name, line: name === "broken" ? { html: 9, fonts: 9, other: 9 } : undefined }, path.join(work, "out", name), only);
       site.close();
     }
   } finally {
@@ -59,7 +60,7 @@ const FAULTS = [
   ["layout", "fail", /^text is cut off$/, ".cut-beside-scroll", "1280 px"],
   ["speed", "warn", /^the largest paint is hidden from screen readers/, ".decoration"],
   ["speed", "warn", /^layout shift 0\.\d+, goal 0$/, "#moves"],
-  ["weight", "warn", /^js \d+(\.\d)? KB, over the 15 KB goal$/],
+  ["weight", "warn", /^js weight \d+\.\d KB, over the line of 1\.0 KB/],
 ];
 for (const [topic, level, message, target = "", where] of FAULTS)
   test(`catches ${topic}, ${level}: ${message.source}${where ? ` at ${where}` : ""}`, () => {
@@ -108,4 +109,11 @@ test("the report names the page, the verdict and the throttling, and the screens
   assert.match(text, /## broken[\s\S]*\*\*Fails\*\*[\s\S]*Slow 4G applied by the browser[\s\S]*## clean[\s\S]*\*\*Passes\*\*: 0 broken/);
   for (const label of ["320-px", "200-percent-zoom", "forced-colors-390", "no-javascript", "reduced-motion"])
     assert.ok(existsSync(path.join(work, "out/clean", `${label}.png`)), label);
+});
+
+test("the largest paint is judged without the time that this computer needs to connect", () => {
+  const run = (ms, connection) => ({ lcp: { ms, element: "h1" }, connection });
+  const { ms, withConnection, range } = largestPaint([run(2300, 700), run(1500, 0), run(2100, 200), {}]);
+  assert.deepEqual([ms, withConnection, range], [1600, 2300, [1500, 1900]]);
+  assert.equal(largestPaint([{}]), undefined);
 });
