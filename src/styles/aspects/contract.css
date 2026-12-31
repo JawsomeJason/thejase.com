@@ -22,7 +22,8 @@
 @property --thejase-light-azimuth { syntax: "<angle>"; inherits: true; initial-value: 330deg }   /* the side the light comes from: 0deg is the top, 90deg the right */
 @property --thejase-light-altitude { syntax: "<angle>"; inherits: true; initial-value: 45deg }   /* how high it stands over the paper. At 45deg a shade is as long as the thing is high */
 
-/* Between lit.css and scripts/materials/lamp.js alone: where the lamp hangs, in px to the right of the middle of a lit thing and below it, and a number whose animation says that a thing is lit */
+/* Between lit.css and scripts/materials/lamp.js alone: where the lamp hangs, in px to the right of the middle of a lit thing and below it, on which side of a swollen or raised thing it hangs, as an angle, and a number whose animation says that a thing is lit */
 @property --thejase-lamp-x { syntax: "*"; inherits: false }
 @property --thejase-lamp-y { syntax: "*"; inherits: false }
+@property --thejase-lamp-side { syntax: "*"; inherits: false }
 @property --thejase-lit-found { syntax: "<number>"; inherits: false; initial-value: 0 }

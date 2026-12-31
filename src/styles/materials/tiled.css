@@ -31,10 +31,14 @@
 
     isolation: isolate;
     border-radius: var(--_corner);
-
-    &::before { --thejase-tiled-outline: inherit; content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; clip-path: var(--thejase-tiled-outline); background-color: var(--thejase-tiled-color, var(--thejase-color-background)); pointer-events: none }
+  }
+  .tile::before, [data-neighbor]::before { --thejase-tiled-outline: inherit; content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; clip-path: var(--thejase-tiled-outline); background-color: var(--thejase-tiled-color, var(--thejase-color-background)); pointer-events: none }
+  .tile {
     &:not([data-neighbor]):is(:focus-visible, :has(> :focus-visible)) { outline: var(--thejase-line-thick) solid var(--thejase-color-text); outline-offset: 2px }
     &:is(:focus-visible, :has(> :focus-visible)) { z-index: var(--thejase-z-focus) }
+  }
+  /* A list of two would make the browser try each of these rules on every element. */
+  [data-neighbor] {
     &[data-neighbor]::before { --thejase-tiled-across: inherit; --thejase-tiled-down: inherit }
     &[data-neighbor]::after {
       --thejase-tiled-across: inherit;

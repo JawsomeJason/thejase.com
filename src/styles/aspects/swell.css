@@ -25,32 +25,27 @@
 @property --_swell-shade-4 { syntax: "<color>"; inherits: false; initial-value: #0000 }
 @property --_swell-shade-5 { syntax: "<color>"; inherits: false; initial-value: #0000 }
 
-@layer base {
-  @container style(--thejase-relief: swollen) or style(--thejase-relief: raised) {
-    ::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none }
-  }
-}
-
 @layer materials {
-  @container style(--thejase-relief: swollen) or style(--thejase-relief: raised) {
+  @container style(--thejase-relief: swollen) {
     ::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      --thejase-lamp-side: inherit;
       --_state: 1;
       --thejase-formed-now: calc(var(--thejase-formed-height, 8) * var(--_state));
       --thejase-formed-print: var(--thejase-formed-color, var(--thejase-tiled-color, var(--thejase-formed-sheet, var(--thejase-color-background))));
       --_swell-up: clamp(-1, 99 * var(--thejase-formed-now), 1);
-      --_swell-east: calc(-1 * sin(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--_swell-up) * var(--thejase-light-slant, 1));
-      --_swell-south: calc(cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--_swell-up) * var(--thejase-light-slant, 1));
+      --_swell-east: calc(-1 * sin(var(--thejase-lamp-side, var(--thejase-light-azimuth)) - var(--thejase-thing-turn)) * var(--_swell-up) * var(--thejase-light-slant, 1));
+      --_swell-south: calc(cos(var(--thejase-lamp-side, var(--thejase-light-azimuth)) - var(--thejase-thing-turn)) * var(--_swell-up) * var(--thejase-light-slant, 1));
       --_swell-far: calc(1px * max(var(--thejase-formed-now), -1 * var(--thejase-formed-now)));
       --_swell-sheet: var(--thejase-formed-sheet, var(--thejase-color-background));
       --_swell-shade: color(from var(--_swell-sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4));
       background-color: var(--thejase-formed-print);
       transition: --thejase-formed-now var(--thejase-duration-normal) var(--thejase-ease-glide), --thejase-formed-print var(--thejase-duration-normal);
-    }
-    @media (prefers-contrast: more) { :where(:not(:focus-visible, :focus-visible > *))::before { outline: var(--thejase-line-thin) solid var(--thejase-color-text) } }
-  }
-
-  @container style(--thejase-relief: swollen) {
-    ::before {
       --_swell-deep: color(from var(--_swell-sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4) / calc(0.18 + 0.4 * (1 - (r + g + b) / 3)));
       --_swell-glow: oklch(from var(--_swell-sheet) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h);
       box-shadow:
@@ -58,12 +53,30 @@
         calc(var(--_swell-east) * var(--_swell-far)) calc(var(--_swell-south) * var(--_swell-far)) calc(2.4 * var(--_swell-far)) var(--_swell-deep),
         calc(var(--_swell-east) * -0.7 * var(--_swell-far)) calc(var(--_swell-south) * -0.7 * var(--_swell-far)) calc(1.8 * var(--_swell-far) + 0cqw) var(--_swell-glow);   /* 0cqw is 0. Without a container unit WebKit 27.2 keeps the old shade */
     }
-    :is(a, button):focus-visible::before, :has(> :is(a, button):focus-visible)::before, :is(a, button):focus-visible > ::before { --_state: 1.5 }
-    :is(a, button):active::before, :has(> :is(a, button):active)::before, :is(a, button):is(:active, [aria-expanded="true"], :has(+ :popover-open)) > ::before { --_state: -0.5 }
+    a:focus-visible::before, button:focus-visible::before { --_state: 1.5 }
+    a:active::before, button:active::before { --_state: -0.5 }
   }
 
   @container style(--thejase-relief: raised) {
     ::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      --thejase-lamp-side: inherit;
+      --_state: 1;
+      --thejase-formed-now: calc(var(--thejase-formed-height, 8) * var(--_state));
+      --thejase-formed-print: var(--thejase-formed-color, var(--thejase-tiled-color, var(--thejase-formed-sheet, var(--thejase-color-background))));
+      --_swell-up: clamp(-1, 99 * var(--thejase-formed-now), 1);
+      --_swell-east: calc(-1 * sin(var(--thejase-lamp-side, var(--thejase-light-azimuth)) - var(--thejase-thing-turn)) * var(--_swell-up) * var(--thejase-light-slant, 1));
+      --_swell-south: calc(cos(var(--thejase-lamp-side, var(--thejase-light-azimuth)) - var(--thejase-thing-turn)) * var(--_swell-up) * var(--thejase-light-slant, 1));
+      --_swell-far: calc(1px * max(var(--thejase-formed-now), -1 * var(--thejase-formed-now)));
+      --_swell-sheet: var(--thejase-formed-sheet, var(--thejase-color-background));
+      --_swell-shade: color(from var(--_swell-sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4));
+      background-color: var(--thejase-formed-print);
+      transition: --thejase-formed-now var(--thejase-duration-normal) var(--thejase-ease-glide), --thejase-formed-print var(--thejase-duration-normal);
       --thejase-pull: inherit;
       --_swell-dye: calc(var(--thejase-formed-tint, 0.7) * clamp(0, var(--thejase-pull, 0), 1));
       --_swell-shade-1: color-mix(in oklab, color(from var(--_swell-shade) srgb r g b / 0.13), oklch(from var(--thejase-formed-print) clamp(0.55, l, 0.74) min(1.35 * c, 0.18) h / 0.13) calc(15% * var(--_swell-dye)));
@@ -83,6 +96,7 @@
 
   @container style(--thejase-relief: swollen) or style(--thejase-relief: raised) {
     [data-drawn]::before { box-shadow: none }
+    @media (prefers-contrast: more) { :where(:not(:focus-visible, :focus-visible > *))::before { outline: var(--thejase-line-thin) solid var(--thejase-color-text) } }
     @media (forced-colors: active) { ::before { box-shadow: none } }
   }
 }

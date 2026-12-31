@@ -91,7 +91,7 @@
   [data-lamp] :is(.tile, .sticker) { filter: none; &::before { box-shadow: none } > .tile-foot { display: none } }
   [data-draws="paper"] :is(.tile, .sticker) { background-color: #0000; &::before { background: none; transition: none } }
 
-  :has(> .tile:not([data-open]), > .sticker) { isolation: isolate }
+  ul:has(> .tile), li:has(> .sticker), body:has(> .tile:not([data-open])) { isolation: isolate }
 
   @media (forced-colors: active) { .sticker { border: var(--thejase-line-thin) solid ButtonText } }
   @media (prefers-contrast: more) { .sticker:not(:focus-visible) { outline: var(--thejase-line-thin) solid var(--thejase-color-text) } }

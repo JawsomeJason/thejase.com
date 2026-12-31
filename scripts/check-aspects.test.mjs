@@ -51,6 +51,7 @@ for (const [name, problems, message] of [
   ["an aspect that styles a component", () => after(RELIEF, "::before { --_relief-depth: var(--thejase-elevation) }", ".button::before { --_relief-depth: 1 }"), /"\.button::before" is not of this aspect/],
   ["an aspect that styles what did not ask", () => aspectProblems({ ...files, [RELIEF]: `${files[RELIEF]}\n::before { color: red }` }), /stands outside a style query/],
   ["two aspects that write one property", () => after("src/styles/aspects/lit.css", "animation: lit 1ms paused", "animation: lit 1ms paused; box-shadow: none"), /box-shadow of ::before belongs to/],
+  ["two aspects that give the box another value", () => after("src/styles/aspects/finish.css", "z-index: -1", "z-index: 1"), /z-index of ::before belongs to/],
   ["a script that writes a flag", () => aspectProblems({ ...files, "src/scripts/x.js": 'tile.style.setProperty("--thejase-relief", "flat")' }), /a script writes the flag --thejase-relief/],
   ["an aspect that WebKit does not paint again", () => after("src/styles/aspects/finish.css", " + 0cqw", ""), /finish\.css: WebKit 27\.2 keeps the old look/],
   ["a flag on an input", () => added(".ask input { position: relative; isolation: isolate; --thejase-relief: debossed }"), /draws no ::before/],

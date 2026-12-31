@@ -88,8 +88,9 @@ function turn() {
     const angle = isHome ? undefined : Math.round((Math.atan2(lamp[0] - scrollX - left - width / 2, scrollY + top + height / 2 - lamp[1]) * 180) / Math.PI / STEP) * STEP;
     if (small.get(node) === angle) continue;
     small.set(node, angle);
-    if (angle === undefined) node.style.removeProperty("--thejase-light-azimuth");
-    else node.style.setProperty("--thejase-light-azimuth", `${angle}deg`);
+    const side = swollen.has(node) ? "--thejase-lamp-side" : "--thejase-light-azimuth";
+    if (angle === undefined) node.style.removeProperty(side);
+    else node.style.setProperty(side, `${angle}deg`);
   }
 }
 function recolor() {
@@ -130,9 +131,10 @@ const isSwollen = (node) => /swollen|raised/.test(reliefOf(node));
 
 async function start() {
   /* No selector finds a flag, so aspects/lit.css starts an animation on each thing that the lamp has to know. */
-  const found = document.getAnimations().filter(({ animationName }) => animationName === "lit"), known = found.map(({ effect }) => effect.target);
+  const known = document.getAnimations().filter(({ animationName }) => animationName === "lit").map(({ effect }) => effect.target);
   /* A swollen thing never stops being one, and a hundred animations cost a third of the time of a frame. So each of them ends once the script knows its thing. */
-  for (const animation of found) if (isSwollen(animation.effect.target)) { swollen.add(animation.effect.target); animation.cancel(); }
+  const know = (node) => { swollen.add(node); node.getAnimations({ subtree: true }).find(({ animationName, effect }) => animationName === "lit" && effect.target === node)?.cancel(); };
+  for (const node of known) if (isSwollen(node)) know(node);
   const isInside = (node) => { for (let at = node.parentElement; at; at = at.parentElement) if (swollen.has(at) || at.matches(STANDS)) return true; return false; };
   const isSmall = (node) => node.matches(SMALL) || (isSwollen(node) && Number(getComputedStyle(node, "::before").getPropertyValue("--thejase-formed-now")) < 0);
   const onPaper = [...document.querySelectorAll(STANDS), ...swollen].filter((node) => !node.closest(NOT_ON_PAPER));
@@ -158,7 +160,7 @@ async function start() {
   const meet = (node) => {
     if (lit.has(node) || swollen.has(node) || node.closest(NOT_ON_PAPER)) return;
     if (!isSwollen(node)) lit.add(node);
-    else if (isSmall(node)) swollen.add(node);
+    else if (isSmall(node)) know(node);
     else return;
     turnWithLamp(node);
   };

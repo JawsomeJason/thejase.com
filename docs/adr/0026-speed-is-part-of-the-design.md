@@ -122,6 +122,7 @@ The command opens the page five times with an empty cache. It slows the network 
 - A test server is no proof for the live site. After a release, measure the live site. Say that a goal is reached only when the live site reaches it.
 - Close other heavy programs first. If the fastest and the slowest run are far apart, measure again.
 - Compare only numbers from the same command. Measure two versions in turns on the same computer, and run the command at least three times for each. Call one faster only when all its medians are below all medians of the other.
+- For the work that the lamp gives each frame, run `pnpm build` and then `node scripts/lamp-cost.mjs`. It moves the mouse over the home page and the keyboard, and it warns when one of them is over its line. A new query on `::before` or a selector without a class costs time on both pages.
 - For frames, record the page in the **Performance** panel of the Chromium tools, with the processor slowed four times. Look at the page in WebKit and Firefox too. A shadow made with `filter` can be fast in one engine and slow in another.
 - Measure a first visit. A second visit has the files in its cache.
 - Before you trust a new check, plant the fault that it looks for. The check must fail.

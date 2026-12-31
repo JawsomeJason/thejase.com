@@ -43,6 +43,7 @@
 @property --_relief-north-dim { syntax: "<number>"; inherits: false; initial-value: 0 }
 @property --_relief-lean { syntax: "<number>"; inherits: false; initial-value: 0 }
 
+/* In the first layer, because a button gives this box a radius and an inset of its own. */
 @layer base {
   @container style(--thejase-relief: embossed) or style(--thejase-relief: debossed) {
     ::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none }

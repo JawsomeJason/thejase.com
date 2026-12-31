@@ -136,8 +136,8 @@ const lcarsStyleWith = (fonts: Record<string, string>) => {
   return `${lcars}\n/*\n${LCARS_FONTS}\n\n${license.slice(license.indexOf("This Font Software")).trim()}\n*/\n${faces.join("\n")}`.replace(/^(?=.)/gm, "  ");
 };
 
-export function codeOf(slug: string, fonts = fontData) {
-  const file = putIn(files[`./code/${slug}.html`] ?? "", (part) => PARTS[part] ?? shared[`./shared/${part}`] ?? materialOf(part)).trimEnd().replace("marble.mp4", filmData).replace("marble.jpg", coverData).replace('  @import "lcars.css";', () => lcarsStyleWith(fonts));
+export function codeOf(slug: string, fonts = fontData, sheetOf = materialOf) {
+  const file = putIn(files[`./code/${slug}.html`] ?? "", (part) => PARTS[part] ?? shared[`./shared/${part}`] ?? sheetOf(part)).trimEnd().replace("marble.mp4", filmData).replace("marble.jpg", coverData).replace('  @import "lcars.css";', () => lcarsStyleWith(fonts));
   const [, html, css] = file?.match(/^([\s\S]*?)\n<style>\n([\s\S]*?)<\/style>/) ?? [];
   if (!file || !html || !css) throw new Error(`src/small-things/code/${slug}.html needs markup and a style block`);
   const script = file.match(/<script type="module">\n([\s\S]*?)<\/script>/)?.[1] ?? "";
@@ -158,7 +158,9 @@ export function partsOf({ slug, name, enlargingStyle, forStage = (html) => html,
   const by = `${title}, by ${labels.name}. https://thejase.com/labs/${slug}/ MIT`;
   if (copiesReact) return { title, css: "", script: "", source: `// ${by}\n${react[`./react/${slug}.tsx`]!.trimEnd()}`, lang: "tsx" as const, stage: frameOf(slug, labels.table.headings, enlargingStyle), pen: undefined };
   return {
-    title, css, script,
+    title, script,
+    /* The page has the materials of the site already. A second copy makes the browser match each of their rules twice. */
+    css: codeOf(slug, fontData, () => "").css,
     source: `<!-- ${by} -->\n${file}`,
     lang: "html" as const,
     stage: forStage(html.replace(/^(?:<!--[\s\S]*?-->\n)*<(\w+)/, (_, tag) => `<${tag} style="${enlargingStyle}"`)),

@@ -157,7 +157,9 @@
     }
   }
 
+  /* The cap goes with its key: higher with the focus, and turned over under a finger. */
   .keyboard-keys button {
+    --_lift: 1;
     position: absolute;
     inset: 0 auto auto 0;
     translate: calc(var(--_x) * 1em) calc(var(--_y) * 1em);
@@ -179,30 +181,42 @@
       scale 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
       opacity 0.16s;
   }
+  .keyboard-keys button:focus-visible {
+    --_lift: 1.5;
+  }
+  .keyboard-keys button:active {
+    --_lift: -0.5;
+  }
   .keyboard-keys .is-away {
     pointer-events: none;
   }
-  /* A key has no color. The ground swells up under it. */
-  .keyboard-cap {
+  .keyboard-cap,
+  .keyboard-sign {
     position: absolute;
     inset: 0.075em;
+  }
+  /* A key has no color. The ground swells up under it. The cap is empty and the sign stands beside it, so a light that moves over the caps restyles no letter. */
+  .keyboard-cap {
+    position: absolute;
     isolation: isolate;
     --thejase-relief: swollen;
-    --thejase-formed-height: var(--_step);
+    --thejase-formed-height: calc(var(--_step) * var(--_lift));
+    border-radius: 0.24em;
+  }
+  .keyboard-sign {
     display: grid;
     align-content: center;
     padding-inline: 0.03em;
-    border-radius: 0.24em;
     text-align: center;
+    pointer-events: none; /* the pointer meets the cap */
   }
   .keyboard-keys .is-down .keyboard-cap,
   .keyboard-keys .is-locked .keyboard-cap {
-    --thejase-formed-height: calc(var(--_step) * -2.6);
+    --thejase-formed-height: calc(var(--_step) * -2.6 * var(--_lift));
     --thejase-formed-color: color-mix(in srgb, var(--thejase-keyboard-ink) 9%, transparent);
   }
-  /* The material turns the height over under a finger. */
   .keyboard-keys button:active .keyboard-cap {
-    --thejase-formed-height: calc(var(--_step) * 5.2);
+    --thejase-formed-height: calc(var(--_step) * 5.2 * var(--_lift));
     --thejase-formed-color: color-mix(in srgb, var(--thejase-keyboard-ink) 9%, transparent);
   }
   .keyboard-keys .is-down b {
@@ -400,11 +414,11 @@
       const [, part] = code.match(/^(?:Shift|Control|Meta|Alt)(Left|Right)$/) ?? [];
       if (part) key.ariaLabel = `${part} ${legend}`;
       else if (/^Numpad(\d|Enter)|^Space/.test(code)) key.ariaLabel = code.replace("Numpad", "Numpad ");
-      key.innerHTML = `<span class="keyboard-cap">${isDouble ? '<small aria-hidden="true"></small>' : ""}<b></b></span>`;
+      key.innerHTML = `<span class="keyboard-cap"></span><span class="keyboard-sign">${isDouble ? '<small aria-hidden="true"></small>' : ""}<b></b></span>`;
       if (isDouble) key.querySelector("small").textContent = shifted;
       key.querySelector("b").textContent = legend;
       // A label needs a word that the key shows, and a point is none. So this word is there, but nobody sees it.
-      if (code === "NumpadDecimal") key.firstChild.append(Object.assign(document.createElement("i"), { textContent: " Numpad" }));
+      if (code === "NumpadDecimal") key.lastChild.append(Object.assign(document.createElement("i"), { textContent: " Numpad" }));
       key.classList.toggle("is-word", legend.length > 1);
       key.dataset.code = code;
       for (const [name, all] of Object.entries(places)) {

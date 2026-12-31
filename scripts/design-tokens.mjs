@@ -30,6 +30,7 @@ const NO_PLACE = {
   "thing-turn": "A parameter of one thing.",
   "lamp-x": "A script works it out from the pointer.",
   "lamp-y": "A script works it out from the pointer.",
+  "lamp-side": "A script works it out from the pointer.",
   finish: "A flag. A foil is a picture that follows the pointer, and the format has no type for it.",
   "finish-strength": "A parameter of one thing.",
   "lit-found": "It tells a script that a thing is lit.",

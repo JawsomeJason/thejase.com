@@ -29,7 +29,7 @@ export const RULES = [
   [/^src\/styles\/(?:thejase\/|layers\.css|materials\/|aspects\/)|^src\/scripts\/materials\/|^src\/components\/(?:SiteHead|SiteMenu|Masthead|Page|Footer)\.astro$|^src\/styles\/page\.css$/, EVERYTHING],
   [/^scripts\/(?:in-browser|serve|guard|guard-rules|browser-part)\.mjs$/, EVERYTHING],
 
-  [/^scripts\/(?:aspect-support|css-inventory)\.mjs$/, NOTHING],
+  [/^scripts\/(?:aspect-support|css-inventory|lamp-cost)\.mjs$/, NOTHING],
   [/^scripts\/move-(?:parts|way)\.mjs$/, ["move-in-browser"]],
   [/^scripts\/frame-fit\.mjs$/, ["frame-fit-in-browser"]],
   [/^scripts\/(?:css-value|design-tokens)\.mjs$|^src\/pages\/design-system\/(?:tokens|DESIGN)\./, ["design-tokens-in-browser", "check-pages", "addresses"]],

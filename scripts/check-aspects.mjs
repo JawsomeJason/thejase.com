@@ -83,6 +83,8 @@ export const contractOf = (css) =>
   }));
 
 const wordsAsked = (within) => within.filter((one) => /^@container/.test(one) && !/\bnot\b/.test(one)).flatMap((one) => [...one.matchAll(/style\(\s*(--[\w-]+)\s*:\s*([\w-]+)/g)].map(([, name, word]) => `${name}: ${word}`));
+/* A shorthand sets its parts, but border sets no radius. */
+const isPartOf = (one, other) => one === other || [one, other].every((name) => name !== "border-radius") && (one.startsWith(`${other}-`) || other.startsWith(`${one}-`));
 const canMeet = (one, other) => !one.length || !other.length || new Set([...one, ...other].map((asked) => asked.split(":")[0])).size > 1 || one.some((asked) => other.includes(asked));
 
 export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
@@ -166,11 +168,11 @@ export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
         if (!/::(?:before|after)$/.test(selector) || /[.#][A-Za-z_]/.test(selector.replace(/::.*$/, ""))) problems.push(`${file}:${line}: "${selector}" is not of this aspect. It may style ::before and ::after of the thing with the flag, and name no class`);
       }
     }
-    for (const { name, line, within } of declarations) {
+    for (const { name, value, line, within } of declarations) {
       if (name.startsWith("--") || within.some((one) => /^@(?:property|keyframes|layer base)/.test(one))) continue;
       const part = within.at(-1).match(/::\w+$/)?.[0], box = `${name} of ${part}`, asked = wordsAsked(within);
-      const owner = owners.find((its) => its.file !== file && its.part === part && (`${name}-`.startsWith(`${its.name}-`) || its.name.startsWith(`${name}-`)) && canMeet(asked, its.asked))?.file;
-      owners.push({ file, part, name, asked });
+      const owner = owners.find((its) => its.file !== file && its.part === part && isPartOf(name, its.name) && !(its.name === name && its.value === value) && canMeet(asked, its.asked))?.file;
+      owners.push({ file, part, name, value, asked });
       if (owner) problems.push(`${file}:${line}: ${box} belongs to ${owner}. Two aspects that write one property cannot stand on one thing`);
     }
   }

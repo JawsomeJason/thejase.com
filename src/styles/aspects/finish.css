@@ -1,15 +1,15 @@
 /* finish: draws --thejase-finish on ::before of the thing, from the one color --thejase-surface.
    Owns background-image, background-position and background-size of ::before. */
 
-@layer base {
-  @container style(--thejase-finish: foiled) {
-    ::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none }
-  }
-}
-
 @layer materials {
   @container style(--thejase-finish: foiled) {
     ::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
       --thejase-surface: inherit;
       --thejase-finish-strength: inherit;
       --thejase-light-x: inherit;

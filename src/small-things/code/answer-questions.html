@@ -159,6 +159,12 @@
     border-radius: 1.45em;
     --thejase-formed-height: 6;
   }
+  .answer-field:has(> button:focus-visible) {
+    --thejase-formed-height: 9;
+  }
+  .answer-field:has(> button:active) {
+    --thejase-formed-height: -3;
+  }
   /* Both rows open and close by their own height. */
   .answer-draft,
   .answer-now {
