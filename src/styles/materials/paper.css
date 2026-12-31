@@ -7,6 +7,7 @@
    A company page keeps its white. In forced colors, with more contrast and in print the light and the grain go.
    Papers to choose from, without the warm light: #ebebeb plain, #efebeb rose, #ebe6e3 stone, #e9ecf0 cool, #fff9fb rosy white.
    Owns ::after of body, and the background of all that is made of the paper. */
+@property --_far-light { syntax: "<number>"; inherits: false; initial-value: 1 }
 @property --thejase-paper-hills { syntax: "<number>"; inherits: true; initial-value: 0 }
 
 @layer materials {
@@ -15,14 +16,24 @@
   /* The light lies on the paper and on what the lamp draws there, and under all things: a thing with a surface of its own keeps its colors. */
   body:not(.company)::after { content: ""; position: fixed; z-index: -1; inset: 0; background: var(--thejase-paper-light); mix-blend-mode: multiply; pointer-events: none }
   /* What is made of the paper and lies above that light brings the light along: the header, a button of the color of the paper, the open menu, the open form, a field, and a tile that no lamp draws. In an example of a company a button stands on the color of that company. */
+  body:not(.company):has(> main > .table:first-child) { background: var(--thejase-paper-grain), var(--thejase-formed-sheet) }
   body:not(.company) .top { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-color-background); background-blend-mode: normal, multiply }
   body:not(.company) .button[data-variant="secondary"]:not([data-brand] *)::before { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-surface); background-blend-mode: normal, multiply }
   body:not(.company) :is(.site-menu > [popover] > .formed, .ask[data-open]) { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-color-background); background-blend-mode: normal, multiply }
   body:not(.company) .formed-inside.formed:is(input, textarea) { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-formed-print); background-blend-mode: normal, multiply }
   :root:not([data-draws="paper"]) body:not(.company) :is(.tile, .sticker).formed::before { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-formed-print); background-blend-mode: normal, multiply }
 
-  /* Over a lit sheet a header that stays would be a flat strip. So it is clear at the top of a page, and gets its ground once the page moves under it, as bright as the sheet is away from the lamp. */
-  :root[data-draws="paper"] body:not(.company, .home) .top { --_ground: oklch(from var(--thejase-color-background) calc(l * 0.92) c h); animation: paper-top linear both; animation-timeline: scroll(root); animation-range: 0 48px }
+  /* Over a lit sheet a header that stays would be a flat strip. So it is clear at the top of a page, and gets its ground once the page moves under it. While the lamp hangs at the mouse or at the focus, the sheet away from it is darker, and the header with it. */
+  :root[data-draws="paper"] body:not(.company, .home) .top {
+    /* A lamp at rest is far up at the left, so there the sheet gets a little darker from left to right. */
+    --_rest: calc((var(--_far-light) - 0.92) / 0.08);
+    --_ground: linear-gradient(to right, oklch(from var(--thejase-color-background) calc(l * (var(--_far-light) + 0.025 * var(--_rest))) c h), oklch(from var(--thejase-color-background) calc(l * (var(--_far-light) - 0.02 * var(--_rest))) c h) 1500px);
+    transition: --_far-light var(--thejase-duration-slow);
+    animation: paper-top linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 48px;
+  }
+  :root:is([data-lamp="mouse"], [data-lamp="keys"]) .top { --_far-light: 0.92 }
 
   body.company { --thejase-color-background: white }
   @media (forced-colors: active), (prefers-contrast: more), print {

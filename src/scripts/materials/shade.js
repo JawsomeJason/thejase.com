@@ -200,8 +200,9 @@ export async function sheetOn(host, nodes) {
   let origin = [0, 0], size = [0, 0], ratio = 1, things = [];
   const isBody = host === document.body;
   const fit = () => {
-    const end = isBody ? document.querySelector(".table, footer")?.getBoundingClientRect().top + scrollY : host.offsetHeight;
     origin = isBody ? [0, 0] : [0, host.getBoundingClientRect().top + scrollY];
+    /* A sheet reaches the next one, or the footer. */
+    const end = document.querySelector(isBody ? ".table, footer" : "footer").getBoundingClientRect().top + scrollY - origin[1];
     size = [document.documentElement.clientWidth, Math.ceil(end)];
     ratio = Math.min(devicePixelRatio, 2, Math.sqrt(MOST_PIXELS / (size[0] * size[1])));
     canvas.width = Math.round(size[0] * ratio);

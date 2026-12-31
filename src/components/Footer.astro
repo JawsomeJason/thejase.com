@@ -30,8 +30,6 @@ const [first, last] = labels.name.split(" ");
       }
       @media print { display: none }
     }
-    .home > .foot { margin-block-start: calc(var(--thejase-spacing-row) * 2); @media (width <= 760px) { margin-block-start: var(--thejase-spacing-chapter) } }
-
     /* On a short page the field stands at the bottom of the window. */
     body:has(> .foot) { display: flex; flex-direction: column; min-block-size: 100svh; > main { flex: 1 0 auto } }
   }

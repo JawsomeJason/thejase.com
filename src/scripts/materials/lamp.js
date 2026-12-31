@@ -150,7 +150,7 @@ async function start() {
   addEventListener("pull", () => { isDirty = true; if (isStill) requestAnimationFrame(() => { recolor(); draw(); }); else ask(); });
   if (isStill) return;
   addEventListener("pointermove", ({ clientX, clientY, pointerType }) => { if (pointerType !== "touch" && !isTyping()) { page.dataset.lamp = "mouse"; carry(clientX, clientY); } }, { passive: true });
-  document.addEventListener("pointerleave", () => { if (!isTyping()) { isHome = true; ask(); } });
+  document.addEventListener("pointerleave", () => { if (!isTyping()) { isHome = true; page.dataset.lamp = ""; ask(); } });
   addEventListener("focusin", ({ target }) => {
     if (!target.matches(":focus-visible") || isTyping()) return;
     const { left, top, width, height } = target.getBoundingClientRect();

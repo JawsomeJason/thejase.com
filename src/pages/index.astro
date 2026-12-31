@@ -53,6 +53,8 @@ const sheet = `${fonts}\n@layer page {\n${wallShapes()}\n}\n${tableSheet()}`;
 
     .home {
       > main { overflow-x: clip }
+      /* The free space above the footer belongs to the table, so its sheet reaches the footer. */
+      > main > .table { --thejase-table-foot: calc(var(--thejase-spacing-row) * 2); @media (width <= 760px) { --thejase-table-foot: var(--thejase-spacing-chapter) } }
     }
 
     .wall {
