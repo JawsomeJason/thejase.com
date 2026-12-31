@@ -94,6 +94,7 @@ export function sectionsOf(company: Company): Section[] {
       lead: says,
       facts: [...more, ...factsBeside(company, project.id).filter((fact) => !repeats(fact, [project.text]))].slice(0, MOST_FACTS),
       window: windowOf(company, project),
+      link: project.link,
     };
   };
   const sections = under.filter((project) => !short.includes(project)).map((project) => (large.includes(project) ? alone(project) : withWindow(project)));

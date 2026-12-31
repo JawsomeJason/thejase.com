@@ -52,7 +52,7 @@ for (const width of WIDTHS)
     assert.deepEqual(names(windows.filter(({ caption }) => /20\d\d/.test(caption))), [], "these say the date two times");
     const pages = windows.filter(({ isAddress }) => isAddress);
     assert.equal(new Set(windows.map(({ look }) => look)).size, 1, JSON.stringify(windows.map(({ name, look }) => [name, look]), null, 1));
-    assert.deepEqual(pages.filter(({ says }) => !/^[a-z]+\.com?(\/|$)/.test(says)), []);
+    assert.deepEqual(pages.filter(({ says }) => !/^([a-z]+\.)?[a-z]+\.com?(\/|$)/.test(says)), []);
   });
 
 const WALKS = {
