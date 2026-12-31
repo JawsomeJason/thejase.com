@@ -5,7 +5,7 @@
    --thejase-formed-tint      how much of its own color a raised thing gives to its shade while somebody touches it, from 0 to 1. 0.7
    --thejase-formed-rim       a color for a line of 1 px inside the edge of a raised thing, which makes its round corners full. None
    The shade is a deep tone of the color it falls on, and the lit side is that color with more light. On white paper the lit side is the white itself, so there the shade alone makes the form.
-   The thing gives itself position: relative, isolation: isolate and a radius, because no style query reaches its own element. Where the browser forces its colors no shade shows, so it gives itself a border there too.
+   The thing gives itself position: relative, isolation: isolate and a radius, because no style query reaches its own element. Where the browser forces its colors there is no shade, so it gives itself a border there too.
    Owns box-shadow, background-color, outline and transition of ::before for these two words. relief.css owns them for the others. */
 @property --thejase-formed-now { syntax: "<number>"; inherits: true; initial-value: 0 }
 @property --thejase-formed-print { syntax: "<color>"; inherits: true; initial-value: #0000 }
@@ -81,5 +81,9 @@
     }
   }
 
-  @container style(--thejase-relief: swollen) or style(--thejase-relief: raised) { [data-drawn]::before { box-shadow: none } }
+  @container style(--thejase-relief: swollen) or style(--thejase-relief: raised) {
+    [data-drawn]::before { box-shadow: none }
+    /* The border of the thing marks its edge there, and a shade would lie over it. */
+    @media (forced-colors: active) { ::before { box-shadow: none } }
+  }
 }
