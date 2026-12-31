@@ -15,7 +15,7 @@ const { to, company } = Astro.props;
 const Arrow = to === "prev" ? ArrowLeft : ArrowRight;
 ---
 
-<span class="strip branded stack"><Ground company={company} /><Arrow />{/* A name, or nothing. */}<slot /></span>
+<span class="strip brand-surface stack"><Ground company={company} /><Arrow />{/* A name, or nothing. */}<slot /></span>
 
 <style is:global>
   @layer components {

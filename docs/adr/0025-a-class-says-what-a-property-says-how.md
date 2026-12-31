@@ -64,7 +64,8 @@ A style query cannot style the element that carries the flag. It reaches `::befo
 - Its own box: layout, padding, position, radius and size. The thing gives itself `position: relative` and `isolation: isolate`.
 - Its outline for the focus and its typeface.
 - Its cut corner. The attribute `data-neighbor` says in which corner of a tile a neighbor stands, and `tiled.css` cuts that corner out.
-- The layers of a tile, because they move the elements themselves.
+- The layers of a tile, because they move the elements themselves. The class `stack` names a thing with layers.
+- The layout of a company page. It moves the parts of the page itself, so the attribute `data-layout` on the page has its name.
 - The foil on the ground of a tile, in the class `shine`. It needs `::before` and `::after`, and a mask ends it softly along the outline.
 - The relief of an input, a textarea or a select. They draw no `::before`. So the box around them carries the flag, or the class `field` has the rule.
 
@@ -109,7 +110,7 @@ node scripts/check-names.mjs
 node --test scripts/check-aspects.test.mjs
 ```
 
-`STILL_NAME_A_LOOK` in the check lists the classes that still name a look. The list may only get shorter.
+No class of the site names a look, and the check has no list of exceptions.
 
 ## Pros and Cons of the Options
 

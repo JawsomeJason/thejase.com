@@ -2,7 +2,7 @@
 import { logoOf } from "../../site/logos.ts";
 import type { Company } from "../../site/words.ts";
 
-/** The shine and the logo of a company, for whatever has the class `branded`: a tile of the wall, and a strip at the side of the window. */
+/** The shine and the logo of a company, for whatever has the class `brand-surface`: a tile of the wall, and a strip at the side of the window. */
 type Props = { company?: Company };
 const { company } = Astro.props;
 const { drawing, foil } = company ? logoOf(company) : { drawing: "", foil: "" };
@@ -15,7 +15,7 @@ const logo = drawing.replace("<svg", `<svg style="--_foil:url(#foil-${company})"
 <style is:global>
   @layer components {
     /* It waits on paper. Its color comes with the pull of the .stack link in it or round it. */
-    .branded {
+    .brand-surface {
       --thejase-formed-height: 2.5;
       /* The ground, the logo and the words keep still. */
       --thejase-parallax-spread: 0px;

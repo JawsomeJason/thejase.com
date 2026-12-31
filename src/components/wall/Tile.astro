@@ -33,7 +33,7 @@ const neighbor = cornerOfNeighbor(company);
 const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
 ---
 
-<li {...native} class:list={["tile branded", className]} id={id} data-brand={company} data-neighbor={neighbor}>
+<li {...native} class:list={["tile brand-surface", className]} id={id} data-brand={company} data-neighbor={neighbor}>
   {neighbor && <i class="tile-foot"><i /></i>}
   <a class="stack" href={addressOf(company)}>
     <span class="visually-hidden">{name}</span>

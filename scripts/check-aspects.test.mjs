@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
-import { aspectProblems, contractOf, surfaceProblems, STILL_NAME_A_LOOK } from "./check-aspects.mjs";
+import { aspectProblems, contractOf, surfaceProblems } from "./check-aspects.mjs";
 import { kindOf } from "./css-inventory.mjs";
 import { readSources } from "./read-css.mjs";
 
@@ -74,7 +74,6 @@ test("the contract has the words of the relief, and the light of the scene inher
 
 test("the inventory tells a thing, a look and a state apart", () => {
   assert.deepEqual([".button > svg", ".button:hover", ".formed:hover", '[aria-pressed="true"]', ".is-open", ".formed-shade"].map(kindOf), ["thing", "state", "look", "state", "state", "thing"]);
-  assert.ok(!STILL_NAME_A_LOOK.has("raised"));
 });
 
 const surfaces = (text, file = "src/pages/new.astro") => surfaceProblems({ ...files, [file]: text }).join("\n");

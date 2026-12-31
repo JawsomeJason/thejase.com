@@ -24,7 +24,7 @@ const sections = (["example", "steps", "rules"] as const).map((id) => ({ id, nam
         {[[sample.one, sample.oneSays], [sample.two, sample.twoSays]].map(([name, says], at) => (
           <>
             {at > 0 && <i data-step="gutter"><code>gutter</code></i>}
-            <div class="padded"><code>lg</code><div><p class="sample-heading">{name}</p><i data-step="xs"><code>xs</code></i><p>{says}</p></div></div>
+            <div class="padding-sample"><code>lg</code><div><p class="sample-heading">{name}</p><i data-step="xs"><code>xs</code></i><p>{says}</p></div></div>
           </>
         ))}
       </div>
@@ -60,7 +60,7 @@ const sections = (["example", "steps", "rules"] as const).map((id) => ({ id, nam
     .measured, .distances {
       --_distance: color-mix(in srgb, var(--thejase-color-text) 14%, transparent);
       i { display: grid; place-items: center; background: var(--_distance); font-style: normal; forced-color-adjust: none }
-      i > code, .padded > code { font-size: var(--thejase-text-sm); line-height: var(--thejase-leading-none) }
+      i > code, .padding-sample > code { font-size: var(--thejase-text-sm); line-height: var(--thejase-leading-none) }
     }
     .measured {
       padding: var(--thejase-spacing-lg);
@@ -71,7 +71,7 @@ const sections = (["example", "steps", "rules"] as const).map((id) => ({ id, nam
       [data-step="lg"] { block-size: var(--thejase-spacing-lg) }
       .pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) }
       .pair > [data-step="gutter"] { inline-size: var(--thejase-spacing-gutter); > code { writing-mode: vertical-rl } }
-      .padded { position: relative; padding: var(--thejase-spacing-lg); border-radius: var(--thejase-radius-tile); outline: var(--thejase-line-thin) solid var(--thejase-color-border); background: var(--_distance); > code { position: absolute; inset: 0 0 auto var(--thejase-spacing-lg); line-height: var(--thejase-spacing-lg) } > div { background: var(--thejase-color-background) } }
+      .padding-sample { position: relative; padding: var(--thejase-spacing-lg); border-radius: var(--thejase-radius-tile); outline: var(--thejase-line-thin) solid var(--thejase-color-border); background: var(--_distance); > code { position: absolute; inset: 0 0 auto var(--thejase-spacing-lg); line-height: var(--thejase-spacing-lg) } > div { background: var(--thejase-color-background) } }
     }
     @media (width < 900px) {
       .measured .pair { grid-template-columns: minmax(0, 1fr); > [data-step="gutter"] { inline-size: auto; block-size: var(--thejase-spacing-gutter); > code { writing-mode: horizontal-tb } } }

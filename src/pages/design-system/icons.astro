@@ -19,7 +19,7 @@ const sections = (["list", "word", "rules"] as const).map((id) => ({ id, name: s
     <ul class="icon-list">
       {ICONS.map(({ name, Icon, files }) => (
         <li class="card">
-          <span aria-hidden="true"><Icon /><Icon class="large" /></span>
+          <span aria-hidden="true"><Icon /><Icon /></span>
           <code>{name}</code>
           <p>{about[name]}</p>
           <p class="numbers">{say.usedIn} {files.join(", ")}</p>
@@ -49,7 +49,7 @@ const sections = (["list", "word", "rules"] as const).map((id) => ({ id, name: s
 
       > li { display: grid; justify-items: start; align-content: start; gap: var(--thejase-spacing-xs); padding: var(--thejase-spacing-md) }
       > li > span { display: flex; align-items: center; gap: var(--thejase-spacing-md); margin-block-end: var(--thejase-spacing-sm) }
-      .lucide.large { inline-size: 3rem; block-size: 3rem }
+      .lucide + .lucide { inline-size: 3rem; block-size: 3rem }
       .numbers { color: var(--thejase-color-text-muted); font: var(--thejase-font-note) }
     }
     #word > .code { margin-block-start: var(--thejase-spacing-lg) }

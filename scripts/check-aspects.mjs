@@ -15,10 +15,6 @@ const LETTERS = /^\.word-ink(?![\w-])/;
 const EXHIBIT = /^src\/exhibits\//;
 const OLDER_ASPECT = /^src\/styles\/materials\//;
 
-export const STILL_NAME_A_LOOK = new Set([
-  "branded", "framed", "large", "padded", "wide",
-]);
-
 const ANY_VALUE = new Set(["inherit", "initial", "unset", "revert", "revert-layer"]);
 
 const quotedWordsIn = (code) => [...code.matchAll(/(["'`])((?:(?!\1)[^\\\n])*)\1/g)].flatMap(([, , text]) => text.replace(/\$\{[^}]*\}/g, " ").split(/\s+/)).filter((word) => /^-?[A-Za-z_][\w-]*$/.test(word));
@@ -88,7 +84,7 @@ const wordsAsked = (within) => within.filter((one) => /^@container/.test(one) &&
 const isPartOf = (one, other) => one === other || [one, other].every((name) => name !== "border-radius") && (one.startsWith(`${other}-`) || other.startsWith(`${one}-`));
 const canMeet = (one, other) => !one.length || !other.length || new Set([...one, ...other].map((asked) => asked.split(":")[0])).size > 1 || one.some((asked) => other.includes(asked));
 
-export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
+export function aspectProblems(files) {
   const problems = [];
   const contract = contractOf(files[CONTRACT] ?? "");
   const flags = Object.fromEntries(Object.entries(contract).filter(([, { values }]) => values));
@@ -103,17 +99,9 @@ export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
   const options = Object.assign({}, ...Object.values(site).map(contractOf));
   const isOption = (word, { values }) => { const option = options[/^var\((--[\w-]+)\)$/.exec(word)?.[1]]; return option?.inherits && [...option.values ?? []].sort().join() === [...values].sort().join(); };
 
-  const seen = new Set();
-  for (const { file, line, looks } of inventory(site)) for (const name of looks) {
-    seen.add(name);
-    if (!waiting.has(name)) problems.push(`${file}:${line}: the class "${name}" says how a thing looks. Name the thing, and set a flag of ${CONTRACT} on it`);
-  }
+  for (const { file, line, looks } of inventory(site)) for (const name of looks) problems.push(`${file}:${line}: the class "${name}" says how a thing looks. Name the thing, and set a flag of ${CONTRACT} on it`);
   for (const [file, text] of Object.entries(site)) if (/\.(?:astro|html|mdx|[jt]s|mjs)$/.test(file))
-    for (const { word, line } of classesOf(text)) for (const name of looksOf(`.${word}`)) {
-      seen.add(name);
-      if (!waiting.has(name)) problems.push(`${file}:${line}: the class "${name}" says how a thing looks. Name the thing, and set a flag of ${CONTRACT} on it`);
-    }
-  for (const name of waiting) if (!seen.has(name) && waiting === STILL_NAME_A_LOOK) problems.push(`scripts/check-aspects.mjs: no file has the class "${name}" any more, so take it out of STILL_NAME_A_LOOK`);
+    for (const { word, line } of classesOf(text)) for (const name of looksOf(`.${word}`)) problems.push(`${file}:${line}: the class "${name}" says how a thing looks. Name the thing, and set a flag of ${CONTRACT} on it`);
 
   const says = (file, word) => `${file}: the variant "${word}" says how the thing looks. Name what it is for, such as primary, and switch the look on with a flag`;
   const VARIANTS = [/\b(?:variant\??\s*:|type\s+\w*Variant\w*\s*=)\s*((?:\|?\s*["'][\w-]+["']\s*)+)/g, /\bvariant=(["'][\w-]+["'])/g, /\bdata-variant=(["']?[\w-]+["']?)/g];

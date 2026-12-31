@@ -92,7 +92,7 @@ const sheet = slug === "button" ? stateSheet() : undefined;
 
   {part.states.length > 0 && <section id="states">
     <h2>{say.states}</h2>
-    <ul class:list={["states", { framed: frame }]}>
+    <ul class="states">
       {part.states.map((state) => typeof state === "string" ? (
         <li class="card">
           <h3>{state}</h3>
@@ -213,7 +213,7 @@ const sheet = slug === "button" ? stateSheet() : undefined;
       .frame-note { padding: var(--thejase-spacing-sm) var(--thejase-spacing-lg); color: var(--thejase-color-text-muted) }
       [data-part="film-player"] > .film-player { max-inline-size: 80rem; margin-inline: auto }
       [data-example="silent"] > .film-player { max-inline-size: 40rem }
-      .states.framed { grid-template-columns: minmax(0, 1fr); > .card { padding: 0; overflow: clip; > div { padding: var(--thejase-spacing-md) var(--thejase-spacing-lg) } > .example-frame { border-block-end: 0 } } }
+      .states:has(> .card > .example-frame) { grid-template-columns: minmax(0, 1fr); > .card { padding: 0; overflow: clip; > div { padding: var(--thejase-spacing-md) var(--thejase-spacing-lg) } > .example-frame { border-block-end: 0 } } }
       .areas {
         display: grid;
         grid-template-rows: auto 1fr auto;
