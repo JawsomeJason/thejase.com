@@ -25,7 +25,7 @@ const SITE = "https://thejase.com";
 const QUICK = { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } };
 const LOCKFILES = ["pnpm-lock.yaml", "yarn.lock", "package-lock.json", "npm-shrinkwrap.json", "bun.lock", "bun.lockb"];
 const ROOT_FILES = [
-  ".gitignore", ".nvmrc", "AGENTS.md", "CLAUDE.md", "CONTEXT.md", "LICENSE", "README.md", "THIRD-PARTY.md",
+  ".gitignore", ".nvmrc", "AGENTS.md", "CLAUDE.md", "CONTEXT.md", "DESIGN.md", "LICENSE", "README.md", "THIRD-PARTY.md",
   "astro.config.mjs", "package.json", "rulesync.jsonc", "tsconfig.json", "vercel.json",
 ];
 

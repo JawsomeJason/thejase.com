@@ -101,6 +101,10 @@
       "link": "Download the Figma file",
       "says": "It has the same colors, sizes, type styles and shadows, and a button, a tile and a field."
     },
+    "agents": {
+      "link": "Download DESIGN.md",
+      "says": ", a description of this design system in one text file that coding agents read."
+    },
     "groups": {
       "color": "Color",
       "font": "Typeface",

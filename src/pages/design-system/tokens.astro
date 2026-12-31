@@ -4,6 +4,7 @@ import DesignPage from "../../components/design-system/DesignPage.astro";
 import Terms from "../../components/design-system/Terms.astro";
 import words from "../../content/design-system/words.json";
 import { TOKEN_GROUPS } from "../../design-system/tokens.ts";
+import { ADDRESS as DESIGN_MD } from "./DESIGN.md.ts";
 import { ADDRESS } from "./tokens.json.ts";
 
 const { tokens: say } = words;
@@ -23,6 +24,7 @@ const SHOWN: Record<string, (name: string) => string> = {
     <p>{say.narrow}</p>
     <p><a href={ADDRESS} download={say.download.file}>{say.download.link}</a>{say.download.says}</p>
     <p><a href={FIGMA_FILE} download>{say.figma.link}</a> ({kilobytes} KB). {say.figma.says}</p>
+    <p><a href={DESIGN_MD} download>{say.agents.link}</a>{say.agents.says}</p>
   </div>
   {TOKEN_GROUPS.map(({ id, title, tokens }) => (
     <section id={id}>

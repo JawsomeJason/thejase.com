@@ -4,6 +4,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import playwright from "playwright";
 import { WINDOW } from "./css-value.mjs";
+import { linkProblems } from "./design-md.mjs";
 import { designTokens, inPx, listOf, readFiles, resolve } from "./design-tokens.mjs";
 import { serve } from "./serve.mjs";
 
@@ -97,24 +98,26 @@ test("a planted fault in a color, a size, a type style and a shadow is found", (
   assert.deepEqual(faults(planted), ["color.hint", "paper.light", "paper.light-warm", "font.title", "spacing.md", "shadow.embossed", "shadow.field"]);
 });
 
-test("the page has one link to each file, the Tab key reaches both, and the build wrote these tokens", async () => {
+test("the page has one link to each file, the Tab key reaches all, and the build wrote these tokens", async () => {
   const site = await serve(path.join(ROOT, "dist"));
   const page = await browser.newPage();
   try {
     await page.goto(`${site.origin}/design-system/tokens/`);
     await page.locator(".body").evaluate((body) => { body.tabIndex = -1; body.focus(); });
     const answers = [];
-    for (const name of ["Download the tokens as JSON", "Download the Figma file"]) {
+    for (const name of ["Download the tokens as JSON", "Download the Figma file", "Download DESIGN.md"]) {
       const link = page.getByRole("link", { name, exact: true });
       assert.equal(await link.count(), 1, name);
       await page.keyboard.press("Tab");
       assert.ok(await link.evaluate((node) => node === document.activeElement), `the Tab key goes past "${name}"`);
       answers.push(await page.request.get(await link.evaluate((node) => node.href)));
     }
-    const [json, fig] = answers;
+    const [json, fig, text] = answers;
     assert.equal(json.headers()["content-type"], "application/json");
     assert.deepEqual(await json.json(), made);
     assert.deepEqual(await fig.body(), readFileSync(path.join(ROOT, "public/design-system/thejase-design-system.fig")));
+    assert.deepEqual(await text.body(), readFileSync(path.join(ROOT, "DESIGN.md")));
+    assert.deepEqual(linkProblems(await text.text()), []);
   } finally {
     await page.close();
     site.close();
