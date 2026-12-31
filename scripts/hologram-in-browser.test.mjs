@@ -130,7 +130,7 @@ test("the Foil card has the foil of a tile: the same recipe gives the same hues 
   await page.waitForTimeout(1000);
   const card = await foilOf(".foil-card", ".foil-card > strong");
   await page.goto(home);
-  const tile = await foilOf(".tile .paint", ".foil-card > strong");
+  const tile = await foilOf(".tile .shine", ".foil-card > strong");
   assert.ok(card.hues, "the card has no foil");
   assert.deepEqual(card, tile);
   assert.notEqual(card.letters, "none");

@@ -193,9 +193,9 @@ test("a strip at the side of a company page has the corner, the logo and the shi
   const [wall, page] = await Promise.all([0, 1].map(() => browser.newPage({ viewport: { width: 1512, height: 900 } })));
   await wall.goto(home);
   const lookOf = (host) => {
-    const [paint, logo] = [getComputedStyle(host.querySelector(".paint")), getComputedStyle(host.querySelector(".company-logo"))];
+    const [paint, logo] = [getComputedStyle(host.querySelector(".shine")), getComputedStyle(host.querySelector(".company-logo"))];
     const fade = getComputedStyle(host).getPropertyValue("--thejase-foiled-strength");
-    const placed = [".paint", ".company-logo"].map((part) => getComputedStyle(host.querySelector(part)).transform).filter((turn) => !/^(none|matrix\(1, 0, 0, 1, 0, 0\)|matrix3d\(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -[\d.]+, 0, 0, 0, 1\))$/.test(turn));
+    const placed = [".shine", ".company-logo"].map((part) => getComputedStyle(host.querySelector(part)).transform).filter((turn) => !/^(none|matrix\(1, 0, 0, 1, 0, 0\)|matrix3d\(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -[\d.]+, 0, 0, 0, 1\))$/.test(turn));
     return JSON.stringify({ placed, corner: getComputedStyle(host).borderTopLeftRadius, shine: [paint.opacity, fade], logo: logo.color });
   };
   const faults = [];

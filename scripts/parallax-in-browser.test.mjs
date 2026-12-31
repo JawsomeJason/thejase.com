@@ -17,7 +17,7 @@ test("one number moves every part of a tile, and it can turn round half-way with
   const { x, y, width, height } = await tile.boundingBox();
   await tile.evaluate((node) => {
     window.seen = [];
-    const { ground, screen, logo } = { ground: node.querySelector(".paint"), screen: node.querySelector(".screen"), logo: node.querySelector(".company-logo") };
+    const { ground, screen, logo } = { ground: node.querySelector(".shine"), screen: node.querySelector(".screen"), logo: node.querySelector(".company-logo") };
     const look = () => {
       const read = (part) => Number(getComputedStyle(part).getPropertyValue("--thejase-pull"));
       window.seen.push({ at: document.timeline.currentTime, pull: read(node), parts: [ground, screen, logo].map(read) });

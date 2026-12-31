@@ -9,7 +9,7 @@ const { drawing, foil } = company ? logoOf(company) : { drawing: "", foil: "" };
 const logo = drawing.replace("<svg", `<svg style="--_foil:url(#foil-${company})"`).replace("</svg>", `${foil}</svg>`);
 ---
 
-<i class="paint foiled is-over shine" />
+<i class="shine" />
 <Fragment set:html={logo} />
 
 <style is:global>
@@ -25,7 +25,7 @@ const logo = drawing.replace("<svg", `<svg style="--_foil:url(#foil-${company})"
       --thejase-tiled-color: color-mix(in oklab, var(--thejase-tile-ground) calc(100% * clamp(0, 1.6 * var(--thejase-pull), 1)), var(--thejase-color-background));
       --thejase-foiled-strength: 0.74;
 
-      .paint { --thejase-foiled-ground: var(--thejase-tile-ground); z-index: -1; position: absolute; inset: 0; border-radius: inherit; opacity: clamp(0, 1.6 * var(--thejase-pull), 1); pointer-events: none }
+      .shine { --thejase-foiled-ground: var(--thejase-tile-ground); z-index: -1; position: absolute; inset: 0; border-radius: inherit; opacity: clamp(0, 1.6 * var(--thejase-pull), 1); pointer-events: none }
       .company-logo, > .lucide, > .said { color: color-mix(in oklab, var(--thejase-color-logo) calc(100% * clamp(0, 1.6 * var(--thejase-pull), 1)), oklch(from var(--thejase-color-brand) min(l, 0.6) c h)) }
     }
     .is-pulled .company-logo { &[fill="currentColor"], [fill="currentColor"] { fill: var(--_foil) } [stroke="currentColor"] { stroke: var(--_foil) } }
