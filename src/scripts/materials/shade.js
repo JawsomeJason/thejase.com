@@ -168,7 +168,7 @@ const programOf = (gl, fragment) => {
 };
 
 export async function sheetOn(host, nodes) {
-  const canvas = Object.assign(document.createElement("canvas"), { className: "formed-shade", ariaHidden: "true" });
+  const canvas = Object.assign(document.createElement("canvas"), { className: "relief-shade", ariaHidden: "true" });
   const gl = canvas.getContext("webgl2", { antialias: false, preserveDrawingBuffer: true, powerPreference: "low-power" });
   if (!gl || DRAWN_BY_THE_PROCESSOR.test(gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER))|| !gl.getExtension("EXT_color_buffer_float") && !gl.getExtension("EXT_color_buffer_half_float")) return;
   const program = programOf(gl, FRAGMENT), mapping = programOf(gl, MAP);

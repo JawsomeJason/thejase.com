@@ -87,7 +87,7 @@
       0 -7px 18px oklch(from var(--thejase-sheet, var(--thejase-color-background)) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h);
   }
 
-  .formed-shade { position: absolute; z-index: -1; inset-block-start: 0; pointer-events: none; max-inline-size: none }
+  .relief-shade { position: absolute; z-index: -1; inset-block-start: 0; pointer-events: none; max-inline-size: none }
   [data-lamp] :is(.tile, .sticker) { filter: none; &::before { box-shadow: none } > .tile-foot { display: none } }
   [data-draws="paper"] :is(.tile, .sticker) { background-color: #0000; &::before { background: none; transition: none } }
 

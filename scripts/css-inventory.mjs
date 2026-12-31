@@ -8,17 +8,24 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readCss, readSources } from "./read-css.mjs";
 
-export const ASPECTS = ["formed", "foiled", "tiled", "parallax", "hologram", "cut", "casts", "tint"];
+export const ASPECTS = ["formed", "foiled", "tiled", "parallax", "hologram", "cut", "casts", "tint", "foil", "shine"];
 const LOOKS = /^(?:is-)?(?:big|small|large|wide|narrow|tall|short|round|square|bold|thin|thick|italic|dark|light|bright|pale|soft|flat|low|high|left|right|top|bottom|center|centered|padded|framed|branded|tint|paint|over|cover|twice|red|green|blue|orange|yellow|purple|pink|gr[ae]y|white|black|raised|swollen|sunken|embossed|debossed|neumorphic|lit|unlit|outline|outlined|solid|filled|ghost|plain|loud|shiny)$/;
-const NOT_A_LOOK = new Set(["formed-shade", "hologram-line"]);
+const FOIL_CARD = { why: "The small thing is called Foil card, and this is a part of it.", in: ["src/small-things/code/foil.html", "src/components/table/Table.astro", "src/pages/labs/[thing].astro"] };
+/** The classes that keep the word of a look, each with its reason and the files that may have it. The record 0025 has the same list. */
+export const KEPT = {
+  "foil-sheet": { why: "A sheet of foil is the thing that the Materials page shows.", in: ["src/styles/materials/foiled.css", "src/pages/design-system/materials.astro"] },
+  shine: { why: "It is the layer of foil on the ground of a tile. It needs both ::before and ::after, and a mask that ends it along the outline, and a flag draws on one of them.", in: ["src/styles/materials/foiled.css", "src/styles/materials/tiled.css", "src/components/wall/Ground.astro"] },
+  "foil-card": FOIL_CARD, "foil-kind": FOIL_CARD, "foil-colors": FOIL_CARD,
+  "hologram-line": { why: "The small thing is called Black hologram, and this is the line it stands on.", in: ["src/small-things/code/hologram.html", "src/components/table/Table.astro"] },
+};
 
 const STATE = /:(?:hover|active|focus(?:-visible|-within)?|checked|disabled|enabled|open|popover-open|target|invalid|user-invalid|user-valid|valid|empty|placeholder-shown|fullscreen|playing|paused|muted|visited|autofill|indeterminate|modal)(?![\w-])|\[(?:aria-[\w-]+|open|hidden|inert|disabled|data-(?:open|state|lamp|now|step))(?=[\]=~|^$*])|\.(?:is|has)-[\w-]+/;
 
-export const looksOf = (selector) =>
+export const looksOf = (selector, file) =>
   [...selector.matchAll(/\.(-?[A-Za-z_][\w-]*)/g)].map(([, name]) => name)
-    .filter((name) => !NOT_A_LOOK.has(name) && (LOOKS.test(name) || name.split("-").some((word) => ASPECTS.includes(word))));
+    .filter((name) => !KEPT[name]?.in.includes(file) && (LOOKS.test(name) || name.split("-").some((word) => ASPECTS.includes(word))));
 
-export const kindOf = (selector) => (looksOf(selector).length ? "look" : STATE.test(selector) ? "state" : "thing");
+export const kindOf = (selector, file) => (looksOf(selector, file).length ? "look" : STATE.test(selector) ? "state" : "thing");
 
 export function selectorsIn(prelude) {
   let depth = 0;
@@ -50,7 +57,7 @@ export function inventory(files) {
   return Object.entries(files).flatMap(([file, text]) =>
     readCss(cssWithItsLines(file, text)).blocks
       .filter(({ prelude, within }) => prelude && !NOT_SELECTORS.test(prelude) && !within.some((one) => /^@(?:-webkit-)?keyframes/.test(one)))
-      .flatMap(({ prelude, line }) => selectorsIn(prelude).map((selector) => ({ file, line, selector, kind: kindOf(selector), looks: looksOf(selector) }))));
+      .flatMap(({ prelude, line }) => selectorsIn(prelude).map((selector) => ({ file, line, selector, kind: kindOf(selector, file), looks: looksOf(selector, file) }))));
 }
 
 const partOf = (file) => (file.startsWith("src/exhibits/") ? "exhibits" : /^src\/styles\/(?:materials|aspects)\//.test(file) ? "aspect files" : "site");

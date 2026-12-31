@@ -26,7 +26,7 @@ test("the lamp turns the shades of the page and no shade in a picture", async (t
     const { picture, paper } = await page.evaluate(() => {
       const partsOf = (root) => [...root.querySelectorAll("*")].flatMap((node) => [node, ...(node.shadowRoot ? partsOf(node.shadowRoot) : [])]);
       const shades = [...document.querySelectorAll(".tile:not(.held, :hover) .screen")].flatMap((screen) => [screen, ...partsOf(screen)]).map((node) => { const { boxShadow, filter } = getComputedStyle(node); return boxShadow + filter + getComputedStyle(node).getPropertyValue("--thejase-light-azimuth"); });
-      const drawing = document.querySelector("body > .formed-shade"), copy = Object.assign(document.createElement("canvas"), { width: 160, height: 100 }).getContext("2d");
+      const drawing = document.querySelector("body > .relief-shade"), copy = Object.assign(document.createElement("canvas"), { width: 160, height: 100 }).getContext("2d");
       copy.drawImage(drawing, 0, 0, drawing.width, innerHeight * (drawing.width / drawing.offsetWidth), 0, 0, 160, 100);
       return { picture: [...new Set(shades)].sort().join(), paper: copy.getImageData(0, 0, 160, 100).data.join() };
     });
@@ -67,9 +67,9 @@ for (const [name, options, isDrawn] of [["without a graphics card", { args: [] }
   test(`the shades stand still ${name}`, async (t) => {
     const page = await open(t, options);
     await page.waitForTimeout(2500);
-    assert.equal(await page.locator("body > .formed-shade").count(), isDrawn ? 1 : 0);
+    assert.equal(await page.locator("body > .relief-shade").count(), isDrawn ? 1 : 0);
     const look = () => page.evaluate(() => {
-      const drawing = document.querySelector("body > .formed-shade");
+      const drawing = document.querySelector("body > .relief-shade");
       if (!drawing) return getComputedStyle(document.querySelector("#unicycle"), "::before").boxShadow;
       const copy = new OffscreenCanvas(160, 100).getContext("2d");
       copy.drawImage(drawing, 0, 0, drawing.width, innerHeight * (drawing.width / drawing.offsetWidth), 0, 0, 160, 100);
@@ -85,7 +85,7 @@ for (const [name, options, isDrawn] of [["without a graphics card", { args: [] }
 test("the lamp hangs high over the paper, higher over a tile and highest over a small thing, and sinks again", async (t) => {
   const page = await open(t);
   await page.waitForSelector("[data-lamp]");
-  const height = () => page.locator("body > .formed-shade").evaluate((node) => Number(getComputedStyle(node).getPropertyValue("--thejase-light-now")));
+  const height = () => page.locator("body > .relief-shade").evaluate((node) => Number(getComputedStyle(node).getPropertyValue("--thejase-light-now")));
   const heights = [];
   for (const place of [undefined, "#unicycle", undefined, ".sticker >> nth=0", undefined]) {
     if (place) {
@@ -115,7 +115,7 @@ test("every word on the paper keeps 4.5 to 1 where the shade is darkest, at each
     least.push(await page.evaluate(() => {
       const part = (value) => ((value /= 255) <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
       const light = ([r, g, b]) => 0.2126 * part(r) + 0.7152 * part(g) + 0.0722 * part(b);
-      const drawing = document.querySelector("body > .formed-shade");
+      const drawing = document.querySelector("body > .relief-shade");
       const copy = Object.assign(document.createElement("canvas"), { width: drawing.width / 2, height: drawing.height / 2 }).getContext("2d");
       copy.drawImage(drawing, 0, 0, copy.canvas.width, copy.canvas.height);
       const { data } = copy.getImageData(0, 0, copy.canvas.width, copy.canvas.height);
@@ -166,7 +166,7 @@ test("every tile answers the lamp", async (t) => {
   await page.waitForSelector("[data-lamp]");
   /* How much darker the paper is on the right of each tile than on its left, 3 px from its edge, where the slope of the edge lies. */
   const balance = () => page.evaluate(() => {
-    const drawing = document.querySelector("body > .formed-shade"), ratio = drawing.width / drawing.offsetWidth;
+    const drawing = document.querySelector("body > .relief-shade"), ratio = drawing.width / drawing.offsetWidth;
     const darkness = (x, y, high) => {
       const copy = new OffscreenCanvas(1, 20).getContext("2d");
       copy.fillStyle = "#fff";
@@ -233,7 +233,7 @@ test("under the physical lamp no side of a tile outshines the other from above i
   await page.waitForSelector("[data-lamp]");
   /* A narrow and strong lamp over plain gray paper, so that every step of the light can be counted. */
   await page.evaluate(() => { document.documentElement.style.cssText = "--thejase-color-background:#888;--thejase-paper-grain:none;--thejase-paper-light:none;--thejase-lamp-size:6;--thejase-lamp-share:0.8"; dispatchEvent(new Event("look")); });
-  await page.addStyleTag({ content: "body *:not(.formed-shade) { visibility: hidden !important; pointer-events: none !important }" });
+  await page.addStyleTag({ content: "body *:not(.relief-shade) { visibility: hidden !important; pointer-events: none !important }" });
   const { x, y, width, height } = await page.locator("#clover-health").boundingBox();
   const middle = [x + width / 2, y + height / 2];
   const line = async (from, step, across) => {   // the light on a line that leaves the tile, one step for each px
@@ -317,10 +317,10 @@ test("the drawn lamp rises over a key, a question and a tile, and sinks again on
     await page.evaluate(() => { document.documentElement.style.setProperty("--thejase-lamp-model", "drawn"); dispatchEvent(new Event("look")); });
     await page.locator(thing).first().hover();
     await page.waitForTimeout(1200);
-    const over = await page.evaluate(() => Number(getComputedStyle(document.querySelector(".formed-shade")).getPropertyValue("--thejase-light-now")));
+    const over = await page.evaluate(() => Number(getComputedStyle(document.querySelector(".relief-shade")).getPropertyValue("--thejase-light-now")));
     await page.mouse.move(3, 300);
     await page.waitForTimeout(1500);
-    return [over, await page.evaluate(() => Number(getComputedStyle(document.querySelector(".formed-shade")).getPropertyValue("--thejase-light-now")))];
+    return [over, await page.evaluate(() => Number(getComputedStyle(document.querySelector(".relief-shade")).getPropertyValue("--thejase-light-now")))];
   };
   for (const [address, thing] of [["/labs/keyboard/", ".keyboard-keys button:not(.is-away)"], ["/labs/answer-questions/", ".answer-question"], ["/", ".tile > a"]])
     assert.deepEqual(await heightOver(address, thing), [210, 130], address);
@@ -331,7 +331,7 @@ test("the drawing reaches the top edge of a page of any length", async (t) => {
   await page.goto(new URL("/labs/foil/", home).href);
   await page.waitForSelector("[data-lamp]");
   const empty = await page.evaluate(async () => {
-    const drawing = document.querySelector("body > .formed-shade"), code = document.querySelector("pre"), faults = [];
+    const drawing = document.querySelector("body > .relief-shade"), code = document.querySelector("pre"), faults = [];
     const row = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
     code.style.cssText = "box-sizing:border-box;overflow:hidden";
     for (let tall = 6000; tall < 6400; tall += 13) {

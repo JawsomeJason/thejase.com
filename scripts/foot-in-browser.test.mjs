@@ -46,7 +46,7 @@ for (const [name, args] of [["with a graphics card", ["--use-angle=metal"]], ["w
           await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
           await page.waitForTimeout(400);
           const foot = await page.evaluate(() => {
-            const top = document.querySelector(".foot").getBoundingClientRect().top, ends = [...document.querySelectorAll(".formed-shade")].map((sheet) => sheet.getBoundingClientRect().bottom);
+            const top = document.querySelector(".foot").getBoundingClientRect().top, ends = [...document.querySelectorAll(".relief-shade")].map((sheet) => sheet.getBoundingClientRect().bottom);
             return { top, gap: ends.length ? top - Math.max(...ends) : 0 };
           });
           if (foot.gap > 1) faults.push(`${route} at ${width}: the drawing ends ${Math.round(foot.gap)} px above the footer`);

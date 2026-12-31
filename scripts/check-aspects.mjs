@@ -2,9 +2,10 @@
  * Holds the contract of docs/adr/0025: a class or a variant says what a thing is, and a registered property says how it looks.
  * Run: node scripts/check-aspects.mjs
  */
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { cssWithItsLines, inventory, selectorsIn, looksOf } from "./css-inventory.mjs";
+import { KEPT, cssWithItsLines, inventory, selectorsIn, looksOf } from "./css-inventory.mjs";
 import { readCss, readSources } from "./read-css.mjs";
 
 const ASPECT = /^src\/styles\/aspects\//;
@@ -83,6 +84,30 @@ const wordsAsked = (within) => within.filter((one) => /^@container/.test(one) &&
 const isPartOf = (one, other) => one === other || [one, other].every((name) => name !== "border-radius") && (one.startsWith(`${other}-`) || other.startsWith(`${one}-`));
 const canMeet = (one, other) => !one.length || !other.length || new Set([...one, ...other].map((asked) => asked.split(":")[0])).size > 1 || one.some((asked) => other.includes(asked));
 
+const RECORD = "docs/adr/0025-a-class-says-what-a-property-says-how.md";
+/** The rows of the table under this heading: the names in the first cell, and the other cells. */
+function rowsUnder(text, heading) {
+  const lines = text.split("\n"), from = lines.indexOf(heading);
+  if (from < 0) return [];
+  const rows = lines.slice(from + 2);
+  return rows.slice(0, rows.findIndex((line) => !line.startsWith("|"))).flatMap((line) => {
+    const [names, ...rest] = line.split("|").slice(1, -1).map((cell) => cell.trim());
+    return [...names.matchAll(/`([^`]+)`/g)].map(([, name]) => [name, rest]);
+  });
+}
+
+/** Where the record says something else than the code. */
+export function recordProblems(record, kept) {
+  const problems = [], differ = (what, written, there) => {
+    for (const name of there) if (!written.includes(name)) problems.push(`${RECORD}: the table has no ${what} ${name}`);
+    for (const name of written) if (!there.includes(name)) problems.push(`${RECORD}: the table has the ${what} ${name}, and the code does not`);
+  };
+  const classes = Object.fromEntries(rowsUnder(record, "| Class | Reason |"));
+  differ("class", Object.keys(classes), Object.keys(kept));
+  for (const [name, { why }] of Object.entries(kept)) if (classes[name] && classes[name][0].replaceAll("`", "") !== why) problems.push(`${RECORD}: the reason for the class ${name} is not the one in scripts/css-inventory.mjs`);
+  return problems;
+}
+
 export function aspectProblems(files) {
   const problems = [];
   const contract = contractOf(files[CONTRACT] ?? "");
@@ -100,7 +125,7 @@ export function aspectProblems(files) {
 
   for (const { file, line, looks } of inventory(site)) for (const name of looks) problems.push(`${file}:${line}: the class "${name}" says how a thing looks. Name the thing, and set a flag of ${CONTRACT} on it`);
   for (const [file, text] of Object.entries(site)) if (/\.(?:astro|html|mdx|[jt]s|mjs)$/.test(file))
-    for (const { word, line } of classesOf(text)) for (const name of looksOf(`.${word}`)) problems.push(`${file}:${line}: the class "${name}" says how a thing looks. Name the thing, and set a flag of ${CONTRACT} on it`);
+    for (const { word, line } of classesOf(text)) for (const name of looksOf(`.${word}`, file)) problems.push(`${file}:${line}: the class "${name}" says how a thing looks. Name the thing, and set a flag of ${CONTRACT} on it`);
 
   const says = (file, word) => `${file}: the variant "${word}" says how the thing looks. Name what it is for, such as primary, and switch the look on with a flag`;
   const VARIANTS = [/\b(?:variant\??\s*:|type\s+\w*Variant\w*\s*=)\s*((?:\|?\s*["'][\w-]+["']\s*)+)/g, /\bvariant=(["'][\w-]+["'])/g, /\bdata-variant=(["']?[\w-]+["']?)/g];
@@ -170,7 +195,7 @@ export function aspectProblems(files) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = readSources(path.join(import.meta.dirname, ".."));
-  const problems = [...aspectProblems(files), ...surfaceProblems(files)];
+  const problems = [...aspectProblems(files), ...surfaceProblems(files), ...recordProblems(readFileSync(path.join(import.meta.dirname, "..", RECORD), "utf8"), KEPT)];
   console.log(problems.join("\n") || "aspects: ok");
   process.exitCode = problems.length ? 1 : 0;
 }

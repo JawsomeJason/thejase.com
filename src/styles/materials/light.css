@@ -26,12 +26,12 @@
   /* The lamp rides over what lies under it. It rises at once and waits before it sinks, so it stays up over the gap between two tiles.
      The height moves on the drawing and not on the root. There each step of it would work out the style of the whole page again. */
   :root {
-    .formed-shade {
+    .relief-shade {
       --_thing: 0;
       --thejase-light-now: calc(var(--thejase-light-height) + var(--_thing) * var(--thejase-light-over));
       transition: --thejase-light-now var(--thejase-duration-slow) cubic-bezier(0.4, 0, 0.3, 1) 250ms;   /* no-token: a rise as soft at its start as at its end, and the time that a hand needs for a gap */
     }
-    &:has(:is(.tile:not([data-open]), .strip, .sticker, [data-drawn], [data-turned]):hover), &[data-lamp="keys"]:has(:is(.tile:not([data-open]), .strip, .sticker, [data-drawn], [data-turned]):focus-visible, :is(.tile:not([data-open]), .strip, .sticker, [data-drawn], [data-turned]) :focus-visible) { .formed-shade { --_thing: 10; transition-delay: 0s } }
-    &:has(.sticker.sticker.sticker:hover), &[data-lamp="keys"]:has(.sticker.sticker.sticker :focus-visible) { .formed-shade { --_thing: 18 } }
+    &:has(:is(.tile:not([data-open]), .strip, .sticker, [data-drawn], [data-turned]):hover), &[data-lamp="keys"]:has(:is(.tile:not([data-open]), .strip, .sticker, [data-drawn], [data-turned]):focus-visible, :is(.tile:not([data-open]), .strip, .sticker, [data-drawn], [data-turned]) :focus-visible) { .relief-shade { --_thing: 10; transition-delay: 0s } }
+    &:has(.sticker.sticker.sticker:hover), &[data-lamp="keys"]:has(.sticker.sticker.sticker :focus-visible) { .relief-shade { --_thing: 18 } }
   }
 }

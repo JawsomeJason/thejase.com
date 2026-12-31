@@ -66,10 +66,18 @@ A style query cannot style the element that carries the flag. It reaches `::befo
 - Its cut corner. The attribute `data-neighbor` says in which corner of a tile a neighbor stands, and `tiled.css` cuts that corner out.
 - The layers of a tile, because they move the elements themselves. The class `stack` names a thing with layers.
 - The layout of a company page. It moves the parts of the page itself, so the attribute `data-layout` on the page has its name.
-- The foil on the ground of a tile, in the class `shine`. It needs `::before` and `::after`, and a mask ends it softly along the outline.
 - The relief of an input, a textarea or a select. They draw no `::before`. So the box around them carries the flag, or the class `field` has the rule.
 
 The ink of a word needs one more element. Foil and a hologram are the background of the letters themselves, and no style query reaches the element with the flag. So the word sets `--thejase-ink`, and its letters sit in one `.word-ink` inside it. The gradient of a logo sets the flag too, and the ink is in its stops. A frame of the home page takes as long as with a class on the word: 8.7 to 9.2 ms with the class, 8.8 to 9.6 ms with the flag.
+
+These classes keep the word of a look. The check allows each of them in its own files alone.
+
+| Class | Reason |
+| --- | --- |
+| `foil-sheet` | A sheet of foil is the thing that the Materials page shows. |
+| `shine` | It is the layer of foil on the ground of a tile. It needs both `::before` and `::after`, and a mask that ends it along the outline, and a flag draws on one of them. |
+| `foil-card`, `foil-kind`, `foil-colors` | The small thing is called Foil card, and this is a part of it. |
+| `hologram-line` | The small thing is called Black hologram, and this is the line it stands on. |
 
 An exhibit is a system of its own, as [0016](0016-each-exhibit-stands-alone.md) says. It sets no flag. No flag inherits, so everything in it is flat and unlit.
 
@@ -110,7 +118,7 @@ node scripts/check-names.mjs
 node --test scripts/check-aspects.test.mjs
 ```
 
-No class of the site names a look, and the check has no list of exceptions.
+The check knows the words of a look, and refuses a class with one of them in any part of its name. It knows words and no meanings, so a new word for a look has to go into its list.
 
 ## Pros and Cons of the Options
 

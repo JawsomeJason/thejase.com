@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { aspectProblems, contractOf, surfaceProblems } from "./check-aspects.mjs";
-import { kindOf } from "./css-inventory.mjs";
+import { aspectProblems, contractOf, recordProblems, surfaceProblems } from "./check-aspects.mjs";
+import { KEPT, kindOf } from "./css-inventory.mjs";
 import { readSources } from "./read-css.mjs";
 
 const files = readSources(path.join(import.meta.dirname, ".."));
@@ -45,6 +46,8 @@ for (const [name, problems, message] of [
   ["a variant that names a look, in the CSS", () => added('.card[data-variant="solid"] { color: red }'), /the variant "solid" says how/],
   ["a class that says it throws a shade", () => page('<i class="layer casts"></i>'), /the class "casts" says how/],
   ["a look in the middle of a name", () => added(".save-tint-card { color: red }"), /the class "save-tint-card" says how/],
+  ["a kept class in another file", () => added(".shine { color: red }"), /the class "shine" says how/],
+  ["the word of a kept class in another name", () => page('<b class="save-shine"></b>'), /the class "save-shine" says how/],
   ["a flag that is not registered", () => after(RELIEF, "style(--thejase-relief: debossed)", "style(--thejase-shiny: yes)"), /--thejase-shiny is no flag/],
   ["a flag that inherits", () => after(CONTRACT, 'syntax: "unlit | lit"; inherits: false', 'syntax: "unlit | lit"; inherits: true'), /the flag --thejase-lit inherits/],
   ["a wrong word for a flag", () => after(BUTTON, "--thejase-relief: embossed", "--thejase-relief: embosed"), /has no word "embosed"/],
@@ -76,7 +79,7 @@ test("the contract has the words of the relief, and the light of the scene inher
 });
 
 test("the inventory tells a thing, a look and a state apart", () => {
-  assert.deepEqual([".button > svg", ".button:hover", ".formed:hover", '[aria-pressed="true"]', ".is-open", ".formed-shade"].map(kindOf), ["thing", "state", "look", "state", "state", "thing"]);
+  assert.deepEqual([".button > svg", ".button:hover", ".formed:hover", '[aria-pressed="true"]', ".is-open", ".relief-shade"].map(kindOf), ["thing", "state", "look", "state", "state", "thing"]);
 });
 
 const surfaces = (text, file = "src/pages/new.astro") => surfaceProblems({ ...files, [file]: text }).join("\n");
@@ -90,4 +93,13 @@ for (const [name, text, message] of [
 test("green: a tile that is a link, and a card with a button in it", () => {
   assert.equal(surfaces('<ul class="tiles">{ALL.map((one) => <li><a href="/" class="sample-tile">{one}</a></li>)}</ul><article class="card"><button class="button">Save</button></article>'), "");
   assert.equal(surfaces('<a class="key" href="/">1</a><style>.key:active { --thejase-relief: debossed }</style>'), "");
+});
+
+const record = readFileSync(path.join(import.meta.dirname, "../docs/adr/0025-a-class-says-what-a-property-says-how.md"), "utf8");
+test("the record has each kept class with its reason, and no other", () => {
+  assert.deepEqual(recordProblems(record, KEPT), []);
+  const { shine, ...others } = KEPT;
+  assert.match(recordProblems(record, others).join("\n"), /the class shine, and the code does not/);
+  assert.match(recordProblems(record, { ...KEPT, "wide-row": { why: "", in: [] } }).join("\n"), /no class wide-row/);
+  assert.match(recordProblems(record, { ...KEPT, shine: { ...shine, why: "Because." } }).join("\n"), /the reason for the class shine/);
 });

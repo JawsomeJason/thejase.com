@@ -69,7 +69,7 @@ test("the fade of the lamp on the root changes the shade of the tiles", async (t
     await page.evaluate(() => dispatchEvent(new Event("look")));
     await page.waitForTimeout(400);
     return page.evaluate(() => {
-      const from = document.querySelector("body > .formed-shade"), copy = Object.assign(document.createElement("canvas"), { width: 120, height: 80 }).getContext("2d");
+      const from = document.querySelector("body > .relief-shade"), copy = Object.assign(document.createElement("canvas"), { width: 120, height: 80 }).getContext("2d");
       copy.drawImage(from, 0, 0, from.width, innerHeight * (from.width / from.offsetWidth), 0, 0, 120, 80);
       return copy.getImageData(0, 0, 120, 80).data.reduce((sum, part) => sum + part, 0);
     });
