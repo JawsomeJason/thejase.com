@@ -303,3 +303,21 @@ for (const engine of ["chromium", "webkit", "firefox"])
     });
     assert.deepEqual(wrong.flat(), []);
   });
+
+test("the slides of an old site turn only when the next picture is there", async () => {
+  const wrong = await inBrowser("chromium", ["/hgtv/"], async (page, address) => {
+    let arrive;
+    const isAsked = new Promise((resolve) => { arrive = resolve; });
+    await page.route("**/armchair.*", async (route) => arrive(() => route.continue()));
+    await page.goto(home + address, { waitUntil: "commit" });
+    const letGo = await isAsked;
+    const runs = () => page.evaluate(() => document.querySelector("[data-slot].old").firstElementChild.classList.contains("run"));
+    await page.locator("[data-slot].old .old-site").waitFor();
+    await page.waitForTimeout(1500);
+    const faults = await runs() ? ["the slides turned before the picture was there"] : [];
+    letGo();
+    await page.waitForFunction(() => document.querySelector("[data-slot].old > .run"), null, { timeout: 5000 }).catch(() => faults.push("the slides never turned"));
+    return faults;
+  });
+  assert.deepEqual(wrong.flat(), []);
+});

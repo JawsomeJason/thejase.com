@@ -2,9 +2,12 @@
   /* A piece runs while half of it, or half of the window, is in view. */
   const watch = () => {
     const seen = new Map();
+    const lateSlide = (slot) => [...slot.querySelector(".old-site")?.shadowRoot?.querySelectorAll(".film img") ?? []].find((picture) => !picture.complete);
     const look = () => {
       for (const [slot, visible] of seen) {
-        const isReady = slot.matches(".old") || "ready" in slot.firstElementChild.dataset;
+        const late = lateSlide(slot);
+        for (const end of ["load", "error"]) late?.addEventListener(end, look, { once: true });
+        const isReady = slot.matches(".old") ? !late : "ready" in slot.firstElementChild.dataset;
         slot.firstElementChild.classList.toggle("run", isReady && visible && !document.hidden);
       }
     };

@@ -1,4 +1,5 @@
 ---
+import kitchen from "./kitchen.avif?url";
 import markup from "./markup.html?raw";
 import menus from "./menus.json";
 import sheet from "./sheet.css?inline";
@@ -9,6 +10,7 @@ interface Props {
 
 export const address = "www.hgtv.com";
 export const date = "2010-06";
+export const firstPicture = kitchen;
 const { hasMenus = false } = Astro.props;
 const media = import.meta.glob<string>("./**/*.{avif,webp,png,jpg,svg,woff2,mp4,webm,vtt}", { eager: true, query: "?url", import: "default" });
 
