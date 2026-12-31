@@ -85,9 +85,8 @@ const isPartOf = (one, other) => one === other || [one, other].every((name) => n
 const canMeet = (one, other) => !one.length || !other.length || new Set([...one, ...other].map((asked) => asked.split(":")[0])).size > 1 || one.some((asked) => other.includes(asked));
 
 const RECORD = "docs/adr/0025-a-class-says-what-a-property-says-how.md";
-/** The rows of the table under this heading: the names in the first cell, and the other cells. */
-function rowsUnder(text, heading) {
-  const lines = text.split("\n"), from = lines.indexOf(heading);
+function rowsUnder(text, headRow) {
+  const lines = text.split("\n"), from = lines.indexOf(headRow);
   if (from < 0) return [];
   const rows = lines.slice(from + 2);
   return rows.slice(0, rows.findIndex((line) => !line.startsWith("|"))).flatMap((line) => {
@@ -96,7 +95,6 @@ function rowsUnder(text, heading) {
   });
 }
 
-/** Where the record says something else than the code. */
 export function recordProblems(record, contract, kept) {
   const problems = [], differ = (what, written, there) => {
     for (const name of there) if (!written.includes(name)) problems.push(`${RECORD}: the table has no ${what} ${name}`);

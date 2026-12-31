@@ -125,7 +125,7 @@
       --_along-x: calc(var(--_relief-x) / hypot(var(--_relief-x), var(--_relief-y), 0.01));
       --_along-y: calc(var(--_relief-y) / hypot(var(--_relief-x), var(--_relief-y), 0.01));
       background-color: var(--_relief-paint);
-      /* First the soft glow toward the light and the soft shade away from it. They lie over the crisp edge. scripts/materials/shade.js draws the same two under the lamp. */
+      /* The soft glow toward the light and the soft shade away from it come first, so they lie over the crisp edge. scripts/materials/shade.js draws the same two for tiles and stickers. */
       --_glows: calc(var(--_raised) * var(--thejase-relief-reach));
       box-shadow:
         calc(0.7 * var(--_along-x) * var(--_glows)) calc(0.7 * var(--_along-y) * var(--_glows)) calc(1.8 * var(--_glows)) oklch(from #fbfafa l c h / calc(0.7 * min(1, var(--thejase-relief-strength)))),

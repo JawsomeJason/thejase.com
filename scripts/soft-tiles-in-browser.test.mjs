@@ -14,13 +14,13 @@ const open = async (t, { args = CARD, engine = "chromium", ...options } = {}) =>
   return page;
 };
 
-/** How much darker the paper is under a tile than the paper farther below it, on a scale of 0 to 255: right at the foot, and 18 px away. */
+const FOOT_PX = 3, SOFT_PX = 18, PAPER_PX = 60;
 async function shadeUnder(page, brand, across = 0.5) {
   const { x, y, width, height } = await page.locator(`.tile[data-brand="${brand}"]`).boundingBox();
   const { data, info } = await sharp(await page.screenshot()).greyscale().raw().toBuffer({ resolveWithObject: true });
   const light = (down) => { let sum = 0; for (let along = 0; along < 80; along++) sum += data[(Math.round(y + height + down) * info.width + Math.round(x + width * across - 40 + along)) * info.channels]; return sum / 80; };
-  const paper = light(60);
-  return { foot: paper - light(3), soft: paper - light(18) };
+  const paper = light(PAPER_PX);
+  return { foot: paper - light(FOOT_PX), soft: paper - light(SOFT_PX) };
 }
 
 for (const [name, options] of [

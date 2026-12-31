@@ -11,8 +11,8 @@
 @property --thejase-surface { syntax: "*"; inherits: false }                              /* the color of the surface. The background of the page */
 @property --thejase-sheet { syntax: "*"; inherits: false }                                /* the color that its shade falls on. The background of the page */
 @property --thejase-ambient { syntax: "<number>"; inherits: false; initial-value: 0 }     /* how dark the shade is that lies all round it and does not follow the light, from 0 to 1 */
-@property --thejase-relief-strength { syntax: "<number>"; inherits: false; initial-value: 0 }  /* how strong the soft glow and the soft shade round an embossed thing are: 0 is none, 1 is a light one, 1.5 is the one of a tile */
-@property --thejase-relief-reach { syntax: "<number>"; inherits: false; initial-value: 1 }     /* how far they go out, in heights of the thing */
+@property --thejase-relief-strength { syntax: "<number>"; inherits: false; initial-value: 0 }  /* how strong the soft glow and the soft shade round an embossed thing are: 0 is none, 1 is a light one, 1.5 is the one of a tile. Over 1 only the shade gets stronger */
+@property --thejase-relief-reach { syntax: "<number>"; inherits: false; initial-value: 1 }     /* how far they go out, as a number: 1 is the look of the site, and 2 is twice as far. A higher thing has them farther out */
 @property --thejase-finish-strength { syntax: "<number>"; inherits: true; initial-value: 0.9 }  /* how much of the finish shows, from 0 to 1 */
 @property --thejase-thing-wide { syntax: "<number>"; inherits: false; initial-value: 0 }   /* its width and its height in px. Each side sees the lamp from its own place, so scripts/materials/lamp.js writes them on a lit thing */
 @property --thejase-thing-tall { syntax: "<number>"; inherits: false; initial-value: 0 }

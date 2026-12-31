@@ -48,7 +48,7 @@
   .tile-foot, .tile-foot > i, .tile-foot > i::before { --thejase-tile-outline: inherit; position: absolute; inset: 0; border-radius: inherit; pointer-events: none }
   .tile-foot { z-index: -2 }
   .tile-foot > i::before { content: ""; clip-path: var(--thejase-tile-outline); background-color: var(--thejase-relief-print) }
-  /* The ground of a cut tile is clipped, so without a lamp its foot draws them as a filter: the crisp edge, the soft glow and the soft shade. */
+  /* The ground of a cut tile is clipped, so without a lamp its foot draws the crisp edge, the soft glow and the soft shade as a filter. */
   .tile-foot > i {
     --_far: calc(1px * var(--thejase-elevation-high));
     filter: drop-shadow(calc(var(--_east) * 0.45 * var(--_far)) calc(var(--_south) * 0.45 * var(--_far)) calc(0.12 * var(--_far)) rgb(0 0 0 / 0.1)) drop-shadow(calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.7 * var(--_far)) calc(0.9 * var(--_far)) oklch(from #fbfafa l c h / 0.7)) drop-shadow(calc(var(--_east) * var(--_far)) calc(var(--_south) * var(--_far)) calc(1.2 * var(--_far)) oklch(from #3a4160 l c h / 0.214));

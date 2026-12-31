@@ -119,7 +119,7 @@ vec4 softAt(vec2 p) {
   vec4 ground = physicalAt(p);
   float e = rises[which], strength = softs[which].x, inside = clamp(.5 - outline(p, which) * ratio, 0., 1.);
   if (strength <= 0. || e < .05 || inside >= 1.) return ground;
-  /* While the lamp is far away the shade is as long as the thing is high. At the mouse it gets longer with the way to the lamp, and wider and paler with it. */
+  /* While the lamp is far away a shade is as long as the thing is high, times its reach. With the lamp at the mouse, a shade near it is short, and one farther away is longer, wider and paler. */
   vec2 to = lamp - p, way = mix(vec2(-.5, -.8660254), to / max(length(to), 1.), close);
   float along = mix(1., clamp(length(to) / tall, .1, 2.4), close), h = e * softs[which].y;
   vec2 far = way / max(length(way), .001) * h * along;
@@ -215,7 +215,7 @@ export async function sheetOn(host, nodes) {
   const isBody = host === document.body;
   const fit = () => {
     origin = isBody ? [0, 0] : [0, host.getBoundingClientRect().top + scrollY];
-    /* A sheet reaches the next one, or the footer, or the end of the page. */
+    /* A sheet reaches the next one, or the footer. Without them it reaches the end of the page, or of the window when the page is shorter. */
     const next = document.querySelector(isBody ? ".table, footer" : "footer");
     const end = (next?.getBoundingClientRect().top ?? Math.max(document.documentElement.getBoundingClientRect().bottom, innerHeight)) + scrollY - origin[1];
     size = [document.documentElement.clientWidth, Math.ceil(end)];
