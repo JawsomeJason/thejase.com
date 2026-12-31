@@ -20,4 +20,5 @@ export const PART_OF = {
   "components/company/AddressBar.astro": "section",
   "components/company/Play.astro": "section",
   "components/wall/Ground.astro": "tile",
+  "components/wall/Later.astro": "tile",
 } as const satisfies Record<string, keyof typeof COMPONENTS>;

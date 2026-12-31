@@ -5,6 +5,7 @@ import { addressOf } from "../../site/pages.ts";
 import { wordsOf, type Company } from "../../site/words.ts";
 import { cutOf } from "../../wall/places.ts";
 import Ground from "./Ground.astro";
+import Later from "./Later.astro";
 
 /** Which parts of a home page hang over it, how high in px, and whether they are flat like words, or a thing with a shape of its own. The pictures lie under it. */
 interface Levels {
@@ -18,9 +19,11 @@ type Props = HTMLAttributes<"li"> & {
   /** The company. It sets the color, the logo, the name, and the link. */
   company: Company;
   color?: "The company prop sets the color";
+  /** The pictures of its exhibit load when somebody comes near, or once the page has loaded. For a tile below the first window of a phone. */
+  isLater?: boolean;
 };
 
-const { company, id = company, class: className, ...native } = Astro.props;
+const { company, id = company, class: className, isLater = false, ...native } = Astro.props;
 const { name } = wordsOf(company);
 const levels = import.meta.glob<Levels>("../../exhibits/*/home-page/levels.js", { eager: true, import: "default" });
 const { parts = [], pictures = [], fades = [] } = levels[`../../exhibits/${company}/home-page/levels.js`] ?? {};
@@ -38,7 +41,7 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
       <div class="inner parallax">
         <Ground company={company} />
       </div>
-      <div class="screen tiled-inside casts" data-parallax-parts={JSON.stringify(layers)}><HomePage /></div>
+      <div class="screen tiled-inside casts" data-parallax-parts={JSON.stringify(layers)}>{isLater ? <Later><HomePage /></Later> : <HomePage />}</div>
     </div>
   </a>
 </li>

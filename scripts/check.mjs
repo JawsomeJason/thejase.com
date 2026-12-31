@@ -211,9 +211,11 @@ export function siteProblems(dist) {
     }
 
     if (file === "index.html") {
-      const sent = beforePaint(readFileSync(path.join(dist, file), "utf8")) ?? "";
+      const all = readFileSync(path.join(dist, file), "utf8"), sent = beforePaint(all) ?? "";
       const tiles = sent.match(/<li class="tile /g)?.length ?? 0, kib = size(Buffer.from(sent)) / 1024;
       if (tiles > TILES_IN_FIRST_PHONE_WINDOW) fail(`a phone waits for ${tiles} tiles before it paints, and its first window shows ${TILES_IN_FIRST_PHONE_WINDOW}. See opensWith in src/components/SiteHead.astro`);
+      const early = (all.slice(sent.length).match(/<li class="tile [\s\S]*<\/li>/)?.[0].match(/<img (?![^>]*\bloading="?lazy)[^>]*>/g) ?? []).length;
+      if (early) fail(`${early} picture(s) in tiles below the first window of a phone load at once, and take the line from the first paint. See isLater in src/components/wall/Tile.astro`);
       if (kib > BEFORE_PAINT_GOAL_KIB) warnings.push(`${route}: a phone needs ${kib.toFixed(1)} KB of HTML before it paints, over the ${BEFORE_PAINT_GOAL_KIB} KB goal`);
     }
 

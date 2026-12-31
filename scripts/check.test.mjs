@@ -80,6 +80,9 @@ test("a phone that waits for tiles below its first window fails, and much HTML b
   const good = page(body(), head(forTile));
   assert.deepEqual(problems({ "index.html": good }), []);
   assert.ok(beforePaint(good).endsWith(tile(5)));
+  const pictured = (loading) => good.replace(tile(6), tile(6).replace("a<li>", `<img${loading} src="data:," alt=""><li>`));
+  assert.match(problems({ "index.html": pictured("") }).join(), /^\/: 1 picture\(s\) in tiles below the first window of a phone load at once/);
+  assert.deepEqual(problems({ "index.html": pictured(' loading="lazy"') }), []);
   const heavy = check({ "index.html": page(body(words), head(forTile)) });
   assert.deepEqual(heavy.problems, []);
   assert.match(heavy.warnings.join("\n"), /^\/: a phone needs \d+\.\d KB of HTML before it paints, over the 95 KB goal$/m);

@@ -1,0 +1,5 @@
+---
+const html = (await Astro.slots.render("default")).replace(/<img (?![^>]*\bloading=)/g, '<img loading="lazy" data-later ');
+---
+
+<Fragment set:html={html} />
