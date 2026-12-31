@@ -15,7 +15,8 @@ const kind = (page, variant) => page.locator(`main .button[data-variant="${varia
 const lookOf = (button) => button.evaluate((node) => { const { boxShadow, backgroundColor, backgroundImage } = getComputedStyle(node, "::before"); return [boxShadow, backgroundColor, backgroundImage].join(" | "); });
 /** The shades of a button in the order of relief.css: the slopes in the east, the west, the south and the north, then the shade that it throws. */
 const shadesOf = async (button) => [...(await lookOf(button)).split(" | ")[0].matchAll(/(\w+\([^)]*\)) (-?[\d.e-]+)px (-?[\d.e-]+)px ([\d.e-]+)px (-?[\d.e-]+)px( inset)?/g)]
-  .map(([, color, x, y, blur, spread, inset]) => ({ x: Number(x), y: Number(y), blur: Number(blur), spread: Number(spread), isInside: Boolean(inset), alpha: Number(/\/ ([\d.e-]+)\)/.exec(color)?.[1] ?? /rgba\(.*, ([\d.e-]+)\)/.exec(color)?.[1] ?? 1) }));
+  .map(([, color, x, y, blur, spread, inset]) => ({ x: Number(x), y: Number(y), blur: Number(blur), spread: Number(spread), isInside: Boolean(inset), alpha: Number(/\/ ([\d.e-]+)\)/.exec(color)?.[1] ?? /rgba\(.*, ([\d.e-]+)\)/.exec(color)?.[1] ?? 1) }))
+  .slice(2);   // the first two are the glow and the shade of a plateau, and a button is plain
 const middleOf = async (button) => { const { x, y, width, height } = await button.boundingBox(); return [x + width / 2, y + height / 2]; };
 const hangLamp = async (page, x, y) => { await page.mouse.move(x + 25, y + 25); await page.mouse.move(x, y, { steps: 4 }); await page.waitForTimeout(1300); };
 

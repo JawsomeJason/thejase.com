@@ -123,7 +123,7 @@ vec4 plateauAt(vec2 p) {
   vec2 to = lamp - p, way = mix(vec2(-.5, -.8660254), to / max(length(to), 1.), close);
   float along = mix(1., clamp(length(to) / tall, .1, 2.4), close), h = e * plateaus[which].y;
   vec2 far = way / max(length(way), .001) * h * along;
-  float wide = h * mix(1., .7 + .3 * along, close), glowWide = .9 * h * mix(1., .8 + .2 * along, close);
+  float large = .7 + .3 * size / tall * (220. / 24.), wide = h * mix(1., (.7 + .3 * along) * large, close), glowWide = .9 * h * mix(1., (.8 + .2 * along) * large, close);   // a larger lamp than that of the site makes both wider
   float shade = max(covers(texture(shape, on(p + far)).r, 1.2 * wide), covers(texture(shape, on(p + .3 * far)).r, 1.5 * wide)) * .14245 * strength / mix(1., max(1., .75 + .25 * along), close);
   float glow = covers(texture(shape, on(p - .7 * far)).r, glowWide) * .7 * min(1., strength) * mix(1., clamp(1.25 - .25 * along, .55, 1.), close);
   vec4 lit = over(vec4(vec3(.9835, .9815, .979) * glow, glow), over(vec4(vec3(.2268, .2541, .3749) * shade, shade), ground));
