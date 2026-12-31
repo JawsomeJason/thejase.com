@@ -14,6 +14,7 @@ export const COMPONENTS = {
 
 export const PART_OF = {
   "components/ControlPanel.astro": "site-controls",
+  "components/Lesson.astro": "page",
   "components/LoadAhead.astro": "page",
   "components/PageMeta.astro": "page",
   "components/SiteHead.astro": "page",

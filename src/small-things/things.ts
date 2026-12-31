@@ -45,6 +45,7 @@ export interface Thing {
   more?: { text: string; href: string };
   penExtras?: { html?: string; css?: string };
   copiesReact?: true;
+  lesson?: true;
 }
 
 const DOES = labels.table.does;
@@ -75,6 +76,7 @@ export const THINGS: Thing[] = [
     forStage: (html) => html.replace(filmData, film).replace(coverData, cover).replace(/<b>.*?<\/b> <span>.*?<\/span>/, `<b>${labels.table.film.title}</b>`),
   },
   { slug: "answer-questions", name: "answer", does: DOES.answer, size: [27, 24], phoneSize: [88, 80], enlargingStyle: "font-size:min(1.125rem,4vw)", more: { text: labels.table.liveChat, href: "/labs/live-chat/" } },
+  { slug: "raised-button", name: "raised", does: DOES.raised, size: [18, 18], phoneSize: [64, 64], enlargingStyle: "font-size:min(1.375rem,5.4vw)", lesson: true },
   { slug: "globe", name: "globe", does: DOES.globe, size: [18, 18], phoneSize: [64, 64], enlargingStyle: "--thejase-globe-size:min(26rem,100vw - 7rem)" },
   {
     slug: "strip", name: "strip", does: DOES.strip, size: [17, 9.4], phoneSize: [88, 46], enlargingStyle: "position:absolute;inset:calc(50% - 3.5rem) 0 auto auto",
@@ -83,7 +85,7 @@ export const THINGS: Thing[] = [
   },
 ];
 
-const ON_THE_TABLE: Thing["name"][] = ["thermostat", "menu", "weather", "globe", "keyboard", "invite", "task", "answer", "foil", "hologram", "lcars"];
+const ON_THE_TABLE: Thing["name"][] = ["thermostat", "menu", "weather", "raised", "globe", "keyboard", "invite", "task", "answer", "foil", "hologram", "lcars"];
 const PAIR: [string, string] = ["foil", "hologram"];
 export const TABLE_THINGS = THINGS.filter(({ name }) => ON_THE_TABLE.includes(name));
 export const OTHER_THINGS = THINGS.filter(({ name }) => !ON_THE_TABLE.includes(name));

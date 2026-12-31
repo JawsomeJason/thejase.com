@@ -1,0 +1,107 @@
+---
+import { Code } from "astro:components";
+import support from "../content/raised-button/support.json";
+import { lessonOf } from "../small-things/lesson.ts";
+import { labels } from "../site/words.ts";
+
+const { file } = Astro.props as { file: string };
+const { steps } = lessonOf(file);
+const words = labels.table.lesson;
+---
+
+<div class="lesson">
+  {steps.map(({ part, title, says, turns, without, code, frames, Content }, i) => (
+    <article class="lesson-step" id={part}>
+      <h2>{i + 1}. {title}</h2>
+      <div class="lesson-text">
+        <Content />
+        {code && <Code code={code} lang="css" theme="github-light-high-contrast" wrap />}
+      </div>
+      <div class="lesson-frames">
+        {frames.map((frame, at) => <iframe srcdoc={frame} title={part === "limits" ? words.limits[at] : says} loading="lazy" />)}
+        {code && i > 0 && <label><input type="checkbox" checked data-switch={part} aria-label={`${words.use}: ${title}`} /> {words.use}</label>}
+        {turns && <label>{words.turn} <input type="range" min="-40" max="40" value="-20" data-turn /></label>}
+        {without && <p>{words.forced}</p>}
+      </div>
+    </article>
+  ))}
+  <article class="lesson-step" id="support">
+    <h2>{words.support}</h2>
+    <p>{words.supportSays}</p>
+    <div class="lesson-table" tabindex="0" role="region" aria-label={words.support}>
+      <table>
+        <thead><tr><th scope="col">{words.feature}</th>{["Chromium", "WebKit", "Firefox"].map((engine) => <th scope="col">{engine}</th>)}</tr></thead>
+        <tbody>{support.map(({ name, chromium, webkit, firefox }) => <tr><th scope="row" set:html={name.replace(/`([^`]+)`/g, "<code>$1</code>")} />{[chromium, webkit, firefox].map((has) => <td>{has ? words.yes : words.no}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  </article>
+</div>
+
+<script>
+  for (const step of document.querySelectorAll<HTMLElement>(".lesson-step")) {
+    const page = () => step.querySelector("iframe")?.contentDocument;
+    step.querySelector<HTMLInputElement>("[data-switch]")?.addEventListener("change", ({ currentTarget }) => {
+      const { dataset, checked } = currentTarget as HTMLInputElement, sheet = page()?.querySelector<HTMLStyleElement>(`[data-part="${dataset.switch}"]`);
+      if (sheet) sheet.media = checked ? "all" : "not all";
+    });
+    step.querySelector<HTMLInputElement>("[data-turn]")?.addEventListener("input", ({ currentTarget }) => {
+      page()?.querySelector<HTMLElement>(".lamp-button")?.style.setProperty("--thing-turn", `${(currentTarget as HTMLInputElement).value}deg`);
+    });
+  }
+</script>
+
+<style is:global>
+  @layer page {
+    .thing-page > main > .lesson {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      row-gap: var(--thejase-spacing-2xl);
+      min-inline-size: 0;
+      margin-block: var(--thejase-spacing-2xl);
+    }
+    .thing-page > main:has(> .lesson) {
+      > header { grid-column: 1 / 7 }
+      > .stage { grid-column: 7 / -1; min-block-size: 0; padding-block: 0 }
+      > .stage > .lamp-scene { inline-size: 100% !important; block-size: 26rem; aspect-ratio: auto !important; border-radius: var(--thejase-radius-tile) !important }
+    }
+    .lesson-step {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      row-gap: var(--thejase-spacing-md);
+      align-items: start;
+
+      > h2 { grid-column: 1 / -1; margin: 0; font: var(--thejase-font-weight-semibold) var(--thejase-text-3xl) / var(--thejase-leading-tight) var(--thejase-font-serif); text-wrap: balance }
+      > p { grid-column: 1 / -1; margin: 0 }
+      > .lesson-text { grid-column: 1 / 7; padding-inline-end: var(--thejase-spacing-lg) }
+      > .lesson-frames { grid-column: 7 / -1 }
+      > p, > .lesson-text { min-inline-size: 0; max-inline-size: 62ch; > p { margin-block: 0 var(--thejase-spacing-md) } > pre { margin: 0 } }
+      code { font-size: var(--thejase-text-sm) }
+      @media (width < 900px) { > .lesson-text { padding: 0 } > .lesson-frames { position: static; order: -1 } > h2 { order: -2 } }
+    }
+    @media (width < 900px) {
+      .thing-page > main > .lesson { order: 1 }
+      .thing-page > main > .lesson, .lesson-step { grid-template-columns: minmax(0, 1fr) }
+      .lesson-step > * { grid-column: 1 / -1 !important }
+      .thing-page > main > .stage > .lamp-scene { block-size: 20rem; margin-block-start: var(--thejase-spacing-md) }
+    }
+    .lesson-frames {
+      position: sticky;
+      inset-block-start: calc(var(--thejase-spacing-topbar) + var(--thejase-spacing-md));
+      display: grid;
+      gap: var(--thejase-spacing-sm);
+      > iframe { inline-size: 100%; block-size: 20rem; border: 0; border-radius: var(--thejase-radius-tile); background: var(--thejase-color-background) }
+      > label { display: flex; align-items: center; gap: var(--thejase-spacing-xs); min-block-size: var(--thejase-size-target) }
+      > p { margin: 0 }
+    }
+    #limits > .lesson-frames { grid-template-columns: repeat(2, minmax(0, 1fr)); > iframe { block-size: 19rem } @media (width < 1200px) { grid-template-columns: minmax(0, 1fr) } }
+    .lesson-table {
+      grid-column: 1 / -1;
+      overflow-x: auto;
+      table { border-collapse: collapse; text-align: start }
+      :is(th, td) { padding: var(--thejase-spacing-xs) var(--thejase-spacing-md) var(--thejase-spacing-xs) 0; border-block-end: var(--thejase-line-thin) solid var(--thejase-color-border); text-align: start; font-weight: inherit }
+      thead th { font-weight: var(--thejase-font-weight-semibold) }
+    }
+  }
+</style>

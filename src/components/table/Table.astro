@@ -115,6 +115,7 @@ const { names, stop } = labels.table;
       [data-thing="foil"] { --thejase-thing-turn: -4deg; > .sticker { view-transition-name: thing-foil } }
       [data-thing="hologram"] { --thejase-thing-turn: 2.5deg; > .sticker { view-transition-name: thing-hologram } }
       [data-thing="invite"] > .sticker { view-transition-name: thing-invite }
+      [data-thing="raised"] > .sticker { view-transition-name: thing-raised }
       [data-thing="globe"] > .sticker { view-transition-name: thing-globe }
       [data-thing="keyboard"] > .sticker { view-transition-name: thing-keyboard }
       [data-thing="strip"] { --thejase-thing-turn: -1.5deg; > .sticker { view-transition-name: thing-strip } }
@@ -167,6 +168,13 @@ const { names, stop } = labels.table;
         @media (width <= 760px) { --thejase-weather-size: calc(9 * var(--thejase-table-unit)); --thejase-weather-round: calc(4 * var(--thejase-table-unit)); inline-size: calc(84 * var(--thejase-table-unit)); block-size: calc(50 * var(--thejase-table-unit)) }
       }
 
+      .lamp-scene {
+        --thejase-lamp-paper: var(--thejase-formed-sheet);
+        border-radius: inherit;
+        font-size: calc(18 / 17 * var(--thejase-table-unit));
+        > .lamp-button { font-size: calc(1.4 * var(--thejase-table-unit)) }
+        @media (width <= 760px) { font-size: calc(64 / 17 * var(--thejase-table-unit)); > .lamp-button { font-size: var(--thejase-text-lg) } }
+      }
       .globe {
         position: relative;
         inline-size: calc(18 * var(--thejase-table-unit));

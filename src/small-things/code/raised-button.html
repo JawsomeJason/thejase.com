@@ -1,0 +1,261 @@
+<div class="lamp-scene">
+  <button class="lamp-button" type="button">Press</button>
+  <div class="lamp">
+    <input type="range" min="-100" max="100" step="any" aria-label="Lamp, left to right" />
+    <input type="range" min="-100" max="100" step="any" aria-label="Lamp, up and down" />
+  </div>
+</div>
+
+<style>
+  @layer paper, light, edge, relief, turn, borders;
+
+  @layer paper {
+    .lamp-scene {
+      --thejase-lamp-paper: #f1f0ef; /* not white, or no side can be lighter */
+      --elevation: 6; /* how high the button stands, in px without a unit */
+      --lamp-x: -60; /* the lamp, from the middle of the button. More is to the right */
+      --lamp-y: -90; /* and here more is down */
+      --lamp-height: 220; /* how high it hangs over the paper */
+      --lamp-size: 24; /* how large it is */
+      --lamp-share: 0.36; /* its part of the light. The rest comes from the room */
+      --lamp-fade: 0.4; /* how fast it gets weaker with the distance. 1 is nature */
+      --edge-width: 11; /* how wide the edge of a thing is that stands 11 high */
+
+      position: relative;
+      display: grid;
+      place-items: center;
+      inline-size: 17em;
+      aspect-ratio: 1;
+      border-radius: 1.5em;
+      background: var(--thejase-lamp-paper);
+      color: #161616;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .lamp-button {
+      position: relative;
+      isolation: isolate;
+      rotate: var(--thing-turn, 0deg);
+      min-block-size: 44px;
+      padding: 0.9em 1.8em;
+      border: 0;
+      border-radius: 99em;
+      background: none;
+      color: inherit;
+      font: 500 1em system-ui, sans-serif;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .lamp-button::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--thejase-lamp-paper);
+      box-shadow:
+        var(--_edge, 0 0 #0000),
+        var(--_shade, 0 0 #0000),
+        var(--_hollow, 0 0 #0000);
+    }
+    .lamp-button:focus-visible {
+      outline: 2px solid;
+      outline-offset: 4px;
+    }
+  }
+
+  @layer light {
+    .lamp-button::before {
+      /* How far the lamp is to the side, as a part of how high it hangs. */
+      --_east: calc(var(--_own-x, var(--lamp-x)) / var(--lamp-height));
+      --_south: calc(var(--_own-y, var(--lamp-y)) / var(--lamp-height));
+      /* On flat paper, the light of a small lamp gets weaker with the third power of the distance. */
+      --_lamp: calc(var(--lamp-share) * pow(hypot(1, var(--_east), var(--_south)), -3 * var(--lamp-fade)));
+      --_room: calc(1 - var(--lamp-share));
+      --_up: calc(1px * max(0, var(--_depth, var(--elevation))));
+      --_dark: rgb(0 0 0 / calc(1 - pow(var(--_room) / (var(--_room) + var(--_lamp)), 0.42)));
+      --_shade: calc(-1 * var(--_east) * var(--_up)) calc(-1 * var(--_south) * var(--_up)) calc(var(--lamp-size) / var(--lamp-height) * var(--_up)) var(--_dark);
+    }
+  }
+
+  @layer edge {
+    .lamp-button::before {
+      /* Near its rim the edge climbs 3 px for each px to the side. So 0.32 of it looks up (1 / √10) and 0.95 looks to the side (3 / √10). This is the light on such a slope, against the light on the flat paper. */
+      --_all: calc(var(--_room) + var(--_lamp));
+      --_on-east: calc((var(--_room) + var(--_lamp) * max(0, 0.32 + 0.95 * var(--_east))) / var(--_all));
+      --_on-west: calc((var(--_room) + var(--_lamp) * max(0, 0.32 - 0.95 * var(--_east))) / var(--_all));
+      --_on-south: calc((var(--_room) + var(--_lamp) * max(0, 0.32 + 0.95 * var(--_south))) / var(--_all));
+      --_on-north: calc((var(--_room) + var(--_lamp) * max(0, 0.32 - 0.95 * var(--_south))) / var(--_all));
+      /* An eye sees the cube root of the light. */
+      --_to-east: oklch(from var(--thejase-lamp-paper) calc(l * pow(var(--_on-east), 1 / 3)) c h);
+      --_to-west: oklch(from var(--thejase-lamp-paper) calc(l * pow(var(--_on-west), 1 / 3)) c h);
+      --_to-south: oklch(from var(--thejase-lamp-paper) calc(l * pow(var(--_on-south), 1 / 3)) c h);
+      --_to-north: oklch(from var(--thejase-lamp-paper) calc(l * pow(var(--_on-north), 1 / 3)) c h);
+      --_rise: calc(var(--edge-width) / 11 * var(--_up));
+      /* 0.75 and -2 were tried out until the blur had the curve of a swollen edge. */
+      --_edge:
+        calc(0.75 * var(--_rise)) 0 var(--_rise) calc(var(--_rise) / -2) var(--_to-east),
+        calc(-0.75 * var(--_rise)) 0 var(--_rise) calc(var(--_rise) / -2) var(--_to-west),
+        0 calc(0.75 * var(--_rise)) var(--_rise) calc(var(--_rise) / -2) var(--_to-south),
+        0 calc(-0.75 * var(--_rise)) var(--_rise) calc(var(--_rise) / -2) var(--_to-north);
+    }
+  }
+
+  @layer relief {
+    @property --relief {
+      syntax: "embossed | debossed | flat";
+      inherits: false;
+      initial-value: flat;
+    }
+    @property --_depth {
+      syntax: "<number>";
+      inherits: false;
+      initial-value: 0;
+    }
+    .lamp-button {
+      --relief: embossed;
+    }
+    .lamp-button:is(:active, [aria-pressed="true"]) {
+      --relief: debossed;
+    }
+    .lamp-button:disabled {
+      --relief: flat;
+    }
+    .lamp-button::before {
+      --_down: calc(1px * max(0, -1 * var(--_depth)));
+      --_deep: calc(var(--edge-width) / 11 * var(--_down));
+      --_hollow:
+        inset calc(0.75 * var(--_deep)) 0 var(--_deep) calc(var(--_deep) / -2) var(--_to-east),
+        inset calc(-0.75 * var(--_deep)) 0 var(--_deep) calc(var(--_deep) / -2) var(--_to-west),
+        inset 0 calc(0.75 * var(--_deep)) var(--_deep) calc(var(--_deep) / -2) var(--_to-south),
+        inset 0 calc(-0.75 * var(--_deep)) var(--_deep) calc(var(--_deep) / -2) var(--_to-north),
+        inset calc(-1 * var(--_east) * var(--_down)) calc(-1 * var(--_south) * var(--_down)) calc(var(--lamp-size) / var(--lamp-height) * var(--_down)) var(--_dark);
+      transition: --_depth 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @container style(--relief: embossed) {
+      .lamp-button::before {
+        --_depth: var(--elevation);
+      }
+    }
+    @container style(--relief: debossed) {
+      .lamp-button::before {
+        --_depth: calc(-1 * var(--elevation));
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lamp-button::before {
+        transition: none;
+      }
+    }
+  }
+
+  @layer turn {
+    @property --thing-turn {
+      syntax: "<angle>";
+      inherits: true;
+      initial-value: 0deg;
+    }
+    .lamp-button::before {
+      --_own-x: calc(var(--lamp-x) * cos(var(--thing-turn)) + var(--lamp-y) * sin(var(--thing-turn)));
+      --_own-y: calc(var(--lamp-y) * cos(var(--thing-turn)) - var(--lamp-x) * sin(var(--thing-turn)));
+    }
+  }
+
+  @layer borders {
+    @media (forced-colors: active) {
+      .lamp-button {
+        border: 2px solid ButtonText;
+      }
+      .lamp-button:is(:active, [aria-pressed="true"]) {
+        color: SelectedItemText;
+      }
+      .lamp-button:is(:active, [aria-pressed="true"])::before {
+        background: SelectedItem;
+      }
+      .lamp-button:disabled {
+        border-color: GrayText;
+      }
+    }
+    @media (prefers-contrast: more) {
+      .lamp-button {
+        border: 2px solid;
+      }
+    }
+  }
+
+  /* The lamp. It goes wherever the hand takes it. */
+  .lamp {
+    position: absolute;
+    inset: calc(50% - 22px) auto auto calc(50% - 22px);
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 50%;
+    translate: calc(1px * var(--lamp-x)) calc(1px * var(--lamp-y));
+    cursor: grab;
+    touch-action: none;
+  }
+  .lamp::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 1px solid #161616;
+    border-radius: 50%;
+    background: #ffd76a;
+  }
+  .lamp:active {
+    cursor: grabbing;
+  }
+  .lamp:has(:focus-visible) {
+    outline: 2px solid;
+    outline-offset: -6px;
+  }
+  .lamp > input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+
+<script type="module">
+  for (const scene of document.querySelectorAll(".lamp-scene")) {
+    const lamp = scene.querySelector(".lamp"), ranges = [...lamp.querySelectorAll("input")];
+    const start = getComputedStyle(scene);
+    let at = [start.getPropertyValue("--lamp-x"), start.getPropertyValue("--lamp-y")].map(Number);
+    /* How far the lamp can go before it leaves the scene. */
+    const reach = () => [scene.offsetWidth, scene.offsetHeight].map((size) => (size - lamp.offsetWidth) / 2);
+    const hang = (place) => {
+      at = reach().map((most, i) => Math.max(-most, Math.min(most, place[i])));
+      scene.style.setProperty("--lamp-x", at[0]);
+      scene.style.setProperty("--lamp-y", at[1]);
+      show();
+    };
+    const show = () => ranges.forEach((range, i) => {
+      range.value = (100 * at[i]) / reach()[i];
+      range.ariaValueText = `${Math.round(at[i])} px`;
+    });
+    show();
+    let grip;
+    lamp.addEventListener("pointerdown", (event) => {
+      if (event.button) return;
+      event.preventDefault();
+      lamp.setPointerCapture(event.pointerId);
+      ranges[0].focus({ preventScroll: true, focusVisible: false });
+      grip = [event.clientX - at[0], event.clientY - at[1]];
+    });
+    lamp.addEventListener("pointermove", (event) => {
+      if (grip) hang([event.clientX - grip[0], event.clientY - grip[1]]);
+    });
+    lamp.addEventListener("lostpointercapture", () => (grip = undefined));
+    lamp.addEventListener("input", () => hang(reach().map((most, i) => (ranges[i].valueAsNumber * most) / 100)));
+    /* Each arrow key moves the lamp its own way, whichever of the two ranges has the focus. */
+    lamp.addEventListener("keydown", (event) => {
+      const step = { ArrowRight: [10, 0], ArrowLeft: [-10, 0], ArrowDown: [0, 10], ArrowUp: [0, -10] }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      hang(at.map((one, i) => one + step[i]));
+    });
+  }
+</script>

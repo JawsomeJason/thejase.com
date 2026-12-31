@@ -6,6 +6,7 @@ const CODE = path.join(import.meta.dirname, "../src/small-things/code");
 const SHARED = path.join(CODE, "../shared");
 const MATERIALS = path.join(CODE, "../../scripts/materials");
 const BLOCK = { css: /<style>\n([\s\S]*?)<\/style>/, js: /<script type="module">\n([\s\S]*?)<\/script>/ };
+const CSS_COMMENT = /\s*\/\*[\s\S]*?\*\//g;
 
 export const smallThingFiles = {
   name: "small-thing-files",
@@ -23,6 +24,6 @@ export const smallThingFiles = {
     });
     const code = text.match(BLOCK[kind])?.[1];
     if (!code) throw new Error(`${file} has no block for ${kind}`);
-    return kind === "css" ? `@layer components {\n${code}}` : code;
+    return kind === "css" ? `@layer components {\n${code.replace(CSS_COMMENT, "")}}` : code;
   },
 };

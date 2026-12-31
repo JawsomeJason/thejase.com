@@ -8,6 +8,7 @@ import Button from "../../components/Button.astro";
 import Breadcrumb from "../../components/Breadcrumb.astro";
 import Footer from "../../components/Footer.astro";
 import SiteHead from "../../components/SiteHead.astro";
+import Lesson from "../../components/Lesson.astro";
 import FilmPlayer from "../../components/FilmPlayer.astro";
 import film from "../../small-things/marble-run.mp4?url";
 import captions from "../../small-things/marble-run.vtt?url";
@@ -48,6 +49,7 @@ const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.
       {thing.slug === "film-player"
         ? <div class="stage" style={`view-transition-name:thing-${thing.name}`}><FilmPlayer title={labels.table.film.title} src={film} poster={poster} captions={captions} /></div>
         : <div class="stage" style={`view-transition-name:thing-${thing.name}`} set:html={stage} />}
+      {thing.lesson && <Lesson file={source} />}
       <section aria-label={labels.table.page.code}>
         <div class="row">
           <Button icon={Copy} data-copied={copied} data-not-copied={notCopied}><span>{copy}</span></Button>

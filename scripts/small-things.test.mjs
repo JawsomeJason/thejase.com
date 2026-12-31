@@ -509,6 +509,21 @@ const USES = {
     await page.keyboard.type("ana@example.com\nChristopher Montgomery <christopher.montgomery@longcompany.example.com>");
     assert.deepEqual(await field.evaluate((field) => [field.scrollLeft, field.scrollHeight - field.previousElementSibling.offsetHeight]), [0, 0], "a long line moves the others away from their marks");
   },
+  async "raised-button"(page) {
+    const key = () => page.locator(".lamp-button").evaluate((node) => [...getComputedStyle(node, "::before").boxShadow.matchAll(/(-?[\d.e-]+)px (-?[\d.e-]+)px -?[\d.e-]+px/g)][4].slice(1).map(Number));
+    const [right, down] = await key();
+    assert.ok(right > 0 && down > 0, "the light does not come from the top left");
+    await page.locator(".lamp input").first().focus();
+    for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowRight");
+    assert.ok((await key())[0] < 0, "the shade does not change sides with the lamp");
+    const { x, y } = await middleOf(page, ".lamp-button");
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.waitForTimeout(400);
+    assert.deepEqual(await key(), [0, 0], "a pressed button still throws its shade on the paper");
+    assert.ok(await page.locator(".lamp-button").evaluate((node) => /[1-9][\d.]*px[^,]* inset/.test(getComputedStyle(node, "::before").boxShadow)), "a pressed button has no hollow");
+    await page.mouse.up();
+  },
   async globe(page) {
     const says = () => page.textContent(".globe output");
     const isStill = () => page.waitForFunction(() => !document.querySelector(".globe.is-away"));

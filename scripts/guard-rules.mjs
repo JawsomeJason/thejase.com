@@ -46,6 +46,7 @@ export const RULES = [
   [/^src\/styles\/lcars\.css$|resume-lcars/, [...LCARS, { file: "small-things", names: "lcars" }]],
   [/^src\/small-things\/shared\/([\w-]+)\.js$/, ([, part]) => [{ file: "small-things", names: thingsWith(part) }, ...TABLE, "check-pages"]],
   [/^src\/small-things\//, ["small-things", ...TABLE, "check-pages"]],
+  [/^src\/components\/Lesson\.astro$|^src\/content\/raised-button\//, ["raised-button-in-browser", "labs-index", "check-pages", "words-whole-in-browser"]],
   [/^src\/(?:components\/table|scripts\/table)\/|^src\/pages\/labs\//, [...TABLE, { file: "small-things", names: "^a " }, "pages-in-browser", "check-pages", "words-whole-in-browser"]],
 
   [/^src\/exhibits\/clover-health\//, ["clover-health-in-browser", ...EXHIBITS]],

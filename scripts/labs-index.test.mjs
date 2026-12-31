@@ -92,3 +92,16 @@ test("no page of a small thing has an empty band that is higher than the largest
   }
   assert.deepEqual(faults, []);
 });
+
+test("the button of the lesson stands in line with the frames below it", async (t) => {
+  const browser = await playwright.chromium.launch();
+  t.after(() => browser.close());
+  for (const [width, height] of [[1151, 1063], [1512, 950], [412, 900]]) {
+    const page = await browser.newPage({ viewport: { width, height } });
+    await page.goto(`${site.origin}/labs/raised-button/`);
+    const edges = await page.locator(".stage > .lamp-scene, .lesson-step:not(#limits) iframe").evaluateAll((all) => all.map((one) => { const { left, right } = one.getBoundingClientRect(); return `${left.toFixed(0)} to ${right.toFixed(0)}`; }));
+    assert.equal(edges.length, 7);
+    assert.equal(new Set(edges).size, 1, `at ${width} they stand at ${[...new Set(edges)].join(" and ")}`);
+    await page.close();
+  }
+});

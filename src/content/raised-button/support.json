@@ -1,0 +1,38 @@
+[
+  {
+    "name": "`@property` lets a number and an angle move",
+    "chromium": true,
+    "webkit": true,
+    "firefox": true
+  },
+  {
+    "name": "`::before` asks for the state of its own element with `@container style()`",
+    "chromium": true,
+    "webkit": true,
+    "firefox": true
+  },
+  {
+    "name": "`sin()`, `cos()`, `pow()` and `hypot()`",
+    "chromium": true,
+    "webkit": true,
+    "firefox": true
+  },
+  {
+    "name": "`oklch(from …)`, a color worked out from another",
+    "chromium": true,
+    "webkit": true,
+    "firefox": true
+  },
+  {
+    "name": "`if(style())`, with which an element asks itself",
+    "chromium": true,
+    "webkit": true,
+    "firefox": false
+  },
+  {
+    "name": "`inherit()`, which could add up a turn inside a turn",
+    "chromium": false,
+    "webkit": true,
+    "firefox": false
+  }
+]

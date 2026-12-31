@@ -34,8 +34,9 @@
   "table": {
     "intro": "I design parts of interfaces and write their code. Try each one here, and press its name to get the code.",
     "stop": "Stop the movement",
-    "names": { "thermostat": "Thermostat", "weather": "Weather card", "task": "Task card", "strip": "Next-page strip", "menu": "Color menu", "film": "Film player", "keyboard": "Keyboard", "frame": "Scrolling frame", "foil": "Foil card", "lcars": "LCARS list", "color": "Button color", "invite": "Invite form", "globe": "Globe", "answer": "Answer each question", "hologram": "Black hologram", "headings": "Section headings" },
+    "names": { "raised": "Raised button", "thermostat": "Thermostat", "weather": "Weather card", "task": "Task card", "strip": "Next-page strip", "menu": "Color menu", "film": "Film player", "keyboard": "Keyboard", "frame": "Scrolling frame", "foil": "Foil card", "lcars": "LCARS list", "color": "Button color", "invite": "Invite form", "globe": "Globe", "answer": "Answer each question", "hologram": "Black hologram", "headings": "Section headings" },
     "does": {
+      "raised": "A button that light and shade draw. Drag the lamp over it, and press it.",
       "thermostat": "A thermostat. Turn the knob to set the temperature, and the room warms up or cools down.",
       "weather": "The real forecast for any town in the US. Pull the panel up for the next hours, or press the city to change it.",
       "answer": "Answer a message that asks more than one thing. Press a question and answer it, and the next one opens. Nothing here is really sent.",
@@ -139,6 +140,17 @@
       "play": "Play",
       "pause": "Pause",
       "again": "Play again"
+    },
+    "lesson": {
+      "use": "Use this part",
+      "turn": "Turn the button",
+      "forced": "This frame draws the button without shadows, as forced colors do.",
+      "limits": ["The light comes from above", "The light comes from below", "A button without a word and without a border", "A button without a word, with a border"],
+      "support": "Which browser can do it",
+      "supportSays": "Each row was tried in the test browsers of this site. A row that says no for the last two features costs nothing here, because the button does not use them.",
+      "feature": "Feature",
+      "yes": "Yes",
+      "no": "No"
     },
     "thisPage": "This page"
   },

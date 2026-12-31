@@ -34,6 +34,8 @@ The rules:
 - The section headings are the second exception. The thing that people copy is a rule for React, so they copy `src/small-things/react/headings.tsx`. What they play with is `code/headings.html`, which follows the same rule without React, and `scripts/headings-in-browser.test.mjs` compares the two. It stands in a frame, because the headings of a small page are true only in a document of their own. It has no pen.
 - The two to four values that a person wants to change stand first, each with a comment.
 - A thing that wears a material of the site takes the file of the material. A line such as `/* shared: foiled.css */` or `// shared: hologram.js` stands where the build puts it in, so there is one recipe. A test compares the Foil card with a tile.
+- The raised button is the exception for switches. Under it stands a lesson, and each step of the lesson has a switch that takes one part out of the running button. The switches stand beside the thing and not in it, so the file that people copy has none. Each part is one cascade layer of the file, and `scripts/raised-button-in-browser.test.mjs` compares the parts with the file.
+- The home page and Labs get the CSS of a thing without its comments, because the CSS goes out before the first paint. The page of the thing shows the file with its comments.
 - No name of a company stands in the file.
 - Code that several things need, such as following a pointer, is one time in `src/small-things/shared/`. The build puts it into each file, so the copied code still runs alone.
 - The table shows the file itself and sets only its size. A thing sets no property that the site registers, because both stand on the home page. A test checks it.
