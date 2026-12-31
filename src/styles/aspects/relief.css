@@ -23,7 +23,8 @@
       --_local-azimuth: calc(var(--thejase-light-azimuth) - var(--thejase-thing-turn));
       --_lowest-light: 27deg;
       --_long: calc(1px * var(--_relief-depth) / tan(clamp(var(--_lowest-light), var(--thejase-light-altitude), 89deg)));
-      --_x: calc(-1 * sin(var(--_local-azimuth)) * var(--_long));
+      /* 0cqw is 0. Without a container unit WebKit 27.2 keeps the old shade when the elevation or the surface of the thing changes. */
+      --_x: calc(-1 * sin(var(--_local-azimuth)) * var(--_long) + 0cqw);
       --_y: calc(cos(var(--_local-azimuth)) * var(--_long));
       --_far: calc(1px * abs(var(--_relief-depth)));
       --_shade: color(from var(--_sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4));

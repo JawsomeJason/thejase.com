@@ -236,3 +236,21 @@ test("the amount on the gift card and the number of the hologram can be read at 
   console.log(`share of the ink with 3 to 1 or more: ${JSON.stringify(least)}`);
   assert.ok(least.foil >= 0.9 && least.hologram >= 0.5, JSON.stringify(least));
 });
+
+test("a thing that is not lit takes a new elevation and a new surface at once, in every browser", async () => {
+  for (const engine of ["chromium", "webkit", "firefox"]) {
+    const browser = await playwright[engine].launch();
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    await page.goto(new URL("/contact/", home).href);
+    await page.addStyleTag({ content: "@layer page { .button[type=submit] { --thejase-lit: unlit; &.is-changed { --thejase-elevation: 9; --thejase-surface: rgb(200, 0, 0) } } }" });
+    const button = page.locator(".button[type=submit]");
+    const look = () => button.evaluate((node) => { const { boxShadow, backgroundColor } = getComputedStyle(node, "::before"); return { boxShadow, backgroundColor }; });
+    const before = await look();
+    await button.evaluate((node) => node.classList.add("is-changed"));
+    await page.waitForTimeout(100);
+    const after = await look();
+    await browser.close();
+    assert.notEqual(after.boxShadow, before.boxShadow, `${engine}: the shade keeps the old elevation`);
+    assert.match(after.backgroundColor, /^rgb\(200, 0, 0\)$|0\.784/, `${engine}: the surface keeps the old color`);
+  }
+});
