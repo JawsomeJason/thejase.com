@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { readSources } from "./read-css.mjs";
 
 const COMPANY = /^src\/(?:exhibits\/|components\/company\/Play\.astro$)/;
-const MATERIAL = /^src\/(?:styles|scripts)\/materials\//;
+const MATERIAL = /^src\/(?:styles\/aspects|(?:styles|scripts)\/materials)\//;
 
 const soft = (value) => value.split(/,(?![^(]*\))/).some((one) => {
   const lengths = one.replace(/\w+\([^)]*\)|#\w+|\b(?:inset|none)\b/g, (found) => (/^(?:calc|max|min|clamp)\(|^var\(--[\w-]*(?:blur|soft|size|spacing|radius|wide)/.test(found) ? "9px" : " ")).match(/-?[\d.]+(?:px|r?em|%)?(?=\s|$)/g) ?? [];

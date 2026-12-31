@@ -6,6 +6,6 @@
 
 @layer materials {
   @container style(--thejase-lit: lit) {
-    ::before { --thejase-lamp-azimuth: inherit; --thejase-light-azimuth: var(--thejase-lamp-azimuth, inherit); animation: lit 1ms paused }
+    ::before { --thejase-lamp-x: inherit; --thejase-lamp-y: inherit; animation: lit 1ms paused }
   }
 }

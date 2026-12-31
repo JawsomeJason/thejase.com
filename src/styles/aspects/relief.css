@@ -1,9 +1,47 @@
-/* relief: draws --thejase-relief on ::before of the thing. It reads the light of the scene and knows no lamp.
+/* relief: draws --thejase-relief on ::before of the thing. The light is a lamp over a sheet, by the laws of light, and without a lamp it is the light of the scene.
    contract.css has all the properties with their first values. The layer materials comes after the layer components, so what this file owns wins over the component.
    The thing gives itself position: relative, isolation: isolate and a radius, because no style query reaches its own element. An input draws no ::before, so the box around it carries the flag.
    Owns box-shadow, background-color, border, outline and transition of ::before. */
 @property --_relief-depth { syntax: "<number>"; inherits: false; initial-value: 0 }
 @property --_relief-paint { syntax: "<color>"; inherits: false; initial-value: #0000 }
+/* The steps of the light are registered, so a browser works each of them out once. Without that it writes every step into the next, and a moving mouse costs more style work. */
+@property --_relief-x { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-y { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-side { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-steep { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-least { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-most { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-first { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-last { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-room { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-there { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-key { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-dark { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-east { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-east-lamp { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-east-all { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-east-turn { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-east-gets { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-east-dim { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-west { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-west-lamp { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-west-all { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-west-turn { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-west-gets { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-west-dim { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-south { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-south-lamp { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-south-all { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-south-turn { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-south-gets { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-south-dim { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-north { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-north-lamp { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-north-all { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-north-turn { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-north-gets { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-north-dim { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --_relief-lean { syntax: "<number>"; inherits: false; initial-value: 0 }
 
 @layer base {
   @container not style(--thejase-relief: flat) {
@@ -18,33 +56,88 @@
       --thejase-surface: inherit;
       --thejase-sheet: inherit;
       --thejase-ambient: inherit;
-      --thejase-bounce: inherit;
+      --thejase-thing-wide: inherit;
+      --thejase-thing-tall: inherit;
       --_sheet: var(--thejase-sheet, var(--thejase-color-background));
       --_relief-paint: var(--thejase-surface, var(--_sheet));
-      --_local-azimuth: calc(var(--thejase-light-azimuth) - var(--thejase-thing-turn));
-      --_lowest-light: 27deg;
-      --_reach: calc(1 / tan(clamp(var(--_lowest-light), var(--thejase-light-altitude), 89deg)));
-      --_away-x: calc(-1 * sin(var(--_local-azimuth)) * var(--_reach));
-      --_away-y: calc(cos(var(--_local-azimuth)) * var(--_reach));
+      /* The place of the light, seen from the middle of the thing: the lamp, or the light of the scene as a lamp of the same height. A turned thing turns it back. */
+      --_far: calc(var(--thejase-lamp-height) / tan(clamp(27deg, var(--thejase-light-altitude), 89deg)));
+      --_right: var(--thejase-lamp-x, calc(sin(var(--thejase-light-azimuth)) * var(--_far)));
+      --_below: var(--thejase-lamp-y, calc(-1 * cos(var(--thejase-light-azimuth)) * var(--_far)));
+      --_relief-x: calc(var(--_right) * cos(var(--thejase-thing-turn)) + var(--_below) * sin(var(--thejase-thing-turn)));
+      --_relief-y: calc(var(--_below) * cos(var(--thejase-thing-turn)) - var(--_right) * sin(var(--thejase-thing-turn)));
+      /* 1 for a thing that stands out, and -1 for a hollow: its walls look inward, so each of them sees the lamp from the other side. */
+      --_relief-side: sign(var(--_relief-depth) + 0.0001);
+      /* The edge swells up from the paper to a crisp rim. Its slope lies outside of the thing, and in a hollow inside. A lower thing has a narrower one. */
+      --_rim: calc(var(--thejase-edge-width) / 11);
+      --_relief-steep: calc(11 / var(--thejase-edge-width));
+      --_relief-most: calc(3.157 * var(--_relief-steep));
+      --_relief-least: calc(0.157 * var(--_relief-steep));
+      --_relief-first: log((1 + hypot(1, var(--_relief-least))) / var(--_relief-least));
+      --_relief-last: log(var(--_relief-least) + hypot(1, var(--_relief-least)));
+      --_relief-room: calc(1 - var(--thejase-lamp-share));
+      /* What each side gets of the lamp and of the room, against the flat paper there: the mean over its slope. The power 0.42 turns light into the numbers of a screen. scripts/light-model.mjs works out the same light in another way, and a test compares the two. */
+      --_relief-east: calc(var(--_relief-side) * (var(--_relief-x) - var(--thejase-thing-wide) / 2) / var(--thejase-lamp-height));
+      --_relief-east-lamp: calc(var(--thejase-lamp-share) * pow(hypot(1, var(--_relief-east), var(--_relief-y) / var(--thejase-lamp-height)), calc(-3 * var(--thejase-lamp-fade))));
+      --_relief-east-all: calc(var(--_relief-room) + var(--_relief-east-lamp));
+      --_relief-east-turn: min(var(--_relief-most), 1 / max(-1 * var(--_relief-east), 0.0001));
+      --_relief-east-gets: calc((var(--_relief-first) - log((1 + hypot(1, var(--_relief-east-turn))) / var(--_relief-east-turn)) + var(--_relief-east) * (log(var(--_relief-east-turn) + hypot(1, var(--_relief-east-turn))) - var(--_relief-last))) / 3);
+      --_relief-east-dim: calc(1 - pow(((0.981 - 0.004 * var(--_relief-side)) * var(--_relief-room) + var(--_relief-east-lamp) * var(--_relief-east-gets)) / var(--_relief-east-all) / (1 - (0.769 - 0.018 * var(--_relief-side)) * var(--_relief-east-lamp) / var(--_relief-east-all) * min(1, max(0, -1 * var(--_relief-east) * var(--_relief-steep)))), 0.42));
+      --_relief-west: calc(var(--_relief-side) * (-1 * var(--_relief-x) - var(--thejase-thing-wide) / 2) / var(--thejase-lamp-height));
+      --_relief-west-lamp: calc(var(--thejase-lamp-share) * pow(hypot(1, var(--_relief-west), var(--_relief-y) / var(--thejase-lamp-height)), calc(-3 * var(--thejase-lamp-fade))));
+      --_relief-west-all: calc(var(--_relief-room) + var(--_relief-west-lamp));
+      --_relief-west-turn: min(var(--_relief-most), 1 / max(-1 * var(--_relief-west), 0.0001));
+      --_relief-west-gets: calc((var(--_relief-first) - log((1 + hypot(1, var(--_relief-west-turn))) / var(--_relief-west-turn)) + var(--_relief-west) * (log(var(--_relief-west-turn) + hypot(1, var(--_relief-west-turn))) - var(--_relief-last))) / 3);
+      --_relief-west-dim: calc(1 - pow(((0.981 - 0.004 * var(--_relief-side)) * var(--_relief-room) + var(--_relief-west-lamp) * var(--_relief-west-gets)) / var(--_relief-west-all) / (1 - (0.769 - 0.018 * var(--_relief-side)) * var(--_relief-west-lamp) / var(--_relief-west-all) * min(1, max(0, -1 * var(--_relief-west) * var(--_relief-steep)))), 0.42));
+      --_relief-south: calc(var(--_relief-side) * (var(--_relief-y) - var(--thejase-thing-tall) / 2) / var(--thejase-lamp-height));
+      --_relief-south-lamp: calc(var(--thejase-lamp-share) * pow(hypot(1, var(--_relief-south), var(--_relief-x) / var(--thejase-lamp-height)), calc(-3 * var(--thejase-lamp-fade))));
+      --_relief-south-all: calc(var(--_relief-room) + var(--_relief-south-lamp));
+      --_relief-south-turn: min(var(--_relief-most), 1 / max(-1 * var(--_relief-south), 0.0001));
+      --_relief-south-gets: calc((var(--_relief-first) - log((1 + hypot(1, var(--_relief-south-turn))) / var(--_relief-south-turn)) + var(--_relief-south) * (log(var(--_relief-south-turn) + hypot(1, var(--_relief-south-turn))) - var(--_relief-last))) / 3);
+      --_relief-south-dim: calc(1 - pow(((0.981 - 0.004 * var(--_relief-side)) * var(--_relief-room) + var(--_relief-south-lamp) * var(--_relief-south-gets)) / var(--_relief-south-all) / (1 - (0.769 - 0.018 * var(--_relief-side)) * var(--_relief-south-lamp) / var(--_relief-south-all) * min(1, max(0, -1 * var(--_relief-south) * var(--_relief-steep)))), 0.42));
+      --_relief-north: calc(var(--_relief-side) * (-1 * var(--_relief-y) - var(--thejase-thing-tall) / 2) / var(--thejase-lamp-height));
+      --_relief-north-lamp: calc(var(--thejase-lamp-share) * pow(hypot(1, var(--_relief-north), var(--_relief-x) / var(--thejase-lamp-height)), calc(-3 * var(--thejase-lamp-fade))));
+      --_relief-north-all: calc(var(--_relief-room) + var(--_relief-north-lamp));
+      --_relief-north-turn: min(var(--_relief-most), 1 / max(-1 * var(--_relief-north), 0.0001));
+      --_relief-north-gets: calc((var(--_relief-first) - log((1 + hypot(1, var(--_relief-north-turn))) / var(--_relief-north-turn)) + var(--_relief-north) * (log(var(--_relief-north-turn) + hypot(1, var(--_relief-north-turn))) - var(--_relief-last))) / 3);
+      --_relief-north-dim: calc(1 - pow(((0.981 - 0.004 * var(--_relief-side)) * var(--_relief-room) + var(--_relief-north-lamp) * var(--_relief-north-gets)) / var(--_relief-north-all) / (1 - (0.769 - 0.018 * var(--_relief-side)) * var(--_relief-north-lamp) / var(--_relief-north-all) * min(1, max(0, -1 * var(--_relief-north) * var(--_relief-steep)))), 0.42));
+      /* The shade lies where the lamp does not reach, so it takes away the light that falls there. */
+      --_relief-there: hypot(1, max(0, -1 * var(--_relief-east)), max(0, -1 * var(--_relief-west)), max(0, -1 * var(--_relief-south)), max(0, -1 * var(--_relief-north)));
+      --_relief-key: calc(var(--thejase-lamp-share) * pow(var(--_relief-there), calc(-3 * var(--thejase-lamp-fade))));
+      --_relief-dark: calc(1 - pow(1 - var(--_relief-key) / (var(--_relief-room) + var(--_relief-key)), 0.42));
       /* 0cqw is 0. Without a container unit WebKit 27.2 keeps the old shade when the elevation or the surface of the thing changes. */
       --_raised: calc(1px * max(0, var(--_relief-depth)) + 0cqw);
-      --_sunk: calc(-2px * min(0, var(--_relief-depth)));
-      --_shade: oklch(from var(--_sheet) calc(l * 0.4) min(5 * c, 0.05) h);
-      --_deep: oklch(from var(--_shade) l c h / calc(0.18 + 0.4 * (1 - l / 0.4)));
-      --_glow: oklch(from var(--_sheet) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h / var(--thejase-bounce));
-      --_inner-lit: oklch(from var(--_relief-paint) calc(l + 0.45 * (1 - l)) c h / calc(1 - pow(l, 3)));
-      --_inner-dark: oklch(from var(--_relief-paint) calc(l * 0.3) c h / calc(1 - pow(l, 3)));
-      --_hollow: oklch(from var(--_relief-paint) calc(l * 0.4) min(5 * c, 0.05) h / calc(0.32 + 0.6 * (1 - l)));
+      --_sunk: calc(-1px * min(0, var(--_relief-depth)));
+      --_cast: calc(1.011 * var(--_raised));
+      --_haze: calc(1.235 * var(--_soft) * var(--_raised));
+      --_back-off: calc(0.8 * var(--_haze));
+      --_shift-x: calc(max(0, -1 * var(--_relief-west)) - max(0, -1 * var(--_relief-east)));
+      --_shift-y: calc(max(0, -1 * var(--_relief-north)) - max(0, -1 * var(--_relief-south)));
+      --_round: min(max(max(0, -1 * var(--_relief-east)), max(0, -1 * var(--_relief-west))), max(max(0, -1 * var(--_relief-south)), max(0, -1 * var(--_relief-north))));
+      --_soft: calc(var(--thejase-lamp-size) * var(--_relief-there) * var(--_relief-there) / var(--thejase-lamp-height));
+      /* Beyond the laws of light, and chosen for a dark or a colored thing alone: the edge that faces the lamp shines, and the one behind it gets dark. Right under the lamp there is no such edge, and a pressed thing has none. */
+      --_relief-lean: calc(hypot(var(--_relief-x), var(--_relief-y)) / hypot(var(--thejase-lamp-height), var(--_relief-x), var(--_relief-y)));
+      --_shine: oklch(from var(--_relief-paint) calc(l + 0.6 * (1 - l)) c h / calc(0.9 * var(--_relief-lean) * min(1, 2.5 * max(0, 0.94 - l))));
+      --_back: oklch(from var(--_relief-paint) calc(l * 0.3) c h / calc(0.9 * var(--_relief-lean) * min(1, 2.5 * max(0, 0.94 - l))));
+      --_along-x: calc(var(--_relief-x) / hypot(var(--_relief-x), var(--_relief-y), 0.01));
+      --_along-y: calc(var(--_relief-y) / hypot(var(--_relief-x), var(--_relief-y), 0.01));
       background-color: var(--_relief-paint);
       box-shadow:
-        calc(0.3 * var(--_away-x) * var(--_raised)) calc(0.3 * var(--_away-y) * var(--_raised)) calc(0.5 * var(--_raised)) oklch(from var(--_shade) l c h / 0.12),
-        calc(var(--_away-x) * var(--_raised)) calc(var(--_away-y) * var(--_raised)) calc(2.4 * var(--_raised)) var(--_deep),
-        0 0 calc(1.4 * var(--_raised)) oklch(from var(--_shade) l c h / var(--thejase-ambient)),
-        calc(-0.7 * var(--_away-x) * var(--_raised)) calc(-0.7 * var(--_away-y) * var(--_raised)) calc(1.8 * var(--_raised)) var(--_glow),
-        inset calc(0.4 * var(--_away-x) * var(--_raised)) calc(0.4 * var(--_away-y) * var(--_raised)) calc(0.5 * var(--_raised)) var(--_inner-lit),
-        inset calc(-0.4 * var(--_away-x) * var(--_raised)) calc(-0.4 * var(--_away-y) * var(--_raised)) calc(0.8 * var(--_raised)) var(--_inner-dark),
-        inset calc(var(--_away-x) * var(--_sunk)) calc(var(--_away-y) * var(--_sunk)) calc(2.4 * var(--_sunk)) var(--_hollow),
-        inset calc(-0.4 * var(--_away-x) * var(--_sunk)) calc(-0.4 * var(--_away-y) * var(--_sunk)) calc(0.6 * var(--_sunk)) var(--_inner-lit);
+        calc(0.571 * var(--_rim) * var(--_raised)) 0 calc(0.632 * var(--_rim) * var(--_raised)) calc(-0.244 * var(--_rim) * var(--_raised)) oklch(from var(--_sheet) calc(max(0, -1 * sign(var(--_relief-east-dim))) * (l + 0.8 * (1 - l))) calc(max(0, -1 * sign(var(--_relief-east-dim))) * c) h / calc(2.556 * max(0, var(--_relief-east-dim)) + min(1, 5 * max(0, -1 * var(--_relief-east-dim)) * l * (1 + 1.5 * max(0, 0.94 - l)) / (0.8 * (1.02 - l))))),
+        calc(-0.571 * var(--_rim) * var(--_raised)) 0 calc(0.632 * var(--_rim) * var(--_raised)) calc(-0.244 * var(--_rim) * var(--_raised)) oklch(from var(--_sheet) calc(max(0, -1 * sign(var(--_relief-west-dim))) * (l + 0.8 * (1 - l))) calc(max(0, -1 * sign(var(--_relief-west-dim))) * c) h / calc(2.556 * max(0, var(--_relief-west-dim)) + min(1, 5 * max(0, -1 * var(--_relief-west-dim)) * l * (1 + 1.5 * max(0, 0.94 - l)) / (0.8 * (1.02 - l))))),
+        0 calc(0.571 * var(--_rim) * var(--_raised)) calc(0.632 * var(--_rim) * var(--_raised)) calc(-0.244 * var(--_rim) * var(--_raised)) oklch(from var(--_sheet) calc(max(0, -1 * sign(var(--_relief-south-dim))) * (l + 0.8 * (1 - l))) calc(max(0, -1 * sign(var(--_relief-south-dim))) * c) h / calc(2.556 * max(0, var(--_relief-south-dim)) + min(1, 5 * max(0, -1 * var(--_relief-south-dim)) * l * (1 + 1.5 * max(0, 0.94 - l)) / (0.8 * (1.02 - l))))),
+        0 calc(-0.571 * var(--_rim) * var(--_raised)) calc(0.632 * var(--_rim) * var(--_raised)) calc(-0.244 * var(--_rim) * var(--_raised)) oklch(from var(--_sheet) calc(max(0, -1 * sign(var(--_relief-north-dim))) * (l + 0.8 * (1 - l))) calc(max(0, -1 * sign(var(--_relief-north-dim))) * c) h / calc(2.556 * max(0, var(--_relief-north-dim)) + min(1, 5 * max(0, -1 * var(--_relief-north-dim)) * l * (1 + 1.5 * max(0, 0.94 - l)) / (0.8 * (1.02 - l))))),
+        clamp(-1 * (var(--_cast) * (max(max(0, -1 * var(--_relief-east)), max(0, -1 * var(--_relief-west))) - var(--_round)) + var(--_back-off)), -1 * var(--_shift-x) * var(--_cast), (var(--_cast) * (max(max(0, -1 * var(--_relief-east)), max(0, -1 * var(--_relief-west))) - var(--_round)) + var(--_back-off))) clamp(-1 * (var(--_cast) * (max(max(0, -1 * var(--_relief-south)), max(0, -1 * var(--_relief-north))) - var(--_round)) + var(--_back-off)), -1 * var(--_shift-y) * var(--_cast), (var(--_cast) * (max(max(0, -1 * var(--_relief-south)), max(0, -1 * var(--_relief-north))) - var(--_round)) + var(--_back-off))) var(--_haze) calc(var(--_round) * var(--_cast) - var(--_back-off)) oklch(from #000 l c h / var(--_relief-dark)),
+        0 0 calc(2.5 * var(--_raised)) calc(0.6 * var(--_raised)) oklch(from #000 l c h / calc(0.032 * var(--_relief-room))),
+        0 0 calc(1.4 * var(--_raised)) oklch(from #000 l c h / var(--thejase-ambient)),
+        inset calc(-0.4 * var(--_along-x) * var(--_raised)) calc(-0.4 * var(--_along-y) * var(--_raised)) calc(0.5 * var(--_raised)) var(--_shine),
+        inset calc(0.4 * var(--_along-x) * var(--_raised)) calc(0.4 * var(--_along-y) * var(--_raised)) calc(0.8 * var(--_raised)) var(--_back),
+        inset calc(-0.508 * var(--_rim) * var(--_sunk)) 0 calc(0.491 * var(--_rim) * var(--_sunk)) calc(0.1 * var(--_rim) * var(--_sunk)) oklch(from var(--_relief-paint) calc(max(0, -1 * sign(var(--_relief-east-dim))) * (l + 0.8 * (1 - l))) calc(max(0, -1 * sign(var(--_relief-east-dim))) * c) h / calc(1.244 * max(0, var(--_relief-east-dim)) + min(1, 1.449 * max(0, -1 * var(--_relief-east-dim)) * l * (1 + 1.5 * max(0, 0.94 - l)) / (0.8 * (1.02 - l))))),
+        inset calc(0.508 * var(--_rim) * var(--_sunk)) 0 calc(0.491 * var(--_rim) * var(--_sunk)) calc(0.1 * var(--_rim) * var(--_sunk)) oklch(from var(--_relief-paint) calc(max(0, -1 * sign(var(--_relief-west-dim))) * (l + 0.8 * (1 - l))) calc(max(0, -1 * sign(var(--_relief-west-dim))) * c) h / calc(1.244 * max(0, var(--_relief-west-dim)) + min(1, 1.449 * max(0, -1 * var(--_relief-west-dim)) * l * (1 + 1.5 * max(0, 0.94 - l)) / (0.8 * (1.02 - l))))),
+        inset 0 calc(-0.508 * var(--_rim) * var(--_sunk)) calc(0.491 * var(--_rim) * var(--_sunk)) calc(0.1 * var(--_rim) * var(--_sunk)) oklch(from var(--_relief-paint) calc(max(0, -1 * sign(var(--_relief-south-dim))) * (l + 0.8 * (1 - l))) calc(max(0, -1 * sign(var(--_relief-south-dim))) * c) h / calc(1.244 * max(0, var(--_relief-south-dim)) + min(1, 1.449 * max(0, -1 * var(--_relief-south-dim)) * l * (1 + 1.5 * max(0, 0.94 - l)) / (0.8 * (1.02 - l))))),
+        inset 0 calc(0.508 * var(--_rim) * var(--_sunk)) calc(0.491 * var(--_rim) * var(--_sunk)) calc(0.1 * var(--_rim) * var(--_sunk)) oklch(from var(--_relief-paint) calc(max(0, -1 * sign(var(--_relief-north-dim))) * (l + 0.8 * (1 - l))) calc(max(0, -1 * sign(var(--_relief-north-dim))) * c) h / calc(1.244 * max(0, var(--_relief-north-dim)) + min(1, 1.449 * max(0, -1 * var(--_relief-north-dim)) * l * (1 + 1.5 * max(0, 0.94 - l)) / (0.8 * (1.02 - l))))),
+        inset calc(0.974 * var(--_shift-x) * var(--_sunk)) calc(0.974 * var(--_shift-y) * var(--_sunk)) calc(2.355 * var(--_soft) * var(--_sunk)) oklch(from #000 l c h / var(--_relief-dark)),
+        inset 0 0 calc(2.5 * var(--_sunk)) calc(0.6 * var(--_sunk)) oklch(from #000 l c h / calc(0.021 * var(--_relief-room)));
       transition: --_relief-depth var(--thejase-duration-normal) var(--thejase-ease-glide), --_relief-paint var(--thejase-duration-normal);
     }
   }
@@ -52,8 +145,8 @@
   @container style(--thejase-relief: embossed) {
     ::before { --_relief-depth: var(--thejase-elevation) }
     :where(a, button):focus-visible::before { --_relief-depth: calc(1.5 * var(--thejase-elevation)) }
-    /* A press debosses. :active also matches everything around what is pressed, so it counts on a control alone. */
-    :where(a, button):is(:active, [aria-expanded="true"], [aria-pressed="true"], [aria-checked="true"], :has(+ :popover-open))::before { --_relief-depth: calc(-0.5 * var(--thejase-elevation)) }
+    /* A press makes a hollow twice as deep as the thing was high. :active also matches everything around what is pressed, so it counts on a control alone. */
+    :where(a, button):is(:active, [aria-expanded="true"], [aria-pressed="true"], [aria-checked="true"], :has(+ :popover-open))::before { --_relief-depth: calc(-2 * var(--thejase-elevation)) }
   }
 
   @media (forced-colors: active) { @container not style(--thejase-relief: flat) { ::before { border: var(--thejase-line-thin) solid ButtonText } } }

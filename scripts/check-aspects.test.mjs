@@ -35,6 +35,7 @@ for (const css of [
 for (const [name, problems, message] of [
   ["a query for a property that nobody registered", () => added("@container style(--thejase-glow: on) { ::before { color: red } }"), /--thejase-glow is no flag/],
   ["a ::before inside :is()", () => added(".b:is(.a:not(.c)::before, .d) { color: red }"), /drops ::before inside :is\(\)/],
+  ["a flag that takes an option with other words", () => after(BUTTON, 'syntax: "lit | unlit"', 'syntax: "yes | no"'), /has no word "var\(--thejase-tertiary-lit\)"/],
   ["a wrong word in a style attribute", () => page('<i style="--thejase-relief: embosed" />'), /has no word "embosed"/],
   ["two aspects that write a part of one property", () => after("src/styles/aspects/lit.css", "animation: lit 1ms paused", "animation: lit 1ms paused; outline-color: red"), /outline(?:-color)? of ::before belongs to/],
   ["a class that names a look", () => added(".raised { color: red }"), /new\.css:1: the class "raised" says how a thing looks/],

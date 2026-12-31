@@ -100,8 +100,16 @@
   }
 
   /* Tiles and small things stand out of the sheet like a button (aspects/relief.css). The lamp draws them (scripts/materials/shade.js), and without a graphics card their ::before does. */
-  :is(.tile, .sticker, .relief-recipe) { --thejase-ambient: 0.05 }
   .relief-recipe { display: none; position: relative; isolation: isolate; --thejase-sheet: var(--thejase-formed-sheet); --thejase-relief: embossed; --thejase-elevation: 10; --thejase-light-azimuth: 0deg; --thejase-thing-turn: 0deg }
+  /* The lamp that is drawn by taste takes its four layers from here: the shades of a thing that is 10 px high, with the light from the top. */
+  .relief-recipe::before {
+    --_shade: oklch(from var(--thejase-sheet, var(--thejase-color-background)) calc(l * 0.4) min(5 * c, 0.05) h);
+    box-shadow:
+      0 3px 5px oklch(from var(--_shade) l c h / 0.12),
+      0 10px 24px oklch(from var(--_shade) l c h / calc(0.18 + 0.4 * (1 - l / 0.4))),
+      0 0 14px oklch(from var(--_shade) l c h / 0.05),
+      0 -7px 18px oklch(from var(--thejase-sheet, var(--thejase-color-background)) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h);
+  }
   :is(.tile, .sticker).formed.formed.formed {
     --thejase-relief: embossed;
     --thejase-surface: var(--thejase-formed-print);

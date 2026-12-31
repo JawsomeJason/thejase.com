@@ -47,7 +47,7 @@ uniform vec2 steps[4];   // foot, key, ambient, lit: how far each lies aside, an
 uniform vec4 inks[4];
 /* The physical lamp: a ball of light that hangs over the paper, and the light of the room. */
 uniform vec4 boxes[${MOST}], forms[${MOST}], bites[${MOST}], prints[${MOST}];
-uniform float physical, tall, size, share, gain, highest;
+uniform float physical, tall, size, share, gain, fade, rim, highest;
 uniform vec3 sun;   // where the light comes from while no lamp hangs here, or 0
 uniform vec3 paper;
 out vec4 color;
@@ -55,50 +55,49 @@ const float CELL = ${CELL}.;
 vec2 on(vec2 p) { return (p / CELL + .5) / grid; }
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 ${OUTLINE}
-/* How far a point in space is from the body of a thing: its outline, as high as it rises, with a rim that is a quarter of a circle. */
-float body(vec2 q, float z, float e, int but) {
-  vec2 walls = texture(shape, on(q)).rg;
-  bool isOwn = int(texture(names, on(q)).r * 255. + .5) == but;   // a round body never shades the side of it that sees the lamp
-  vec2 w = vec2((isOwn ? walls.g : walls.r) + e, z);
-  return length(max(w, 0.)) + min(max(w.x, w.y), 0.) - e;
-}
+/* The sheet swells up from the paper to a crisp rim at the outline of a thing, and its top is flat. A lower thing has a narrower edge. */
+float curve(float t) { return (exp(3. * t) - 1.) / (exp(3.) - 1.); }
+float steepness(float t) { return 3. * exp(3. * t) / (exp(3.) - 1.); }
+float widthOf(float e) { return max(rim * abs(e) / 11., .5); }
+float partOf(float a, float e) { return clamp(1. - a / widthOf(e), 0., 1.); }
 vec3 toLight(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
 vec3 toScreen(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, 1e-6), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
 /* The light that a thing or the paper sends to the eye, by the paper far from everything. */
-float lightAt(vec2 p, int which, float a, float second, float e) {
-  vec2 slope = vec2(0);
-  float up = 1., z = 0., sky = 1.;
-  if (a < 0. && e > .1) {
-    float side = clamp(1. + a / e, 0., 1.);
-    if (side > 0.) slope = normalize(vec2(outline(p + vec2(.5, 0), which) - outline(p - vec2(.5, 0), which), outline(p + vec2(0, .5), which) - outline(p - vec2(0, .5), which)) + 1e-6) * side;
-    up = sqrt(1. - side * side);
-    z = e * up;
-    sky = .5 * (1. + up);
-  } else if (e > .1) {
-    /* A wall hides a part of the room. In a gap two walls do. */
-    float one = e / (max(a, 0.) + e), other = e / (max(second, 0.) + e);
-    sky = 1. - .5 * (1. - sqrt(max(0., 1. - one * one))) - .5 * (1. - sqrt(max(0., 1. - other * other)));
+float lightAt(vec2 p, int which, float second) {
+  float e = rises[which], a = outline(p, which), w = widthOf(e), t = partOf(a, e), z = e * curve(t), slope = t > 0. && t < 1. ? e / w * steepness(t) : 0.;
+  vec2 away = vec2(outline(p + vec2(.5, 0), which) - outline(p - vec2(.5, 0), which), outline(p + vec2(0, .5), which) - outline(p - vec2(0, .5), which));
+  away /= max(length(away), 1e-4);
+  /* In a narrow gap the higher of two edges counts. */
+  float other = e * curve(partOf(second, e));
+  if (other > z && a > 0.) { z = other; slope = -e / w * steepness(partOf(second, e)); }
+  float up = 1. / sqrt(1. + slope * slope);
+  vec3 normal = vec3(away * slope * up, up);
+  /* How much of the room can be seen over the rise on one side and on the other. */
+  float inward = 0., outward = 0., tilt = atan(slope);
+  if (abs(a) < w * 3. + 24.) for (int i = 0; i < 6; i++) {
+    float far = w * (.12 + float(i) * float(i) * .09);
+    inward = max(inward, (e * curve(partOf(a - far, e)) - z) / far);
+    outward = max(outward, (max(e * curve(partOf(a + far, e)), a > -w ? e * curve(partOf(second - far, e)) : 0.) - z) / far);
   }
-  bool isStill = sun.z > 0.;
-  vec3 to = isStill ? sun * (tall - z) / sun.z : vec3(lamp - p, tall - z);
-  float whole = length(to), lands = isStill ? max(0., dot(vec3(slope, up), sun)) * .5 / sun.z : max(0., dot(vec3(slope, up), to)) * tall * tall / (whole * whole * whole), seen = 1., top = highest;
-  if (lands > 0. && z < top - .05) {
-    float reach = (top - z) / to.z;
-    for (int i = 0; i < 16; i++) {
-      float part = reach * (float(i) + .6) / 16.;
-      float clear = body(p + to.xy * part, z + to.z * part, top, a < 0. ? which : -1) / max(size * part, .35);
-      seen = min(seen, smoothstep(-1., 1., clear));
-    }
-  }
+  float sky = .5 * (cos(max(atan(inward), max(tilt, 0.)) - tilt) + cos(max(atan(outward), max(-tilt, 0.)) + tilt));
   /* White paper sends light back into its own corners (each bounce sends on .8 of the light that found no way out). */
   sky = sky / (1. - .8 * (1. - sky));
+  bool isStill = sun.z > 0.;
+  vec3 to = isStill ? sun * (tall - z) / sun.z : vec3(lamp - p, tall - z);
+  float whole = length(to), lands = isStill ? max(0., dot(normal, sun)) * .5 / sun.z : max(0., dot(normal, to)) * tall * tall / (whole * whole * whole) * pow(whole / tall, 3. * (1. - fade)), seen = 1., reach = (highest - z) / to.z;
+  if (lands > 0. && z < highest - .05) for (int i = 0; i < 16; i++) {
+    float part = reach * (float(i) + .6) / 16.;
+    vec2 q = p + to.xy * part;
+    int at = int(texture(names, on(q)).r * 255. + .5);
+    float high = rises[at], along = partOf(outline(q, at), high), rise = along > 0. && along < 1. ? high / widthOf(high) * steepness(along) : 0.;
+    seen = min(seen, smoothstep(-1., 1., (z + to.z * part - high * curve(along)) / sqrt(1. + rise * rise) / max(size * part, .002)));
+  }
   return (1. - share) * sky + share * gain * lands * seen;
 }
 vec4 physicalAt(vec2 p) {
   int which = int(texture(names, on(p)).r * 255. + .5);
   vec2 walls = texture(shape, on(p)).rg;
-  float e = rises[which], a = outline(p, which), edge = clamp(.5 - a * ratio, 0., 1.);
-  float bright = edge <= 0. ? lightAt(p, which, max(a, 0.), walls.g, e) : edge >= 1. ? lightAt(p, which, a, walls.g, e) : mix(lightAt(p, which, max(a, 0.), walls.g, e), lightAt(p, which, min(a, -.01), walls.g, e), edge);
+  float edge = clamp(.5 - outline(p, which) * ratio, 0., 1.), bright = lightAt(p, which, walls.g);
   bright /= 1. - share + share * .5;   // the paper has its own color where half of the lamp arrives
   /* Like a film, it nears full white softly and never hits it. Up to four fifths of it, the light is as it falls. */
   float white = 1. / max(dot(toLight(paper), vec3(.2126, .7152, .0722)), .001), knee = .82 * white;
@@ -110,7 +109,7 @@ vec4 physicalAt(vec2 p) {
   float was = dot(paper, vec3(.2126, .7152, .0722)), will = dot(now, vec3(.2126, .7152, .0722));
   return will <= was ? vec4(0, 0, 0, 1. - will / was) : vec4(vec3((will - was) / max(1. - was, .001)), (will - was) / max(1. - was, .001));
 }
-/* The other lamp, drawn by taste: the four layers of aspects/relief.css, turned away from the lamp. */
+/* The other lamp, drawn by taste: the four layers of .relief-recipe, turned away from the lamp. */
 vec4 drawnAt(vec2 p) {
   int which = int(texture(names, on(p)).r * 255. + .5);
   vec2 to = lamp - p;
@@ -235,10 +234,10 @@ export async function sheetOn(host, nodes) {
     canvas,
     fit,
     arrange,
-    /** Takes the four layers from aspects/relief.css. `recipe` is the computed shadow of a thing that is 10 px high, with the light from the top. */
+    /** Takes the four layers of .relief-recipe (styles/materials/formed.css). `recipe` is the computed shadow of a thing that is 10 px high, with the light from the top. */
     follow(recipe) {
       const layers = [...recipe.matchAll(/(color\([^)]*\)|\w+\([^)]*\)) ([-\d.]+)px ([-\d.]+)px ([-\d.]+)px [-\d.]+px(?! inset)/g)];
-      if (layers.length !== 4) throw new Error(`lamp: relief.css draws ${layers.length} shadows, and shade.js knows foot, key, ambient and lit`);
+      if (layers.length !== 4) throw new Error(`lamp: .relief-recipe has ${layers.length} shadows, and shade.js knows foot, key, ambient and lit`);
       gl.uniform2fv(place("steps"), layers.flatMap(([, , , down, blur]) => [down / 10, blur / 20]));
       gl.uniform4fv(place("inks"), layers.flatMap(([, ink]) => inkOf(ink)));
     },

@@ -27,7 +27,9 @@ test("a change in the CSS changes the token, and a new one arrives by itself", (
   assert.equal(changed.color.hint.$value.hex, "#ff0000");
   assert.equal(changed.color.new.$value.hex, "#00ff00");
   const lower = designTokens({ ...css, contract: css.contract.replace("initial-value: 330deg", "initial-value: 0deg") });
-  assert.equal(lower.shadow.embossed.$value[1].offsetX.value, 0, "the shade does not follow the light");
+  const aside = ({ shadow }) => Math.abs(shadow.embossed.$value.reduce((sum, { offsetX }) => sum + offsetX.value, 0));
+  assert.ok(aside(designTokens(css)) > 0.3);
+  assert.ok(aside(lower) < 0.001, "the shade does not follow the light");
 });
 
 test("a value that the format cannot hold stops the build until somebody decides", () => {

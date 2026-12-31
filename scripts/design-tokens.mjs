@@ -25,9 +25,11 @@ const NO_PLACE = {
   surface: "A parameter of one thing, with no value of its own.",
   sheet: "A parameter of one thing, with no value of its own.",
   ambient: "A parameter of one thing.",
-  bounce: "A parameter of one thing.",
+  "thing-wide": "The size of one thing. A script writes it.",
+  "thing-tall": "The size of one thing. A script writes it.",
   "thing-turn": "A parameter of one thing.",
-  "lamp-azimuth": "A script works it out from the pointer.",
+  "lamp-x": "A script works it out from the pointer.",
+  "lamp-y": "A script works it out from the pointer.",
   finish: "A flag. A foil is a picture that follows the pointer, and the format has no type for it.",
   "finish-strength": "A parameter of one thing.",
   "lit-found": "It tells a script that a thing is lit.",
@@ -101,7 +103,7 @@ export function designTokens(css) {
 
   const all = {};
   const notInFormat = {};
-  for (const { name, value } of [...plain, ...registered]) {
+  for (const { name, value } of [...plain, ...registered.filter(({ name }) => !plain.some((own) => own.name === name))]) {
     const short = name.slice(PREFIX.length);
     if (whyNoPlace(short)) { notInFormat[name] = { css: value ?? "", why: whyNoPlace(short) }; continue; }
     if (!short.includes("-")) throw new Error(`${name} belongs to no group of tokens. Give it a name with a group, or say in NO_PLACE why it is no token`);
@@ -123,7 +125,7 @@ export function designTokens(css) {
     if (!found.length) throw new Error(`${FILES[sheet]} has no rule "${selector}" ${within && `in "${within}"`}. A shadow of the tokens comes from it`);
     return Object.fromEntries(found.filter(({ value }) => value !== "inherit").map(({ name, value }) => [name, value]));
   };
-  const relief = (kind, own = { "--thejase-elevation": known["--thejase-elevation-low"] }) => {
+  const relief = (kind, own) => {
     const drawn = rule("relief", "::before", "not style(--thejase-relief: flat)");
     return shadowOf(drawn["box-shadow"], { ...known, ...drawn, ...rule("relief", "::before", `style(--thejase-relief: ${kind})`), ...own });
   };
@@ -132,10 +134,11 @@ export function designTokens(css) {
     const drawn = rule("formed", selector);
     return shadowOf(drawn["box-shadow"], { ...known, ...ground, ...drawn, "--thejase-formed-height": high["--thejase-formed-height"] });
   };
+  const button = { "--thejase-elevation": known["--thejase-elevation-low"], "--thejase-lamp-fade": known["--thejase-lamp-fade-button"] };
   const shadows = {
-    embossed: [`A thing that stands out of ${PAPER.name} paper, at elevation.low, in the light of the scene.`, relief("embossed")],
-    debossed: [`A thing that is pressed into ${PAPER.name} paper, at elevation.low, in the light of the scene.`, relief("debossed")],
-    tile: ["A tile of the wall while nobody touches it, at elevation.high, as the site draws it without its lamp.", relief("embossed", { ...rule("formed", ":is(.tile, .sticker, .relief-recipe)"), ...rule("formed", ".tile.formed.formed.formed") })],
+    embossed: [`A thing that stands out of ${PAPER.name} paper, at elevation.low, in the light of the scene.`, relief("embossed", button)],
+    debossed: [`A thing that is pressed into ${PAPER.name} paper, at elevation.low, in the light of the scene.`, relief("debossed", button)],
+    tile: ["A tile of the wall while nobody touches it, at elevation.high, as the site draws it without its lamp.", relief("embossed", { ...rule("formed", ".tile.formed.formed.formed") })],
     field: [`A field of a form, pressed into ${PAPER.name} paper.`, formed(".formed-inside.formed.formed:is(input, textarea)", rule("contact", ":is(textarea, input)"))],
   };
   all.shadow = Object.fromEntries(Object.entries(shadows).map(([name, [$description, $value]]) => [name, { $type: "shadow", $description, $value }]));

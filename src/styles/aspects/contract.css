@@ -10,14 +10,19 @@
 @property --thejase-surface { syntax: "*"; inherits: false }                              /* the color of the surface. The background of the page */
 @property --thejase-sheet { syntax: "*"; inherits: false }                                /* the color that its shade falls on. The background of the page */
 @property --thejase-ambient { syntax: "<number>"; inherits: false; initial-value: 0 }     /* how dark the shade is that lies all round it and does not follow the light, from 0 to 1 */
-@property --thejase-bounce { syntax: "<number>"; inherits: false; initial-value: 1 }      /* how much light the sheet around it throws back, from 0 to 1. 0 for a thing that lies over words and pictures */
 @property --thejase-finish-strength { syntax: "<number>"; inherits: false; initial-value: 0.9 }  /* how much of the finish shows, from 0 to 1 */
+@property --thejase-thing-wide { syntax: "<number>"; inherits: false; initial-value: 0 }   /* its width and its height in px. Each side sees the lamp from its own place, so scripts/materials/lamp.js writes them on a lit thing */
+@property --thejase-thing-tall { syntax: "<number>"; inherits: false; initial-value: 0 }
+@property --thejase-edge-width { syntax: "<number>"; inherits: true; initial-value: 11 }     /* how wide the edge of a tile is, in px, from 2 to 24. A lower thing has a narrower one */
 @property --thejase-thing-turn { syntax: "<angle>"; inherits: true; initial-value: 0deg } /* how far it is turned. All that lies on it is turned too, so it inherits */
 
 @property --thejase-paper-share { syntax: "<number>"; inherits: true; initial-value: 0 }     /* how much of the paper a strong surface takes in, from 0 to 1. It holds for the whole site or for a section */
+@property --thejase-paper-most { syntax: "<number>"; inherits: true; initial-value: 1 }      /* the most of it that the color of a company allows, so that words on the thing stay readable */
+@property --thejase-lamp-fade { syntax: "<number>"; inherits: true; initial-value: 1 }        /* how fast the light of the lamp gets weaker with the distance: 1 as in nature, 0 not at all. A thing may set its own */
 @property --thejase-light-azimuth { syntax: "<angle>"; inherits: true; initial-value: 330deg }   /* the side the light comes from: 0deg is the top, 90deg the right */
 @property --thejase-light-altitude { syntax: "<angle>"; inherits: true; initial-value: 45deg }   /* how high it stands over the paper. At 45deg a shade is as long as the thing is high */
 
-/* Between lit.css and scripts/materials/lamp.js alone: where the lamp hangs, seen from a lit thing, and a number whose animation says that a thing is lit */
-@property --thejase-lamp-azimuth { syntax: "*"; inherits: false }
+/* Between lit.css and scripts/materials/lamp.js alone: where the lamp hangs, in px to the right of the middle of a lit thing and below it, and a number whose animation says that a thing is lit */
+@property --thejase-lamp-x { syntax: "*"; inherits: false }
+@property --thejase-lamp-y { syntax: "*"; inherits: false }
 @property --thejase-lit-found { syntax: "<number>"; inherits: false; initial-value: 0 }

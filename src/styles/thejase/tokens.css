@@ -108,6 +108,9 @@
     --thejase-lamp-height: 220;
     --thejase-lamp-size: 24;
     --thejase-lamp-share: 0.36;
+    --thejase-lamp-fade: 1;
+    --thejase-lamp-fade-button: 0.4;
+    --thejase-edge-width: 11;
 
     --thejase-container-wall: 2200px;
     --thejase-container-form: 60rem;

@@ -6,7 +6,7 @@
    --thejase-light-reach      how long a shade may get, in px without a unit. 130
    The side and the height of the still light are in aspects/contract.css. */
 /* The lamp of the tiles and of the small things. Set these on <html>, then send window the event look, and the lamp reads them again.
-   --thejase-lamp-model       physical: a real lamp over a real sheet, by the laws of light. drawn: shades by taste, from aspects/relief.css. physical
+   --thejase-lamp-model       physical: a real lamp over a real sheet, by the laws of light. drawn: shades by taste, from .relief-recipe in formed.css. physical
    --thejase-lamp-height      how high the physical lamp hangs over the paper, in px without a unit, from 60 to 700. 220
    --thejase-lamp-size        how large it is, from 2 to 90. A small one cuts sharp shades. 24
    --thejase-lamp-share       how much of the light is the lamp's and not the room's, from 0.1 to 0.8. 0.36 */

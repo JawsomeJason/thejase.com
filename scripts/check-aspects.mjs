@@ -93,6 +93,10 @@ export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
 
   const site = Object.fromEntries(Object.entries(files).filter(([file]) => !EXHIBIT.test(file)));
 
+  /* An option of the whole site has the words of a flag, and a component hands it to its thing. */
+  const options = Object.assign({}, ...Object.values(site).map(contractOf));
+  const isOption = (word, { values }) => { const option = options[/^var\((--[\w-]+)\)$/.exec(word)?.[1]]; return option?.inherits && [...option.values ?? []].sort().join() === [...values].sort().join(); };
+
   const seen = new Set();
   for (const { file, line, looks } of inventory(site)) for (const name of looks) {
     seen.add(name);
@@ -130,6 +134,7 @@ export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
       if (!flag || within.some((one) => /^@property/.test(one))) continue;
       const word = value.replace(/\s*!important$/, "").trim();
       if (ANY_VALUE.has(word)) continue;
+      if (isOption(word, flag)) continue;
       if (!flag.values.includes(word)) { problems.push(`${file}:${line}: ${name} has no word "${word}", only ${flag.values.join(", ")}. A browser takes a wrong word for ${flag.initial}`); continue; }
       if (word === flag.initial) continue;
       const rule = within.filter((one) => !one.startsWith("@"));
@@ -149,7 +154,7 @@ export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
   const owners = {};
   for (const [file, text] of Object.entries(files)) if (ASPECT.test(file) && file !== CONTRACT) {
     const { declarations, blocks } = readCss(text);
-    if (declarations.some(({ name, value }) => name.startsWith("--thejase-") && value === "inherit") && !/\b0cqw\b|,\s*inherit\)/.test(text.replace(/\/\*[\s\S]*?\*\//g, ""))) problems.push(`${file}: WebKit 27.2 keeps the old look when a property of the thing changes. Add 0cqw to one length of ::before`);
+    if (declarations.some(({ name, value }) => name.startsWith("--thejase-") && value === "inherit") && declarations.some(({ name, within }) => !/^(?:--|animation|syntax|inherits|initial-value)/.test(name) && !within.some((one) => one.startsWith("@keyframes"))) && !/\b0cqw\b|,\s*inherit\)/.test(text.replace(/\/\*[\s\S]*?\*\//g, ""))) problems.push(`${file}: WebKit 27.2 keeps the old look when a property of the thing changes. Add 0cqw to one length of ::before`);
     for (const { prelude, line, within } of blocks) {
       if (prelude.startsWith("@") || within.some((one) => /^@keyframes/.test(one))) continue;
       const isAsked = within.some((one) => /^@container.*style\(/.test(one));

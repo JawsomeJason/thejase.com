@@ -161,7 +161,7 @@ test("what is pressed into the paper keeps its shade under the lamp, on the page
 test("every tile answers the lamp", async (t) => {
   const page = await open(t);
   await page.waitForSelector("[data-lamp]");
-  /* How much darker the paper is on the right of each tile than on its left, 6 px from its edge. */
+  /* How much darker the paper is on the right of each tile than on its left, 3 px from its edge, where the slope of the edge lies. */
   const balance = () => page.evaluate(() => {
     const drawing = document.querySelector("body > .formed-shade"), ratio = drawing.width / drawing.offsetWidth;
     const darkness = (x, y, high) => {
@@ -173,7 +173,7 @@ test("every tile answers the lamp", async (t) => {
     };
     return Object.fromEntries([...document.querySelectorAll(".tile:not(.cut)")].map((tile) => [tile.id, tile.getBoundingClientRect()]).filter(([, box]) => box.top > 0 && box.bottom < innerHeight).map(([id, box]) => {
       const [top, high] = [box.top + scrollY + box.height / 4, box.height / 2];
-      return [id, darkness(box.right + 5, top, high) - darkness(box.left - 7, top, high)];
+      return [id, darkness(box.right + 2, top, high) - darkness(box.left - 4, top, high)];
     }));
   });
   const seen = [];
@@ -245,8 +245,8 @@ test("under the physical lamp no side of a tile outshines the other from above i
   await page.mouse.move(x - 70, middle[1]);
   await page.waitForTimeout(1800);
   const [near, far] = await sides();
-  /* A shade is as long as it takes the light to come half of the way back. */
-  const shadeOf = (light) => { const out = light.slice(14), least = Math.min(...out), whole = Math.max(...out.slice(-6)); return out.findLastIndex((value) => value < (least + whole) / 2) + 1; };
+  /* The rim is the darkest place, and the shade beyond it is paler. It ends where the light is back but for a tenth. */
+  const shadeOf = (light) => { const out = light.slice(14), least = Math.min(...out), whole = Math.max(...out.slice(-6)); return out.findLastIndex((value) => value < whole - (whole - least) / 10) + 1; };
   assert.ok(shadeOf(far) >= shadeOf(right) + 6, `the shade is ${shadeOf(far)} px long with the lamp far away, and ${shadeOf(right)} with the lamp near`);
   assert.ok(Math.max(...near.slice(0, 12)) > near[16], "the edge next to the lamp is not brighter than the paper beside it");
 });
