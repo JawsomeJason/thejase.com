@@ -15,7 +15,7 @@ layout(location = 1) out vec4 name;
 float corner(vec2 d, float r) { d += r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
 void main() {
   vec2 p = (gl_FragCoord.xy - .5) * ${CELL}.;
-  float far = 1e3, nearest = ${MOST - 1}.;
+  float far = 1e3, second = 1e3, nearest = ${MOST - 1}.;
   for (int i = 0; i < count; i++) {
     vec4 box = boxes[i], form = forms[i], bite = bites[i];
     vec2 d = p - box.xy, a = vec2(d.x * form.y + d.y * form.z, d.y * form.y - d.x * form.z);
@@ -24,10 +24,21 @@ void main() {
       float cut = corner(box.zw / 2. - abs(bite.xy) - a * sign(bite.xy), form.x + bite.z), r = form.x;
       away = min(-r, max(away, -cut)) + length(max(r + vec2(away, -cut), 0.));
     }
-    if (away < far) { far = away; nearest = float(i); }
+    if (away < far) { second = far; far = away; nearest = float(i); } else second = min(second, away);
   }
-  shape = vec4(far);
+  shape = vec4(far, second, 0, 0);
   name = vec4(nearest / 255.);
+}`;
+
+/* The distance of a point to the outline of one thing. */
+const OUTLINE = `float corner(vec2 d, float r) { d += r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
+float outline(vec2 p, int i) {
+  vec4 box = boxes[i], form = forms[i], bite = bites[i];
+  vec2 d = p - box.xy, a = vec2(d.x * form.y + d.y * form.z, d.y * form.y - d.x * form.z);
+  float away = corner(abs(a) - box.zw / 2., form.x);
+  if (bite.x == 0.) return away;
+  float cut = corner(box.zw / 2. - abs(bite.xy) - a * sign(bite.xy), form.x + bite.z), r = form.x;
+  return min(-r, max(away, -cut)) + length(max(r + vec2(away, -cut), 0.));
 }`;
 
 const FRAGMENT = `#version 300 es
@@ -35,35 +46,106 @@ precision highp float;
 uniform sampler2D shape;
 uniform sampler2D names;
 uniform vec2 grid, lamp;
-uniform float high, ratio, lean, reach, soft, dark, far, wide, foot;
+uniform float high, ratio, lean, reach, far, wide;
 uniform vec4 tints[${MOST}];
-uniform vec3 ink;
+uniform float rises[${MOST}];
+uniform vec2 steps[4];   // foot, key, ambient, lit: how far each lies aside, and how soft it is
+uniform vec4 inks[4];
+/* The physical lamp: a ball of light that hangs over the paper, and the light of the room. */
+uniform vec4 boxes[${MOST}], forms[${MOST}], bites[${MOST}], prints[${MOST}];
+uniform float physical, tall, size, share, gain, highest;
+uniform vec3 sun;   // where the light comes from while no lamp hangs here, or 0
+uniform vec3 paper;
 out vec4 color;
-const int STEPS = 14;
 const float CELL = ${CELL}.;
 vec2 on(vec2 p) { return (p / CELL + .5) / grid; }
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+${OUTLINE}
+/* How far a point in space is from the body of a thing: its outline, as high as it rises, with a rim that is a quarter of a circle. */
+float body(vec2 q, float z, float e, int but) {
+  vec2 walls = texture(shape, on(q)).rg;
+  bool isOwn = int(texture(names, on(q)).r * 255. + .5) == but;   // a round body never shades the side of it that sees the lamp
+  vec2 w = vec2((isOwn ? walls.g : walls.r) + e, z);
+  return length(max(w, 0.)) + min(max(w.x, w.y), 0.) - e;
+}
+vec3 toLight(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
+vec3 toScreen(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, 1e-6), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
+/* The light that a thing or the paper sends to the eye, by the paper far from everything. */
+float lightAt(vec2 p, int which, float a, float second, float e) {
+  vec2 slope = vec2(0);
+  float up = 1., z = 0., sky = 1.;
+  if (a < 0. && e > .1) {
+    float side = clamp(1. + a / e, 0., 1.);
+    if (side > 0.) slope = normalize(vec2(outline(p + vec2(.5, 0), which) - outline(p - vec2(.5, 0), which), outline(p + vec2(0, .5), which) - outline(p - vec2(0, .5), which)) + 1e-6) * side;
+    up = sqrt(1. - side * side);
+    z = e * up;
+    sky = .5 * (1. + up);
+  } else if (e > .1) {
+    /* A wall hides a part of the room. In a gap two walls do. */
+    float one = e / (max(a, 0.) + e), other = e / (max(second, 0.) + e);
+    sky = 1. - .5 * (1. - sqrt(max(0., 1. - one * one))) - .5 * (1. - sqrt(max(0., 1. - other * other)));
+  }
+  bool isStill = sun.z > 0.;
+  vec3 to = isStill ? sun * (tall - z) / sun.z : vec3(lamp - p, tall - z);
+  float whole = length(to), lands = isStill ? max(0., dot(vec3(slope, up), sun)) * .5 / sun.z : max(0., dot(vec3(slope, up), to)) * tall * tall / (whole * whole * whole), seen = 1., top = highest;
+  if (lands > 0. && z < top - .05) {
+    float reach = (top - z) / to.z;
+    for (int i = 0; i < 16; i++) {
+      float part = reach * (float(i) + .6) / 16.;
+      float clear = body(p + to.xy * part, z + to.z * part, top, a < 0. ? which : -1) / max(size * part, .35);
+      seen = min(seen, smoothstep(-1., 1., clear));
+    }
+  }
+  /* White paper sends light back into its own corners (the formula of Jimenez for light that bounces more than once). */
+  sky = sky / (1. - .8 * (1. - sky));
+  return (1. - share) * sky + share * gain * lands * seen;
+}
+vec4 physicalAt(vec2 p) {
+  int which = int(texture(names, on(p)).r * 255. + .5);
+  vec2 walls = texture(shape, on(p)).rg;
+  float e = rises[which], a = outline(p, which), edge = clamp(.5 - a * ratio, 0., 1.);
+  float bright = edge <= 0. ? lightAt(p, which, max(a, 0.), walls.g, e) : edge >= 1. ? lightAt(p, which, a, walls.g, e) : mix(lightAt(p, which, max(a, 0.), walls.g, e), lightAt(p, which, min(a, -.01), walls.g, e), edge);
+  bright /= 1. - share + share * .5;   // the paper has its own color where half of the lamp arrives
+  /* Like a film, it nears full white softly and never hits it. Up to four fifths of it, the light is as it falls. */
+  float white = 1. / max(dot(toLight(paper), vec3(.2126, .7152, .0722)), .001), knee = .82 * white;
+  if (bright > knee) bright = knee + (white - knee) * (1. - exp(-(bright - knee) / (white - knee)));
+  vec4 print = prints[which];
+  vec3 is = toLight(mix(paper, print.rgb, print.a * edge)), now = clamp(toScreen(is * bright) + (hash(gl_FragCoord.xy) - .5) / 255., 0., 1.);
+  if (print.a * edge > .004) return vec4(now, 1);
+  /* On plain paper it only darkens or lightens what lies under it, so the grain of the sheet stays. */
+  float was = dot(paper, vec3(.2126, .7152, .0722)), will = dot(now, vec3(.2126, .7152, .0722));
+  return will <= was ? vec4(0, 0, 0, 1. - will / was) : vec4(vec3((will - was) / max(1. - was, .001)), (will - was) / max(1. - was, .001));
+}
+/* The other lamp, drawn by taste: the four layers of aspects/relief.css, turned away from the lamp. */
+vec4 drawnAt(vec2 p) {
+  int which = int(texture(names, on(p)).r * 255. + .5);
+  vec2 to = lamp - p;
+  float away = length(to), most = reach * (1. - exp(-away * lean / reach)), rise = rises[which], grown = .85 + most / (.4 * reach), pale = mix(1., mix(1., far, .5), smoothstep(0., .6, away / wide));
+  vec2 way = to / max(away, 1.), side = way * min(1., away / 90.) * rise * grown;
+  float below = smoothstep(-.2, .7, way.y);   // the eye expects light from above, so the lit side fades while the lamp hangs lower
+  vec4 tint = tints[which], sum = vec4(0);
+  for (int i = 3; i >= 0; i--) {
+    float d = texture(shape, on(p + side * steps[i].x)).r, covers = 1. / (1. + exp(1.7 * d / max(abs(rise) * steps[i].y * mix(1., grown, .5), .4)));
+    vec4 layer = inks[i];
+    if (i < 3) layer = vec4(mix(layer.rgb, tint.rgb, tint.a * .8), layer.a * pale * (1. + .35 * tint.a));
+    layer.a *= i == 3 ? 1. - .85 * below : i == 2 ? 1. + 1.2 * below : 1.;
+    float share = layer.a * covers;
+    sum = vec4(layer.rgb * share, share) + sum * (1. - share);
+  }
+  return clamp(sum + (hash(gl_FragCoord.xy) - .5) / 255., 0., 1.);
+}
 void main() {
   vec2 p = vec2(gl_FragCoord.x, high - gl_FragCoord.y) / ratio;
-  float here = texture(shape, on(p)).r;
-  vec2 to = lamp - p;
-  float away = length(to);
-  float most = reach * (1. - exp(-away * lean / reach));
-  vec2 way = to / max(away, 1.);
-  float shade = 0., name = texture(names, on(p)).r;
-  for (int i = 0; i < STEPS; i++) {
-    float part = pow((float(i) + .5) / float(STEPS), 1.5), at = part * most, blur = .7 + soft * at;
-    vec2 q = p + way * at;
-    float covers = smoothstep(blur, -blur, texture(shape, on(q)).r) * (1. - .9 * part);
-    if (covers > shade) { shade = covers; if (covers > .04) name = texture(names, on(q)).r; }
-  }
-  float edge = max(here, 0.);
-  float all = 1. - (1. - dark * mix(1., far, smoothstep(0., .6, away / wide)) * shade) * (1. - foot * exp(-edge / 1.6)) * (1. - .45 * foot * exp(-edge / 6.));
-  vec4 tint = tints[int(name * 255. + .5)];
-  vec3 c = mix(ink, tint.rgb, tint.a);
-  all = clamp(all * (1. + .35 * tint.a) + (hash(gl_FragCoord.xy) - .5) / 255., 0., 1.);
-  color = vec4(c * all, all);
-}`;
+  color = physical > 0. ? physicalAt(p) : drawnAt(p);
+}
+`;
+
+const inkOf = (color) => {
+  const spot = new OffscreenCanvas(1, 1).getContext("2d");
+  spot.fillStyle = color;
+  spot.fillRect(0, 0, 1, 1);
+  return [...spot.getImageData(0, 0, 1, 1).data].map((part) => part / 255);
+};
 
 /** The browser gives these lengths as px, as a percentage, or as a calc() with one of each. */
 const pxOf = (text, whole) => [...text.matchAll(/([+-]?)\s*([\d.]+)(px|%)/g)].reduce((sum, [, sign, number, unit]) => sum + (sign === "-" ? -1 : 1) * Number(number) * (unit === "%" ? whole / 100 : 1), 0);
@@ -114,7 +196,7 @@ export async function sheetOn(host, nodes) {
   gl.uniform1i(place("names"), 1);
   gl.enable(gl.SCISSOR_TEST);
 
-  const tints = new Float32Array(MOST * 4);
+  const tints = new Float32Array(MOST * 4), rises = new Float32Array(MOST);
   let origin = [0, 0], size = [0, 0], ratio = 1, things = [];
   const isBody = host === document.body;
   const fit = () => {
@@ -125,11 +207,15 @@ export async function sheetOn(host, nodes) {
     canvas.width = Math.round(size[0] * ratio);
     canvas.height = Math.round(size[1] * ratio);
     Object.assign(canvas.style, { inlineSize: `${size[0]}px`, blockSize: `${size[1]}px`, insetInlineStart: isBody ? "0" : "calc(50% - 50vw)" });
+    arrange();
+  };
+  /** Measures where each thing stands and how far it is turned, and draws the map of them. */
+  const arrange = () => {
     things = nodes.filter((node) => node.offsetWidth).slice(0, MOST - 1).map((node) => outlineOf(node, [origin[0] - scrollX, origin[1] - scrollY])).filter(({ rises }) => rises > 0);
     const [columns, rows] = size.map((one) => Math.ceil(one / CELL) + 1), count = things.length;
     gl.useProgram(mapping);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
-    for (const [i, format, layout, type] of [[0, gl.R16F, gl.RED, gl.HALF_FLOAT], [1, gl.R8, gl.RED, gl.UNSIGNED_BYTE]]) {
+    for (const [i, format, layout, type] of [[0, gl.RG16F, gl.RG, gl.HALF_FLOAT], [1, gl.R8, gl.RED, gl.UNSIGNED_BYTE]]) {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.texImage2D(gl.TEXTURE_2D, 0, format, columns, rows, 0, layout, type, null);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, textures[i], 0);
@@ -137,6 +223,7 @@ export async function sheetOn(host, nodes) {
     gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
     const lists = { boxes: ({ x, y, wide, high }) => [x, y, wide, high], forms: ({ corner, turn }) => [corner, Math.cos(turn), Math.sin(turn), 0], bites: ({ cut }) => cut ?? [0, 0, 0, 0] };
     if (count) for (const [name, of] of Object.entries(lists)) gl.uniform4fv(gl.getUniformLocation(mapping, name), things.flatMap(of));
+    const flat = count ? Object.fromEntries(Object.entries(lists).map(([name, of]) => [name, things.flatMap(of)])) : {};
     gl.uniform1i(gl.getUniformLocation(mapping, "count"), count);
     gl.viewport(0, 0, columns, rows);
     gl.scissor(0, 0, columns, rows);
@@ -144,6 +231,7 @@ export async function sheetOn(host, nodes) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.useProgram(program);
+    for (const [name, list] of Object.entries(flat)) gl.uniform4fv(place(name), list);
     set("grid", columns, rows);
     set("high", canvas.height);
     set("ratio", ratio);
@@ -151,12 +239,33 @@ export async function sheetOn(host, nodes) {
   return {
     canvas,
     fit,
+    arrange,
+    /** Takes the four layers from aspects/relief.css. `recipe` is the computed shadow of a thing that is 10 px high, with the light from the top. */
+    follow(recipe) {
+      const layers = [...recipe.matchAll(/(color\([^)]*\)|\w+\([^)]*\)) ([-\d.]+)px ([-\d.]+)px ([-\d.]+)px/g)];
+      if (layers.length !== 4) throw new Error(`lamp: relief.css draws ${layers.length} shadows, and shade.js knows foot, key, ambient and lit`);
+      gl.uniform2fv(place("steps"), layers.flatMap(([, , , down, blur]) => [down / 10, blur / 20]));
+      gl.uniform4fv(place("inks"), layers.flatMap(([, ink]) => inkOf(ink)));
+    },
+    /** Reads how far each thing stands out at this moment. CSS moves the depth (formed.css). */
+    /* The physical lamp needs more height, since 7 px hardly throw a shade in real light. */
+    rise(share) {
+      things.forEach(({ node }, i) => { rises[i] = Number(getComputedStyle(node).getPropertyValue(node.matches(".tile, .sticker") ? "--thejase-formed-rise" : "--thejase-formed-now")) * share; });
+      gl.uniform1fv(place("rises"), rises);
+      set("highest", Math.max(0.1, ...rises));
+    },
+    /** The color that is printed on each thing, while somebody touches it. */
+    print(printOf) {
+      const prints = new Float32Array(MOST * 4);
+      things.forEach(({ node }, i) => prints.set(printOf(node), i * 4));
+      gl.uniform4fv(place("prints"), prints);
+    },
     color(tintOf) {
       things.forEach(({ node }, i) => tints.set(tintOf(node), i * 4));
       gl.uniform4fv(place("tints"), tints);
     },
-    draw({ at: [x, y], ...looks }) {
-      const from = Math.max(0, scrollY - origin[1] - 40), to = Math.min(size[1], scrollY - origin[1] + innerHeight + 40);
+    draw(isWhole, { at: [x, y], ...looks }) {
+      const [from, to] = isWhole ? [0, size[1]] : [Math.max(0, scrollY - origin[1] - 40), Math.min(size[1], scrollY - origin[1] + innerHeight + 40)];   // under a still lamp the whole page is drawn, so a scroll needs no new drawing
       if (to <= from) return;
       gl.scissor(0, Math.floor((size[1] - to) * ratio), canvas.width, Math.ceil((to - from) * ratio));
       set("lamp", x - origin[0], y - origin[1]);

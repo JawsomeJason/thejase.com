@@ -27,8 +27,10 @@ import { OTHER_THINGS, tableSheet, TABLE_THINGS } from "../../small-things/thing
 
 <style is:global>
   @layer page {
+    /* The sheet of the table begins behind the header, so no strip of another shade stands over it. */
     .labs-page > main > .table {
-      padding-block-start: calc(var(--thejase-spacing-topbar) + var(--thejase-spacing-md));
+      margin-block-start: calc(-1 * var(--thejase-spacing-header));
+      padding-block-start: calc(var(--thejase-spacing-header) + var(--thejase-spacing-topbar) + var(--thejase-spacing-md));
       > header { @media (width > 760px) { max-inline-size: 27vw } > p { max-inline-size: 24rem; margin-block-start: var(--thejase-spacing-sm); font-size: var(--thejase-text-lg); line-height: var(--thejase-leading-snug); text-wrap: pretty; > a { color: inherit; text-underline-offset: 0.1875rem } } }
     }
     .others {

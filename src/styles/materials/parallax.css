@@ -47,7 +47,7 @@
     --_layer-aside: calc(var(--thejase-light-x) * var(--_layer-out) * var(--thejase-parallax-spread) * var(--_layer-more));
     --_layer-down: calc(var(--thejase-light-y) * var(--_layer-out) * var(--thejase-parallax-spread) * var(--_layer-more));
     --_layer-fall: calc(var(--thejase-parallax-over) * var(--_layer-pull) * var(--thejase-parallax-spread) * var(--_layer-more));
-    --_layer-shade: calc(sin(var(--thejase-light-azimuth)) * -0.5 * var(--_layer-fall)) calc(cos(var(--thejase-light-azimuth)) * 0.5 * var(--_layer-fall)) var(--_layer-fall) rgb(10 16 40 / calc(var(--thejase-parallax-shade) * min(1, var(--_layer-pull))));
+    --_layer-shade: calc(sin(var(--thejase-light-azimuth) - var(--thejase-thing-turn, 0deg)) * -0.5 * var(--_layer-fall)) calc(cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn, 0deg)) * 0.5 * var(--_layer-fall)) var(--_layer-fall) rgb(10 16 40 / calc(var(--thejase-parallax-shade) * min(1, var(--_layer-pull))));
   }
   .is-pulled > :not(.parallax), .is-pulled .parallax > :not(.parallax) {
     transform-origin: var(--thejase-parallax-center, 50% 50%);
@@ -62,8 +62,8 @@
   .is-pulled *::part(shape) {
     --_layer-drop: calc(var(--_layer-out) * var(--thejase-parallax-spread) * var(--_layer-more));
     filter:
-      drop-shadow(calc(sin(var(--thejase-light-azimuth)) * -0.25 * var(--_layer-drop)) calc(cos(var(--thejase-light-azimuth)) * 0.25 * var(--_layer-drop)) calc(0.12 * var(--_layer-drop)) rgb(10 16 40 / calc(0.22 * min(1, var(--_layer-pull)))))
-      drop-shadow(calc(sin(var(--thejase-light-azimuth)) * -0.8 * var(--_layer-drop)) calc(cos(var(--thejase-light-azimuth)) * 0.9 * var(--_layer-drop)) calc(0.55 * var(--_layer-drop)) rgb(10 16 40 / calc(0.24 * min(1, var(--_layer-pull)))));
+      drop-shadow(calc(sin(var(--thejase-light-azimuth) - var(--thejase-thing-turn, 0deg)) * -0.25 * var(--_layer-drop)) calc(cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn, 0deg)) * 0.25 * var(--_layer-drop)) calc(0.12 * var(--_layer-drop)) rgb(10 16 40 / calc(0.22 * min(1, var(--_layer-pull)))))
+      drop-shadow(calc(sin(var(--thejase-light-azimuth) - var(--thejase-thing-turn, 0deg)) * -0.8 * var(--_layer-drop)) calc(cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn, 0deg)) * 0.9 * var(--_layer-drop)) calc(0.55 * var(--_layer-drop)) rgb(10 16 40 / calc(0.24 * min(1, var(--_layer-pull)))));
   }
   .is-pulled *::part(casts) { box-shadow: var(--_layer-shade) }
   /* It gets larger by as much as it moves, so its frame stays full. */

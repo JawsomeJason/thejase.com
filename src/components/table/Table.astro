@@ -63,7 +63,7 @@ const { names, stop } = labels.table;
 
   @layer page {
     .table {
-      --thejase-formed-sheet: #e6e8ea;   /* no-token: the field of the small things */
+      --thejase-formed-sheet: oklch(from var(--thejase-color-background) calc(l - 0.028) c h);   /* the field of the small things, a little darker than the paper */
       position: relative;
       max-inline-size: var(--thejase-container-wall);
       margin-inline: auto;
@@ -90,8 +90,7 @@ const { names, stop } = labels.table;
         --_down: var(--thejase-table-wide-down);
         position: absolute;
         inset: round(var(--_down) * var(--thejase-table-unit), 1px) auto auto round(var(--_along) * var(--thejase-table-unit), 1px);
-        rotate: var(--_askew, 0deg);   /* a thing and its name turn as one */
-        --thejase-light-azimuth: calc(330deg - var(--_askew, 0deg));   /* the still light does not turn with them */
+        rotate: var(--thejase-thing-turn);   /* a thing and its name turn as one, and aspects/relief.css takes the turn out of the shades */
 
         > .name { margin-block-start: calc(0.9 * var(--thejase-table-unit)); font: var(--thejase-font-weight-medium) max(var(--thejase-text-base), 1.1 * var(--thejase-table-unit)) / var(--thejase-leading-normal) var(--thejase-font-sans) }
         > .name > a { display: inline-block; padding-block: var(--thejase-spacing-xs); color: inherit; text-decoration: underline 1px color-mix(in srgb, currentcolor 35%, transparent); text-underline-offset: 0.1875rem; &:hover { text-decoration-color: currentcolor } }
@@ -103,20 +102,20 @@ const { names, stop } = labels.table;
       /* The name of the frame stands under its box, not under the hollow. */
       [data-thing="frame"] > .name { padding-inline-start: calc(10.5 * var(--thejase-table-unit)); @media (width <= 760px) { padding-inline-start: calc(32 * var(--thejase-table-unit)) } }
       [data-thing="thermostat"] > .sticker { view-transition-name: thing-thermostat }
-      [data-thing="weather"] { --_askew: 1.5deg; > .sticker { view-transition-name: thing-weather } }
-      [data-thing="answer"] { --_askew: 0.6deg; > .sticker { view-transition-name: thing-answer } }
-      [data-thing="task"] { --_askew: -1deg; > .sticker { view-transition-name: thing-task } }
-      [data-thing="color"] { --_askew: 2deg; > .sticker { view-transition-name: thing-color } }
+      [data-thing="weather"] { --thejase-thing-turn: 1.5deg; > .sticker { view-transition-name: thing-weather } }
+      [data-thing="answer"] { --thejase-thing-turn: 0.6deg; > .sticker { view-transition-name: thing-answer } }
+      [data-thing="task"] { --thejase-thing-turn: -1deg; > .sticker { view-transition-name: thing-task } }
+      [data-thing="color"] { --thejase-thing-turn: 2deg; > .sticker { view-transition-name: thing-color } }
       [data-thing="lcars"] > .sticker { view-transition-name: thing-lcars }
       [data-thing="menu"] > .sticker { view-transition-name: thing-menu }
-      [data-thing="film"] { --_askew: 1.5deg; > .sticker { --thejase-table-corner: calc(1 * var(--thejase-table-unit)); view-transition-name: thing-film } }
+      [data-thing="film"] { --thejase-thing-turn: 1.5deg; > .sticker { --thejase-table-corner: calc(1 * var(--thejase-table-unit)); view-transition-name: thing-film } }
       [data-thing="frame"] > .sticker { view-transition-name: thing-frame }
-      [data-thing="foil"] { --_askew: -4deg; > .sticker { view-transition-name: thing-foil } }
-      [data-thing="hologram"] { --_askew: 2.5deg; > .sticker { view-transition-name: thing-hologram } }
+      [data-thing="foil"] { --thejase-thing-turn: -4deg; > .sticker { view-transition-name: thing-foil } }
+      [data-thing="hologram"] { --thejase-thing-turn: 2.5deg; > .sticker { view-transition-name: thing-hologram } }
       [data-thing="invite"] > .sticker { view-transition-name: thing-invite }
       [data-thing="globe"] > .sticker { view-transition-name: thing-globe }
       [data-thing="keyboard"] > .sticker { view-transition-name: thing-keyboard }
-      [data-thing="strip"] { --_askew: -1.5deg; > .sticker { view-transition-name: thing-strip } }
+      [data-thing="strip"] { --thejase-thing-turn: -1.5deg; > .sticker { view-transition-name: thing-strip } }
 
 
       > .stop {

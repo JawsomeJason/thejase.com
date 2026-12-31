@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import sharp from "sharp";
 import { after, before, test } from "node:test";
 import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -47,9 +48,11 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
 
     await t.test("the gray ground reaches both sides of a very wide window", async () => {
       const page = await open("/labs/", { viewport: { width: 3078, height: 1324 }, reducedMotion: "reduce" });
-      const shot = (x) => page.screenshot({ clip: { x, y: 600, width: 8, height: 8 } });
+      /* The light and the threads of the paper differ from place to place, and this is about the ground under them. */
+      await page.addStyleTag({ content: ":root { --thejase-paper-light: none !important; --thejase-paper-grain: none !important }" });
+      const shot = async (x) => (await sharp(await page.screenshot({ clip: { x, y: 600, width: 8, height: 8 } })).stats()).channels.map(({ mean }) => mean);
       const [left, inside, right] = [await shot(4), await shot(450), await shot(3066)];
-      assert.ok(left.equals(inside) && right.equals(inside), "it is cut off");
+      for (const side of [left, right]) assert.ok(side.every((mean, at) => Math.abs(mean - inside[at]) <= 1), `it is cut off: ${side} beside ${inside}`);
     });
 
     for (const width of [1512, 1280, 390])

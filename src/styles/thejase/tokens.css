@@ -2,9 +2,22 @@
    The prefix keeps them out of the exhibits, because custom properties pass through a shadow root. */
 @layer tokens {
   :root {
-    --thejase-color-background: #fff;
+    /* The paper of the site. styles/materials/paper.css holds its light and its grains, and the other papers. */
+    --thejase-color-background: #f1f0ef;
+    --thejase-paper-light: var(--thejase-paper-light-warm);
+    --thejase-paper-grain: var(--thejase-paper-grain-linen);
+    --thejase-paper-hills: 0;
+    /* A grain is one picture of a small piece of the sheet, drawn at one or two dots for each px. It loads only when it is chosen. */
+    --thejase-paper-light-warm: radial-gradient(150% 135% at 10% -10%, #fffaf7, #fbf5f2 35%, #efe8e5 75%, #e6dedb);
+    --thejase-paper-grain-linen: url("../../assets/paper/linen.webp?no-inline") 0 0 / 192px;
+    --thejase-paper-grain-laid: url("../../assets/paper/laid.webp?no-inline") 0 0 / 192px;
+    --thejase-paper-grain-tooth: url("../../assets/paper/tooth.webp?no-inline") 0 0 / 256px;
+    --thejase-paper-grain-cotton: url("../../assets/paper/cotton.webp?no-inline") 0 0 / 240px;
+    --thejase-paper-grain-flecks: url("../../assets/paper/flecks.webp?no-inline") 0 0 / 384px;
+    --thejase-paper-grain-fine: url("../../assets/paper/fine.webp?no-inline") 0 0 / 256px;
+    --thejase-paper-grain-pressed: url("../../assets/paper/pressed.webp?no-inline") 0 0 / 320px;
     --thejase-color-text: #161616;
-    --thejase-color-text-muted: #595959;
+    --thejase-color-text-muted: #4a4a4a;
     --thejase-color-border: color-mix(in oklab, var(--thejase-color-text) 12%, var(--thejase-color-background));
 
     --thejase-color-brand: var(--thejase-color-background);
@@ -86,6 +99,13 @@
 
     /* How far a thing stands out of the paper. */
     --thejase-elevation-low: 3;
+    --thejase-elevation-middle: 8;
+    --thejase-elevation-high: 11;
+    /* The lamp over the tiles and the small things, described in styles/materials/light.css. */
+    --thejase-lamp-model: physical;
+    --thejase-lamp-height: 220;
+    --thejase-lamp-size: 24;
+    --thejase-lamp-share: 0.36;
 
     --thejase-container-wall: 2200px;
     --thejase-container-form: 60rem;

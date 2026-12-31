@@ -22,10 +22,10 @@ const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase
     <div class="trial">
       <ul><Tile company="brightwheel" /></ul>
       <form>
-        {say.sliders.map(({ option, label, says, most, start }) => (
+        {say.sliders.map(({ option, label, says, least = 0, most, start }) => (
           <label data-option={option}>
             <span>{label} <output>{start}</output></span>
-            <input type="range" min="0" max={most} step="0.05" value={start} aria-describedby={`says${option}`} />
+            <input type="range" min={least} max={most} step={most > 20 ? 1 : 0.02} value={start} aria-describedby={`says${option}`} />
             <small id={`says${option}`}>{says}</small>
           </label>
         ))}
@@ -69,7 +69,7 @@ const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase
 <style is:global>
   @layer page {
     /* The lamp hangs only over a page that a mouse can move on, so its options wait for it. */
-    :root:not([data-lamp]) .trial [data-option^="--thejase-light-"] { display: none }
+    :root:is(:not([data-lamp]), [data-lamp="still"]) .trial [data-option^="--thejase-lamp-"] { display: none }
     .trial {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);

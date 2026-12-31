@@ -20,7 +20,7 @@
   "color": {
     "title": "Color",
     "description": "The company colors and the page colors of thejase.com, with contrast ratios.",
-    "says": "The page uses white, near-black, and two grays. All other color comes from a company.",
+    "says": "The page uses one warm, pale paper, near-black, and two grays. All other color comes from a company.",
     "ground": "Company colors in a component",
     "groundSays": "A component reads two properties: one for the color behind it, and one for its text and lines. `data-brand` sets both. Without it, they are the page colors.",
     "companies": "Company colors",
@@ -743,13 +743,6 @@
         "start": 1
       },
       {
-        "option": "--thejase-formed-tint",
-        "label": "Color in the shade",
-        "says": "How much of its color the tile throws onto the paper while somebody touches it",
-        "most": 1,
-        "start": 0.7
-      },
-      {
         "option": "--thejase-formed-bevel",
         "label": "Curved edge",
         "says": "A curve inside the edge while somebody touches the tile, instead of the shade on the paper",
@@ -778,18 +771,28 @@
         "start": 1
       },
       {
-        "option": "--thejase-light-height",
+        "option": "--thejase-lamp-height",
         "label": "Height of the lamp",
         "says": "A lamp hangs at the mouse, over the whole page. The lower it hangs, the longer the shades get.",
-        "most": 300,
-        "start": 130
+        "least": 60,
+        "most": 700,
+        "start": 220
       },
       {
-        "option": "--thejase-light-over",
-        "label": "Rise over a tile",
-        "says": "How far the lamp rises when the mouse goes onto a tile, in heights of the tile.",
-        "most": 12,
-        "start": 8
+        "option": "--thejase-lamp-size",
+        "label": "Size of the lamp",
+        "says": "A small lamp cuts sharp shades, and a large one makes them soft.",
+        "least": 2,
+        "most": 90,
+        "start": 24
+      },
+      {
+        "option": "--thejase-lamp-share",
+        "label": "Lamp or room",
+        "says": "How much of the light comes from the lamp and not from the room.",
+        "least": 0.1,
+        "most": 0.8,
+        "start": 0.36
       },
       {
         "option": "--thejase-pull-speed",

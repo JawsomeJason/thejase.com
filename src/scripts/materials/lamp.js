@@ -6,12 +6,12 @@ const TILE = 10;
 const HOME_LEAN = 0.0042;
 
 const NOT_ON_PAPER = "dialog, [popover], .screen";
-const STEP = 12;
+const STEP = 2;
 const SMALL = "a, button, input, textarea, .strip, .is-pressed-in, :is(a, button) > *";
 
-const DARKEST = 0.3;
 const PALE = 0.4;
 
+const turning = new Set(), sinking = new Set();
 const sheets = [], small = new Map(), inView = new Set(), lit = new Set();
 let styles;
 const read = (name) => Number(styles.getPropertyValue(name));
@@ -36,11 +36,35 @@ const tintOf = (node) => {
   return [...partsOf(style.getPropertyValue("--thejase-color-brand") || "#000").map((part) => part * 0.8), tint * pull];
 };
 
-function draw() {
+/* What the page says about its lamp (styles/materials/light.css). It is read again on the event look and when the page changes its size. */
+let isPhysical = true, high = 220, size = 24, part = 0.36, isStill = false;
+const readLamp = () => {
+  const root = getComputedStyle(page), number = (name) => Number(root.getPropertyValue(name));
+  const grazes = !isStill && number("--thejase-paper-hills") > 0;
+  if (grazes || "grazes" in page.dataset) import("./graze.js").then(({ graze }) => graze(grazes));
+  [isPhysical, high, size, part] = [root.getPropertyValue("--thejase-lamp-model") === "physical", number("--thejase-lamp-height"), number("--thejase-lamp-size"), number("--thejase-lamp-share")];
+  if (isPhysical) page.dataset.draws = "paper"; else delete page.dataset.draws;   // the drawing holds the paper of the tiles too
+};
+/* Where the light comes from while the lamp stands still: far up at the top left. */
+const SUN = [-0.33, -0.57, 0.75];
+/* The lamp as a thing in space. While no mouse is here it goes far up to the top left, and there half of its light still arrives in the middle of the window. */
+const physics = () => {
+  if (!isPhysical) return { physical: 0, sun: [0, 0, 0] };
+  if (isStill) return { physical: 1, sun: SUN, tall: 1700, size: 60, share: part, gain: 1 };
+  const tall = high * (1700 / high) ** (1 - near), middle = Math.hypot(scrollX + innerWidth / 2 - lamp[0], scrollY + innerHeight / 2 - lamp[1]);
+  const arrives = tall ** 3 / Math.hypot(tall, middle) ** 3;
+  return { physical: 1, sun: [0, 0, 0], tall, size: size * (tall / high), share: part, gain: 1 + (0.5 / arrives - 1) * (1 - near) };
+};
+const printOf = (node) => {
+  const pull = Math.max(0, Math.min(1, Number(node.style.getPropertyValue("--thejase-pull"))));
+  return pull ? [...partsOf(getComputedStyle(node).getPropertyValue("--thejase-formed-print")), 1] : [0, 0, 0, 0];
+};
+
+function draw(isWhole = false) {
   const height = read("--thejase-light-now"), reach = read("--thejase-light-reach");
   const steep = Math.min(0.8, TILE / Math.max(height - TILE, 1));
   const lean = HOME_LEAN + (steep - HOME_LEAN) * near;
-  for (const sheet of sheets) sheet.draw({ at: lamp, lean, reach, soft: 0.95 - 0.61 * near, dark: 0.17 + (DARKEST - 0.17) * near, far: 1 + (PALE - 1) * near, wide: Math.hypot(innerWidth, innerHeight), foot: 0.07 + 0.03 * near, ink: [0.16, 0.18, 0.3] });
+  for (const sheet of sheets) sheet.draw(isWhole, { ...physics(), paper: sheet.paper, at: lamp, lean, reach, far: 1 + (PALE - 1) * near, wide: Math.hypot(innerWidth, innerHeight) });
 }
 function turn() {
   const places = [...inView].map((node) => [node, node.getBoundingClientRect()]);
@@ -53,6 +77,10 @@ function turn() {
     else node.style.setProperty(light, `${angle}deg`);
   }
 }
+function recolor() {
+  if (isDirty) for (const sheet of sheets) { sheet.color(tintOf); sheet.print(printOf); }
+  isDirty = false;
+}
 function frame(now) {
   const share = 1 - Math.exp(-Math.min(now - (then ?? now - 16), 50) / WEIGHT_MS), slow = 1 - (1 - share) ** 0.45;
   then = now;
@@ -60,11 +88,12 @@ function frame(now) {
   const to = isHome ? home() : goal, [x, y] = [to[0] - lamp[0], to[1] - lamp[1]], isThere = Math.hypot(x, y) < 0.4 && Math.abs(Number(!isHome) - near) < 0.004;
   lamp = isThere ? [...to] : [lamp[0] + x * share, lamp[1] + y * share];
   near = isThere ? Number(!isHome) : near + (Number(!isHome) - near) * slow;
-  if (isDirty) for (const sheet of sheets) sheet.color(tintOf);
-  isDirty = false;
+  if (turning.size) for (const sheet of sheets) sheet.arrange();
+  recolor();
+  if (sinking.size) for (const sheet of sheets) sheet.rise(isPhysical ? 1 : 0.64);
   draw();
   turn();
-  if (isThere && !isRising) then = undefined;
+  if (isThere && !isRising && !sinking.size && !turning.size) then = undefined;
   else ask();
 }
 function ask() {
@@ -87,7 +116,11 @@ async function start() {
   for (const [host, nodes] of hosts) {
     const sheet = await sheetOn(host, nodes);
     if (!sheet) return;
-    host.append(sheet.canvas);
+    /* A thing that nobody sees tells the recipe of the relief on this ground (aspects/relief.css). */
+    const recipe = Object.assign(document.createElement("i"), { className: "relief-recipe" });
+    sheet.recipe = getComputedStyle(recipe, "::before");
+    sheet.host = host;
+    host.append(sheet.canvas, recipe);
     sheets.push(sheet);
   }
   const views = new IntersectionObserver((entries) => { for (const { target, isIntersecting } of entries) inView[isIntersecting ? "add" : "delete"](target); });
@@ -100,9 +133,9 @@ async function start() {
   const [{ canvas }] = sheets;
   styles = getComputedStyle(canvas);
   lamp = home();
-  const fit = () => { for (const sheet of sheets) { sheet.fit(); sheet.color(tintOf); } draw(); };
+  const fit = () => { readLamp(); for (const sheet of sheets) { sheet.fit(); sheet.paper = partsOf(sheet.host === document.body ? getComputedStyle(document.body).backgroundColor : getComputedStyle(sheet.host, "::before").backgroundColor); sheet.follow(sheet.recipe.boxShadow); sheet.rise(isPhysical ? 1 : 0.64); sheet.color(tintOf); sheet.print(printOf); } draw(isStill); };
   fit();
-  page.dataset.lamp = "";
+  page.dataset.lamp = isStill ? "still" : "";
   let refits, isFirst = true;
   const refit = () => { refits ??= requestAnimationFrame(() => { refits = undefined; fit(); }); };
   const sizes = new ResizeObserver(() => {
@@ -113,6 +146,9 @@ async function start() {
   const isStuck = (node) => node && (/sticky|fixed/.test(getComputedStyle(node).position) || isStuck(node.parentElement));
   if (things.some(isStuck)) addEventListener("scroll", refit, { passive: true });
   for (const node of [document.body, ...things]) sizes.observe(node);
+  addEventListener("look", refit);   // somebody chose another paper or another lamp
+  addEventListener("pull", () => { isDirty = true; if (isStill) requestAnimationFrame(() => { recolor(); draw(); }); else ask(); });
+  if (isStill) return;
   addEventListener("pointermove", ({ clientX, clientY, pointerType }) => { if (pointerType !== "touch" && !isTyping()) { page.dataset.lamp = "mouse"; carry(clientX, clientY); } }, { passive: true });
   document.addEventListener("pointerleave", () => { if (!isTyping()) { isHome = true; ask(); } });
   addEventListener("focusin", ({ target }) => {
@@ -122,14 +158,24 @@ async function start() {
     carry(left + width / 2, top + height / 2);
   });
   addEventListener("scroll", ask, { passive: true });
-  addEventListener("pull", () => { isDirty = true; ask(); });
+  /* While a thing turns or is pressed, it is measured again in each frame. */
+  for (const kind of ["transitionrun", "transitionend", "transitioncancel"]) document.addEventListener(kind, ({ propertyName, target }) => {
+    const moving = { "--thejase-thing-turn": turning, "--thejase-formed-rise": sinking }[propertyName];
+    if (!moving) return;
+    if (kind === "transitionrun") moving.add(target);
+    else if (moving.delete(target)) refit();
+    ask();
+  });
   for (const kind of ["transitionrun", "transitionend", "transitioncancel"]) canvas.addEventListener(kind, ({ propertyName }) => {
     if (propertyName !== "--thejase-light-now") return;
     isRising = kind === "transitionrun";
     ask();
   });
 }
-if (!calm.matches && !touch.matches && !plain.matches && document.querySelector(".formed")) {
-  if (document.readyState === "complete") start();
-  else addEventListener("load", start, { once: true });
+/* A phone and reduced motion get the same paper under a lamp that stands still. It is drawn when the page has nothing else to do, and again only when the page or its look changes. */
+if (!plain.matches && document.querySelector(".formed")) {
+  isStill = calm.matches || touch.matches;
+  const begin = isStill ? () => (globalThis.requestIdleCallback ?? setTimeout)(start) : start;
+  if (document.readyState === "complete") begin();
+  else addEventListener("load", begin, { once: true });
 }

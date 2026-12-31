@@ -63,7 +63,10 @@ export function unusedParts(sources) {
     for (const { name: property } of properties) if (!others.includes(`${property}:`)) problems.push(`No page of the site sets ${property} of ${name}.`);
   }
   const all = site.map(([, text]) => text).join("\n");
+  const isRead = (token) => new RegExp(`var\\(${token}\\b(?!-)|getPropertyValue\\("${token}"\\)|number\\("${token}"\\)`).test(all);
+  /* --x-one is a choice of --x, when the site reads --x and its value is another --x-…: only one of them is in use at a time. */
+  const isChoice = (token) => { const of = all.match(/^ *(--[\w-]+): var\(\1-[\w-]+\);/gm)?.map((line) => line.trim().split(":")[0]).find((name) => token.startsWith(`${name}-`)); return Boolean(of) && isRead(of); };
   for (const [, token] of sources["src/styles/thejase/tokens.css"].matchAll(/^\s+(--thejase-[\w-]+):/gm))
-    if (!new RegExp(`var\\(${token}\\b(?!-)`).test(all)) problems.push(`No page of the site uses the token ${token}.`);
+    if (!isRead(token) && !isChoice(token)) problems.push(`No page of the site uses the token ${token}.`);
   return [...new Set(problems)].map((problem) => `${problem} Use it, or take it out.`);
 }

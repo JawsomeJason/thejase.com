@@ -1,0 +1,34 @@
+/* paper: the sheet that the whole page is pressed out of. Set these on <html>, then send window the event look, and the lamp reads them again.
+   --thejase-color-background  the color of the paper, a token. #f1f0ef
+   --thejase-paper-light       a light that falls on the whole window: none, or var(--thejase-paper-light-warm). The warm one
+   --thejase-paper-grain       the grain: none, or var(--thejase-paper-grain-…) with linen, fine, pressed, tooth, laid, cotton or flecks. Linen
+   --thejase-paper-hills       1 shows hills that only the lamp makes visible (scripts/materials/graze.js). Take no grain with it. 0
+   A grain loads when it is chosen, and no other one does.
+   A company page keeps its white. In forced colors, with more contrast and in print the light and the grain go.
+   Papers to choose from, without the warm light: #ebebeb plain, #efebeb rose, #ebe6e3 stone, #e9ecf0 cool, #fff9fb rosy white.
+   Owns ::after of body, and the background of all that is made of the paper. */
+@property --thejase-paper-hills { syntax: "<number>"; inherits: true; initial-value: 0 }
+
+@layer materials {
+  body:not(.company) { background: var(--thejase-paper-grain), var(--thejase-color-background) }
+  .table::before { background: var(--thejase-paper-grain), var(--thejase-formed-sheet) }
+  /* The light lies on the paper and on what the lamp draws there, and under all things: a thing with a surface of its own keeps its colors. */
+  body:not(.company)::after { content: ""; position: fixed; z-index: -1; inset: 0; background: var(--thejase-paper-light); mix-blend-mode: multiply; pointer-events: none }
+  /* What is made of the paper and lies above that light brings the light along: the header, a button of the color of the paper, the open menu, the open form, a field, and a tile that no lamp draws. In an example of a company a button stands on the color of that company. */
+  body:not(.company) .top { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-color-background); background-blend-mode: normal, multiply }
+  body:not(.company) .button[data-variant="secondary"]:not([data-brand] *)::before { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-surface); background-blend-mode: normal, multiply }
+  body:not(.company) :is(.site-menu > [popover] > .formed, .ask[data-open]) { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-color-background); background-blend-mode: normal, multiply }
+  body:not(.company) .formed-inside.formed:is(input, textarea) { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-formed-print); background-blend-mode: normal, multiply }
+  :root:not([data-draws="paper"]) body:not(.company) :is(.tile, .sticker).formed::before { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-formed-print); background-blend-mode: normal, multiply }
+
+  /* Over a lit sheet a header that stays would be a flat strip. So it is clear at the top of a page, and gets its ground once the page moves under it, as bright as the sheet is away from the lamp. */
+  :root[data-draws="paper"] body:not(.company, .home) .top { --_ground: oklch(from var(--thejase-color-background) calc(l * 0.92) c h); animation: paper-top linear both; animation-timeline: scroll(root); animation-range: 0 48px }
+
+  body.company { --thejase-color-background: white }
+  @media (forced-colors: active), (prefers-contrast: more), print {
+    body { --thejase-color-background: white; background: var(--thejase-color-background) }
+    body::after { content: none !important }
+    .top, .table::before, :is(.tile, .sticker).formed::before, .button::before, .formed-inside:is(input, textarea), .site-menu > [popover] > .formed, .ask[data-open] { background-image: none !important }
+  }
+}
+@keyframes paper-top { from { background: none } to { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--_ground) } }

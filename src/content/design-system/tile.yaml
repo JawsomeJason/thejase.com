@@ -12,7 +12,7 @@ needs:
   - Put the `Page` component around the page. It loads the color, the typeface, and the fonts.
 parts:
   - name: Ground
-    says: White paper at rest, and foil in the color of the company when the tile is open.
+    says: The paper of the page at rest, and foil in the color of the company when the tile is open.
   - name: Cut corner
     says: On the home page, some tiles have a corner cut out for the next tile. The two curves have the same center, so the gap has the same width everywhere.
   - name: Logo

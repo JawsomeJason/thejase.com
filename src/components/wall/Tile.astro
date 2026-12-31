@@ -31,7 +31,7 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
 ---
 
 <li {...native} class:list={["tile branded tiled formed formed-inside", className, cut]} id={id} data-brand={company}>
-  {cut.length > 0 && <><i class="formed-foot"><i /><i /><i /><i /><i /></i><i class="formed-notch" /></>}
+  {cut.length > 0 && <i class="formed-foot"><i /><i /><i /><i /><i /></i>}
   <a class="parallax" href={addressOf(company)}>
     <span class="visually-hidden">{name}</span>
     <div class="face parallax" aria-hidden="true">

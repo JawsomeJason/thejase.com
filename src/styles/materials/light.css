@@ -1,10 +1,19 @@
 /* light: a small lamp hangs low over the page, at the mouse. scripts/materials/lamp.js carries it, and shade.js draws all shades of the page for it.
-   Without a mouse, with reduced motion and without a graphics card it stands still at the top left, and the shades are those of formed.css. The height, over and reach are set on :root.
-   --thejase-light-height     how high the lamp hangs over the paper, in px without a unit. A tile is 10 high, and a lower lamp makes longer shades. 130
+   Without a mouse and with reduced motion it stands still at the top left. Without a graphics card CSS draws the shades (aspects/relief.css). The height, over and reach are set on :root, for the lamp model drawn.
+   --thejase-light-height     how high the lamp hangs over the paper, in px without a unit. A tile is 11 high, and a lower lamp makes longer shades. 130
    --thejase-light-over       how far the lamp rises over a thing, in heights of that thing. 0 keeps it level, and at 1 it keeps its distance. 8
    --thejase-light-now        is for reading: the height of this moment, while the lamp rises and sinks
    --thejase-light-reach      how long a shade may get, in px without a unit. 130
    The side and the height of the still light are in aspects/contract.css. */
+/* The lamp of the tiles and of the small things. Set these on <html>, then send window the event look, and the lamp reads them again.
+   --thejase-lamp-model       physical: a real lamp over a real sheet, by the laws of light. drawn: shades by taste, from aspects/relief.css. physical
+   --thejase-lamp-height      how high the physical lamp hangs over the paper, in px without a unit, from 60 to 700. 220
+   --thejase-lamp-size        how large it is, from 2 to 90. A small one cuts sharp shades. 24
+   --thejase-lamp-share       how much of the light is the lamp's and not the room's, from 0.1 to 0.8. 0.36 */
+@property --thejase-lamp-model { syntax: "physical | drawn"; inherits: true; initial-value: physical }
+@property --thejase-lamp-height { syntax: "<number>"; inherits: true; initial-value: 220 }
+@property --thejase-lamp-size { syntax: "<number>"; inherits: true; initial-value: 24 }
+@property --thejase-lamp-share { syntax: "<number>"; inherits: true; initial-value: 0.36 }
 @property --thejase-light-height { syntax: "<number>"; inherits: true; initial-value: 130 }
 @property --thejase-light-over { syntax: "<number>"; inherits: true; initial-value: 8 }
 @property --thejase-light-reach { syntax: "<number>"; inherits: true; initial-value: 130 }

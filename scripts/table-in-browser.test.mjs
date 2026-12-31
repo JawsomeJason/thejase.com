@@ -111,7 +111,8 @@ for (const engine of ["chromium", "webkit", "firefox"])
             return turn;
           };
           const angle = angleOf(thing.querySelector(".sticker"));
-          const light = parseFloat(getComputedStyle(thing.querySelector(".sticker")).getPropertyValue("--thejase-light-azimuth"));
+          /* Each shade takes the turn out of the light (formed.css, aspects/relief.css). lamp-in-browser measures it on the screen. */
+          const style = getComputedStyle(thing.querySelector(".sticker")), light = parseFloat(style.getPropertyValue("--thejase-light-azimuth")) - parseFloat(style.getPropertyValue("--thejase-thing-turn"));
           return { name: thing.dataset.thing, angle, ofName: angleOf(thing.querySelector(".name a")), light: light + angle };
         }));
         assert.ok(things.some(({ angle }) => angle), "nothing is turned");

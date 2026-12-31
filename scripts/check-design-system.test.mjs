@@ -34,6 +34,8 @@ test("what nobody uses is named", () => {
     [{ ...sources, [button]: sources[button].replace('"primary" | "secondary" | "tertiary"', '"primary" | "secondary" | "tertiary" | "loud"') }, /uses variant="loud" of Button/],
     [{ ...sources, [button]: sources[button].replace("type Look = {", "type Look = {\n  /** Words. */\n  hint?: string;") }, /passes the prop hint of Button/],
     [{ ...sources, [tokens]: sources[tokens].replace(":root {", ":root {\n    --thejase-color-accent: #c00;") }, /uses the token --thejase-color-accent/],
+    [{ ...sources, [tokens]: sources[tokens].replace(":root {", ":root {\n    --thejase-lamp-hue: 3;") }, /uses the token --thejase-lamp-hue/],
+    [{ ...sources, [tokens]: sources[tokens].replace(":root {", ":root {\n    --thejase-ink: var(--thejase-ink-dark);\n    --thejase-ink-blue: #00c;") }, /uses the token --thejase-ink-blue/],
   ];
   for (const [state, message] of cases) assert.match(unusedParts(state).join("\n"), message);
 });
