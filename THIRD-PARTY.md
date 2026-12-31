@@ -38,6 +38,8 @@ TeX Gyre Schola, as "Hunters Alley Schola", by GUST e-foundry, is under the [GUS
 
 The icons of the site are from [Lucide](https://lucide.dev/) through `@lucide/astro`, Copyright (c) 2026 Lucide Icons and Contributors, under the [ISC license](https://github.com/lucide-icons/lucide/blob/main/LICENSE). Icons inside an exhibit belong to the design of that product.
 
+The check marks, arrows and signs in `src/exhibits/clover-health/` are from [Font Awesome 4.7](https://fontawesome.com/v4/) by Dave Gandy, under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt).
+
 ## Photos and footage
 
 | What | From | License |

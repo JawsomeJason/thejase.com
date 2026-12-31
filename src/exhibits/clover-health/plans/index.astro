@@ -1,0 +1,14 @@
+---
+import fonts from "../shared/fonts.css?inline";
+import { page } from "./page.js";
+import sheet from "./sheet.css?inline";
+
+/** Fonts belong to the document, so the page writes these rules in its head. */
+export { fonts };
+export const address = "www.cloverhealth.com";
+export const date = "2018-10";
+export const height = 860;
+const html = page.replace('<template shadowrootmode="open">', (root) => `${root}<style>${sheet}</style>`);
+---
+
+<Fragment set:html={html} />

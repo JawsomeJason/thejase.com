@@ -223,6 +223,24 @@
           "caption": "Clover Health's home page."
         },
         {
+          "id": "plans",
+          "title": "Comparing plans",
+          "text": "I worked on the table that compares the plans in one area. Each column is a plan, and each row says which of them have a benefit. The name of a benefit moves above its row when the window is too narrow, so the plans stay side by side.",
+          "caption": "Comparing four plans."
+        },
+        {
+          "id": "documents",
+          "title": "Finding documents",
+          "text": "I worked on the finders for plan documents and for the list of covered drugs. A state and a year show only what applies there. I also worked on the navigation, which leads from one finder to the other.",
+          "caption": "Finding plan documents by state and year."
+        },
+        {
+          "id": "plan-cards",
+          "title": "Plan details",
+          "text": "I worked on the plan cards and their filter. A ZIP code shows the plans of that county.",
+          "caption": "Finding plans by ZIP code."
+        },
+        {
           "id": "paste",
           "title": "Pasting claims",
           "text": "I built a way for an internal team to paste claims from a spreadsheet, with no file to save, search for and upload. I had watched some of them struggle with files. It was out of scope, so I made a small version and showed it to them. They loved it, design added it, and I coded the rest.",
@@ -245,6 +263,12 @@
           "id": "system",
           "title": "Design system",
           "text": "I helped split the interface into components that several products could use. In 2018 I built headings that set their own level, h1 to h6, from where a component stands.",
+          "caption": ""
+        },
+        {
+          "id": "form-builder",
+          "title": "Form Builder",
+          "text": "I helped build and style Form Builder, the shared form library of Clover.",
           "caption": ""
         }
       ],

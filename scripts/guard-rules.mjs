@@ -49,7 +49,7 @@ export const RULES = [
   [/^src\/components\/Lesson\.astro$|^src\/content\/raised-button\//, ["raised-button-in-browser", "labs-index", "check-pages", "words-whole-in-browser"]],
   [/^src\/(?:components\/table|scripts\/table)\/|^src\/pages\/labs\//, [...TABLE, { file: "small-things", names: "^a " }, "pages-in-browser", "check-pages", "words-whole-in-browser"]],
 
-  [/^src\/exhibits\/clover-health\//, ["clover-health-in-browser", ...EXHIBITS]],
+  [/^src\/exhibits\/clover-health\//, ["clover-health-in-browser", "clover-plans-in-browser", "clover-menu-in-browser", "clover-finders-in-browser", ...EXHIBITS]],
   [/^src\/exhibits\/pagerduty\//, ["pagerduty-in-browser", ...EXHIBITS]],
   [/^src\/exhibits\/travel-channel\//, ["travel-channel-in-browser", ...EXHIBITS]],
   [/^src\/exhibits\/hgtv\/home-page\//, ["hgtv-home-in-browser", ...EXHIBITS]],

@@ -1,0 +1,61 @@
+---
+import fonts from "../shared/fonts.css?inline";
+import { filter } from "../shared/filter/markup.js";
+import { header } from "../shared/site-header/header.js";
+import formulary from "./formulary.html?raw";
+import planDocuments from "./plan-documents.html?raw";
+import sheet from "./sheet.css?inline";
+
+/** Fonts belong to the document, so the page writes these rules in its head. */
+export { fonts };
+export const address = "www.cloverhealth.com";
+export const date = "2018-12";
+export const height = 760;
+
+const STATES = { AZ: "Arizona", GA: "Georgia", NJ: "New Jersey", PA: "Pennsylvania", SC: "South Carolina", TN: "Tennessee", TX: "Texas" };
+const fieldsOf = (id: string, state?: string) => `<div><label for="${id}-state">State</label>
+<select id="${id}-state" name="state" required><option value=""></option>${Object.entries(STATES).map(([short, name]) => `<option value="${short}"${short === state ? " selected" : ""}>${name}</option>`).join("")}</select></div>
+<div><label for="${id}-year">Year</label>
+<select id="${id}-year" name="year" required><option value=""></option><option>2018</option><option selected>2019</option></select></div>`;
+
+const pages = [
+  filter({
+    id: "plan-documents",
+    title: "Plan Documents",
+    text: "Here you’ll find additional details about Clover’s plans. Please select the year you want to see the documents for.",
+    fields: fieldsOf("plan-documents", "NJ"),
+    button: "Show plan documents",
+    none: ["No plan documents.", "We don’t have a plan for this area and plan year."],
+    unset: ["No service area has been selected.", "Select a state and year to see the plan documents in that service area."],
+    items: planDocuments,
+    isOpenAtFirst: (tag: string) => tag.includes('data-state="NJ" data-year="2019"'),
+  }),
+  filter({
+    id: "formulary",
+    title: "Formulary (Pharmacy and Part D)",
+    text: "The formulary is a list of drugs Clover covers for medically necessary purposes. Clover also partners with in-network pharmacies, which may provide medications at a lower cost.",
+    fields: fieldsOf("formulary"),
+    button: "Show formulary",
+    none: ["No formulary information.", "We don’t have a plan for this area and plan year."],
+    unset: ["No service area has been selected.", "Select a state and year to see the formulary in that service area."],
+    items: formulary,
+  }).replace("<section ", "<section hidden "),
+];
+const html = `<div class="old-site" data-site="clover-health-documents"><template shadowrootmode="open"><style>${sheet}</style><div class="site">${header("plan-documents")}<main class="content">${pages.join("")}</main></div></template></div>`;
+---
+
+<Fragment set:html={html} />
+<script>
+  const host = document.querySelector<HTMLElement>('[data-site="clover-health-documents"]')!;
+  const near = new IntersectionObserver(
+    async (seen, watch) => {
+      if (!seen.some(({ isIntersecting }) => isIntersecting)) return;
+      watch.disconnect();
+      await import("./start.js");
+      host.dataset.ready = "";
+      host.dispatchEvent(new CustomEvent("exhibit", { bubbles: true, detail: {} }));
+    },
+    { rootMargin: "100% 0px" },
+  );
+  whenShown(() => near.observe(host));
+</script>

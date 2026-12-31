@@ -12,8 +12,8 @@ const ROW_PX = 60;
 const MAY_SLIDE = "[aria-label=Categories] > ul";
 const MOST_EMPTY_IN_A_PIECE_PX = 48;
 const PAGES_AT_ONCE = 6;
-/** What has no script, so it never says that it is ready: the old home pages, and the headings of Humu. */
-const STILL = ".old, .section-headings";
+/** What has no script, so it never says that it is ready. */
+const STILL = ".old, .section-headings, .plans-window";
 
 /** Runs in the page: each thing with words, a picture or a use, against what clips it from the side, and each control that wrapped out of its row.
  *  A row that scrolls sideways, except a row of controls in a wide window, a photo in a smaller box, a line that ends in an ellipsis and words that a picture stands for are not cut. */

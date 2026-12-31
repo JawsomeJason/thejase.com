@@ -1,0 +1,41 @@
+@import "../shared/filter/filter.css";
+
+@layer items {
+  form > div:has(input) { flex-basis: 256px }
+
+  article {
+    position: relative;
+    border: 1px solid var(--clover-health-color-line);
+    border-radius: 5px;
+    color: var(--clover-health-color-heading);
+
+    &::before { content: ""; position: absolute; inset: 0 auto 0 0; inline-size: 7px; background: #86d3b4 }
+    > * { padding: 32px }
+    > div { display: grid; gap: 16px; border-block-start: 1px solid var(--clover-health-color-line) }
+    header { font-size: 25px; font-weight: 500; line-height: 1.1; letter-spacing: 0.2px; p { margin-block-start: 12.5px } }
+    h2 { font: inherit; font-weight: 600 }
+    section { font-size: 20px; line-height: 1.3; letter-spacing: 0.1px }
+    h3 { margin-block-end: 4px; font: inherit; font-weight: 600 }
+    li { display: inline }
+    li + li::before { content: "• "; color: var(--clover-health-color-muted) }
+    footer { margin-block-start: 16px; color: var(--clover-health-color-muted); font-size: 16px; line-height: normal }
+  }
+
+  @container site (min-width: 768px) {
+    article {
+      header { display: flex; justify-content: space-between; p { margin: 0 0 0 12.5px } }
+      > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 }
+      footer { flex-basis: 100%; margin-block-start: 32px }
+    }
+  }
+
+  @container site (min-width: 992px) {
+    article {
+      display: flex;
+      align-items: center;
+
+      header { flex: 0 0 240px; flex-direction: column; p { margin: 12.5px 0 0 } }
+      > div { flex: 1; border-block-start: 0; border-inline-start: 1px solid var(--clover-health-color-line) }
+    }
+  }
+}

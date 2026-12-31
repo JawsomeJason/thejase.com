@@ -1,0 +1,44 @@
+---
+import fonts from "../shared/fonts.css?inline";
+import { filter } from "../shared/filter/markup.js";
+import cards from "./cards.html?raw";
+import sheet from "./sheet.css?inline";
+
+/** Fonts belong to the document, so the page writes these rules in its head. */
+export { fonts };
+export const address = "www.cloverhealth.com";
+export const date = "2019-05";
+export const height = 760;
+
+const page = filter({
+  id: "plan-details",
+  title: "Plan Details",
+  text: "The Summary of Benefits (SOB) and Evidence of Coverage (EOC) list all the benefits and details related to our plans.",
+  fields: `<div><label for="zip">ZIP code</label>
+<input id="zip" name="zip" inputmode="numeric" pattern="\\d{5}" value="07302" required></div>
+<input type="hidden" name="year" value="2019">`,
+  button: "Show plan details",
+  none: ["We’re not in your county yet.", "<a>Tell us how to reach you</a>, and we’ll let you know when we come to your county."],
+  noneIcon: "away",
+  unset: ["No service area has been selected.", "Enter your ZIP code to see the plan details in that service area."],
+  items: cards,
+  isOpenAtFirst: (tag: string) => tag.includes('data-year="2019"') && tag.includes("NJ Hudson"),
+});
+const html = `<div class="old-site" data-site="clover-health-plan-cards"><template shadowrootmode="open"><style>${sheet}</style><div class="site"><main class="content">${page}</main></div></template></div>`;
+---
+
+<Fragment set:html={html} />
+<script>
+  const host = document.querySelector<HTMLElement>('[data-site="clover-health-plan-cards"]')!;
+  const near = new IntersectionObserver(
+    async (seen, watch) => {
+      if (!seen.some(({ isIntersecting }) => isIntersecting)) return;
+      watch.disconnect();
+      await import("./start.js");
+      host.dataset.ready = "";
+      host.dispatchEvent(new CustomEvent("exhibit", { bubbles: true, detail: {} }));
+    },
+    { rootMargin: "100% 0px" },
+  );
+  whenShown(() => near.observe(host));
+</script>
