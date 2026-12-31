@@ -43,7 +43,7 @@ function lookInPage() {
   };
   const placesOf = (rule) => selectorsOf(rule).filter((one) => !one.includes("::view-transition")).flatMap((one) => {
     const pseudo = one.match(PSEUDO)?.[0];
-    return [...document.querySelectorAll(pseudo ? one.slice(0, -pseudo.length) || "*" : one)].map((part) => [part, pseudo]);
+    return [...document.querySelectorAll(pseudo ? one.slice(0, -pseudo.length).replace(/(^|[\s>+~])$/, "$1*") : one)].map((part) => [part, pseudo]);
   });
 
   const losers = [];

@@ -27,6 +27,7 @@ test("a rule for a state that stands before rules of equal weight for every elem
 
 test("the same rule after them passes, and so does one that loses on some elements only", async () => {
   assert.deepEqual(await problemsOf(`a { ${CLOSED} ${OPEN} }`, WAYS), []);
+  assert.deepEqual(await problemsOf('i::before { content: "" } b:hover > ::before { color: red }', "<b><i></i></b>"), []);
   assert.deepEqual(await problemsOf("b:hover { color: red } .plain { color: blue }", '<b>1</b><b class="plain">2</b>'), []);
 });
 
