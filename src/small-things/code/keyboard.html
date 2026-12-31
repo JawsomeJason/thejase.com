@@ -1,19 +1,19 @@
 <!-- Your real keyboard types in the field by itself. The keys on the screen are for a mouse or a finger. -->
 <div class="keyboard">
   <div class="keyboard-case">
-    <div class="keyboard-display formed">
+    <div class="keyboard-display">
       <output></output>
       <input aria-label="Type here" placeholder="Type here" inputmode="none" autocomplete="off" autocapitalize="none" spellcheck="false" />
     </div>
     <div class="keyboard-keys"></div>
-    <label class="keyboard-edge"><i class="formed"></i><input type="range" min="0" max="2" value="2" aria-label="Keyboard size" /></label>
+    <label class="keyboard-edge"><i class="keyboard-grip"></i><input type="range" min="0" max="2" value="2" aria-label="Keyboard size" /></label>
   </div>
 </div>
 
 <style>
   /* shared: contract.css */
   /* shared: light.css */
-  /* shared: formed.css */
+  /* shared: swell.css */
   .keyboard {
     --thejase-keyboard-ink: #23272e; /* the letters */
     --thejase-keyboard-key: 46px; /* the largest a key gets */
@@ -77,8 +77,11 @@
     grid-template-rows: auto 1fr;
     block-size: 1.55em;
     margin-block-end: 0.12em;
+    position: relative;
+    isolation: isolate;
     border-radius: 0.42em;
     /* Pressed into the ground */
+    --thejase-relief: swollen;
     --thejase-formed-height: calc(var(--_step) * -1);
   }
   .keyboard:not(.is-by-pointer) .keyboard-display:has(:focus-visible) {
@@ -180,9 +183,11 @@
     pointer-events: none;
   }
   /* A key has no color. The ground swells up under it. */
-  .keyboard-keys span {
+  .keyboard-cap {
     position: absolute;
     inset: 0.075em;
+    isolation: isolate;
+    --thejase-relief: swollen;
     --thejase-formed-height: var(--_step);
     display: grid;
     align-content: center;
@@ -190,13 +195,13 @@
     border-radius: 0.24em;
     text-align: center;
   }
-  .keyboard-keys .is-down span,
-  .keyboard-keys .is-locked span {
+  .keyboard-keys .is-down .keyboard-cap,
+  .keyboard-keys .is-locked .keyboard-cap {
     --thejase-formed-height: calc(var(--_step) * -2.6);
     --thejase-formed-color: color-mix(in srgb, var(--thejase-keyboard-ink) 9%, transparent);
   }
   /* The material turns the height over under a finger. */
-  .keyboard-keys button:active span {
+  .keyboard-keys button:active .keyboard-cap {
     --thejase-formed-height: calc(var(--_step) * 5.2);
     --thejase-formed-color: color-mix(in srgb, var(--thejase-keyboard-ink) 9%, transparent);
   }
@@ -234,7 +239,10 @@
     cursor: ew-resize;
     touch-action: none;
   }
-  .keyboard-edge i {
+  .keyboard-grip {
+    position: relative;
+    isolation: isolate;
+    --thejase-relief: swollen;
     --thejase-formed-height: var(--_step);
     display: block;
     inline-size: 14px;
@@ -245,13 +253,13 @@
     text-align: center;
     transition: scale 0.15s;
   }
-  .keyboard-edge i::before {
+  .keyboard-grip::after {
     content: "‹›" / "";
   }
-  .keyboard-edge:is(:hover, .is-held) i {
+  .keyboard-edge:is(:hover, .is-held) .keyboard-grip {
     scale: 1.12;
   }
-  .keyboard:not(.is-by-pointer) .keyboard-edge:has(:focus-visible) i {
+  .keyboard:not(.is-by-pointer) .keyboard-edge:has(:focus-visible) .keyboard-grip {
     outline: 2px solid;
     outline-offset: 2px;
   }
@@ -267,18 +275,19 @@
   @media (forced-colors: active) {
     .keyboard-case,
     .keyboard-display,
-    .keyboard-keys span,
-    .keyboard-edge i {
+    .keyboard-cap,
+    .keyboard-grip {
       border: 1px solid;
     }
-    .keyboard-keys .is-down span,
-    .keyboard-keys .is-locked span {
+    .keyboard-keys .is-down .keyboard-cap,
+    .keyboard-keys .is-locked .keyboard-cap {
       outline: 2px solid Highlight;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .keyboard-case,
-    .keyboard-keys :is(button, span) {
+    .keyboard-keys button,
+    .keyboard-cap::before {
       transition: none;
     }
   }
@@ -391,7 +400,7 @@
       const [, part] = code.match(/^(?:Shift|Control|Meta|Alt)(Left|Right)$/) ?? [];
       if (part) key.ariaLabel = `${part} ${legend}`;
       else if (/^Numpad(\d|Enter)|^Space/.test(code)) key.ariaLabel = code.replace("Numpad", "Numpad ");
-      key.innerHTML = `<span class="formed">${isDouble ? '<small aria-hidden="true"></small>' : ""}<b></b></span>`;
+      key.innerHTML = `<span class="keyboard-cap">${isDouble ? '<small aria-hidden="true"></small>' : ""}<b></b></span>`;
       if (isDouble) key.querySelector("small").textContent = shifted;
       key.querySelector("b").textContent = legend;
       // A label needs a word that the key shows, and a point is none. So this word is there, but nobody sees it.

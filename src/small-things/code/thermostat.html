@@ -7,7 +7,7 @@
 <style>
   /* shared: contract.css */
   /* shared: light.css */
-  /* shared: formed.css */
+  /* shared: swell.css */
   .thermostat {
     --thejase-thermostat-size: min(19rem, 88vw); /* how large */
     --thejase-thermostat-color: #f1f2f3; /* the knob and its plate */
@@ -43,13 +43,24 @@
     inline-size: var(--thejase-thermostat-size);
     aspect-ratio: 1;
     border-radius: 50%;
+    isolation: isolate;
+    --thejase-relief: swollen;
     --thejase-formed-height: 8;
-    background: var(--_plate);
     color: var(--_ink);
     font: 600 calc(4.6 * var(--_unit)) / 1 system-ui, sans-serif;
     font-variant-numeric: tabular-nums;
     cursor: grab;
     touch-action: none;
+  }
+  /* The ground lies on ::before, over the shade that swell.css draws there. */
+  .thermostat-dial::before {
+    background: var(--_plate);
+  }
+  .thermostat-rim::before {
+    background: var(--_rim);
+  }
+  .thermostat-face::before {
+    background: var(--_face);
   }
   .thermostat-dial.is-held {
     cursor: grabbing;
@@ -91,23 +102,26 @@
     stroke-width: 8;
   }
   .thermostat-rim,
-  .thermostat-rim::before,
+  .thermostat-rim i,
   .thermostat-rim::after,
   .thermostat-face {
     position: absolute;
     border-radius: 50%;
   }
+  .thermostat-rim,
+  .thermostat-face {
+    isolation: isolate;
+    --thejase-relief: swollen;
+  }
   .thermostat-rim {
     inset: 15%;
-    background: var(--_rim);
     --thejase-formed-height: 10;
   }
   /* Pressed down, the knob stands lower. */
   .is-held .thermostat-rim {
     --thejase-formed-height: 5;
   }
-  .thermostat-rim::before {
-    content: "";
+  .thermostat-rim i {
     inset: 2.5%;
     background: var(--_rim-top);
   }
@@ -122,7 +136,6 @@
     inset: 25%;
     display: grid;
     place-content: center;
-    background: var(--_face);
     --thejase-formed-height: -5;
     font-size: calc(17 * var(--_unit));
     letter-spacing: -0.03em;
@@ -171,7 +184,8 @@
       --_groove-floor: Canvas;
     }
     .thermostat-dial,
-    .thermostat-rim {
+    .thermostat-rim,
+    .thermostat-face {
       border: 1px solid;
       box-sizing: border-box;
     }
@@ -202,7 +216,7 @@
 
   for (const thermostat of document.querySelectorAll(".thermostat")) {
     const dial = document.createElement("span");
-    dial.className = "thermostat-dial formed";
+    dial.className = "thermostat-dial";
     dial.ariaHidden = "true";
     const drawing = (name, ...parts) =>
       `<svg class="thermostat-groove ${name}" viewBox="-50 -50 100 100">
@@ -211,8 +225,8 @@
     dial.innerHTML = `
       ${drawing("", "thermostat-bright", "thermostat-dark")}
       ${drawing("thermostat-floor", "", "thermostat-light")}
-      <span class="thermostat-rim formed"></span>
-      <span class="thermostat-face formed"><b><span></span><i>°</i></b></span>
+      <span class="thermostat-rim"><i></i></span>
+      <span class="thermostat-face"><b><span></span><i>°</i></b></span>
       <span class="thermostat-words"></span>`;
     const target = dial.querySelector("b span");
     const words = dial.lastElementChild;

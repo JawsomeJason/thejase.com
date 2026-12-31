@@ -1,7 +1,7 @@
 <!-- A demo that sends nothing. Put your own messages into MESSAGES, and send what `reply` gives you. -->
 <div class="answer">
   <div class="answer-thread" role="log" aria-label="Messages" tabindex="0"><ol></ol></div>
-  <form class="answer-field formed">
+  <form class="answer-field">
     <div class="answer-draft"><p dir="auto"></p></div>
     <div class="answer-now">
       <div>
@@ -17,7 +17,7 @@
 <style>
   /* shared: contract.css */
   /* shared: light.css */
-  /* shared: formed.css */
+  /* shared: swell.css */
   .answer {
     --thejase-answer-height: 15em; /* how much of the chat shows */
     --thejase-answer-color: #26272a; /* the send button */
@@ -47,13 +47,10 @@
     padding: 0;
     border: 0;
     outline: 0;
+    background: none;
     color: inherit;
     font: inherit;
     -webkit-tap-highlight-color: transparent;
-  }
-  /* The material paints what is formed. */
-  .answer :is(button, textarea):where(:not(.formed)) {
-    background: none;
   }
   .answer button {
     cursor: pointer;
@@ -94,6 +91,13 @@
     --thejase-formed-height: 5;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+  }
+  .answer :is(.answer-out, .answer-question, .answer-chip, .answer-field) {
+    isolation: isolate;
+    --thejase-relief: swollen;
+  }
+  .answer :is(.answer-out, .answer-question) {
+    position: relative;
   }
   .answer-thread .answer-in {
     justify-self: start;
@@ -210,7 +214,7 @@
     visibility: hidden;
   }
   /* The message still shows all of a long question. */
-  .answer :is(output, .answer-chip) {
+  .answer :is(output, .answer-chip p) {
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
@@ -300,7 +304,8 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .answer * {
+    .answer *,
+    .answer ::before {
       transition: none !important;
     }
   }
@@ -423,7 +428,7 @@
       for (const { text, question } of pieces) {
         if (!question || !isMany) message.append(text ?? question);
         else {
-          const one = { question, answer: "", button: make("button", { type: "button", className: "answer-question formed", textContent: question }) };
+          const one = { question, answer: "", button: make("button", { type: "button", className: "answer-question", textContent: question }) };
           questions.push(one);
           message.append(one.button);
           listen(one);
@@ -472,7 +477,7 @@
       let chip = chips.get(one);
       if (chip) return chip;
       const { x, y, width } = placeOf(one);
-      chip = { x: { at: x, speed: 0 }, y: { at: y, speed: 0 }, part: make("div", { className: "answer-chip formed", dir: "auto", textContent: one.question, ariaHidden: "true" }) };
+      chip = { x: { at: x, speed: 0 }, y: { at: y, speed: 0 }, part: make("div", { className: "answer-chip", dir: "auto", ariaHidden: "true" }, make("p", { textContent: one.question })) };
       chip.part.style.inlineSize = `${width}px`;
       show(chip);
       chips.set(one, chip);
@@ -481,10 +486,10 @@
     };
     // The place takes over the shade of the chip and lets it go down from there.
     const land = (one, part) => {
-      const { boxShadow, backgroundColor } = getComputedStyle(part);
+      const { boxShadow, backgroundColor } = getComputedStyle(part, "::before");
       part.remove();
       chips.delete(one);
-      return () => (one === picked ? home : one.button).animate([{ boxShadow, backgroundColor }, {}], { duration: 200, easing: EASE });
+      return () => (one === picked ? home : one.button).animate([{ boxShadow, backgroundColor }, {}], { duration: 200, easing: EASE, pseudoElement: one === picked ? null : "::before" });
     };
     const step = (ms) => {
       const landed = [];
@@ -620,7 +625,7 @@
       field.value = "";
       showDraft();
       fit();
-      say(make("li", { className: "formed", dir: "auto" }, ...reply.flatMap(({ quote, text }) => [quote && make("blockquote", { textContent: quote }), make("p", { textContent: text })].filter(Boolean))));
+      say(make("li", { className: "answer-out", dir: "auto" }, ...reply.flatMap(({ quote, text }) => [quote && make("blockquote", { textContent: quote }), make("p", { textContent: text })].filter(Boolean))));
       focus();
       if (hadAnswers && !questions.length && MESSAGES[told + 1]) whileSeen(1100, () => hear(MESSAGES[++told]));
     });

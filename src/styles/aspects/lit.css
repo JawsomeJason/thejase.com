@@ -1,11 +1,11 @@
-/* lit: gives ::before of a lit thing the lamp as its light. scripts/materials/lamp.js says where the lamp hangs.
+/* lit: gives ::before of a lit thing the lamp as its light. scripts/materials/lamp.js says where the lamp hangs. What is swollen or raised always turns its shade with the lamp, so the script has to find it too.
    Only ::before gets it. On the thing itself the light would inherit, and what lies on the thing and is not lit would get it too.
    The animation changes nothing and stands still, so its end says that a thing is lit no longer. No selector finds a custom property, so it tells the script which things are lit.
    Owns animation of ::before. */
 @keyframes lit { to { --thejase-lit-found: 1 } }
 
 @layer materials {
-  @container style(--thejase-lit: lit) {
+  @container style(--thejase-lit: lit) or style(--thejase-relief: swollen) or style(--thejase-relief: raised) {
     ::before { --thejase-lamp-x: inherit; --thejase-lamp-y: inherit; animation: lit 1ms paused }
   }
 }

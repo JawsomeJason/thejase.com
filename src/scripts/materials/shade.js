@@ -149,10 +149,12 @@ function cutOf(style, wide, high) {
 
 /* A thing on the table turns with its name, so the turn stands on the parent of both. */
 const turnOf = (node) => { let turn = 0; for (let at = node; at; at = at.parentElement) turn += parseFloat(getComputedStyle(at).rotate) || 0; return turn * (Math.PI / 180); };
+/** How far a thing stands out at this moment, and less than 0 for a hollow. Its ::before has the number, also when the thing itself does not (aspects/swell.css). */
+const heightOf = (node) => Number(getComputedStyle(node, "::before").getPropertyValue("--thejase-formed-now"));
 function outlineOf(node, [left, top]) {
   const box = node.getBoundingClientRect(), style = getComputedStyle(node), [wide, high] = [node.offsetWidth, node.offsetHeight];
   const corner = Math.min(pxOf(style.borderTopLeftRadius, Math.min(wide, high)), wide / 2, high / 2);
-  return { node, x: box.left + box.width / 2 - left, y: box.top + box.height / 2 - top, wide, high, corner, cut: cutOf(style, wide, high), turn: turnOf(node), rises: Number(style.getPropertyValue("--thejase-formed-now")) };
+  return { node, x: box.left + box.width / 2 - left, y: box.top + box.height / 2 - top, wide, high, corner, cut: cutOf(style, wide, high), turn: turnOf(node), rises: heightOf(node) };
 }
 const programOf = (gl, fragment) => {
   const program = gl.createProgram();
@@ -243,7 +245,7 @@ export async function sheetOn(host, nodes) {
     },
     /** Reads how far each thing stands out at this moment. CSS moves the depth (formed.css). */
     rise(share) {
-      things.forEach(({ node }, i) => { rises[i] = Number(getComputedStyle(node).getPropertyValue(node.matches(".tile, .sticker") ? "--thejase-formed-rise" : "--thejase-formed-now")) * share; });
+      things.forEach(({ node }, i) => { rises[i] = (node.matches(".tile, .sticker") ? Number(getComputedStyle(node).getPropertyValue("--thejase-formed-rise")) : heightOf(node)) * share; });
       gl.uniform1fv(place("rises"), rises);
       set("highest", Math.max(0.1, ...rises));
     },

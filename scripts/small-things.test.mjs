@@ -409,9 +409,9 @@ const USES = {
     await page.keyboard.press("Enter");
     assert.equal(await now(), "Can you bring your big speaker?");
     await page.waitForTimeout(500);
-    const colorOf = (part) => page.locator(part).last().evaluate((one) => getComputedStyle(one).backgroundColor);
+    const colorOf = (part, pseudo) => page.locator(part).last().evaluate((one, pseudo) => getComputedStyle(one, pseudo).backgroundColor, pseudo);
     assert.equal(await colorOf(".answer-send"), "rgb(38, 39, 42)", "the send button has no color");
-    assert.notEqual(await colorOf(".answer-question"), "rgba(0, 0, 0, 0)", "a question does not stand out from its message");
+    assert.notEqual(await colorOf(".answer-question", "::before"), "rgba(0, 0, 0, 0)", "a question does not stand out from its message");
     await write("Sure");
     assert.equal(await now(), "And does Sam eat fish?", "an answer does not bring the next question");
     await write("");
@@ -797,13 +797,12 @@ test("a page does not move before somebody touches it", async () => {
   }
 });
 
-test("a thing that is formed uses no private name of the material, or its shadow takes the wrong color", () => {
+test("a swollen or raised thing uses no private name of the material, or its shadow takes the wrong color", () => {
   const read = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
-  // The material sets a side of its shadow on the formed part itself, so a place with the same name on another part does no harm.
-  const own = new Set([...read("styles/materials/formed.css").matchAll(/(--_[\w-]+):/g)].map(([, name]) => name).filter((name) => name !== "--_x" && name !== "--_y"));
+  const own = new Set([...read("styles/aspects/swell.css").matchAll(/(--_[\w-]+):/g)].map(([, name]) => name).filter((name) => name !== "--_x" && name !== "--_y"));
   for (const slug of Object.keys(USES)) {
     const code = read(`small-things/code/${slug}.html`);
-    if (code.includes("shared: formed.css")) assert.deepEqual([...new Set(code.match(/--_[\w-]+/g))].filter((name) => own.has(name)), [], slug);
+    if (code.includes("shared: swell.css")) assert.deepEqual([...new Set(code.match(/--_[\w-]+/g))].filter((name) => own.has(name)), [], slug);
   }
 });
 
@@ -837,7 +836,7 @@ async function faintParts(page) {
   const stage = page.locator(".stage");
   const parts = await stage.evaluate((stage) => {
     const { x: left, y: top } = stage.getBoundingClientRect();
-    return [...stage.querySelectorAll(".formed")].filter((part) => part.checkVisibility({ opacityProperty: true })).map((part) => {
+    return [...stage.querySelectorAll("*")].filter((part) => /swollen|raised/.test(getComputedStyle(part).getPropertyValue("--thejase-relief")) && part.checkVisibility({ opacityProperty: true })).map((part) => {
       const { x, y, width, height } = part.getBoundingClientRect();
       return { name: part.closest("[aria-label]")?.ariaLabel ?? part.className, x: x - left, y: y - top, width, height };
     }).filter(({ width, height }) => width && height);
@@ -846,7 +845,7 @@ async function faintParts(page) {
   return { count: parts.length, faint: parts.map((part) => [part.name, differenceAt(picture, part)]).filter(([, difference]) => difference < LEAST_DIFFERENCE).map(([name, difference]) => `${name}: ${difference}`) };
 }
 
-const formed = readdirSync(new URL("../src/small-things/code/", import.meta.url)).filter((file) => readFileSync(new URL(`../src/small-things/code/${file}`, import.meta.url), "utf8").includes("shared: formed.css")).map((file) => file.replace(".html", ""));
+const swollen = readdirSync(new URL("../src/small-things/code/", import.meta.url)).filter((file) => readFileSync(new URL(`../src/small-things/code/${file}`, import.meta.url), "utf8").includes("shared: swell.css")).map((file) => file.replace(".html", ""));
 for (const engine of ["chromium", "webkit", "firefox"])
   test(`a raised or pressed part can be seen on the page of its thing in ${engine}`, async () => {
     const browser = await playwright[engine].launch();
@@ -856,7 +855,7 @@ for (const engine of ["chromium", "webkit", "firefox"])
       for (const width of [1512, 412]) {
         const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
         await stayHome(page);
-        for (const slug of formed) {
+        for (const slug of swollen) {
           await page.goto(`${site.origin}/labs/${slug}/`);
           await page.addStyleTag({ content: ".stage * { color: #0000 !important }" });
           await page.waitForTimeout(400);

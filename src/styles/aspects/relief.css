@@ -1,4 +1,4 @@
-/* relief: draws --thejase-relief on ::before of the thing. The light is a lamp over a sheet, by the laws of light, and without a lamp it is the light of the scene.
+/* relief: draws the words embossed and debossed of --thejase-relief on ::before of the thing. swell.css draws the others. The light is a lamp over a sheet, by the laws of light, and without a lamp it is the light of the scene.
    contract.css has all the properties with their first values. The layer materials comes after the layer components, so what this file owns wins over the component.
    The thing gives itself position: relative, isolation: isolate and a radius, because no style query reaches its own element. An input draws no ::before, so the box around it carries the flag.
    Owns box-shadow, background-color, border, outline and transition of ::before. */
@@ -44,13 +44,13 @@
 @property --_relief-lean { syntax: "<number>"; inherits: false; initial-value: 0 }
 
 @layer base {
-  @container not style(--thejase-relief: flat) {
+  @container style(--thejase-relief: embossed) or style(--thejase-relief: debossed) {
     ::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none }
   }
 }
 
 @layer materials {
-  @container not style(--thejase-relief: flat) {
+  @container style(--thejase-relief: embossed) or style(--thejase-relief: debossed) {
     ::before {
       --thejase-elevation: inherit;
       --thejase-surface: inherit;
@@ -149,6 +149,6 @@
     :where(a, button):is(:active, [aria-expanded="true"], [aria-pressed="true"], [aria-checked="true"], :has(+ :popover-open))::before { --_relief-depth: calc(-2 * var(--thejase-elevation)) }
   }
 
-  @media (forced-colors: active) { @container not style(--thejase-relief: flat) { ::before { border: var(--thejase-line-thin) solid ButtonText } } }
-  @media (prefers-contrast: more) { @container not style(--thejase-relief: flat) { :where(:not(:focus-visible))::before { outline: var(--thejase-line-thin) solid var(--thejase-color-text) } } }
+  @media (forced-colors: active) { @container style(--thejase-relief: embossed) or style(--thejase-relief: debossed) { ::before { border: var(--thejase-line-thin) solid ButtonText } } }
+  @media (prefers-contrast: more) { @container style(--thejase-relief: embossed) or style(--thejase-relief: debossed) { :where(:not(:focus-visible))::before { outline: var(--thejase-line-thin) solid var(--thejase-color-text) } } }
 }

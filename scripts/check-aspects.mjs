@@ -82,6 +82,11 @@ export const contractOf = (css) =>
     return [name, { values, inherits: /inherits:\s*true/.test(body), initial: body.match(/initial-value:\s*([^;]+)/)?.[1].trim() }];
   }));
 
+/* The words of flags that a style query asks for, such as "--thejase-relief: embossed". With "not" it can be any word. */
+const wordsAsked = (within) => within.filter((one) => /^@container/.test(one) && !/\bnot\b/.test(one)).flatMap((one) => [...one.matchAll(/style\(\s*(--[\w-]+)\s*:\s*([\w-]+)/g)].map(([, name, word]) => `${name}: ${word}`));
+/* A flag has one word at a time, so rules for two different words of it never meet on one thing. */
+const canMeet = (one, other) => !one.length || !other.length || new Set([...one, ...other].map((asked) => asked.split(":")[0])).size > 1 || one.some((asked) => other.includes(asked));
+
 export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
   const problems = [];
   const contract = contractOf(files[CONTRACT] ?? "");
@@ -151,7 +156,7 @@ export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
   for (const [file, text] of Object.entries(site)) if (!file.endsWith(".css")) for (const [, name, word] of text.matchAll(/style=["'{`][^"'`>]*?(--thejase-[\w-]+)\s*:\s*([a-z-]+)/g))
     if (name in flags && !flags[name].values.includes(word)) problems.push(`${file}: ${name} has no word "${word}", only ${flags[name].values.join(", ")}`);
 
-  const owners = {};
+  const owners = [];
   for (const [file, text] of Object.entries(files)) if (ASPECT.test(file) && file !== CONTRACT) {
     const { declarations, blocks } = readCss(text);
     if (declarations.some(({ name, value }) => name.startsWith("--thejase-") && value === "inherit") && declarations.some(({ name, within }) => !/^(?:--|animation|syntax|inherits|initial-value)/.test(name) && !within.some((one) => one.startsWith("@keyframes"))) && !/\b0cqw\b|,\s*inherit\)/.test(text.replace(/\/\*[\s\S]*?\*\//g, ""))) problems.push(`${file}: WebKit 27.2 keeps the old look when a property of the thing changes. Add 0cqw to one length of ::before`);
@@ -165,9 +170,9 @@ export function aspectProblems(files, waiting = STILL_NAME_A_LOOK) {
     }
     for (const { name, line, within } of declarations) {
       if (name.startsWith("--") || within.some((one) => /^@(?:property|keyframes|layer base)/.test(one))) continue;
-      const part = within.at(-1).match(/::\w+$/)?.[0], box = `${name} of ${part}`;
-      const [, owner] = Object.entries(owners).find(([other, its]) => its !== file && other.endsWith(` ${part}`) && (`${name}-`.startsWith(`${other.split(" ")[0]}-`) || other.startsWith(`${name}-`) )) ?? [];
-      owners[box] ??= file;
+      const part = within.at(-1).match(/::\w+$/)?.[0], box = `${name} of ${part}`, asked = wordsAsked(within);
+      const owner = owners.find((its) => its.file !== file && its.part === part && (`${name}-`.startsWith(`${its.name}-`) || its.name.startsWith(`${name}-`)) && canMeet(asked, its.asked))?.file;
+      owners.push({ file, part, name, asked });
       if (owner) problems.push(`${file}:${line}: ${box} belongs to ${owner}. Two aspects that write one property cannot stand on one thing`);
     }
   }

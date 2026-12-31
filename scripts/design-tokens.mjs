@@ -126,7 +126,7 @@ export function designTokens(css) {
     return Object.fromEntries(found.filter(({ value }) => value !== "inherit").map(({ name, value }) => [name, value]));
   };
   const relief = (kind, own) => {
-    const drawn = rule("relief", "::before", "not style(--thejase-relief: flat)");
+    const drawn = rule("relief", "::before", "style(--thejase-relief: embossed) or style(--thejase-relief: debossed)");
     return shadowOf(drawn["box-shadow"], { ...known, ...drawn, ...rule("relief", "::before", `style(--thejase-relief: ${kind})`), ...own });
   };
   const formed = (selector, high) => {

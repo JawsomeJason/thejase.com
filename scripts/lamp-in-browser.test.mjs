@@ -150,7 +150,7 @@ test("what is pressed into the paper keeps its shade under the lamp, on the page
   for (const address of pages) {
     await page.goto(new URL(address, home).href);
     await page.waitForTimeout(400);
-    const shades = await page.evaluate(() => [...document.querySelectorAll("main .formed")].filter((node) => node.checkVisibility() && Number(getComputedStyle(node).getPropertyValue("--thejase-formed-now")) < 0).map((node) => [node.className, getComputedStyle(node).boxShadow]));
+    const shades = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((node) => getComputedStyle(node).getPropertyValue("--thejase-relief") === "swollen" && node.checkVisibility() && Number(getComputedStyle(node, "::before").getPropertyValue("--thejase-formed-now")) < 0).map((node) => [node.className, getComputedStyle(node, "::before").boxShadow]));
     hollows += shades.length;
     flat.push(...shades.filter(([, shade]) => shade === "none").map(([name]) => `${address}: ${name}`));
   }
@@ -196,7 +196,7 @@ test("the shade points away from the lamp on the screen, however far a thing is 
       const page = await browser.newPage({ viewport: { width: 1000, height: 800 }, deviceScaleFactor: 2 });
       /* A round thing alone on the page: it has no side of its own, so only the light decides where the shade is. */
       await page.addInitScript(([turn, isSmall]) => addEventListener("DOMContentLoaded", () => {
-        document.body.innerHTML = `<div style="position:absolute;left:440px;top:340px;inline-size:120px;block-size:120px;--thejase-thing-turn:${turn}deg;rotate:var(--thejase-thing-turn)">${isSmall ? '<button style="all:unset;position:absolute;inset:0"><i class="formed" style="position:absolute;inset:0;border-radius:50%"></i></button>' : '<div class="formed" style="position:absolute;inset:0;border-radius:50%"></div>'}</div><footer style="position:absolute;top:800px"></footer>${isSmall ? '<div class="formed" style="position:absolute;left:10px;top:740px;inline-size:40px;block-size:40px"></div>' : ""}`;
+        document.body.innerHTML = `<div style="position:absolute;left:440px;top:340px;inline-size:120px;block-size:120px;--thejase-thing-turn:${turn}deg;rotate:var(--thejase-thing-turn)">${isSmall ? '<button style="all:unset;position:absolute;inset:0"><i style="--thejase-relief:swollen;position:absolute;isolation:isolate;inset:0;border-radius:50%"></i></button>' : '<div style="--thejase-relief:swollen;position:absolute;isolation:isolate;inset:0;border-radius:50%"></div>'}</div><footer style="position:absolute;top:800px"></footer>${isSmall ? '<div class="formed" style="position:absolute;left:10px;top:740px;inline-size:40px;block-size:40px"></div>' : ""}`;
         document.body.style.cssText = "min-height:800px;isolation:isolate";
         /* On paper without a light and a grain of its own, and with the drawn lamp: under the physical one the paper is brighter near the lamp, and that would count as a shade. */
         document.documentElement.style.cssText = "--thejase-paper-light:none;--thejase-paper-grain:none;--thejase-color-background:#fff;--thejase-lamp-model:drawn";

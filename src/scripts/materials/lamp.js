@@ -10,10 +10,11 @@ const NOT_ON_PAPER = "dialog, [popover], .screen";
 const STEP = 2;
 const STEP_PX = 18;   // moves the shade of a button by a quarter of a pixel
 const SMALL = "a, button, input, textarea, .strip, .is-pressed-in, :is(a, button) > *";
+const STANDS = ".formed";
 
 const PALE = 0.4;
 
-const turning = new Set(), sinking = new Set();
+const turning = new Set(), sinking = new Set(), swollen = new Set();
 const sheets = [], small = new Map(), inView = new Set(), lit = new Set(), sized = new WeakMap();
 let styles;
 const read = (name) => Number(styles.getPropertyValue(name));
@@ -124,12 +125,22 @@ const carry = (x, y) => {
 /* Without a drawing, on a page without tiles or without a graphics card, the lamp still lights the buttons, and CSS keeps the shades of the rest. */
 const say = (place) => { if (sheets.length) page.dataset.lamp = place; };
 
+const reliefOf = (node) => getComputedStyle(node).getPropertyValue("--thejase-relief");
+const isSwollen = (node) => /swollen|raised/.test(reliefOf(node));
+
 async function start() {
   /* The drawing holds what stands on the paper. What is pressed into it keeps its own shade, and CSS cannot select by a number. */
   for (const node of document.querySelectorAll(".formed")) if (Number(getComputedStyle(node).getPropertyValue("--thejase-formed-now")) < 0) node.classList.add("is-pressed-in");
-  const things = [...document.querySelectorAll(".formed")].filter((node) => !node.matches(SMALL) && !node.closest(NOT_ON_PAPER) && !node.parentElement.closest(".formed"));
-  const { sheetOn } = things.length ? await import("./shade.js") : {};
+  /* No selector finds a flag, so aspects/lit.css starts an animation on each thing that the lamp has to know. */
+  const known = document.getAnimations().filter(({ animationName }) => animationName === "lit").map(({ effect }) => effect.target);
+  for (const node of known) if (isSwollen(node)) swollen.add(node);
+  const isInside = (node) => { for (let at = node.parentElement; at; at = at.parentElement) if (swollen.has(at) || at.matches(STANDS)) return true; return false; };
+  const isSmall = (node) => node.matches(SMALL) || (isSwollen(node) && Number(getComputedStyle(node, "::before").getPropertyValue("--thejase-formed-now")) < 0);
+  const onPaper = [...document.querySelectorAll(STANDS), ...swollen].filter((node) => !node.closest(NOT_ON_PAPER));
+  const things = onPaper.filter((node) => !isSmall(node) && !isInside(node));
   const hosts = Map.groupBy(things, (node) => node.closest(".table") ?? document.body);
+  if (!hosts.size && onPaper.some((node) => reliefOf(node) === "swollen")) hosts.set(document.body, []);   // a page of small things lies under the lamp, also when a phone shows only the hollow ones
+  const { sheetOn } = hosts.size ? await import("./shade.js") : {};
   for (const [host, nodes] of hosts) {
     const sheet = await sheetOn(host, nodes);
     if (!sheet) break;
@@ -139,13 +150,20 @@ async function start() {
     sheet.host = host;
     host.append(sheet.canvas, recipe);
     sheets.push(sheet);
+    for (const node of nodes) if (swollen.has(node)) node.dataset.drawn = "";
   }
   const views = new IntersectionObserver((entries) => { for (const { target, isIntersecting } of entries) inView[isIntersecting ? "add" : "delete"](target); if (!isHome) ask(); });
-  for (const node of document.querySelectorAll(".formed")) if (node.matches(SMALL) && !node.closest(NOT_ON_PAPER)) views.observe(node);
-  /* No selector finds a flag, so aspects/lit.css starts an animation on each lit thing. A thing that comes later says so with an event. */
-  const meet = (name, node) => { if (name !== "lit" || lit.has(node) || node.closest(NOT_ON_PAPER)) return; lit.add(node); views.observe(node); };
-  for (const { animationName, effect } of document.getAnimations()) meet(animationName, effect.target);
-  document.addEventListener("animationstart", ({ animationName, target }) => meet(animationName, target));
+  for (const node of onPaper) if (isSmall(node)) views.observe(node);
+  /* A thing that comes later says so with an event. */
+  const meet = (node) => {
+    if (lit.has(node) || swollen.has(node) || node.closest(NOT_ON_PAPER)) return;
+    if (!isSwollen(node)) lit.add(node);
+    else if (isSmall(node)) swollen.add(node);
+    else return;
+    views.observe(node);
+  };
+  for (const node of known) meet(node);
+  document.addEventListener("animationstart", ({ animationName, target }) => { if (animationName === "lit") meet(target); });
   document.addEventListener("animationcancel", ({ animationName, target }) => {
     if (animationName !== "lit" || !lit.delete(target)) return;
     views.unobserve(target);
@@ -200,7 +218,7 @@ async function start() {
 for (const kind of ["pointerdown", "pointermove"]) addEventListener(kind, ({ pointerType }) => { if (page.dataset.pointer !== pointerType) page.dataset.pointer = pointerType; }, { capture: true, passive: true });
 /* A phone and reduced motion get the same paper under a lamp that stands still. It is drawn when the page has nothing else to do. */
 isStill = calm.matches || touch.matches;
-if (!plain.matches && (!isStill || document.querySelector(".formed"))) {
+if (!plain.matches) {
   const begin = isStill ? () => (globalThis.requestIdleCallback ?? setTimeout)(start) : start;
   if (document.readyState === "complete") begin();
   else addEventListener("load", begin, { once: true });

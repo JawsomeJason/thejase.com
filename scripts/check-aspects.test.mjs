@@ -64,7 +64,7 @@ test("a page may switch a look off without a box, and an exhibit names its class
 
 test("the contract has the words of the relief, and the light of the scene inherits", () => {
   const contract = contractOf(files[CONTRACT]);
-  assert.deepEqual(contract["--thejase-relief"], { values: ["flat", "embossed", "debossed"], inherits: false, initial: "flat" });
+  assert.deepEqual(contract["--thejase-relief"], { values: ["flat", "embossed", "debossed", "swollen", "raised"], inherits: false, initial: "flat" });
   assert.ok(contract["--thejase-light-azimuth"].inherits && !contract["--thejase-elevation"].inherits);
 });
 

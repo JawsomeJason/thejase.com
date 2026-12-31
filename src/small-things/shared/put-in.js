@@ -1,5 +1,5 @@
 /**
- * Puts the shared parts into the code of a thing, so that the file people copy runs alone. A line "// shared: drag.js" or "/* shared: formed.css *\/" stands where the part goes.
+ * Puts the shared parts into the code of a thing, so that the file people copy runs alone. A line "// shared: drag.js" or "/* shared: swell.css *\/" stands where the part goes.
  * @param {string} code
  * @param {(name: string) => string} partOf
  */

@@ -2,7 +2,7 @@
    A flag switches an aspect on. A component or a page sets it, and only the file of the aspect asks for it. Its first value is off. No flag inherits, or everything inside the thing would get the look too.
    A parameter gives an aspect a value. What belongs to one surface does not inherit, so a ::before gets it with "inherit". What belongs to the scene or to all that lies on a thing inherits. */
 
-@property --thejase-relief { syntax: "flat | embossed | debossed"; inherits: false; initial-value: flat }   /* it lies in the paper, stands out of it, or is pressed into it */
+@property --thejase-relief { syntax: "flat | embossed | debossed | swollen | raised"; inherits: false; initial-value: flat }   /* it lies in the paper, stands out of it, is pressed into it, swells up softly from it, or stands on it as a sheet of its own */
 @property --thejase-finish { syntax: "plain | foiled"; inherits: false; initial-value: plain }                  /* what its surface is made of */
 @property --thejase-lit { syntax: "unlit | lit"; inherits: false; initial-value: unlit }                     /* it keeps the light of the scene, or answers the lamp at the pointer */
 
