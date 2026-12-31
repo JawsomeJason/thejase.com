@@ -76,12 +76,12 @@ The home page and the resume hold the goal for the largest paint, and HGTV misse
 
 | Page | Largest paint | With the connection | Layout shift | Weight |
 | --- | --- | --- | --- | --- |
-| Home page | 1.8 s (1.6 to 1.9) | 2.6 s | 0.004 | 1,475 KB |
-| HGTV | 2.2 s (2.1 to 2.3) | 2.5 s | 0.007 | 893 KB |
-| Resume | 1.0 s (1.0 to 1.0) | 1.3 s | 0.003 | 231 KB |
+| Home page | 1.8 s (1.8 to 1.9) | 2.5 s | 0.004 | 1,490 KB |
+| HGTV | 1.8 s (1.7 to 1.8) | 2.6 s | 0.004 | 898 KB |
+| Resume | 1.1 s (1.1 to 1.2) | 1.9 s | 0.003 | 239 KB |
 
 - A phone needs this time on the home page for the HTML, the styles and the picture of the paper. On a test server, no change that keeps the look brought it below 1.5 s.
-- The numbers of HGTV are older than its preload link for the photo of the kitchen. On a test server, this link saved 0.3 s.
+- HGTV asks for the photo of the kitchen first, with a preload link. On a test server, this link saved 0.3 s.
 - On the home page, the headline moves up twice, by 5 px and by 4 px, when its two fonts arrive. When the moves come close together, the audit adds them up to 0.008. This stays as it is, because the cures change how the headline looks while the page loads.
 
 ### Goals without a check
