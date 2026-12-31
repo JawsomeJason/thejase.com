@@ -3,6 +3,7 @@
    --thejase-formed-color     a color that is printed on it. A thing with a background of its own says #0000
    --thejase-formed-sheet     the color of the sheet around it. The background of the page
    --thejase-formed-tint      how much of its own color a raised thing gives to its shade while somebody touches it, from 0 to 1. 0.7
+   --thejase-formed-rim       a color for a line of 1 px inside the edge of a raised thing, which makes its round corners full. None
    The shade is a deep tone of the color it falls on, and the lit side is that color with more light. On white paper the lit side is the white itself, so there the shade alone makes the form.
    The thing gives itself position: relative, isolation: isolate and a radius, because no style query reaches its own element. Where the browser forces its colors no shade shows, so it gives itself a border there too.
    Owns box-shadow, background-color, outline and transition of ::before for these two words. relief.css owns them for the others. */
@@ -75,7 +76,8 @@
         calc(var(--_swell-east) * 0.7px) calc(var(--_swell-south) * 1px) 2.4px var(--_swell-shade-2),
         calc(var(--_swell-east) * 1.1px) calc(var(--_swell-south) * 1.8px) 4.6px var(--_swell-shade-3),
         calc(var(--_swell-east) * 1.8px) calc(var(--_swell-south) * 2.9px) 7.6px var(--_swell-shade-4),
-        calc(var(--_swell-east) * 2.5px) calc(var(--_swell-south) * 4px) calc(11px + 0cqw) var(--_swell-shade-5);
+        calc(var(--_swell-east) * 2.5px) calc(var(--_swell-south) * 4px) calc(11px + 0cqw) var(--_swell-shade-5),
+        inset 0 0 1px 1px var(--thejase-formed-rim, #0000);
     }
   }
 
