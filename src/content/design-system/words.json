@@ -569,8 +569,8 @@
   },
   "materials": {
     "title": "Materials",
-    "description": "The four classes that give an element of thejase.com its shape, its relief, its foil and its depth, with a slider for each option that changes the look.",
-    "says": "An element takes a material with a class. Each class works alone and with the others. Its options are custom properties, and a component sets them on the element.",
+    "description": "What gives an element of thejase.com its shape, its relief, its foil and its depth, with a slider for each option that changes the look.",
+    "says": "A class says what an element is, such as `tile`, and a flag says how it looks, such as `--thejase-relief`. The foil and the layers come with a class. Each of them works alone and with the others. Their options are custom properties, and a component sets them on the element.",
     "one": "One lamp lights the page from the upper left. The foil and the layers also follow the pointer. One number, `--thejase-pull`, says how far somebody has pulled an element out, and the relief, the layers and the color all read it.",
     "together": "Alone and together",
     "options": "Options",
@@ -582,12 +582,12 @@
     "word": "want",
     "classes": [
       {
-        "name": "tiled",
+        "name": "tile",
         "says": "The shape: a round corner, and one corner that can give way to a neighbor. The ring of the keyboard and everything on the tile follow this outline."
       },
       {
-        "name": "formed",
-        "says": "The element stands out of the paper with a soft shade in five steps, or it is pressed in, as a field is. What can be pressed goes in when somebody presses it."
+        "name": "--thejase-relief",
+        "says": "The element stands out of the paper with a soft shade, or it is pressed in. What can be pressed goes in when somebody presses it."
       },
       {
         "name": "foiled",
@@ -735,10 +735,10 @@
       }
     ],
     "ruleList": [
-      "Do not write a shadow, a bevel or a foil in a component. Add the class.",
+      "Do not write a shadow, a bevel or a foil in a component. Set the flag, or add the class of the foil.",
       "Set `--thejase-parallax-level` on each child of a `parallax` element. The outline has level 0 and never moves. A child on a higher level comes nearer, and one below 0 lies deeper.",
       "No layer and no shade leaves the outline, and no layer covers the words of another. Give a child that is smaller than the element `--thejase-parallax-center`, so that it has the same camera as the others.",
-      "Add `formed-inside` to a tile and to a field. A tile keeps its shade inside the gap to the next one, and a field has its shade inside.",
+      "Set `--thejase-relief: embossed` on a tile and on a button, `swollen` on the parts of a small thing, and `raised` on a strip. A field has its shade inside.",
       "Text, photos and the sites in the windows stay flat.",
       "Each control needs a mark, a label or a line with a contrast of 3 to 1. The relief does not count."
     ],

@@ -7,14 +7,16 @@ import words from "../../content/design-system/words.json";
 
 const { materials: say } = words;
 const sections = (["try", "together", "options", "rules"] as const).map((id) => ({ id, name: say[id] }));
-const [T, F, O, , P] = say.classes.map(({ name }) => name);
-const mixes = [[T], [F], [O], [T, F], [T, O], [F, O], [T, F, O], [P], [T, P], [F, P], [O, P], [T, F, O, P]] as string[][];
+const [T, R, O, , P] = say.classes.map(({ name }) => name);
+const mixes = [[T], [R], [O], [T, R], [T, O], [R, O], [T, R, O], [P], [T, P], [R, P], [O, P], [T, R, O, P]] as string[][];
+/* The swatch says what it shows. The foil and the layers are classes of their own. */
+const swatch = (mix: (string | false | undefined)[]) => ({ class: ["swatch", mix.includes(O) && O, mix.includes(P) && P].filter(Boolean).join(" "), "data-shows": [mix.includes(T) && "tile", mix.includes(R) && "relief"].filter(Boolean).join(" ") || undefined });
 const isCut = (option: string) => /-(?:across|down|gap)$/.test(option);
 const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase-tiled-across: -40%; --thejase-tiled-down: 40%; " : ""}${option}: ${value}`;
 ---
 
 <DesignPage title={say.title} description={say.description} sections={sections}>
-  <div class="says"><p>{say.says} <Terms text={say.one} /></p></div>
+  <div class="says"><p><Terms text={`${say.says} ${say.one}`} /></p></div>
 
   <section id="try">
     <h2>{say.try}</h2>
@@ -39,7 +41,7 @@ const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase
     <h2>{say.together}</h2>
     <dl class="classes">{say.classes.map(({ name, says }) => <div><dt><code>{name}</code></dt><dd>{says}</dd></div>)}</dl>
     <ul class="swatches">
-      {mixes.map((mix) => <li><div class:list={["swatch", ...mix]}>{mix.includes(P!) && [1, 2].map((level) => <i class="layer casts" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{mix.join(" ")}</code></li>)}
+      {mixes.map((mix) => <li><div {...swatch(mix)}>{mix.includes(P!) && [1, 2].map((level) => <i class="layer casts" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{mix.join(", ")}</code></li>)}
       <li><p class="swatch letters"><em class={O}>{say.word}</em></p><code>{O}</code></li>
     </ul>
   </section>
@@ -51,7 +53,7 @@ const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase
       <div class="option">
         <h3><code>{option}</code></h3>
         <p><Terms text={does} />. {say.without}: {without}.</p>
-        <ul class="swatches">{values.map((value) => <li><div class:list={["swatch", T, F, option.includes(O!) && O, /parallax/.test(option) && P]} data-neighbor={isCut(option) ? "bottom-left" : undefined} style={styleOf(option, value)}>{/parallax/.test(option) && [1, 2].map((level) => <i class="layer casts" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{value}</code></li>)}</ul>
+        <ul class="swatches">{values.map((value) => <li><div {...swatch([T, R, option.includes(O!) && O, /parallax/.test(option) && P])} data-neighbor={isCut(option) ? "bottom-left" : undefined} style={styleOf(option, value)}>{/parallax/.test(option) && [1, 2].map((level) => <i class="layer casts" style={`--thejase-parallax-level: ${level}`} />)}</div><code>{value}</code></li>)}</ul>
       </div>
     ))}
   </section>
@@ -91,7 +93,13 @@ const styleOf = (option: string, value: string) => `${isCut(option) ? "--thejase
       margin-block: var(--thejase-spacing-xl);
       > li { display: grid; gap: var(--thejase-spacing-lg) }
     }
-    .swatch { block-size: 8.5rem; &.tiled { --thejase-tiled-color: #c9d6ea } &.letters { display: grid; place-items: center; font: var(--thejase-font-page-title) } }
+    .swatch {
+      block-size: 8.5rem;
+      &[data-shows~="tile"] { --thejase-tiled-color: #c9d6ea; border-radius: var(--thejase-tiled-corner, var(--thejase-radius-tile)) }
+      &[data-shows="tile"]:not(.foiled) { background: var(--thejase-tiled-color) }
+      &[data-shows~="relief"] { --thejase-relief: swollen; position: relative; isolation: isolate; &.foiled { --thejase-formed-color: #0000 } }
+      &.letters { display: grid; place-items: center; font: var(--thejase-font-page-title) }
+    }
     .layer { position: absolute; inset: 24% 34% 24% 12%; border-radius: var(--thejase-radius-lg); background: var(--thejase-color-background); + .layer { inset: 36% 12% 36% 46%; background: var(--thejase-color-text) } }
     .swatch.parallax { position: relative }
     .option { margin-block-start: var(--thejase-spacing-2xl); > h3 { font: var(--thejase-font-label) } }

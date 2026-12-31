@@ -24,7 +24,7 @@
 @layer base { .tiled { --thejase-tiled-space: min(13px, var(--thejase-tiled-corner, var(--thejase-radius-tile)) - 6px); position: relative; display: grid; place-items: center; min-block-size: 8rem; container-type: inline-size } }
 
 @layer materials {
-  .tiled {
+  .tiled, [data-neighbor] {
     --_corner: var(--thejase-tiled-corner, var(--thejase-radius-tile));
     --_gap: var(--thejase-tiled-gap, var(--thejase-spacing-gutter));
     --thejase-tiled-outline: none;
