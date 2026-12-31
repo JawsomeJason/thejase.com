@@ -19,13 +19,12 @@
     --_south: calc(cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--thejase-light-slant, 1));
     --_sheet: var(--thejase-relief-sheet, var(--thejase-color-background));
     --_shade: color(from var(--_sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4));
-    --_deep: color(from var(--_sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4) / calc(0.18 + 0.4 * (1 - (r + g + b) / 3)));
-    --_glow: oklch(from var(--_sheet) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h);
     position: relative;
     isolation: isolate;
   }
   .tile:not([data-open]) {
     --thejase-elevation: var(--thejase-elevation-high);
+    --thejase-relief-strength: 1.5;
     --thejase-relief-rise: var(--thejase-elevation-high);
     background-color: #0000;
     transition: --thejase-relief-rise var(--thejase-duration-normal) var(--thejase-ease-glide);
@@ -34,6 +33,7 @@
   }
   .sticker {
     --thejase-elevation: var(--thejase-elevation-middle);
+    --thejase-relief-strength: 1.5;
     --thejase-relief-rise: var(--thejase-elevation-middle);
     --thejase-sheet: var(--thejase-relief-sheet);
     background-color: var(--thejase-relief-print);
@@ -43,15 +43,15 @@
   .sticker:has(> .stay) {
     --_far: calc(1px * var(--thejase-relief-now));
     background-color: #0000;
-    filter: drop-shadow(calc(var(--_east) * 0.6 * var(--_far)) calc(var(--_south) * 0.6 * var(--_far)) calc(0.7 * var(--_far)) color(from var(--_shade) srgb r g b / 0.2)) drop-shadow(calc(var(--_east) * -0.5 * var(--_far)) calc(var(--_south) * -0.5 * var(--_far)) calc(0.5 * var(--_far)) var(--_glow));
+    filter: drop-shadow(calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.7 * var(--_far)) calc(0.9 * var(--_far)) oklch(from #fbfafa l c h / 0.7)) drop-shadow(calc(var(--_east) * var(--_far)) calc(var(--_south) * var(--_far)) calc(1.2 * var(--_far)) oklch(from #3a4160 l c h / 0.214));
   }
   .tile-foot, .tile-foot > i, .tile-foot > i::before { --thejase-tile-outline: inherit; position: absolute; inset: 0; border-radius: inherit; pointer-events: none }
   .tile-foot { z-index: -2 }
   .tile-foot > i::before { content: ""; clip-path: var(--thejase-tile-outline); background-color: var(--thejase-relief-print) }
-  /* The ground of a cut tile is clipped, so without a lamp its foot draws the lit side and the shade as a filter. */
+  /* The ground of a cut tile is clipped, so without a lamp its foot draws them as a filter: the crisp edge, the soft glow and the soft shade. */
   .tile-foot > i {
     --_far: calc(1px * var(--thejase-elevation-high));
-    filter: drop-shadow(calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.7 * var(--_far)) calc(0.9 * var(--_far)) var(--_glow)) drop-shadow(calc(var(--_east) * var(--_far)) calc(var(--_south) * var(--_far)) calc(1.2 * var(--_far)) var(--_deep));
+    filter: drop-shadow(calc(var(--_east) * 0.45 * var(--_far)) calc(var(--_south) * 0.45 * var(--_far)) calc(0.12 * var(--_far)) rgb(0 0 0 / 0.1)) drop-shadow(calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.7 * var(--_far)) calc(0.9 * var(--_far)) oklch(from #fbfafa l c h / 0.7)) drop-shadow(calc(var(--_east) * var(--_far)) calc(var(--_south) * var(--_far)) calc(1.2 * var(--_far)) oklch(from #3a4160 l c h / 0.214));
   }
 
   /* It draws no ::before, so no flag can do this. */

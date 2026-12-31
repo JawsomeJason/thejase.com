@@ -68,7 +68,7 @@ function draw(part) {
   const height = read("--thejase-light-now"), reach = read("--thejase-light-reach");
   const steep = Math.min(0.8, TILE / Math.max(height - TILE, 1));
   const lean = HOME_LEAN + (steep - HOME_LEAN) * near;
-  for (const sheet of sheets) sheet.draw(part, { ...physics(), paper: sheet.paper, at: lamp, lean, reach, far: 1 + (PALE - 1) * near, wide: Math.hypot(innerWidth, innerHeight) });
+  for (const sheet of sheets) sheet.draw(part, { ...physics(), close: isStill ? 0 : near, paper: sheet.paper, at: lamp, lean, reach, far: 1 + (PALE - 1) * near, wide: Math.hypot(innerWidth, innerHeight) });
 }
 function turn() {
   const places = [...inView].map((node) => [node, node.getBoundingClientRect(), node.offsetWidth, node.offsetHeight]);

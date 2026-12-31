@@ -34,6 +34,8 @@ const NO_PLACE = {
   finish: "A flag. A foil is a picture that follows the pointer, and the format has no type for it.",
   "finish-strength": "A parameter of one thing.",
   ink: "A flag. The foil and the hologram of a word follow the pointer, and the format has no type for them.",
+  "relief-strength": "A parameter of one thing. The shadow of a tile has it.",
+  "relief-reach": "A parameter of one thing.",
   "hologram-shine": "A parameter of one word.",
   "hologram-depth": "A parameter of one word.",
   "hologram-grain": "A parameter of one word.",

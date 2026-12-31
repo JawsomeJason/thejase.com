@@ -220,7 +220,9 @@ box-shadow: inset -1.52px 0px 1.47px 0.3px rgb(0 0 0 / 0),
 A tile at rest, without the lamp:
 
 ```css
-box-shadow: 6.28px 0px 6.95px -2.68px rgb(0 0 0 / 0.05),
+box-shadow: -3.85px -6.67px 19.8px 0px rgb(251 250 250 / 0.7),
+  5.5px 9.53px 26.4px 0px rgb(58 65 96 / 0.21),
+  6.28px 0px 6.95px -2.68px rgb(0 0 0 / 0.05),
   -6.28px 0px 6.95px -2.68px rgb(0 0 0 / 0.02),
   0px 6.28px 6.95px -2.68px rgb(0 0 0 / 0.02),
   0px -6.28px 6.95px -2.68px rgb(253 252 251 / 0.8),

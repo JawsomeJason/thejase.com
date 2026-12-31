@@ -50,6 +50,8 @@ uniform vec4 boxes[${MOST}], forms[${MOST}], bites[${MOST}], prints[${MOST}];
 uniform float physical, tall, size, share, gain, fade, rim, highest;
 uniform vec3 sun;   // where the light comes from while no lamp hangs here, or 0
 uniform vec3 paper;
+uniform vec2 softs[${MOST}];   // how strong the soft glow and the soft shade round each thing are, and how far they go
+uniform float close;   // 1 while the lamp is at the mouse, 0 while it is far away
 out vec4 color;
 const float CELL = ${CELL}.;
 vec2 on(vec2 p) { return (p / CELL + .5) / grid; }
@@ -109,6 +111,24 @@ vec4 physicalAt(vec2 p) {
   float was = dot(paper, vec3(.2126, .7152, .0722)), will = dot(now, vec3(.2126, .7152, .0722));
   return will <= was ? vec4(0, 0, 0, 1. - will / was) : vec4(vec3((will - was) / max(1. - was, .001)), (will - was) / max(1. - was, .001));
 }
+/* Over the crisp edge lie a soft glow toward the light and a soft cool shade away from it: the outline of the thing, moved and blurred like a bell curve. aspects/relief.css has the same two for a page without this drawing. */
+float covers(float d, float blur) { float x = -d / blur, t = 1. / (1. + .2316419 * abs(x)), tail = .3989423 * exp(-x * x / 2.) * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0. ? 1. - tail : tail; }
+vec4 over(vec4 top, vec4 under) { return top + under * (1. - top.a); }
+vec4 softAt(vec2 p) {
+  int which = int(texture(names, on(p)).r * 255. + .5);
+  vec4 ground = physicalAt(p);
+  float e = rises[which], strength = softs[which].x, inside = clamp(.5 - outline(p, which) * ratio, 0., 1.);
+  if (strength <= 0. || e < .05 || inside >= 1.) return ground;
+  /* While the lamp is far away the shade is as long as the thing is high. At the mouse it gets longer with the way to the lamp, and wider and paler with it. */
+  vec2 to = lamp - p, way = mix(vec2(-.5, -.8660254), to / max(length(to), 1.), close);
+  float along = mix(1., clamp(length(to) / tall, .1, 2.4), close), h = e * softs[which].y;
+  vec2 far = way / max(length(way), .001) * h * along;
+  float wide = h * mix(1., .7 + .3 * along, close), glowWide = .9 * h * mix(1., .8 + .2 * along, close);
+  float shade = max(covers(texture(shape, on(p + far)).r, 1.2 * wide), covers(texture(shape, on(p + .3 * far)).r, 1.5 * wide)) * .14245 * strength / mix(1., max(1., .75 + .25 * along), close);
+  float glow = covers(texture(shape, on(p - .7 * far)).r, glowWide) * .7 * min(1., strength) * mix(1., clamp(1.25 - .25 * along, .55, 1.), close);
+  vec4 soft = over(vec4(vec3(.9835, .9815, .979) * glow, glow), over(vec4(vec3(.2268, .2541, .3749) * shade, shade), ground));
+  return mix(clamp(soft + (hash(gl_FragCoord.xy + 7.) - .5) / 255. * soft.a, 0., 1.), ground, inside);
+}
 /* The other lamp, drawn by taste: the four layers of .relief-recipe, turned away from the lamp. */
 vec4 drawnAt(vec2 p) {
   int which = int(texture(names, on(p)).r * 255. + .5);
@@ -129,7 +149,7 @@ vec4 drawnAt(vec2 p) {
 }
 void main() {
   vec2 p = vec2(gl_FragCoord.x, high - gl_FragCoord.y) / ratio;
-  color = physical > 0. ? physicalAt(p) : drawnAt(p);
+  color = physical > 0. ? softAt(p) : drawnAt(p);
 }
 `;
 
@@ -190,7 +210,7 @@ export async function sheetOn(host, nodes) {
   gl.uniform1i(place("names"), 1);
   gl.enable(gl.SCISSOR_TEST);
 
-  const tints = new Float32Array(MOST * 4), rises = new Float32Array(MOST);
+  const tints = new Float32Array(MOST * 4), rises = new Float32Array(MOST), softs = new Float32Array(MOST * 2);
   let origin = [0, 0], size = [0, 0], ratio = 1, things = [];
   const isBody = host === document.body;
   const fit = () => {
@@ -228,6 +248,8 @@ export async function sheetOn(host, nodes) {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.useProgram(program);
     for (const [name, list] of Object.entries(flat)) gl.uniform4fv(place(name), list);
+    things.forEach(({ node }, i) => { const style = getComputedStyle(node); softs.set(["strength", "reach"].map((name) => Number(style.getPropertyValue(`--thejase-relief-${name}`))), i * 2); });
+    gl.uniform2fv(place("softs"), softs);
     set("grid", columns, rows);
     set("high", canvas.height);
     set("ratio", ratio);

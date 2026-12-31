@@ -57,6 +57,8 @@
       --thejase-surface: inherit;
       --thejase-sheet: inherit;
       --thejase-ambient: inherit;
+      --thejase-relief-strength: inherit;
+      --thejase-relief-reach: inherit;
       --thejase-thing-wide: inherit;
       --thejase-thing-tall: inherit;
       --_sheet: var(--thejase-sheet, var(--thejase-color-background));
@@ -123,7 +125,11 @@
       --_along-x: calc(var(--_relief-x) / hypot(var(--_relief-x), var(--_relief-y), 0.01));
       --_along-y: calc(var(--_relief-y) / hypot(var(--_relief-x), var(--_relief-y), 0.01));
       background-color: var(--_relief-paint);
+      /* First the soft glow toward the light and the soft shade away from it. They lie over the crisp edge. scripts/materials/shade.js draws the same two under the lamp. */
+      --_glows: calc(var(--_raised) * var(--thejase-relief-reach));
       box-shadow:
+        calc(0.7 * var(--_along-x) * var(--_glows)) calc(0.7 * var(--_along-y) * var(--_glows)) calc(1.8 * var(--_glows)) oklch(from #fbfafa l c h / calc(0.7 * min(1, var(--thejase-relief-strength)))),
+        calc(-1 * var(--_along-x) * var(--_glows)) calc(-1 * var(--_along-y) * var(--_glows)) calc(2.4 * var(--_glows)) oklch(from #3a4160 l c h / calc(0.14245 * var(--thejase-relief-strength))),
         calc(0.571 * var(--_rim) * var(--_raised)) 0 calc(0.632 * var(--_rim) * var(--_raised)) calc(-0.244 * var(--_rim) * var(--_raised)) oklch(from var(--_sheet) calc(max(0, -1 * sign(var(--_relief-east-dim))) * (l + 0.8 * (1 - l))) calc(max(0, -1 * sign(var(--_relief-east-dim))) * c) h / calc(2.556 * max(0, var(--_relief-east-dim)) + min(1, 5 * max(0, -1 * var(--_relief-east-dim)) * l * (1 + 1.5 * max(0, 0.94 - l)) / (0.8 * (1.02 - l))))),
         calc(-0.571 * var(--_rim) * var(--_raised)) 0 calc(0.632 * var(--_rim) * var(--_raised)) calc(-0.244 * var(--_rim) * var(--_raised)) oklch(from var(--_sheet) calc(max(0, -1 * sign(var(--_relief-west-dim))) * (l + 0.8 * (1 - l))) calc(max(0, -1 * sign(var(--_relief-west-dim))) * c) h / calc(2.556 * max(0, var(--_relief-west-dim)) + min(1, 5 * max(0, -1 * var(--_relief-west-dim)) * l * (1 + 1.5 * max(0, 0.94 - l)) / (0.8 * (1.02 - l))))),
         0 calc(0.571 * var(--_rim) * var(--_raised)) calc(0.632 * var(--_rim) * var(--_raised)) calc(-0.244 * var(--_rim) * var(--_raised)) oklch(from var(--_sheet) calc(max(0, -1 * sign(var(--_relief-south-dim))) * (l + 0.8 * (1 - l))) calc(max(0, -1 * sign(var(--_relief-south-dim))) * c) h / calc(2.556 * max(0, var(--_relief-south-dim)) + min(1, 5 * max(0, -1 * var(--_relief-south-dim)) * l * (1 + 1.5 * max(0, 0.94 - l)) / (0.8 * (1.02 - l))))),

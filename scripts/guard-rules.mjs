@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 
-const WALL = ["lamp-in-browser", "foot-in-browser", "materials-in-browser", "tile-picture-in-browser", "tiles-whole-in-browser", "parallax-in-browser", "wall-opens-in-browser", "wall-shows-in-browser", "last-tile-in-browser", "move-in-browser", "pages-in-browser"];
+const WALL = ["lamp-in-browser", "foot-in-browser", "materials-in-browser", "soft-tiles-in-browser", "tile-picture-in-browser", "tiles-whole-in-browser", "parallax-in-browser", "wall-opens-in-browser", "wall-shows-in-browser", "last-tile-in-browser", "move-in-browser", "pages-in-browser"];
 const PAGES = ["check-pages", "words-whole-in-browser", "pages-in-browser", "addresses"];
 const COMPANY = ["company-in-browser", "address-bar-in-browser", "move-in-browser", "load-ahead", "pages-in-browser", "check-pages"];
 const TABLE = ["table-in-browser", "foot-in-browser", "focus-in-browser", "labs-index"];

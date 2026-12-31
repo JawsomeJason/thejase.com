@@ -13,8 +13,10 @@
 @layer materials {
   body:not(.company) { background: var(--thejase-paper-grain), var(--thejase-color-background) }
   .table::before { background: var(--thejase-paper-grain), var(--thejase-relief-sheet) }
-  /* The light lies on the paper and on what the lamp draws there, and under all things: a thing with a surface of its own keeps its colors. */
+  /* The light lies on the paper and under all things: a thing with a surface of its own keeps its colors, and a soft glow keeps its white. */
   body:not(.company)::after { content: ""; position: fixed; z-index: -1; inset: 0; background: var(--thejase-paper-light); mix-blend-mode: multiply; pointer-events: none }
+  :root[data-draws="paper"] body:not(.company)::after { z-index: -2 }
+  :root[data-draws="paper"] body:not(.company) .table::before { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-relief-sheet); background-blend-mode: normal, multiply }
   /* What is made of the paper and lies above that light brings the light along: the header, a button of the color of the paper, the open menu, the open form, a field, and a tile that no lamp draws. In an example of a company a button stands on the color of that company. */
   body:not(.company):has(> main > .table:first-child) { background: var(--thejase-paper-grain), var(--thejase-relief-sheet) }
   body:not(.company) .page-header { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-color-background); background-blend-mode: normal, multiply }
