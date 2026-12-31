@@ -16,19 +16,21 @@ const SMALLEST_TABLE = [768, 1024];
 const TABLET = [900, 1080];
 const LAPTOP = [1512, 830];
 const LARGE = [3078, 1324];
-const AT_ONCE = 6;
+const AT_ONCE = 8;
+/* The browser waits for no screen, so a page scrolls as fast as it can be drawn. */
+const AS_FAST_AS_IT_DRAWS = ["--disable-frame-rate-limit", "--disable-gpu-vsync"];
 const CLOSEST_PX = 4;
 const MOST_STRETCH = 1.02;
 const LONGEST_START_MS = 10_000;
 const TIME_FOR_ALL_PAGES_MS = 40_000;
 const LONGEST_RUN_MS = 58_000;
-const NOT_SEEN = "margins and pictures were not looked at";
+export const NOT_SEEN = "margins and pictures were not looked at";
 const TEXT_AT_THE_SIDE_BY_DESIGN = /^resume-lcars\//;
 
 /** The exhibits of a page start when they come near. */
 async function scrollThrough() {
   const drawn = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-  for (let top = 0; top < document.documentElement.scrollHeight; top += innerHeight / 2) {
+  for (let top = 0; top < document.documentElement.scrollHeight; top += innerHeight) {
     scrollTo({ top, behavior: "instant" });
     await drawn();
   }
@@ -170,7 +172,9 @@ async function lookInPage({ closest, mostStretch }) {
 export async function pageProblems(browser, dist, { sizes = [PHONE, SMALLEST_TABLE, TABLET, LAPTOP, LARGE], longestMs = TIME_FOR_ALL_PAGES_MS } = {}) {
   const files = readdirSync(dist, { recursive: true }).map((file) => file.split(path.sep).join("/"));
   const routes = files.filter((file) => file.endsWith(".html") && !TEXT_AT_THE_SIDE_BY_DESIGN.test(file)).sort().map((file) => `/${file.replace(/(^|\/)index\.html$/, "$1")}`);
-  const waiting = [...routes];
+  /* Each run begins at another page. When the time is too short, it is never the same pages that nobody looks at. */
+  const first = Math.floor(Math.random() * routes.length);
+  const waiting = [...routes.slice(first), ...routes.slice(0, first)];
   const seen = new Set();
   const problems = new Set();
   const smallest = new Map();
@@ -227,7 +231,7 @@ export async function pageProblems(browser, dist, { sizes = [PHONE, SMALLEST_TAB
   const leftOut = routes.filter((route) => !seen.has(route));
   for (const [file, { route, width, has, needs }] of smallest) problems.add(`${route} at ${width}: ${file} is ${has}px wide and is shown at ${needs}px (take a file of ${needs}px or more, or make the place smaller)`);
   const warnings = [];
-  if (leftOut.length) warnings.push(`${NOT_SEEN} on ${leftOut.join(" ")}, because ${faults[0] ?? "the computer is busy"} (run \`node scripts/check-pages.mjs\` later)`);
+  if (leftOut.length) warnings.push(`${NOT_SEEN} on ${leftOut.join(" ")}, because ${faults[0] ?? "the computer is busy"} (run \`node scripts/check-pages.mjs --all\`)`);
   return { problems: [...problems], warnings };
 }
 
@@ -235,7 +239,7 @@ async function launchAndLook(dist, options) {
   const { chromium } = await import("playwright");
   let browser;
   try {
-    browser = await chromium.launch({ timeout: LONGEST_START_MS });
+    browser = await chromium.launch({ timeout: LONGEST_START_MS, args: AS_FAST_AS_IT_DRAWS });
   } catch (error) {
     const reason = /Executable doesn't exist/.test(error.message) ? "no browser is installed (run `pnpm exec playwright install chromium`)" : "the browser did not start";
     return { problems: [], warnings: [`${NOT_SEEN}, because ${reason}`] };
@@ -261,7 +265,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   else {
     for (const warning of warnings) console.warn(`warning: ${warning}`);
     if (problems.length) console.error(`page check failed, ${problems.length} problem(s):\n${problems.map((line) => `  ${line}`).join("\n")}`);
-    else console.log("page check: nothing wrong on the pages that were looked at");
+    else console.log(warnings.length ? "page check: nothing wrong on the pages that were looked at, but not all were" : "page check: nothing wrong on any page");
   }
   process.exit(problems.length && !json ? 1 : 0);
 }

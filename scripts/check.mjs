@@ -8,9 +8,9 @@ import { htmlProblems, withoutExhibits } from "./check-html.mjs";
 import { systemFiles, systemProblems, unusedParts } from "./check-design-system.mjs";
 import { fontProblems, readFonts, siteFontsInExhibits } from "./check-fonts.mjs";
 import { nameProblems } from "./check-names.mjs";
-import { stateProblems } from "./check-states.mjs";
+import { stateProblems, UNFINISHED } from "./check-states.mjs";
 import { stepProblems } from "./check-steps.mjs";
-import { lookAtPages } from "./check-pages.mjs";
+import { lookAtPages, NOT_SEEN } from "./check-pages.mjs";
 import { readSources } from "./read-css.mjs";
 import { readPieces, unusedCss } from "./check-unused-css.mjs";
 import { pictureProblems } from "./share-picture.mjs";
@@ -234,7 +234,11 @@ export function report(problems, warnings) {
     console.warn(`\nwarning, ${warnings.length} goal(s) missed:\n${warnings.map((w) => `  ${w}`).join("\n")}`);
   if (problems.length)
     console.error(`\ncheck failed, ${problems.length} problem(s):\n${problems.map((p) => `  ${p}`).join("\n")}`);
-  else console.log("\ncheck passed");
+  else {
+    /* The last line is the one that people read, so it says what nobody looked at. */
+    const unseen = warnings.filter((warning) => warning.startsWith(NOT_SEEN) || warning.startsWith(UNFINISHED));
+    console.log(unseen.length ? `\ncheck passed only in part: ${unseen.join(". ")}` : "\ncheck passed");
+  }
   return problems.length ? 1 : 0;
 }
 

@@ -14,6 +14,7 @@ const AT_ONCE = 6;
 const LONGEST_START_MS = 10_000;
 const TIME_FOR_ALL_PAGES_MS = 40_000;
 export const TIME_WITHOUT_HURRY_MS = 300_000;
+export const UNFINISHED = "the search for rules of a state did not finish";
 
 function lookInPage() {
   const STATE = /:(?:hover|focus-visible|focus-within|focus|active|checked|popover-open|open)(?![-\w])|\[open\]|\[aria-(?:expanded|pressed|selected|checked)[^\]]*\]/g;
@@ -119,7 +120,7 @@ export async function stateProblems(dist, longestMs = TIME_FOR_ALL_PAGES_MS) {
   }
   const problems = [...found].map(([loser, pages]) => `${pages[0]}: ${loser} never applies, because another rule wins on every element${pages.length > 1 ? `, and on ${pages.length - 1} more page(s)` : ""}`).sort();
   const leftOut = routes.filter((route) => !seen.has(route));
-  return { problems: [...problems, ...broken], warnings: leftOut.length ? [`the search for rules of a state did not finish, ${leftOut.length} page(s) are left, because the computer is busy (run \`node scripts/check-states.mjs\` later)`] : [] };
+  return { problems: [...problems, ...broken], warnings: leftOut.length ? [`${UNFINISHED}, ${leftOut.length} page(s) are left (${leftOut.join(" ")}), because the computer is busy (run \`node scripts/check-states.mjs\` later)`] : [] };
 }
 
 if (process.argv[1] === import.meta.filename) {

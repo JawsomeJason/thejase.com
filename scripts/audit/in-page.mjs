@@ -54,10 +54,11 @@ export function install() {
       return s.overflowX !== "visible" && s.overflowY !== "visible" && (r.width <= 2 || r.height <= 2);
     });
 
-  const textNodes = () =>
+  const everyTextNode = () =>
     elements().filter((el) => !/^(script|style|noscript|template|title|option)$/.test(el.localName) && !el.closest("head"))
-      .flatMap((el) => [...el.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).map((node) => ({ el, node })))
-      .filter(({ el }) => !(el.localName === "details" && !el.open) && visible(el) && opacityOf(el) > 0.1 && !screenReaderOnly(el));
+      .flatMap((el) => [...el.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).map((node) => ({ el, node })));
+  const isShown = ({ el }) => !(el.localName === "details" && !el.open) && visible(el) && opacityOf(el) > 0.1 && !screenReaderOnly(el);
+  const textNodes = () => everyTextNode().filter(isShown);
   const rectsOf = (node) => {
     const range = document.createRange();
     range.selectNodeContents(node);
@@ -131,7 +132,20 @@ export function install() {
 
   function clippedText() {
     const found = new Map();
-    for (const { el, node } of textNodes()) {
+    /* A listing has thousands of words in the same few boxes, so each box is asked once. */
+    const facts = new Map();
+    const factsOf = (e) => {
+      if (!facts.has(e)) {
+        const s = getComputedStyle(e), isRoot = e === document.documentElement || e === document.body;
+        facts.set(e, {
+          isRoot,
+          box: isRoot ? { left: 0, right: document.documentElement.clientWidth, top: -Infinity, bottom: Infinity } : e.getBoundingClientRect(),
+          s: { overflowX: s.overflowX, overflowY: s.overflowY, textOverflow: s.textOverflow, webkitLineClamp: s.webkitLineClamp, position: s.position },
+        });
+      }
+      return facts.get(e);
+    };
+    for (const { el, node } of everyTextNode()) {
       const slackY = parseFloat(getComputedStyle(el).fontSize) * 0.25;
       const rects = rectsOf(node);
       if (!rects.length) continue;
@@ -141,9 +155,7 @@ export function install() {
       };
       let fixed = false, scrollsX = false, scrollsY = false;
       for (const e of lineage(el)) {
-        const s = getComputedStyle(e);
-        const isRoot = e === document.documentElement || e === document.body;
-        const box = isRoot ? { left: 0, right: document.documentElement.clientWidth, top: -Infinity, bottom: Infinity } : e.getBoundingClientRect();
+        const { s, box, isRoot } = factsOf(e);
         scrollsX ||= /auto|scroll/.test(s.overflowX);
         scrollsY ||= /auto|scroll/.test(s.overflowY);
         const escapes = fixed && !isRoot;
@@ -153,6 +165,7 @@ export function install() {
         const cutY = hidesY && (text.bottom > box.bottom + slackY || text.top < box.top - slackY);
         const gone = (hidesX && (text.left >= box.right || text.right <= box.left)) || (hidesY && (text.top >= box.bottom || text.bottom <= box.top));
         if (cutX || cutY) {
+          if (!isShown({ el })) break;   // asked last, because it walks through all boxes around the text, and few texts are cut
           const meant = gone || s.textOverflow === "ellipsis" || s.webkitLineClamp !== "none" || Boolean(el.closest("[aria-hidden=true]"));
           if (!(gone && isRoot)) found.set(el, { path: pathOf(el), text: squash(node.data).slice(0, 60), certain: !meant, inExhibit: el.getRootNode() !== document });
           break;

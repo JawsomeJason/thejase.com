@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { NOT_SEEN } from "./check-pages.mjs";
 import { beforePaint, report, repoProblems, siteProblems } from "./check.mjs";
 
 const page = (body, head = '<title>T</title><link rel="canonical" href="https://thejase.com/">', lang = ' lang="en"') =>
@@ -84,4 +85,14 @@ test("a phone that waits for tiles below its first window fails, and much HTML b
   const heavy = check({ "index.html": page(body(words), head(forTile)) });
   assert.deepEqual(heavy.problems, []);
   assert.match(heavy.warnings.join("\n"), /^\/: a phone needs \d+\.\d KB of HTML before it paints, over the 95 KB goal$/m);
+});
+
+test("the last line names the pages that nobody looked at", (t) => {
+  const said = [];
+  t.mock.method(console, "log", (line) => said.push(line));
+  t.mock.method(console, "warn", () => {});
+  assert.equal(report([], [`${NOT_SEEN} on /labs/keyboard/ /unicycle/, because the computer is busy`]), 0);
+  assert.match(said.at(-1), /check passed only in part: .*\/labs\/keyboard\/ \/unicycle\//);
+  report([], ["/: a phone needs 100.0 KB of HTML before it paints, over the 60 KB goal"]);
+  assert.equal(said.at(-1).trim(), "check passed");
 });
