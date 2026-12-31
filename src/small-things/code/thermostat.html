@@ -17,7 +17,7 @@
     display: grid;
     justify-items: center;
   }
-  .thermostat.is-round {
+  .thermostat.is-dial {
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
@@ -161,7 +161,7 @@
   }
 
   /* The native slider stays for the keyboard and screen readers. */
-  .thermostat.is-round input {
+  .thermostat.is-dial input {
     grid-area: 1 / 1;
     place-self: center;
     inline-size: calc(0.7 * var(--thejase-thermostat-size));
@@ -255,6 +255,6 @@
       },
     });
     thermostat.append(dial);
-    thermostat.classList.add("is-round");
+    thermostat.classList.add("is-dial");
   }
 </script>

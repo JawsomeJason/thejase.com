@@ -4,7 +4,7 @@ import { before, test } from "node:test";
 import { PAGES, home, inBrowser, visit } from "./in-browser.mjs";
 
 function titlesCutCoveredOrMissing({ titles, discs }) {
-  const film = document.querySelector(".small-film"), caption = film.querySelector("figcaption"), state = film.classList.contains("is-cover") ? "at rest" : "playing";
+  const film = document.querySelector(".small-film"), caption = film.querySelector("figcaption"), state = film.classList.contains("is-waiting") ? "at rest" : "playing";
   const wrong = [];
   caption.replaceChildren(document.createElement("b"));
   for (const disc of discs)
@@ -125,7 +125,7 @@ for (const engine of ["chromium", "webkit", "firefox"])
       if (!(await film.count())) return;
       await film.scrollIntoViewIfNeeded();
       await film.getByRole("button").click();
-      return page.waitForFunction(() => !document.querySelector(".film-player.is-cover"), null, { timeout: 5000 }).then(() => true, () => false);
+      return page.waitForFunction(() => !document.querySelector(".film-player.is-waiting"), null, { timeout: 5000 }).then(() => true, () => false);
     });
     if (plays === undefined) return t.skip("the film is not on the table");
     assert.ok(plays, "the press was lost");
@@ -144,7 +144,7 @@ for (const engine of ["chromium", "webkit", "firefox"])
       await tile.hover();
       const opening = await movesOf(tile);
       await page.goto(`${home}/labs/film-player/`);
-      const film = page.locator(".small-film.is-cover").first();
+      const film = page.locator(".small-film.is-waiting").first();
       await film.scrollIntoViewIfNeeded();
       const player = await film.elementHandle();
       await film.getByRole("button").first().click();
@@ -158,13 +158,13 @@ for (const engine of ["chromium", "webkit", "firefox"])
     const [wrong] = await inBrowser(engine, ["/labs/film-player/"], async (page, address) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(home + address);
-      const film = page.locator(".small-film.is-cover");
+      const film = page.locator(".small-film.is-waiting");
       await film.waitFor();
       const cases = { titles: { short: "A marble run", long: "How a cup, three rails and a marble became the first toy of a child", "two lines": "A marble run for a wall that has a window" }, discs: [0, 3.4 / 19] };
       await film.hover();
       const atRest = await page.evaluate(titlesCutCoveredOrMissing, cases);
       await film.getByRole("button").first().click();
-      await page.locator(".small-film:not(.is-cover)").waitFor();
+      await page.locator(".small-film:not(.is-waiting)").waitFor();
       return [...atRest, ...await page.evaluate(titlesCutCoveredOrMissing, cases)];
     });
     assert.deepEqual(wrong, []);

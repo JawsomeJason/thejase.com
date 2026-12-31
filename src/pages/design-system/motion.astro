@@ -121,7 +121,7 @@ const sections = (["moves", "times", "eases", "rules"] as const).map((id) => ({ 
     async film(stage) {
       const film = stage.querySelector(".film-player")!;
       const video = film.querySelector("video")!;
-      film.classList.add("is-cover");
+      film.classList.add("is-waiting");
       video.pause();
       await wait(700);
       film.querySelector("button")!.click();

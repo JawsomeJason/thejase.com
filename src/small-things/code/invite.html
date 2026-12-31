@@ -127,7 +127,7 @@
     opacity: 0;
     scale: 0.4;
   }
-  .invite li:is(.is-person, .is-wrong, .is-twice) i {
+  .invite li:is(.is-person, .is-wrong, .is-duplicate) i {
     opacity: 1;
     scale: 1;
     transition: opacity 80ms var(--_wait), scale var(--thejase-invite-time) var(--_wait) var(--_ease);
@@ -136,7 +136,7 @@
     background: #b3261e;
     color: #fff;
   }
-  .invite li.is-twice i {
+  .invite li.is-duplicate i {
     background: #e4e4e4;
   }
   /* Next to the text if there is room. If not, it wraps out of view, and the mark says enough. */
@@ -241,7 +241,7 @@
         const address = addressIn(line);
         const twin = first.get(address);
         if (address && twin === undefined) first.set(address, at);
-        const is = !line.trim() ? "" : at === openLine ? "open" : !address ? "wrong" : twin === undefined ? "person" : "twice";
+        const is = !line.trim() ? "" : at === openLine ? "open" : !address ? "wrong" : twin === undefined ? "person" : "duplicate";
         return { line, is, twin, address };
       });
     }
@@ -260,12 +260,12 @@
       [...marks.children].forEach((mark, line) => {
         const { is, address } = list[line] ?? {};
         const place = line - pasted.from;
-        const letter = { wrong: "!", twice: "=" }[is] ?? [...(address?.toUpperCase() ?? "")][0] ?? "";
+        const letter = { wrong: "!", duplicate: "=" }[is] ?? [...(address?.toUpperCase() ?? "")][0] ?? "";
         mark.className = is ? `is-${is}` : "";
         mark.style.setProperty("--_wait", place >= 0 && place < pasted.count ? `${Math.floor((place * 3) / pasted.count) * 60}ms` : "0ms");
         mark.style.setProperty("--_hue", (letter.charCodeAt(0) * 47) % 360 || 0);
         if (is !== "open") say(mark.firstChild, letter);
-        say(mark.lastChild, is === "wrong" ? faultOf(list[line].line) : is === "twice" ? "twice" : "");
+        say(mark.lastChild, is === "wrong" ? faultOf(list[line].line) : is === "duplicate" ? "twice" : "");
       });
       pasted = { from: 0, count: 0 };
       const [people, wrong] = [count(list, "person"), count(list, "wrong")];
@@ -315,7 +315,7 @@
       const isTyped = at === openLine;
       openLine = -1;
       const { line, is, twin, address } = read()[at];
-      if (is === "twice" && isTyped) {
+      if (is === "duplicate" && isTyped) {
         removeLine(at);
         goToFreeLine();
         answer(twin);
@@ -342,7 +342,7 @@
       openLine = -1;
       const fresh = read().slice(pasted.from, pasted.from + pasted.count);
       for (const { twin } of fresh) if (twin !== undefined) answer(twin);
-      const says = { person: "added", twice: "already there", wrong: "to correct, press Enter" };
+      const says = { person: "added", duplicate: "already there", wrong: "to correct, press Enter" };
       note.textContent = Object.keys(says).filter((kind) => count(fresh, kind)).map((kind) => `${count(fresh, kind)} ${says[kind]}`).join(". ");
     }
 

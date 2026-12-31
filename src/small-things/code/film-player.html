@@ -41,7 +41,7 @@
     background: linear-gradient(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.38) 24%, transparent 46%);
     pointer-events: none;
   }
-  .small-film.is-cover::before {
+  .small-film.is-waiting::before {
     background: linear-gradient(transparent, rgb(0 0 0 / 0.65) max(45%, 100% - var(--thejase-film-disc) - 6rem), rgb(0 0 0 / 0.8));
   }
   .small-film figcaption {
@@ -70,7 +70,7 @@
     transform-origin: 0 0;
   }
   /* The cover stands at once. Only the way out of it is a movement. */
-  .small-film.is-ready:not(.is-cover) figcaption {
+  .small-film.is-ready:not(.is-waiting) figcaption {
     transition:
       translate var(--_film-time) cubic-bezier(0.3, 0, 0.1, 1),
       scale var(--_film-time) cubic-bezier(0.3, 0, 0.1, 1);
@@ -80,7 +80,7 @@
     content: "";
     inline-size: 100%;
   }
-  .small-film.is-cover figcaption {
+  .small-film.is-waiting figcaption {
     inline-size: calc((100cqi - 2rem) / var(--_big));
     max-block-size: calc((100cqh - var(--thejase-film-disc) - 2rem) / var(--_big));
     translate: 0 calc(100cqh - var(--thejase-film-disc) - 2.5rem - 100% * var(--_big));
@@ -114,14 +114,14 @@
     inline-size: 44px;
     block-size: 44px;
   }
-  .small-film:not(.is-cover) .film-play {
+  .small-film:not(.is-waiting) .film-play {
     transition:
       translate var(--_film-time) cubic-bezier(0.3, 0, 0.1, 1),
       scale var(--_film-time) cubic-bezier(0.3, 0, 0.1, 1),
       background-color var(--_film-time),
       color var(--_film-time);
   }
-  .small-film.is-cover .film-play {
+  .small-film.is-waiting .film-play {
     translate: calc(0.5rem + var(--thejase-film-disc) / 2 - 22px)
       calc(22px - 0.5rem - var(--thejase-film-disc) / 2);
     scale: calc(tan(atan2(var(--thejase-film-disc), 44px)));
@@ -137,7 +137,7 @@
     background: linear-gradient(transparent, rgb(0 0 0 / 0.6));
     transition: opacity var(--_film-time);
   }
-  .is-cover .film-row {
+  .is-waiting .film-row {
     visibility: hidden;
     opacity: 0;
   }
@@ -213,7 +213,7 @@
     if (track) row.append(words);
     film.append(play, row);
     video.controls = false;
-    film.classList.add("is-ready", "is-cover");
+    film.classList.add("is-ready", "is-waiting");
 
     const title = film.querySelector("figcaption b").textContent;
     const draw = () => {
@@ -233,7 +233,7 @@
       words.setAttribute("aria-pressed", track?.mode === "showing");
     };
     const turn = () => {
-      film.classList.remove("is-cover");
+      film.classList.remove("is-waiting");
       video.paused ? video.play().catch(draw) : video.pause();
     };
     play.addEventListener("click", turn);

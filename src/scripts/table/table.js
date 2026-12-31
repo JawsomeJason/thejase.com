@@ -50,9 +50,9 @@ const ANSWERS = {
   film(thing) {
     const card = thing.querySelector(".film-player");
     const video = card.querySelector("video");
-    card.classList.remove("is-cover");
+    card.classList.remove("is-waiting");
     video.play().catch(() => {});
-    return { lasts: 1900, back: () => { video.pause(); card.classList.add("is-cover"); } };
+    return { lasts: 1900, back: () => { video.pause(); card.classList.add("is-waiting"); } };
   },
   frame(thing) {
     const box = thing.querySelector(".stay");

@@ -380,19 +380,19 @@ const USES = {
   async "film-player"(page) {
     await press(page, ".film-play", "Enter");
     await page.waitForFunction(() => document.querySelector(".small-film video").currentTime > 0.2, undefined, { timeout: 8000 });
-    assert.ok(await page.evaluate(() => document.activeElement.matches(".film-play") && !document.querySelector(".small-film.is-cover")), "the button does not keep the focus");
+    assert.ok(await page.evaluate(() => document.activeElement.matches(".film-play") && !document.querySelector(".small-film.is-waiting")), "the button does not keep the focus");
   },
   async "button-color"(page) {
-    const says = () => page.locator(".tint output").textContent();
+    const says = () => page.locator(".color-button output").textContent();
     assert.match(await says(), /^White text, contrast 4\.6:1$/);
-    const { x, y } = await middleOf(page, ".tint input");
+    const { x, y } = await middleOf(page, ".color-button input");
     await page.mouse.move(x, y);
-    const { width } = await page.locator(".tint input").boundingBox();
+    const { width } = await page.locator(".color-button input").boundingBox();
     await page.mouse.click(x - width / 3, y);
     assert.match(await says(), /^Black text/);
-    await press(page, ".tint input", "End");
+    await press(page, ".color-button input", "End");
     assert.match(await says(), /^White text/);
-    const weak = await page.locator(".tint input").evaluate((input) => {
+    const weak = await page.locator(".color-button input").evaluate((input) => {
       const [text, output] = [getComputedStyle(input.previousElementSibling), input.nextElementSibling];
       return Array.from({ length: 360 }, (_, hue) => {
         input.value = hue;
@@ -489,11 +489,11 @@ const USES = {
     await paste(messy);
     const words = (text) => text.split(/[\s,;]+/).filter(Boolean);
     assert.deepEqual(words(await list()), words(messy), "a word of the paste is gone");
-    assert.deepEqual([await marks("person"), await marks("twice")], [4, 1]);
+    assert.deepEqual([await marks("person"), await marks("duplicate")], [4, 1]);
     await paste(["Name\tEmail\tTeam", ...Array.from({ length: 40 }, (_, at) => `Ana Lima\tana${at}@example.com\tSales, West`)].join("\n"));
     assert.deepEqual([await marks("person"), await marks("wrong")], [40, 1], "a row of a sheet is not one person");
     await paste("ana@example.com bob at example.org\ncarl@example.com\ncarl@example.com");
-    assert.deepEqual([await marks("person"), await marks("wrong"), await marks("twice")], [1, 1, 1], "Bob hides behind the address of Ana");
+    assert.deepEqual([await marks("person"), await marks("wrong"), await marks("duplicate")], [1, 1, 1], "Bob hides behind the address of Ana");
     await paste("ana@example.com fay@example.com");
     assert.equal(await list(), "ana@example.com\nfay@example.com\n", "a paste over the list loses somebody");
     await paste("gus@example.com", 5, 5);

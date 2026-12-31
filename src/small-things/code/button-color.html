@@ -1,11 +1,11 @@
-<div class="tint">
+<div class="color-button">
   <button type="button">Save</button>
   <input type="range" min="0" max="359" value="210" aria-label="Color" />
   <output></output>
 </div>
 
 <style>
-  .tint {
+  .color-button {
     --thejase-tint-strength: 90%; /* how strong the colors are */
     --thejase-tint-lightness: 45%; /* how light they are */
 
@@ -16,7 +16,7 @@
     inline-size: 16em;
     max-inline-size: 100%;
   }
-  .tint button {
+  .color-button button {
     padding: 0.6em 1.75em;
     border: 1.5px solid #161616;
     border-radius: 16px;
@@ -27,12 +27,12 @@
     font-weight: 600;
   }
   @supports (color: contrast-color(red)) {
-    .tint button {
+    .color-button button {
       color: contrast-color(var(--thejase-tint));
     }
   }
 
-  .tint input {
+  .color-button input {
     appearance: none;
     inline-size: 100%;
     block-size: 2.75rem;
@@ -45,10 +45,10 @@
       center / 100% 0.75rem no-repeat;
     cursor: grab;
   }
-  .tint input:active {
+  .color-button input:active {
     cursor: grabbing;
   }
-  .tint input::-webkit-slider-thumb {
+  .color-button input::-webkit-slider-thumb {
     appearance: none;
     box-sizing: border-box;
     inline-size: 2rem;
@@ -58,7 +58,7 @@
     outline: 1.5px solid #161616;
     background: var(--thejase-tint);
   }
-  .tint input::-moz-range-thumb {
+  .color-button input::-moz-range-thumb {
     box-sizing: border-box;
     inline-size: 2rem;
     block-size: 2rem;
@@ -67,11 +67,11 @@
     outline: 1.5px solid #161616;
     background: var(--thejase-tint);
   }
-  .tint :focus-visible {
+  .color-button :focus-visible {
     outline: 2px solid;
     outline-offset: 3px;
   }
-  .tint output {
+  .color-button output {
     font-variant-numeric: tabular-nums;
   }
 </style>
@@ -86,7 +86,7 @@
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
   };
 
-  for (const tint of document.querySelectorAll(".tint")) {
+  for (const tint of document.querySelectorAll(".color-button")) {
     const [button, input, output] = tint.children;
     const show = () => {
       tint.style.setProperty("--_hue", input.value);
