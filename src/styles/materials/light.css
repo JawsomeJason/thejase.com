@@ -31,7 +31,7 @@
       --thejase-light-now: calc(var(--thejase-light-height) + var(--_thing) * var(--thejase-light-over));
       transition: --thejase-light-now var(--thejase-duration-slow) cubic-bezier(0.4, 0, 0.3, 1) 250ms;   /* no-token: a rise as soft at its start as at its end, and the time that a hand needs for a gap */
     }
-    &:has(.formed:not(input, textarea):hover), &[data-lamp="keys"]:has(.formed:not(input, textarea):focus-visible, .formed:not(input, textarea) :focus-visible) { .formed-shade { --_thing: 10; transition-delay: 0s } }
+    &:has(:is(.tile, .strip, .sticker, [data-drawn]):hover), &[data-lamp="keys"]:has(:is(.tile, .strip, .sticker, [data-drawn]) :focus-visible, :focus-visible > .strip) { .formed-shade { --_thing: 10; transition-delay: 0s } }
     &:has(.sticker.sticker.sticker:hover), &[data-lamp="keys"]:has(.sticker.sticker.sticker :focus-visible) { .formed-shade { --_thing: 18 } }
   }
 }

@@ -41,7 +41,7 @@ test("every open tile keeps its promises, from 320 to 1920 px", async () => {
         const [outer, inner, logo] = [tile, tile.querySelector(".screen"), tile.querySelector(".company-logo")].map(boxOf);
         const isInside = (box) => box.width > 4 && box.height > 4 && box.left >= inner.left - 1 && box.right <= inner.right + 1 && box.top >= inner.top - 1 && box.bottom <= inner.bottom + 1;
         const ownLogos = [...tile.querySelector(".screen > *").shadowRoot.querySelectorAll(".logo, .mark")].filter((logo) => logo.checkVisibility() && isInside(boxOf(logo))).length;
-        const fade = getComputedStyle(tile.querySelector(".tiled-fade"));
+        const fade = getComputedStyle(tile.querySelector(".shine"));
         const [wide, high] = ["wide", "high"].map((side) => parseFloat(fade.getPropertyValue(`--thejase-tiled-cut-${side}`)) || 0);
         const casts = [...tile.querySelector(".screen > *").shadowRoot.querySelectorAll("[part~=casts]")].filter((part) => part.checkVisibility()).map(boxOf).filter(({ width }) => width > 0);
         const spaces = [inner.left - outer.left, outer.right - inner.right, inner.top - outer.top, outer.bottom - inner.bottom].filter((space) => space < 20);
@@ -311,7 +311,7 @@ test("a touched tile keeps the place and the size of its shade, and only the col
     await page.mouse.move(2, 2);
     await tile.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
     await page.waitForTimeout(400);
-    const lengths = () => tile.evaluate((node) => [getComputedStyle(node, "::before").boxShadow, ...[...node.querySelectorAll(".formed-foot > i")].map((step) => getComputedStyle(step).filter)].join(" ").match(/-?[\d.]+px/g).join(" "));
+    const lengths = () => tile.evaluate((node) => [getComputedStyle(node, "::before").boxShadow, ...[...node.querySelectorAll(".tile-foot > i")].map((step) => getComputedStyle(step).filter)].join(" ").match(/-?[\d.]+px/g).join(" "));
     const { x, y, width, height } = await tile.boundingBox();
     const paper = async () => sharp(await page.screenshot({ clip: { x: x + width * (brand === "kickstarter" ? 0.5 : 0.1), y: y + height + 1, width: width * 0.2, height: 14 } })).greyscale().raw().toBuffer();
     const [rest, before] = [await lengths(), await paper()];

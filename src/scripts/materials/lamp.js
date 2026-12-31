@@ -9,8 +9,8 @@ const HOME_LEAN = 0.0042;
 const NOT_ON_PAPER = "dialog, [popover], .screen";
 const STEP = 2;
 const STEP_PX = 18;   // moves the shade of a button by a quarter of a pixel
-const SMALL = "a, button, input, textarea, .strip, .is-pressed-in, :is(a, button) > *";
-const STANDS = ".formed, .field";
+const SMALL = "a, button, input, textarea, .strip, :is(a, button) > *";
+const STANDS = ".tile:not([data-open]), .sticker, .field";
 
 const PALE = 0.4;
 
@@ -130,7 +130,6 @@ const isSwollen = (node) => /swollen|raised/.test(reliefOf(node));
 
 async function start() {
   /* The drawing holds what stands on the paper. What is pressed into it keeps its own shade, and CSS cannot select by a number. */
-  for (const node of document.querySelectorAll(".formed")) if (Number(getComputedStyle(node).getPropertyValue("--thejase-formed-now")) < 0) node.classList.add("is-pressed-in");
   /* No selector finds a flag, so aspects/lit.css starts an animation on each thing that the lamp has to know. */
   const known = document.getAnimations().filter(({ animationName }) => animationName === "lit").map(({ effect }) => effect.target);
   for (const node of known) if (isSwollen(node)) swollen.add(node);

@@ -6,11 +6,11 @@ const inCard = (css) => ({ "src/components/Card.astro": `<div class="card"></div
 
 test("a shadow, a foil or a lamp outside the materials fails, and the message names the class", () => {
   for (const [css, name] of [
-    ["box-shadow: 0 2px 8px rgb(0 0 0 / 0.2)", "formed"],
-    ["filter: drop-shadow(0 1px 2px #000)", "formed"],
+    ["box-shadow: 0 2px 8px rgb(0 0 0 / 0.2)", "--thejase-relief"],
+    ["filter: drop-shadow(0 1px 2px #000)", "--thejase-relief"],
     ["background: linear-gradient(in oklch longer hue, red, red)", "foiled"],
     ["background-clip: text", "foiled"],
-    ["box-shadow: var(--_shadow)", "formed"],
+    ["box-shadow: var(--_shadow)", "--thejase-relief"],
     ["transform: perspective(900px) rotateX(4deg)", "parallax"],
   ]) {
     const [problem, ...more] = materialProblems(inCard(css));
@@ -23,12 +23,12 @@ test("a shadow, a foil or a lamp outside the materials fails, and the message na
 });
 
 test("a script that writes a shadow by hand fails", () => {
-  assert.match(materialProblems({ "src/scripts/card.js": 'card.style.boxShadow = "0 2px 8px #000";' })[0], /the class "formed"/);
+  assert.match(materialProblems({ "src/scripts/card.js": 'card.style.boxShadow = "0 2px 8px #000";' })[0], /the flag "--thejase-relief"/);
 });
 
 test("a line, a ring, a material and the interface of a company pass", () => {
   assert.deepEqual(materialProblems(inCard("box-shadow: 0 0 0 2px #000, inset 0 0 0 1px var(--_line)")), []);
-  assert.deepEqual(materialProblems({ "src/styles/materials/formed.css": ".formed { box-shadow: 0 2px 8px #000 }", "src/exhibits/hgtv/mvp/page.css": ".menu { box-shadow: 0 2px 8px #000 }" }), []);
+  assert.deepEqual(materialProblems({ "src/styles/materials/formed.css": ".tile { box-shadow: 0 2px 8px #000 }", "src/exhibits/hgtv/mvp/page.css": ".menu { box-shadow: 0 2px 8px #000 }" }), []);
 });
 
 test("a picture that can show its logo beside the logo of the tile is caught", () => {

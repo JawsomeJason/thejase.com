@@ -5,13 +5,13 @@
    --thejase-tiled-down       the same from the bottom and from the top. 0px
    --thejase-tiled-gap        the room round the neighbor that stands in the cut. The gutter
    --thejase-tiled-color      the ground. The background of the page
-   .tiled-inside              goes on a box that lies on the tile: its corners follow those of the tile
+   .tile .screen              goes on a box that lies on the tile: its corners follow those of the tile
    --thejase-tiled-space      how far that box stands from the edge, on all sides where it is near one. 13px, and less where the corner is small
-   .tiled-fade                goes on a layer that covers the tile: a mask lets it end softly along the outline, also round a cut. On a cut tile it needs --thejase-tiled-across and -down as lengths, such as cqw, because a percentage in a mask means something else
+   .shine                goes on a layer that covers the tile: a mask lets it end softly along the outline, also round a cut. On a cut tile it needs --thejase-tiled-across and -down as lengths, such as cqw, because a percentage in a mask means something else
    --thejase-tiled-soft-from  how far from the outline that layer begins to show. 5px
    --thejase-tiled-soft-to    where it is whole. 17px, and never more than the corner
    --thejase-tiled-outline    is for reading: a clip-path along the outline of a [data-neighbor] tile. On all others the radius is the outline. A child that needs it says inherit
-   Owns border-radius, mask with .tiled-fade, ::before (the ground), ::after (the ring of the keyboard), isolation. */
+   Owns border-radius, mask with .shine, ::before (the ground), ::after (the ring of the keyboard), isolation. */
 @property --thejase-tiled-across { syntax: "<length-percentage>"; inherits: false; initial-value: 0px }
 @property --thejase-tiled-down { syntax: "<length-percentage>"; inherits: false; initial-value: 0px }
 
@@ -21,10 +21,10 @@
 @property --_cut-inner { syntax: "<length-percentage>"; inherits: false; initial-value: 0px }
 @property --thejase-tiled-outline { syntax: "*"; inherits: false }
 
-@layer base { .tiled { --thejase-tiled-space: min(13px, var(--thejase-tiled-corner, var(--thejase-radius-tile)) - 6px); position: relative; display: grid; place-items: center; min-block-size: 8rem; container-type: inline-size } }
+@layer base { .tile { --thejase-tiled-space: min(13px, var(--thejase-tiled-corner, var(--thejase-radius-tile)) - 6px); position: relative; display: grid; place-items: center; min-block-size: 8rem; container-type: inline-size } }
 
 @layer materials {
-  .tiled, [data-neighbor] {
+  .tile, [data-neighbor] {
     --_corner: var(--thejase-tiled-corner, var(--thejase-radius-tile));
     --_gap: var(--thejase-tiled-gap, var(--thejase-spacing-gutter));
     --thejase-tiled-outline: none;
@@ -49,7 +49,7 @@
       @media (forced-colors: active) { forced-color-adjust: none; background: CanvasText; box-shadow: 0 0 0 6px CanvasText }
     }
     &[data-neighbor]:is(:focus-visible, :has(> :focus-visible))::after { content: ""; display: block }
-    @media (forced-colors: active), (prefers-contrast: more) { &[data-neighbor].formed::after { content: ""; display: block } }
+    @media (forced-colors: active), (prefers-contrast: more) { &[data-neighbor]:not([data-open])::after { content: ""; display: block } }
 
     &[data-neighbor], &[data-neighbor]::before, &[data-neighbor]::after {
       --thejase-tiled-cut-hollow: min(var(--_corner) + var(--_gap), var(--thejase-tiled-cut-high), var(--thejase-tiled-cut-wide));
@@ -182,10 +182,10 @@
         close) }
     }
   }
-  .tiled > :focus-visible { outline: 0 }
+  .tile > :focus-visible { outline: 0 }
 
   /* The mask of a layer that ends softly along the outline: four bows, the ramps, and the rows between them. The whole parts lie over the seams, where a browser could leave a hairline. */
-  .tiled-fade {
+  .shine {
     --_corner: round(var(--thejase-tiled-corner, var(--thejase-radius-tile)), 1px);
     --_from: calc(var(--thejase-tiled-soft-from, 5px) * var(--thejase-formed-bevel, 0) - 2px * (1 - var(--thejase-formed-bevel, 0)));
     --_to: calc(min(var(--thejase-tiled-soft-to, 17px), var(--_corner)) * var(--thejase-formed-bevel, 0) - 1px * (1 - var(--thejase-formed-bevel, 0)));
@@ -205,11 +205,11 @@
       linear-gradient(to right, var(--_ramps)) center / 100% var(--_between) no-repeat;
   }
   /* The same mask round a cut, in rows from the side of the cut: -h and -v name that corner, and -oh and -ov the one across. */
-  [data-neighbor="top-left"] .tiled-fade, [data-neighbor="bottom-left"] .tiled-fade { --_h: left; --_oh: right }
-  [data-neighbor="bottom-right"] .tiled-fade { --_h: right; --_oh: left }
-  [data-neighbor="top-left"] .tiled-fade { --_v: top; --_ov: bottom }
-  [data-neighbor="bottom-left"] .tiled-fade, [data-neighbor="bottom-right"] .tiled-fade { --_v: bottom; --_ov: top }
-  [data-neighbor] .tiled-fade {
+  [data-neighbor="top-left"] .shine, [data-neighbor="bottom-left"] .shine { --_h: left; --_oh: right }
+  [data-neighbor="bottom-right"] .shine { --_h: right; --_oh: left }
+  [data-neighbor="top-left"] .shine { --_v: top; --_ov: bottom }
+  [data-neighbor="bottom-left"] .shine, [data-neighbor="bottom-right"] .shine { --_v: bottom; --_ov: top }
+  [data-neighbor] .shine {
     --thejase-tiled-cut-wide: round(max(var(--thejase-tiled-across), -1 * var(--thejase-tiled-across)), 1px);
     --thejase-tiled-cut-high: round(max(var(--thejase-tiled-down), -1 * var(--thejase-tiled-down)), 1px);
     --thejase-tiled-cut-hollow: min(var(--_corner) + round(var(--thejase-tiled-gap, var(--thejase-spacing-gutter)), 1px), var(--thejase-tiled-cut-high), var(--thejase-tiled-cut-wide));
@@ -232,5 +232,5 @@
   }
 
   /* A box that lies on a tile, the same space away from each edge that it is near. So its corners have the same middle as those of the tile. */
-  .tiled-inside { border-radius: calc(var(--thejase-tiled-corner, var(--thejase-radius-tile)) - var(--thejase-tiled-space)) }
+  .tile .screen { border-radius: calc(var(--thejase-tiled-corner, var(--thejase-radius-tile)) - var(--thejase-tiled-space)) }
 }

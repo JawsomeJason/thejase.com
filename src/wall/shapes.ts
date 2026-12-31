@@ -52,7 +52,7 @@ export function wallShapes(): string {
     const [[corner, cut]] = bites as [[Corner, { columns: number; rows: number }]];
     wide.push(
       rule(cutWho, cutOut(corner, cut, place, "100%", "100%")),
-      rule(`${cutWho} .tiled-fade`, cutOut(corner, cut, place, "100cqw", "100cqh")),
+      rule(`${cutWho} .shine`, cutOut(corner, cut, place, "100cqw", "100cqh")),
     );
     if (name === "yours") {
       wide.push(rule(cutWho, { "padding-inline-start": `calc(${tracks(cut.columns, place.wide, "100cqw")})` }));

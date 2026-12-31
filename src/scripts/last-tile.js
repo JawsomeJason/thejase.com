@@ -20,7 +20,6 @@
     const isOpen = () => "open" in tile.dataset;
     const turn = (open) => {
       tile.toggleAttribute("data-open", open);
-      tile.classList.toggle("formed", !open);   // open it is a page with a ground of its own, and .formed would take that ground away
       for (const part of others) part.inert = open;
       document.title = open ? tile.querySelector("h2").textContent : title;
       if (!answer.querySelector("a")) answer.replaceChildren();

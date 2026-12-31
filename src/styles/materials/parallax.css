@@ -14,7 +14,7 @@
    data-parallax-parts        set on a child: a JSON list of [selector, level, names] for the parts of it that are layers too, also inside a shadow root. The names are near, near casts, near shape for a thing that is cut out and throws a shade in its own shape, or under for a photograph that lies under the child and fills its own frame
    --thejase-parallax-room-x  is for reading: how far a part can move before it leaves the child that it hangs over, with -y. No part leaves it. scripts/materials/pull.js measures both
    --thejase-parallax-side    is for reading: the shorter side of a photograph
-   --thejase-pull             is for reading: how far it is pulled out, from 0 to 1, and a little more when it swings. scripts/materials/pull.js writes it here, or on the .formed parent
+   --thejase-pull             is for reading: how far it is pulled out, from 0 to 1, and a little more when it swings. scripts/materials/pull.js writes it here, or on the tile around it
    --thejase-pull-to          where the pull goes. A component sets it for its own states
    Owns transform and transform-origin of the children, and the shade of .casts. */
 @property --thejase-parallax-level { syntax: "<number>"; inherits: false; initial-value: 0 }
@@ -36,7 +36,7 @@
   .parallax:focus-visible { --thejase-pull-to: 1 }
   .parallax:is(a, button):active { --thejase-pull-to: 0.55 }
 
-  .formed > .parallax, .parallax > * { --thejase-pull: inherit; --thejase-light-x: inherit; --thejase-light-y: inherit }
+  .tile > .parallax, .parallax > * { --thejase-pull: inherit; --thejase-light-x: inherit; --thejase-light-y: inherit }
   /* A child that is a container only hands the pull on. Every other child is a layer, at any depth, and the one camera looks at it. */
   .is-pulled > :not(.parallax), .is-pulled .parallax > :not(.parallax), .is-pulled *::part(near), .is-pulled *::part(under) {
     --_layer-pull: max(0, var(--thejase-pull));

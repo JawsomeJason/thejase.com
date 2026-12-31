@@ -45,7 +45,7 @@ test("a thing on the table and its wall move as one body", async () => {
   assert.deepEqual(apart, []);
 });
 
-test("nothing that is formed changes its place under the pointer or under a press", async () => {
+test("no tile and no sticker changes its place under the pointer or under a press", async () => {
   const browser = await playwright.chromium.launch();
   const page = await open(browser, "no-preference");
   const moved = [];

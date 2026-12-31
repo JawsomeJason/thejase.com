@@ -21,7 +21,7 @@
   body:not(.company) .button[data-variant="secondary"]:not([data-brand] *)::before { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-surface); background-blend-mode: normal, multiply }
   body:not(.company) .site-menu > [popover]::before, body:not(.company) .ask[data-open] { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-color-background); background-blend-mode: normal, multiply }
   body:not(.company) .field { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-formed-print); background-blend-mode: normal, multiply }
-  :root:not([data-draws="paper"]) body:not(.company) :is(.tile, .sticker).formed::before { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-formed-print); background-blend-mode: normal, multiply }
+  :root:not([data-draws="paper"]) body:not(.company) :is(.tile, .sticker)::before { background: var(--thejase-paper-grain), var(--thejase-paper-light) fixed, var(--thejase-formed-print); background-blend-mode: normal, multiply }
 
   /* Over a lit sheet a header that stays would be a flat strip. So it is clear at the top of a page, and gets its ground once the page moves under it. While the lamp hangs at the mouse or at the focus, the sheet away from it is darker, and the header with it. */
   :root[data-draws="paper"] body:not(.company, .home) .top {

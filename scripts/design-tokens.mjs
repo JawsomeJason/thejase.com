@@ -134,7 +134,7 @@ export function designTokens(css) {
   const shadows = {
     embossed: [`A thing that stands out of ${PAPER.name} paper, at elevation.low, in the light of the scene.`, relief("embossed", button)],
     debossed: [`A thing that is pressed into ${PAPER.name} paper, at elevation.low, in the light of the scene.`, relief("debossed", button)],
-    tile: ["A tile of the wall while nobody touches it, at elevation.high, as the site draws it without its lamp.", relief("embossed", { ...rule("formed", ".tile.formed.formed.formed") })],
+    tile: ["A tile of the wall while nobody touches it, at elevation.high, as the site draws it without its lamp.", relief("embossed", { ...rule("formed", ".tile:not([data-open])") })],
     field: [`A field of a form, pressed into ${PAPER.name} paper.`, shadowOf(field["box-shadow"], field)],
   };
   all.shadow = Object.fromEntries(Object.entries(shadows).map(([name, [$description, $value]]) => [name, { $type: "shadow", $description, $value }]));

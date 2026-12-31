@@ -15,7 +15,7 @@ const PROBE = { color: "color:color(from VAR srgb r g b / alpha)", dimension: "m
 const SHADOWS = {
   embossed: '<button style="--thejase-relief:embossed;--thejase-elevation:var(--thejase-elevation-low);--thejase-lamp-fade:var(--thejase-lamp-fade-button)"></button>',
   debossed: '<button style="--thejase-relief:debossed;--thejase-elevation:var(--thejase-elevation-low);--thejase-lamp-fade:var(--thejase-lamp-fade-button)"></button>',
-  tile: '<div class="tile formed formed-inside"></div>',
+  tile: '<div class="tile"></div>',
   field: '<div class="ask"><input class="field"></div>',
 };
 let browser, measured;

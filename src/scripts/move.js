@@ -65,7 +65,7 @@
   /* ---------------------------------------------------------------- where things stand */
   const CORNERS = { "top-left": "tl", "bottom-left": "bl", "bottom-right": "br" };
   const cutsOf = (tile) => {
-    const look = getComputedStyle(one(".tiled-fade", tile));
+    const look = getComputedStyle(one(".shine", tile));
     const [width, height, inner] = ["wide", "high", "hollow"].map((side) => px(look.getPropertyValue(`--thejase-tiled-cut-${side}`)));
     return height ? { [CORNERS[tile.dataset.neighbor]]: { width, height, inner } } : {};
   };

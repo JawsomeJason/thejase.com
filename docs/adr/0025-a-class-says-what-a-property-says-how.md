@@ -32,7 +32,7 @@ Chosen option: "A registered property that a style query reads", because it keep
 
 | Property | Kind | Inherits | Values |
 | --- | --- | --- | --- |
-| `--thejase-relief` | Flag | No | `flat`, `embossed`, `debossed` |
+| `--thejase-relief` | Flag | No | `flat`, `embossed`, `debossed`, `swollen`, `raised` |
 | `--thejase-finish` | Flag | No | `plain`, `foiled` |
 | `--thejase-lit` | Flag | No | `unlit`, `lit` |
 | `--thejase-elevation` | Parameter of a thing | No | A token `--thejase-elevation-*` |
@@ -52,16 +52,17 @@ Chosen option: "A registered property that a style query reads", because it keep
 - The relief reads the light and the elevation, and knows no lamp. The aspect `lit` changes the azimuth of one thing, and only on its `::before`. An unlit thing inside keeps the light of the scene.
 - The states stand in the file of the aspect. A press debosses what is embossed. `:active` also matches everything around the pressed thing, so the aspect counts it on a control alone.
 - The variants of a component are a closed list of roles. The button has `primary`, `secondary` and `tertiary`. One line for each variant says which look it has.
-- Two aspects share one `::before`. Each CSS property has one owner, so two aspects never write the same one.
+- Two aspects share one `::before`. Each CSS property has one owner, so two aspects never write the same one. Two files may draw different words of one flag, because a thing has one word at a time. `relief.css` draws `embossed` and `debossed`, and `swell.css` draws `swollen` and `raised`.
 
 ### What stays with a class
 
 A style query cannot style the element that carries the flag. It reaches `::before`, `::after` and the children. So these rules stay with the class of the thing:
 
 - Its own box: layout, padding, position, radius and size. The thing gives itself `position: relative` and `isolation: isolate`.
-- Its outline for the focus, its typeface and its cut corner.
+- Its outline for the focus and its typeface.
+- Its cut corner. The attribute `data-neighbor` says in which corner of a tile a neighbor stands, and `tiled.css` cuts that corner out.
 - The layers of a tile, because they move the elements themselves.
-- The relief of an input, a textarea or a select. They draw no `::before`, so the box around them carries the flag.
+- The relief of an input, a textarea or a select. They draw no `::before`. So the box around them carries the flag, or the class `field` has the rule.
 
 An exhibit is a system of its own, as [0016](0016-each-exhibit-stands-alone.md) says. It sets no flag. No flag inherits, so everything in it is flat and unlit.
 
@@ -88,7 +89,7 @@ All numbers come from a shared computer with a load of 10 to 40. The two sides r
 - Good, because one line changes the look of a variant.
 - Good, because a component can move to mixins later. The flag stays, and only the inside of the aspect changes.
 - Bad, because a thing needs two lines for its own box.
-- Bad, because no selector finds a flag. So `lit` starts an animation that changes nothing, and the browser lists the things that have it.
+- Bad, because no selector finds a flag. So `lit` starts an animation that changes nothing, also on what is swollen or raised, and the browser lists the things that have it.
 - Bad, because Firefox 162 does not paint a flag that a script writes into the style of an element. A script switches a class or an attribute.
 - Bad, because the browser checks these rules on every `::before` of the page, so style work takes 10 to 20 percent longer.
 

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { readCss, readSources } from "./read-css.mjs";
 
 export const ASPECTS = ["formed", "foiled", "tiled", "parallax", "hologram", "cut"];
-const LOOKS = /^(?:is-)?(?:big|small|large|wide|narrow|tall|short|round|square|bold|thin|thick|italic|dark|light|bright|pale|soft|flat|low|high|left|right|top|bottom|center|centered|padded|framed|branded|tint|paint|over|cover|twice|red|green|blue|orange|yellow|purple|pink|gr[ae]y|white|black|raised|sunken|embossed|debossed|neumorphic|lit|unlit|outline|outlined|solid|filled|ghost|plain|loud|shiny)$/;
+const LOOKS = /^(?:is-)?(?:big|small|large|wide|narrow|tall|short|round|square|bold|thin|thick|italic|dark|light|bright|pale|soft|flat|low|high|left|right|top|bottom|center|centered|padded|framed|branded|tint|paint|over|cover|twice|red|green|blue|orange|yellow|purple|pink|gr[ae]y|white|black|raised|swollen|sunken|embossed|debossed|neumorphic|lit|unlit|outline|outlined|solid|filled|ghost|plain|loud|shiny)$/;
 const NOT_A_LOOK = new Set(["formed-shade", "hologram-line"]);
 
 const STATE = /:(?:hover|active|focus(?:-visible|-within)?|checked|disabled|enabled|open|popover-open|target|invalid|user-invalid|user-valid|valid|empty|placeholder-shown|fullscreen|playing|paused|muted|visited|autofill|indeterminate|modal)(?![\w-])|\[(?:aria-[\w-]+|open|hidden|inert|disabled|data-(?:open|state|lamp|now|step))(?=[\]=~|^$*])|\.(?:is|has)-[\w-]+/;

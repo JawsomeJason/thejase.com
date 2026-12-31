@@ -9,7 +9,7 @@ const { drawing, foil } = company ? logoOf(company) : { drawing: "", foil: "" };
 const logo = drawing.replace("<svg", `<svg style="--_foil:url(#foil-${company})"`).replace("</svg>", `${foil}</svg>`);
 ---
 
-<i class="paint foiled is-over tiled-fade" />
+<i class="paint foiled is-over shine" />
 <Fragment set:html={logo} />
 
 <style is:global>

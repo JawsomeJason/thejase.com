@@ -8,12 +8,11 @@
    --thejase-foiled-light     how light its colors are, from 0 to 1. Words on it need a value far from their own. Letters and drawings that are foil do not use it. 0.8
    --thejase-foiled-ground    the paper under it, and on words the letters themselves. Silver, and white on words
    --thejase-foiled-glint     how white it gets right under the light, from 0 to 1. 0.85, and none on letters and with .is-over
-   Owns background-image and background-color, on words background-clip and -webkit-text-fill-color, and mask with .is-over. On a tiled element it paints on ::before. */
+   Owns background-image and background-color, on words background-clip and -webkit-text-fill-color, and mask with .is-over. */
 @property --thejase-foiled-strength { syntax: "<number>"; inherits: true; initial-value: 0.9 }
 
 @layer materials {
-  .foiled.tiled::before { --thejase-light-x: inherit; --thejase-light-y: inherit }
-  .foiled:not(.tiled), .foiled.tiled::before {
+  .foiled {
     --_x: var(--thejase-light-x);
     --_y: var(--thejase-light-y);
     --_strength: min(1, var(--thejase-foiled-strength) * max(0, var(--thejase-foiled-shine, 1)));
@@ -75,5 +74,5 @@
     stop-color: color-mix(in oklab, var(--_turned) calc(100% * clamp(0, var(--thejase-pull) * var(--thejase-foiled-shine, 1), 1)), currentcolor);
   }
 
-  @media (forced-colors: active) { .foiled.foiled.foiled.foiled, .foiled.tiled::before { background-image: none; -webkit-text-fill-color: currentcolor } }
+  @media (forced-colors: active) { .foiled.foiled.foiled.foiled { background-image: none; -webkit-text-fill-color: currentcolor } }
 }

@@ -33,15 +33,15 @@ const neighbor = neighborOf(company);
 const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
 ---
 
-<li {...native} class:list={["tile branded tiled formed formed-inside", className]} id={id} data-brand={company} data-neighbor={neighbor}>
-  {neighbor && <i class="formed-foot"><i /></i>}
+<li {...native} class:list={["tile branded", className]} id={id} data-brand={company} data-neighbor={neighbor}>
+  {neighbor && <i class="tile-foot"><i /></i>}
   <a class="parallax" href={addressOf(company)}>
     <span class="visually-hidden">{name}</span>
     <div class="face parallax" aria-hidden="true">
       <div class="inner parallax">
         <Ground company={company} />
       </div>
-      <div class="screen tiled-inside casts" data-parallax-parts={JSON.stringify(layers)}>{isLater ? <Later><HomePage /></Later> : <HomePage />}</div>
+      <div class="screen casts" data-parallax-parts={JSON.stringify(layers)}>{isLater ? <Later><HomePage /></Later> : <HomePage />}</div>
     </div>
   </a>
 </li>
