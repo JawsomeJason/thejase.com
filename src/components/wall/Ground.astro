@@ -2,7 +2,7 @@
 import { logoOf } from "../../site/logos.ts";
 import type { Company } from "../../site/words.ts";
 
-/** The shine and the logo of a company, for whatever has the classes `branded tiled formed formed-inside`: a tile of the wall, and a strip at the side of the window. */
+/** The shine and the logo of a company, for whatever has the class `branded`: a tile of the wall, and a strip at the side of the window. */
 type Props = { company?: Company };
 const { company } = Astro.props;
 const { drawing, foil } = company ? logoOf(company) : { drawing: "", foil: "" };

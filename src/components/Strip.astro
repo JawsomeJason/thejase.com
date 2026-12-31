@@ -15,18 +15,23 @@ const { to, company } = Astro.props;
 const Arrow = to === "prev" ? ArrowLeft : ArrowRight;
 ---
 
-<span class="strip branded tiled formed formed-inside parallax"><Ground company={company} /><Arrow />{/* A name, or nothing. */}<slot /></span>
+<span class="strip branded parallax"><Ground company={company} /><Arrow />{/* A name, or nothing. */}<slot /></span>
 
 <style is:global>
   @layer components {
     /* A tile that looks round the edge of something, inside the .parallax link to its page. The link says how far it comes out. */
     .strip {
+      --thejase-relief: raised;
       position: absolute;
+      isolation: isolate;
+      border-radius: var(--thejase-tiled-corner, var(--thejase-radius-tile));
       display: flex;
       align-items: center;
-      min-block-size: 0;
-      container-type: normal;
       @media print { display: none }
     }
+  }
+  @layer materials {
+    .strip::before { transition: none }   /* its color comes with the pull, frame by frame */
+    @media (forced-colors: active), (prefers-contrast: more) { .strip { outline: var(--thejase-line-thick) solid var(--thejase-color-text); outline-offset: 2px; &::before { outline: 0 } } }
   }
 </style>
