@@ -4,43 +4,12 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { reasonToSkipSpeedRun } from "./speed-on-call.mjs";
+import { ASKS, filesTimingWithoutCall, NO_SPEED, timesIn } from "./timed-files.mjs";
 
 const root = path.join(import.meta.dirname, "..");
 
-const SIGNS_OF_TIMING = /(?:performance|Date)\.now\b|largest-contentful-paint|first-contentful-paint|long-animation-frame|longtask|event-timing|web-vitals|lighthouse|setCPUThrottlingRate|emulateNetworkConditions|Performance\.getMetrics|[Tt]racing\.start|performance\.measure|console\.time|hrtime/g;
-/* Each number is exact, so that a new clock in one of these files shows up too. */
-const ASKS = { "scripts/audit/checks.mjs": 5, "scripts/dev-lesson-in-browser.test.mjs": 2, "scripts/lamp-cost.mjs": 2, "scripts/move-in-browser.test.mjs": 5, "scripts/parallax-in-browser.test.mjs": 3, "scripts/raised-button-in-browser.test.mjs": 3 };
-const NO_SPEED = {
-  "labs/live-chat/page.html": [6, "when to try again, and how long a note stays"],
-  "labs/live-chat/server.mjs": [5, "when a message came"],
-  "labs/live-chat/start.mjs": [7, "when the server of the chat starts and ends"],
-  "scripts/check-pages.test.mjs": [2, "keeps a page busy"],
-  "scripts/contact.test.mjs": [1, "stops the clock of a test"],
-  "scripts/guard.mjs": [3, "how long the guard itself takes"],
-  "scripts/hologram-in-browser.test.mjs": [2, "ends a wait"],
-  "scripts/lamp-in-browser.test.mjs": [2, "waits until a tile stands still"],
-  "scripts/load-ahead.test.mjs": [3, "what came first, and ends a wait"],
-  "scripts/move-parts.mjs": [3, "notes when a press and a page came, and no test judges it"],
-  "scripts/page-loads.mjs": [6, "waits until the network is quiet, and counts bytes"],
-  "scripts/printed-ink-in-browser.test.mjs": [1, "slows the page, so that its first picture can be seen"],
-  "scripts/scroll-used.test.mjs": [1, "slows the page like a small phone, and judges no time"],
-  "scripts/small-things.test.mjs": [9, "gives a script another time, and ends a wait"],
-  "scripts/table-in-browser.test.mjs": [2, "ends a wait"],
-  "scripts/walk.test.mjs": [1, "a number to start the chance from"],
-  "scripts/weather/answers.mjs": [1, "the hour of the weather"],
-};
-
-function filesTimingWithoutCall(files) {
-  return Object.entries(files).flatMap(([file, text]) => {
-    const signs = text.match(SIGNS_OF_TIMING)?.length ?? 0, known = ASKS[file] ?? NO_SPEED[file]?.[0] ?? 0;
-    if (signs !== known) return [`${file}: ${signs} clock(s), and ${known} are known. If a new one measures the speed of the site, ask for the call first (scripts/speed-on-call.mjs). Then write the number into scripts/speed-on-call.test.mjs`];
-    const isAsking = /from "[./]*speed-on-call\.mjs"/.test(text) && /\b(?:startOnlyOnCall|reasonToSkipSpeedRun)\(/.test(text);
-    return file in ASKS && !isAsking ? [`${file}: measures the speed of the site and does not ask for the call (scripts/speed-on-call.mjs)`] : [];
-  });
-}
-
 const tracked = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "scripts", "labs", ".githooks", "package.json", "astro.config.mjs"], { cwd: root, encoding: "utf8" }).trim().split("\n")
-  .filter((file) => /\.(?:m?[jt]s|sh|py|html|json)$|^\.githooks\//.test(file) && !file.startsWith("scripts/speed-on-call"));
+  .filter((file) => /\.(?:m?[jt]s|sh|py|html|json)$|^\.githooks\//.test(file) && !/^scripts\/(?:speed-on-call|timed-files)/.test(file));
 
 test("everything that measures the speed of the site asks for the call of its owner", () => {
   const files = Object.fromEntries(tracked.map((file) => [file, readFileSync(path.join(root, file), "utf8")]));
@@ -71,3 +40,33 @@ for (const entry of [["scripts/audit/audit.mjs", "https://thejase.com/"], ["scri
     assert.deepEqual([status, stdout], [2, ""]);
     assert.match(stderr, /^refused: speed runs only start when the owner of the site calls for one[\s\S]*SPEED_CALL="\d{4}-\d\d-\d\d: <the words>" (?:pnpm audit:page https:\/\/thejase\.com\/|node scripts\/lamp-cost\.mjs)/);
   });
+
+test("what measures a time, and what only waits, takes a picture or counts bytes", () => {
+  const measures = [
+    "const t0 = performance.now(); await move(); say(performance.now() - t0);",
+    "const loop = () => { const n = performance.now(); frames.push(Math.round(n - last)); last = n; requestAnimationFrame(loop); };",
+    "requestAnimationFrame((now) => { gaps.push(now - last); });",
+    "function frame(now) { gaps.push(now - last); last = now; requestAnimationFrame(frame); }",
+    "const t0 = Date.now(); const ok = await shown.then(() => Date.now() - t0);",
+    'assert.ok(\n  performance.now() - began < 60, "late");',
+    "if (performance.now() - t0 > 100) throw new Error(late);",
+    "const isFast = performance.now() - t0 < 100;",
+    "out.first = performance.now(); return out;",
+    'performance.getEntriesByType("navigation")[0].responseStart',
+    'await tools.send("Performance.getMetrics")',
+    "curl -s -w '%{time_starttransfer}' https://thejase.com/",
+  ];
+  const quiet = [
+    "for (const end = Date.now() + 5000; Date.now() < end;) await page.waitForTimeout(50);",
+    "while ((Date.now() - t0) < 5000) await look();",
+    "const since = Date.now() - 2 * 86_400_000;",
+    "let last = Date.now(); const isQuiet = () => open <= 0 && Date.now() - last >= 500;",
+    "await wait(end - Date.now()); await page.click(tile, { timeout: 5000 - (performance.now() - began) });",
+    "requestAnimationFrame((now) => { if (now - t0 >= 500) ok(); });",
+    "const plans = await import(`${repo}/page.js?${Date.now()}`); await page.screenshot({ path: `shot-${Date.now()}.png` });",
+    'await tools.send("Emulation.setCPUThrottlingRate", { rate: 4 }); await page.screenshot({ path });',
+    "const response = await page.goto(home); console.log((await response.body()).length);",
+  ];
+  for (const text of measures) assert.ok(timesIn(text).length, text);
+  for (const text of quiet) assert.deepEqual(timesIn(text), [], text);
+});
