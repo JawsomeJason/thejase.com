@@ -3,5 +3,10 @@
   "type": "module",
   "dependencies": {
     "@open-pencil/cli": "0.19.0"
+  },
+  "overrides": {
+    "pptxgenjs@4.0.1": {
+      "image-size": "^2.0.3"
+    }
   }
 }
