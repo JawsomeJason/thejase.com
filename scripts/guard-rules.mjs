@@ -34,6 +34,7 @@ export const RULES = [
   [/^scripts\/frame-fit\.mjs$/, ["frame-fit-in-browser"]],
   [/^scripts\/(?:css-value|design-tokens)\.mjs$|^src\/pages\/design-system\/(?:tokens|DESIGN)\./, ["design-tokens-in-browser", "check-pages", "addresses"]],
   [/^scripts\/(?:figma-file\/|make-figma-file\.mjs$|design-md(?:\/|\.mjs$))/, NOTHING],
+  [/^scripts\/(?:make-cloth|cloth\/weave)\.mjs$|^src\/(?:light\/|site\/ink\.ts$)/, ["printed-ink-in-browser", "check-pages"]],
   [/^scripts\/light-model\.mjs$/, ["dome-in-browser"]],
   [/^scripts\/headings-code\.mjs$/, ["headings-in-browser"]],
   [/^scripts\/tile-(?:pieces|sheet)\.mjs$/, ["tile-picture-in-browser", "tiles-whole-in-browser"]],

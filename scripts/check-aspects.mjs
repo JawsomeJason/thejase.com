@@ -123,6 +123,9 @@ export function aspectProblems(files) {
     if (initial !== values[0]) problems.push(`${CONTRACT}: the flag ${name} starts as ${initial}. Its first word is the one for off, and it starts with that`);
   }
 
+  for (const [file, text] of Object.entries(files)) if (INK_FILE.test(file)) for (const [, reach] of text.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(@import\b|url\(|image-set\(|\[data-brand\b)/g))
+    problems.push(`${file}: an ink reaches out of its file with "${reach}". It knows only the contract and the tokens, so that any word or drawing can wear it`);
+
   const site = Object.fromEntries(Object.entries(files).filter(([file]) => !EXHIBIT.test(file)));
 
   /* An option of the whole site has the words of a flag, and a component hands it to its thing. */
@@ -183,7 +186,7 @@ export function aspectProblems(files) {
       if (prelude.startsWith("@") || within.some((one) => /^@keyframes/.test(one))) continue;
       const isAsked = within.some((one) => /^@container.*style\(/.test(one));
       for (const selector of selectorsIn(prelude)) {
-        if (INK_FILE.test(file) && [...within, selector].some((one) => WORD_INK.test(one))) continue;
+        if (INK_FILE.test(file) && (isAsked && selector === "svg" || [...within, selector].some((one) => WORD_INK.test(one)))) continue;
         if (!isAsked) problems.push(`${file}:${line}: "${selector}" stands outside a style query, so it styles things that did not ask for the look`);
         if (!/::(?:before|after)$/.test(selector) || /[.#][A-Za-z_]/.test(selector.replace(/::.*$/, ""))) problems.push(`${file}:${line}: "${selector}" is not of this aspect. It may style ::before and ::after of the thing with the flag, and name no class`);
       }

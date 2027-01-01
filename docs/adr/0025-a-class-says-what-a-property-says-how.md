@@ -35,7 +35,7 @@ Chosen option: "A registered property that a style query reads", because it keep
 | `--thejase-relief` | Flag | No | `flat`, `embossed`, `debossed`, `swollen`, `raised` |
 | `--thejase-relief-shape` | Flag | No | `plain`, `plateau`, `dome` |
 | `--thejase-finish` | Flag | No | `plain`, `foiled` |
-| `--thejase-ink` | Flag | No | `plain`, `foiled`, `hologram` |
+| `--thejase-ink` | Flag | No | `plain`, `foiled`, `hologram`, `printed` |
 | `--thejase-elevation` | Parameter of a thing | No | A token `--thejase-elevation-*` |
 | `--thejase-surface`, `--thejase-sheet` | Parameter of a thing | No | A color |
 | `--thejase-finish-strength` | Parameter of a thing | Yes | A number from 0 to 1 |
@@ -45,6 +45,8 @@ Chosen option: "A registered property that a style query reads", because it keep
 | `--thejase-thing-wide`, `--thejase-thing-tall` | Parameter of a thing | No | A number of px |
 | `--thejase-edge-width` | Parameter of a thing | Yes | A number of px |
 | `--thejase-thing-turn` | Parameter of a thing | Yes | An angle |
+| `--thejase-printed-thinning` | Parameter of a word or a drawing | No | A number from 0 to 1 |
+| `--thejase-paper-weave` | Parameter of the scene | Yes | A layer of a mask |
 | `--thejase-hologram-shine`, `--thejase-hologram-depth`, `--thejase-hologram-grain` | Parameter of a word | Yes | A number |
 | `--thejase-hologram-edge` | Parameter of a word | Yes | A length |
 | `--thejase-paper-share`, `--thejase-paper-most` | Parameter of the scene or of a section | Yes | A number from 0 to 1 |
@@ -77,7 +79,7 @@ A style query cannot style the element that carries the flag. It reaches `::befo
 - The layout of a company page. It moves the parts of the page itself, so the attribute `data-layout` on the page has its name.
 - The relief of an input, a textarea or a select. They draw no `::before`. So the box around them carries the flag, or the class `field` has the rule.
 
-The ink of a word needs one more element. Foil and a hologram are the background of the letters themselves, and no style query reaches the element with the flag. So the word sets `--thejase-ink`, and its letters sit in one `.word-ink` inside it. A frame of the home page takes as long as with a class on the word: 8.7 to 9.2 ms with the class, 8.8 to 9.6 ms with the flag.
+The ink of a word needs one more element. Foil and a hologram are the background of the letters themselves, and no style query reaches the element with the flag. So the word sets `--thejase-ink`, and its letters sit in one `.word-ink` inside it. A frame of the home page takes as long as with a class on the word: 8.7 to 9.2 ms with the class, 8.8 to 9.6 ms with the flag. Printed ink is a mask, so it also works on an `svg` that is a child of the thing. An ink styles these two only. It imports nothing and names no picture and no company, and `check-aspects` refuses a file that does.
 
 These classes keep the word of a look. The check allows each of them in its own files alone.
 
@@ -93,7 +95,7 @@ An exhibit is a system of its own, as [0016](0016-each-exhibit-stands-alone.md) 
 ### How to add an aspect
 
 1. Register the flag in `contract.css` with a closed list. Put the word for off first, and write `inherits: false`.
-2. Write `src/styles/aspects/{name}.css`. Put each rule inside a style query, and style only `::before` and `::after`.
+2. Write `src/styles/aspects/{name}.css`. Put each rule inside a style query, and style only `::before` and `::after`. An ink styles `.word-ink` or an `svg` instead.
 3. Add `0cqw` to one length of `::before`. Without a container unit, WebKit 27.2 keeps the old look when a property of the thing changes.
 4. Say at the top of the file which CSS properties it owns.
 5. Set the flag in the component, at the line of its variant.

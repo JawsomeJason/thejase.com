@@ -5,10 +5,10 @@ interface Range { min: number; max: number; step: number; first: number; unit?: 
 export type Playable = Choices | Range;
 
 export const PLAYABLE: Record<string, Playable> = {
-  "--thejase-color-background": { allowsOwnColor: true, first: "warm", values: { warm: "#f1f0ef", stone: "#ebe6e3", cool: "#e9ecf0", plain: "#ebebeb", rose: "#efebeb", rosy: "#fff9fb", white: "#ffffff" } },
+  "--thejase-color-background": { allowsOwnColor: true, first: "linen", values: { linen: "#f7e3ca", warm: "#f1f0ef", stone: "#ebe6e3", cool: "#e9ecf0", plain: "#ebebeb", rose: "#efebeb", rosy: "#fff9fb", white: "#ffffff" } },
   "--thejase-paper-grain": {
-    first: "linen",
-    values: { linen: "var(--thejase-paper-grain-linen)", tooth: "var(--thejase-paper-grain-tooth)", smooth: "none", flecks: "var(--thejase-paper-grain-flecks)", cotton: "var(--thejase-paper-grain-cotton)", pressed: "var(--thejase-paper-grain-pressed)", fine: "var(--thejase-paper-grain-fine)", laid: "var(--thejase-paper-grain-laid)" },
+    first: "cloth",
+    values: { cloth: "var(--thejase-paper-grain-cloth)", linen: "var(--thejase-paper-grain-linen)", tooth: "var(--thejase-paper-grain-tooth)", smooth: "none", flecks: "var(--thejase-paper-grain-flecks)", cotton: "var(--thejase-paper-grain-cotton)", pressed: "var(--thejase-paper-grain-pressed)", fine: "var(--thejase-paper-grain-fine)", laid: "var(--thejase-paper-grain-laid)" },
   },
   "--thejase-paper-hills": { first: "off", values: { off: "0", on: "1" } },
   "--thejase-paper-light": { first: "warm", values: { warm: "var(--thejase-paper-light-warm)", none: "none" } },
@@ -35,6 +35,7 @@ export const NOT_PLAYABLE: Record<string, string> = {
   "--thejase-light-azimuth": "The sun sets it for each thing.",
   "--thejase-light-altitude": "The sun sets it for each thing.",
   "--thejase-light-color": "It belongs to the hour.",
+  "--thejase-paper-weave": "It belongs to the cloth, so that the threads in a logo are those of the paper.",
   "--thejase-shade-warmth": "Its whole range changes a shade by one step of 255, so nobody would see it move.",
   "--thejase-ground-apart": "The color of a company sets it, so that words stay readable.",
   "--thejase-label-apart": "The color of a company sets it, so that words stay readable.",

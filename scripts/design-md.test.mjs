@@ -18,7 +18,7 @@ test("a change of a token, and a change by hand, are found and the message has t
   const later = designTokens({ ...css, tokens: css.tokens.replace("#0b63e5", "#0b63e4") });
   assert.match(designMdProblems(file, designMd(later, templateNow()))[0], /hint: "#0b63e5".*#0b63e4.*pnpm design:md/);
   assert.match(designMdProblems(file.replace("height: 48px", "height: 40px"), file)[0], /40px/);
-  assert.throws(() => designTokens({ ...css, tokens: css.tokens.replace("--thejase-color-background: #f1f0ef", "--thejase-color-background: #eee") }), /PAPER/);
+  assert.throws(() => designTokens({ ...css, tokens: css.tokens.replace("--thejase-color-background: #f7e3ca", "--thejase-color-background: #eee") }), /PAPER/);
 });
 
 test("every link of DESIGN.md works outside of the repository", () => {

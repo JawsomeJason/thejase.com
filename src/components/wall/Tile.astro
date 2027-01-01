@@ -193,6 +193,8 @@ const { default: HomePage } = await exhibitOf(company, HOME_PAGE);
 
 
       .inner { position: absolute; inset: 0; border-radius: inherit; overflow: clip }
+      /* The build works out the ink from the color of the company and the cloth (site/ink.ts), and the light of the hour falls on it here. */
+      > .stack:not(.is-pulled) .inner { --thejase-ink: printed; > .company-logo { color: var(--thejase-color-print) } }
       .screen {
         position: absolute;
         inset: calc(var(--thejase-tile-inset) + var(--thejase-tile-pt)) calc(var(--thejase-tile-inset) + var(--thejase-tile-pr)) calc(var(--thejase-tile-inset) + var(--thejase-tile-pb)) calc(var(--thejase-tile-inset) + var(--thejase-tile-pl));

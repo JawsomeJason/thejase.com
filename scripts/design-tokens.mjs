@@ -12,7 +12,7 @@ export const FILES = {
 };
 export const readFiles = (root) => Object.fromEntries(Object.entries(FILES).map(([key, file]) => [key, readFileSync(path.join(root, file), "utf8")]));
 
-export const PAPER = { hex: "#f1f0ef", name: "warm, pale" };
+export const PAPER = { hex: "#f7e3ca", name: "linen" };
 const OURS = "com.thejase";
 const PREFIX = "--thejase-";
 
@@ -33,6 +33,8 @@ const NO_PLACE = {
   "relief-shape": "A flag. The shadow of a tile is a plateau.",
   "plateau-strength": "A parameter of one thing. The shadow of a tile has it.",
   "plateau-reach": "A parameter of one thing.",
+  "printed-thinning": "A parameter of one word or drawing.",
+  "paper-weave": "A picture of the raised threads, and the format has no type for a picture.",
   "hologram-shine": "A parameter of one word.",
   "hologram-depth": "A parameter of one word.",
   "hologram-grain": "A parameter of one word.",

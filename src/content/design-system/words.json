@@ -20,7 +20,7 @@
   "color": {
     "title": "Color",
     "description": "The company colors and the page colors of thejase.com, with contrast ratios.",
-    "says": "The page uses one warm, pale paper, near-black, and two grays. All other color comes from a company.",
+    "says": "The page uses one cloth of undyed linen, near-black, and two grays. All other color comes from a company.",
     "ground": "Company colors in a component",
     "groundSays": "A component reads two properties: one for the color behind it, and one for its text and lines. `data-brand` sets both. Without it, they are the page colors.",
     "companies": "Company colors",

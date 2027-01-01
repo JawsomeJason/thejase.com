@@ -1,13 +1,13 @@
 ---
 version: alpha
 name: thejase.com
-description: "The design system of thejase.com: warm, pale paper, near-black text, and one light that makes all shades."
+description: "The design system of thejase.com: linen paper, near-black text, and one light that makes all shades."
 colors:
   primary: "{colors.text}"
-  background: "#f1f0ef"
+  background: "#f7e3ca"
   text: "#161616"
-  text-muted: "#3d3d3d"
-  border: "#d3d2d1"
+  text-muted: "#303030"
+  border: "#d8c7b2"
   brand: "{colors.background}"
   on-brand: "{colors.text}"
   logo: "{colors.on-brand}"
@@ -128,13 +128,13 @@ components:
 
 thejase.com is a portfolio. A wall of tiles leads to one page for each company, and those pages hold working products.
 
-The page is warm, pale paper with near-black text. It is calm, so that the colors of the companies stand out. Things that a reader can press stand a little out of the paper, and fields are pressed into it. One light makes all shades. It stands at the upper left, or it hangs at the pointer.
+The page is linen paper with near-black text. It is calm, so that the colors of the companies stand out. Things that a reader can press stand a little out of the paper, and fields are pressed into it. One light makes all shades. It stands at the upper left, or it hangs at the pointer.
 
 All values come from the CSS of the site. The same values are at https://thejase.com/design-system/tokens.json, and the pages at https://thejase.com/design-system/ show each part.
 
 ## Colors
 
-The page uses one warm, pale paper, near-black and two grays. All other color comes from a company.
+The page uses one linen paper, near-black and two grays. All other color comes from a company.
 
 - **background** is the paper, and the text on a dark button.
 - **text** is for text, icons and the focus ring. It is also the face of the main button, so `primary` points to it.
@@ -146,11 +146,11 @@ The page uses one warm, pale paper, near-black and two grays. All other color co
 Two things lie on the paper of a neutral page, a light and a grain. The light multiplies the color of the paper and goes over the whole window. What is made of the paper has it too: the header, a button in the color of the paper, a field and a tile. A thing with a surface of its own, a photo and a logo keep their colors.
 
 ```css
-background: radial-gradient(150% 135% at 10% -10%, #fffaf7, #fbf5f2 35%, #efe8e5 75%, #e6dedb) fixed, #f1f0ef;
+background: radial-gradient(150% 135% at 10% -10%, #fffaf7, #fbf5f2 35%, #efe8e5 75%, #e6dedb) fixed, #f7e3ca;
 background-blend-mode: multiply;
 ```
 
-A grain of linen is one small picture that repeats, [`linen.webp`](https://github.com/JawsomeJason/thejase.com/blob/master/src/assets/paper/linen.webp), drawn 192px wide. Without the light and the grain, the paper is `background` alone. The page of a company is white and has neither.
+The weave of the cloth is one small picture that repeats, [`cloth.avif`](https://github.com/JawsomeJason/thejase.com/blob/master/src/assets/paper/cloth.avif), drawn 256px wide. Without the light and the grain, the paper is `background` alone. The page of a company is white and has neither.
 
 Text needs a contrast of at least 4.5 to 1. Each control needs a mark, a label or a line with a contrast of at least 3 to 1. The relief does not count.
 
@@ -191,7 +191,7 @@ The height of a thing is a number without a unit. A button and a control have 3.
 
 The light stands at 330 degrees, where 0 is the top and 90 is the right, and 25 degrees above the paper. So a shade falls down and to the right.
 
-These shadows are for warm, pale paper. Use the whole list, because each layer has its own softness.
+These shadows are for linen paper. Use the whole list, because each layer has its own softness.
 
 An embossed button:
 
@@ -215,22 +215,24 @@ box-shadow: inset -4.02px -6.96px 10.17px -2.25px rgb(255 255 255 / 0.1),
 A tile at rest, without a graphics card:
 
 ```css
-box-shadow: -3.85px -6.67px 19.8px 0px rgb(250 246 237 / 0.7),
+box-shadow: -3.85px -6.67px 19.8px 0px rgb(247 247 247 / 0.7),
   11.79px 20.43px 35.46px 0px rgb(70 67 63 / 0.17),
-  6.28px 0px 6.95px -2.68px rgb(253 252 251 / 0.15),
-  -6.28px 0px 6.95px -2.68px rgb(253 252 251 / 1),
+  6.28px 0px 6.95px -2.68px rgb(255 247 221 / 0.1),
+  -6.28px 0px 6.95px -2.68px rgb(255 247 221 / 1),
   0px 6.28px 6.95px -2.68px rgb(0 0 0 / 0.07),
-  0px -6.28px 6.95px -2.68px rgb(253 252 251 / 1),
+  0px -6.28px 6.95px -2.68px rgb(255 247 221 / 1),
   10.18px 18.91px 12.73px 1.74px rgb(0 0 0 / 0.17),
-  0px 0px 27.5px 6.6px rgb(0 0 0 / 0.02);
+  0px 0px 27.5px 6.6px rgb(0 0 0 / 0.02),
+  inset 2.2px 3.81px 5.5px 0px rgb(255 242 217 / 0.03),
+  inset -2.2px -3.81px 8.8px 0px rgb(52 37 17 / 0.03);
 ```
 
 A field, with the shade inside:
 
 ```css
-box-shadow: inset 1.05px 2.34px 6px 0px rgb(58 65 96 / 0.2),
-  inset 0px 0px 6.6px 0px rgb(58 65 96 / 0.2),
-  inset 0px 0px 2.4px 0px rgb(58 65 96 / 0.07);
+box-shadow: inset 1.05px 2.34px 6px 0px rgb(59 61 81 / 0.2),
+  inset 0px 0px 6.6px 0px rgb(59 61 81 / 0.2),
+  inset 0px 0px 2.4px 0px rgb(59 61 81 / 0.07);
 ```
 
 On a company color the shade is a deep tone of that color. The recipe is in [`relief.css`](https://github.com/JawsomeJason/thejase.com/blob/master/src/styles/aspects/relief.css). A component of this repository sets `--thejase-relief`, `--thejase-elevation`, `--thejase-surface` and `--thejase-sheet`, and never writes a shadow.

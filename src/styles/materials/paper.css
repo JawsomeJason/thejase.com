@@ -1,8 +1,9 @@
 /* paper: the sheet that the whole page is pressed out of. Set these on <html>, then send window the event look, and the sun reads them again.
-   --thejase-color-background  the color of the paper, a token. #f1f0ef
+   --thejase-color-background  the color of the bare cloth, a token. #f7e3ca
    --thejase-paper-light       a light that falls on the whole window: none, or var(--thejase-paper-light-warm). The warm one
-   --thejase-paper-grain       the grain: none, or var(--thejase-paper-grain-…) with linen, fine, pressed, tooth, laid, cotton or flecks. Linen
+   --thejase-paper-grain       the weave on the paper: none, or var(--thejase-paper-grain-…) with cloth, linen, fine, pressed, tooth, laid, cotton or flecks. Cloth
    --thejase-paper-hills       1 shows hills that only the pointer makes visible (scripts/materials/graze.js). Take no grain with it. 0
+   --thejase-paper-weave       the raised threads of that cloth, where printed ink is thin (aspects/printed-ink.css). scripts/make-cloth.mjs draws both from one cloth
    A grain loads when it is chosen, and no other one does.
    A company page keeps its white. In forced colors, with more contrast and in print the light and the grain go.
    Papers to choose from, without the warm light: #ebebeb plain, #efebeb rose, #ebe6e3 stone, #e9ecf0 cool, #fff9fb rosy white.

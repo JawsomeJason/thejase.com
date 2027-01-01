@@ -22,7 +22,7 @@ for (const engine of ["chromium", "webkit", "firefox"]) test(`${engine}: the key
     await page.goto(`${home}/`);
     assert.equal(await page.locator("#site-controls").count(), 0, "the panel stands in the page before somebody asks for it");
     assert.ok(!asked.includes("/look.js"), "the page asks for the script of the controls by itself");
-    const extras = () => asked.filter((one) => /\/(?:laid|tooth|cotton|flecks|fine|pressed|graze)\./.test(one));
+    const extras = () => asked.filter((one) => /\/(?:laid|linen|tooth|cotton|flecks|fine|pressed|graze)\./.test(one));
     assert.deepEqual(extras(), [], "a grain or the bumps load before somebody chooses them");
 
     const first = await valueOf(page, "--thejase-paper-grain");
@@ -32,8 +32,8 @@ for (const engine of ["chromium", "webkit", "firefox"]) test(`${engine}: the key
     await page.keyboard.press("ArrowRight");
     const chosen = await valueOf(page, "--thejase-paper-grain");
     assert.notEqual(chosen, first);
-    await page.waitForFunction(() => performance.getEntriesByType("resource").some(({ name }) => name.includes("/tooth.")));
-    assert.deepEqual(extras().map((one) => one.match(/(\w+)\.[^/]*$/)[1]), ["tooth"], "only the chosen grain loads");
+    await page.waitForFunction(() => performance.getEntriesByType("resource").some(({ name }) => name.includes("/linen.")));
+    assert.deepEqual(extras().map((one) => one.match(/(\w+)\.[^/]*$/)[1]), ["linen"], "only the chosen grain loads");
     assert.match(await page.locator("#site-controls .property").textContent(), /^--thejase-paper-grain: /);
     assert.ok(await isOpen(page));
 
@@ -47,7 +47,7 @@ for (const engine of ["chromium", "webkit", "firefox"]) test(`${engine}: the key
     await page.locator("#site-controls [data-back]").focus();
     await page.keyboard.press("Enter");
     assert.equal(await valueOf(page, "--thejase-paper-grain"), first);
-    assert.equal(await page.locator("#site-controls .property").textContent(), "--thejase-color-background: #f1f0ef", "the line explains what is on now");
+    assert.equal(await page.locator("#site-controls .property").textContent(), "--thejase-color-background: #f7e3ca", "the line explains what is on now");
     const tops = [];
     for (const group of await page.locator("#site-controls summary").all()) { await group.click(); tops.push((await page.locator("#site-controls").boundingBox()).y); }
     assert.equal(new Set(tops).size, 1, `the names of the groups move: ${tops}`);
@@ -103,7 +103,7 @@ test("a paper of one's own warns and does not stop", async () => {
     await page.keyboard.press("Space");
     await page.locator('#site-controls [data-mix="light"]').fill("0.3");
     assert.match(await page.locator("#site-controls .warns").textContent(), /hard to read/);
-    assert.match(await valueOf(page, "--thejase-color-background"), /^#2[0-9a-f]{5}$/);
+    assert.match(await valueOf(page, "--thejase-color-background"), /^#[23][0-9a-f]{5}$/);
     await page.emulateMedia({ forcedColors: "active" });
     await page.keyboard.press("Escape");
     await open(page);

@@ -76,7 +76,7 @@ test("a link can only bring what the list allows", () => {
     assert.deepEqual(look.readLink(bad), {}, bad);
   assert.deepEqual(look.readLink("parallax-reach:2,foiled-shine:0.5"), { "--thejase-stack-reach": "2", "--thejase-finish-shine": "0.5" }, "a link with the earlier names keeps its choices");
   assert.deepEqual(look.readCss(":root{--thejase-parallax-reach:2;--thejase-foiled-shine:0.5}"), { "--thejase-stack-reach": "2", "--thejase-finish-shine": "0.5" });
-  assert.deepEqual(look.readLink("paper-grain:linen"), {}, "the look of the site is no choice");
+  assert.deepEqual(look.readLink("paper-grain:cloth"), {}, "the look of the site is no choice");
 });
 
 test("a paper says what gets hard to read on it", () => {

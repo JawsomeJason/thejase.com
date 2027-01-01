@@ -1,0 +1,15 @@
+/* ink, printed: a drawing or the letters of a word lie in the weave of the paper, as ink does on linen. A part of the cloth shows through, and most of it on the raised threads.
+   Use:  --thejase-ink: printed on the parent of an svg or of a .word-ink. No style query reaches the element with the flag.
+   --thejase-printed-thinning  how much of the ink the raised threads lose, from 0 to 1. On the element with the flag. 0.5
+   --thejase-paper-weave       the raised threads of the cloth, a token. They come from the same weave as the grain of the paper
+   Owns mask of the svg and the .word-ink. */
+@layer materials {
+  @container style(--thejase-ink: printed) {
+    svg, .word-ink {
+      --thejase-printed-thinning: inherit;
+      /* From the bottom up: the raised threads, as much of them as asked, and the ink without them. A browser mixes what shows through on the numbers of the screen, and that rule came nearest to real prints. */
+      mask: linear-gradient(rgb(0 0 0 / 0.92) 0 0) no-clip subtract, linear-gradient(rgb(0 0 0 / var(--thejase-printed-thinning)) 0 0) no-clip intersect, var(--thejase-paper-weave);
+      @media (forced-colors: active), (prefers-contrast: more), print { mask: none }
+    }
+  }
+}

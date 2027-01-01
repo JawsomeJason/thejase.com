@@ -158,7 +158,7 @@ test("the paper is the one of the tokens and white on a company page, the gaps a
     for (const path of [...PAGES, "/resume/", "/design-system/"]) {
       await page.goto(new URL(path, home).href, { waitUntil: "domcontentloaded" });
       const paper = await page.evaluate(() => [document.documentElement, document.body].map((node) => getComputedStyle(node).backgroundColor).find((color) => color !== "rgba(0, 0, 0, 0)"));
-      if (paper !== (PAGES.slice(1, -1).includes(path) ? "rgb(255, 255, 255)" : "rgb(241, 240, 239)")) faults.push(`${path} at ${width}: paper of ${paper}`);
+      if (paper !== (PAGES.slice(1, -1).includes(path) ? "rgb(255, 255, 255)" : "rgb(247, 227, 202)")) faults.push(`${path} at ${width}: paper of ${paper}`);
     }
     await page.goto(home);
     const between = await page.evaluate(() => {
@@ -177,10 +177,10 @@ test("the paper is the one of the tokens and white on a company page, the gaps a
       return { down, line: Math.max(...down.slice(3, -3).map((value, at) => Math.min(down[at], down[at + 6]) - value)) };
     };
     const { down, line } = await look();
-    if (line > 20) faults.push(`a line in the field at ${width}: ${line} of 255 darker than both its sides`);
+    if (line > 15) faults.push(`a line in the field at ${width}: ${line} of 255 darker than both its sides`);
     await field.evaluate((node) => { node.style.border = "1px solid #8f929e"; });
     const drawn = await look();
-    if (drawn.line <= 20) faults.push(`the check does not see a pale line of 1 px: ${drawn.line} of 255`);
+    if (drawn.line <= 15) faults.push(`the check does not see a pale line of 1 px: ${drawn.line} of 255`);
     if (Math.min(...down) > 250) faults.push(`no slope in the field at ${width}`);
     console.log(`darkest shade of a field at ${width}px: ${Math.min(...down)} of 255`);
   }
@@ -188,7 +188,7 @@ test("the paper is the one of the tokens and white on a company page, the gaps a
   assert.deepEqual(faults, []);
 });
 
-test("a strip at the side of a company page has the corner, the logo and the shine of its tile, at rest and touched, and covers nothing at rest", async () => {
+test("a strip at the side of a company page has the corner and the shine of its tile, the same logo when touched, no print on a page without cloth, and covers nothing at rest", async () => {
   const browser = await playwright.chromium.launch();
   const [wall, page] = await Promise.all([0, 1].map(() => browser.newPage({ viewport: { width: 1512, height: 900 } })));
   await wall.goto(home);
@@ -196,7 +196,7 @@ test("a strip at the side of a company page has the corner, the logo and the shi
     const [paint, logo] = [getComputedStyle(host.querySelector(".shine")), getComputedStyle(host.querySelector(".company-logo"))];
     const fade = getComputedStyle(host).getPropertyValue("--thejase-finish-strength");
     const placed = [".shine", ".company-logo"].map((part) => getComputedStyle(host.querySelector(part)).transform).filter((turn) => !/^(none|matrix\(1, 0, 0, 1, 0, 0\)|matrix3d\(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -[\d.]+, 0, 0, 0, 1\))$/.test(turn));
-    return JSON.stringify({ placed, corner: getComputedStyle(host).borderTopLeftRadius, shine: [paint.opacity, fade], logo: logo.color });
+    return { placed, corner: getComputedStyle(host).borderTopLeftRadius, shine: [paint.opacity, fade], logo: logo.color };
   };
   const faults = [];
   for (const [at, company] of brands.entries()) {
@@ -211,7 +211,11 @@ test("a strip at the side of a company page has the corner, the logo and the shi
         await Promise.all([page, wall].map((one) => one.waitForTimeout(700)));
       }
       const [a, b] = await Promise.all([strip.evaluate(lookOf), tile.evaluate(lookOf)]);
-      if (a !== b) faults.push(`${next} ${state}: the strip has ${a}, and the tile has ${b}`);
+      if (state === "at rest") {
+        if (a.logo === b.logo) faults.push(`${next} at rest: the strip on a white page has the ink of the cloth, ${a.logo}`);
+        delete a.logo; delete b.logo;
+      }
+      if (JSON.stringify(a) !== JSON.stringify(b)) faults.push(`${next} ${state}: the strip has ${JSON.stringify(a)}, and the tile has ${JSON.stringify(b)}`);
     }
     await Promise.all([page, wall].map((one) => one.mouse.move(700, 2)));
     await wall.waitForTimeout(500);

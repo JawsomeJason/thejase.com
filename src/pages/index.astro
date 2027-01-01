@@ -16,8 +16,10 @@ import tokens from "../styles/thejase/tokens.css?raw";
 
 const { home, meta } = deck;
 const tiles = TILE_NAMES.filter((name): name is Company => name !== "yours");
-const grains = import.meta.glob<string>("../assets/paper/*.webp", { eager: true, query: "?url&no-inline", import: "default" });
-const grain = grains[`../assets/paper/${tokens.match(/--thejase-paper-grain: var\(--thejase-paper-grain-(\w+)\)/)?.[1]}.webp`];
+const grains = import.meta.glob<string>("../assets/paper/*.{webp,avif}", { eager: true, query: "?url&no-inline", import: "default" });
+const grainName = tokens.match(/--thejase-paper-grain: var\(--thejase-paper-grain-(\w+)\)/)?.[1];
+const grain = grainName && Object.entries(grains).find(([file]) => file.includes(`/${grainName}.`))?.[1];
+if (grainName && !grain) throw new Error(`src/assets/paper has no picture "${grainName}", so the paper would load late`);
 const LAST_TILE_IN_FIRST_PHONE_WINDOW = "brightwheel";
 const fonts = await fontsOf(tiles.map((company) => ({ company, flow: HOME_PAGE })));
 const sheet = `@layer page {\n${wallShapes()}\n}\n${tableSheet()}`;

@@ -26,7 +26,7 @@ background: {{css:paper.light-warm}} fixed, {{hex:color.background}};
 background-blend-mode: multiply;
 ```
 
-A grain of linen is one small picture that repeats, [`linen.webp`]({{file:src/assets/paper/linen.webp}}), drawn 192px wide. Without the light and the grain, the paper is `background` alone. The page of a company is white and has neither.
+The weave of the cloth is one small picture that repeats, [`cloth.avif`]({{file:src/assets/paper/cloth.avif}}), drawn 256px wide. Without the light and the grain, the paper is `background` alone. The page of a company is white and has neither.
 
 Text needs a contrast of at least 4.5 to 1. Each control needs a mark, a label or a line with a contrast of at least 3 to 1. The relief does not count.
 

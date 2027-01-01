@@ -1,4 +1,6 @@
 import layerOrder from "../styles/layers.css?raw";
+import tokens from "../styles/thejase/tokens.css?raw";
+import { colorOf, cssOf, inksOf, sceneOf } from "./ink.ts";
 import { logoOf } from "./logos.ts";
 import type { Company } from "./words.ts";
 
@@ -34,12 +36,15 @@ export const BRANDS: Record<Company, Brand> = {
   "great-american-country": { color: "#382716", onColor: "#fff", font: "Country Slab" },
 };
 
+const scene = sceneOf(tokens);
+
 const ruleFor = (company: Company) => {
   const { color, onColor, font, mostPaper, wordsApart, groundApart } = BRANDS[company];
   return `[data-brand="${company}"] {
     --thejase-color-brand: ${color};
     --thejase-color-on-brand: ${onColor};
     --thejase-color-logo: #fff;
+    --thejase-color-print: ${cssOf(inksOf(colorOf(color), scene))};
     --thejase-font-brand: "${font}", var(--thejase-font-sans);
     --thejase-aspect-logo: ${logoOf(company).ratio};${mostPaper === undefined ? "" : `
     --thejase-paper-most: ${mostPaper};`}${wordsApart === undefined ? "" : `

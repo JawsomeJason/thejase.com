@@ -34,13 +34,17 @@
             "hue": "Hue"
           },
           "choices": {
+            "linen": {
+              "name": "Linen",
+              "says": "The cloth of the site: the color of undyed linen. The logos are printed in inks that fit it."
+            },
             "stone": {
               "name": "Stone",
-              "says": "The warmest paper, and a little darker. The lit edges of the tiles are clearest on it."
+              "says": "A warm gray, and a little darker. The lit edges of the tiles are clear on it."
             },
             "warm": {
-              "name": "Warm",
-              "says": "The paper of the site. It is almost gray, with a little red and yellow in it."
+              "name": "Warm gray",
+              "says": "A light paper that is almost gray, with a little red and yellow in it."
             },
             "cool": {
               "name": "Cool gray",
@@ -69,9 +73,13 @@
           "label": "Texture",
           "says": "What the paper feels like. Look at the empty paper around the headline, then at a large tile.",
           "choices": {
+            "cloth": {
+              "name": "Woven linen",
+              "says": "The cloth of the site: fine threads with small pores between them."
+            },
             "linen": {
-              "name": "Linen",
-              "says": "The texture of the site: a close weave."
+              "name": "Fine linen",
+              "says": "A close weave. You hardly see it."
             },
             "tooth": {
               "name": "Rough",

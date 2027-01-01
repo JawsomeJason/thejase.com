@@ -5,7 +5,8 @@
 @property --thejase-relief { syntax: "flat | embossed | debossed | swollen | raised"; inherits: false; initial-value: flat }   /* it lies in the paper, stands out of it, is pressed into it, swells up softly from it, or stands on it as a sheet of its own */
 @property --thejase-relief-shape { syntax: "plain | plateau | dome"; inherits: false; initial-value: plain }        /* the curve on which it rises: by the law of light alone, or to a flat top with a crisp rim, under a wide glow and a wide shade, or steep at the foot and round at the top, with no rim and no flat face */
 @property --thejase-finish { syntax: "plain | foiled"; inherits: false; initial-value: plain }                  /* what its surface is made of */
-@property --thejase-ink { syntax: "plain | foiled | hologram"; inherits: false; initial-value: plain }      /* what the letters of a word are made of. They sit in one .word-ink inside it */
+@property --thejase-ink { syntax: "plain | foiled | hologram | printed"; inherits: false; initial-value: plain }      /* what the letters of a word are made of. They sit in one .word-ink inside it. Printed holds for a drawing in it too */
+@property --thejase-printed-thinning { syntax: "<number>"; inherits: false; initial-value: 0.5 }   /* how much of printed ink the raised threads of the paper lose, from 0 to 1 */
 
 @property --thejase-elevation { syntax: "<number>"; inherits: false; initial-value: 3 }   /* how far it stands out or goes in: one of the tokens --thejase-elevation-* */
 @property --thejase-surface { syntax: "*"; inherits: false }                              /* the color of the surface. The background of the page */
@@ -28,6 +29,7 @@
 @property --thejase-label-apart { syntax: "<number>"; inherits: true; initial-value: 0 }         /* the same for the words of a main button, which have the color of the company */
 @property --thejase-light-azimuth { syntax: "<angle>"; inherits: true; initial-value: 330deg }   /* the side the light comes from: 0deg is the top, 90deg the right */
 @property --thejase-light-altitude { syntax: "<angle>"; inherits: true; initial-value: 25deg }   /* how high it stands over the paper. At 45deg a shade is as long as the thing is high */
+@property --thejase-paper-weave { syntax: "*"; inherits: true; initial-value: linear-gradient(#0000 0 0) }   /* the raised threads of the cloth, as the lowest layers of a mask. Printed ink is thin on them */
 
 @property --thejase-hologram-shine { syntax: "<number>"; inherits: true; initial-value: 1 }   /* how bright the flashes are, from 0 to 1 */
 @property --thejase-hologram-depth { syntax: "<number>"; inherits: true; initial-value: 1 }   /* how deep they lie, and so how far they slide with the light */
