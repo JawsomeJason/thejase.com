@@ -343,22 +343,37 @@ test("no line runs along the step of a stepped tile under the lowest sun", async
 test("a tile that closes while the window cuts it leaves no color on the paper, with reduced motion", async (t) => {
   const page = await open(t, { reducedMotion: "reduce", viewport: { width: 1151, height: 700 } });
   await page.waitForSelector("[data-sun]");
-  await page.waitForTimeout(800);
-  const to = async (top) => { await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), top); await page.waitForTimeout(700); };
+  /* The edge of a letter is no paper. Chromium draws it in one of two ways, 15 of 255 apart, and changes between them by itself after the tile has closed. So the logo is out of the pictures, and its style is compared instead. */
+  await page.addStyleTag({ content: "html.is-measured #pagerduty .company-logo { visibility: hidden }" });
+  await page.evaluate(() => { window.pulledAt = 0; addEventListener("pull", () => { window.pulledAt = performance.now(); }); });
+  /* The page draws a tile for a moment longer after it has closed, and that would hide a color that it leaves. So the tile is at rest when no "pull" has come for a quarter of a second. */
+  const QUIET_MS = 250, restsAt = (pull) => page.waitForFunction(([pull, quiet]) => {
+    const tile = document.querySelector("#pagerduty");
+    return Number(getComputedStyle(tile).getPropertyValue("--thejase-pull")) === pull && !tile.getAnimations({ subtree: true }).length && performance.now() - window.pulledAt > quiet;
+  }, [pull, QUIET_MS]);
+  const to = (top) => page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), top);
   const { x, y, width, height } = await page.locator("#pagerduty").boundingBox();
-  const look = async () => sharp(await page.screenshot({ clip: { x, y: 140, width, height } })).greyscale().raw().toBuffer();
+  const look = async () => {
+    await page.evaluate(() => { document.documentElement.classList.add("is-measured"); return new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))); }); });
+    const picture = await sharp(await page.screenshot({ clip: { x, y: 140, width, height } })).greyscale().raw().toBuffer();
+    await page.evaluate(() => document.documentElement.classList.remove("is-measured"));
+    return picture;
+  };
+  const logo = () => page.locator("#pagerduty .company-logo").evaluate((node) => { const { color, opacity, transform, filter } = getComputedStyle(node); return { color, opacity, transform, filter }; });
   await page.mouse.move(1149, 2);
   await to(y - 150);
-  const before = await look();
+  await restsAt(0);
+  const before = await look(), logoBefore = await logo();
   await page.mouse.move(x + 60, 200);
-  await page.waitForTimeout(900);
+  await restsAt(1);
   assert.notDeepEqual(await look(), before, "the tile did not open");
   await to(y + height - 100);
   await page.mouse.move(1149, 2);
-  await page.waitForTimeout(900);
+  await restsAt(0);
   await to(y - 150);
   const after = await look(), most = before.reduce((found, value, at) => Math.max(found, Math.abs(value - after[at])), 0);
-  assert.ok(most <= 3, `the tile looks different after it has closed: ${most} of 255`);
+  assert.ok(most <= 3, `the paper looks different after the tile has closed: ${most} of 255`);
+  assert.deepEqual(await logo(), logoBefore, "the logo does not go back");
 });
 
 test("the drawing reaches the top edge of a page of any length", async (t) => {
