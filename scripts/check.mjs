@@ -16,6 +16,7 @@ import { readSources } from "./read-css.mjs";
 import { readPieces, unusedCss } from "./check-unused-css.mjs";
 import { pictureProblems } from "./share-picture.mjs";
 import { overLine, readWeights } from "./page-weights.mjs";
+import { printProblems } from "./printed-logos.mjs";
 
 export const BEFORE_PAINT_GOAL_KIB = 95;
 const TILES_IN_FIRST_PHONE_WINDOW = 5;
@@ -138,6 +139,7 @@ export function siteProblems(dist, lines = {}) {
   for (const [file, tags] of pages) {
     const route = `/${file.replace(/(^|\/)index\.html$/, "")}`;
     const fail = (reason) => problems.push(`${route}: ${reason}`);
+    printProblems(readFileSync(path.join(dist, file), "utf8")).forEach(fail);
     const bodyAt = tags.findIndex((t) => t.name === "body");
     const head = tags.slice(0, bodyAt < 0 ? tags.length : bodyAt);
     const h1 = tags.filter((t) => t.name === "h1").length;

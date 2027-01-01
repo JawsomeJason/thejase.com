@@ -75,7 +75,7 @@ export const RULES = [
 
   [/^scripts\/empty-bands\.mjs$/, ["labs-index"]],
   [/^scripts\/([\w-]+)\.test\.mjs$/, ([, name]) => [name]],
-  [/^scripts\/(?:read-css|check[\w-]*|print-resume|share-picture|record-accessibility|private-page|small-thing-files|dev-pages|page-weights)\.mjs$|^scripts\/(?:audit|weather)\/|^scripts\/(?:browser-seconds|page-weights)\.json$/, NOTHING],
+  [/^scripts\/(?:read-css|check[\w-]*|print-resume|share-picture|record-accessibility|private-page|printed-logos|small-thing-files|dev-pages|page-weights)\.mjs$|^scripts\/(?:audit|weather)\/|^scripts\/(?:browser-seconds|page-weights)\.json$/, NOTHING],
 ];
 
 /** The browser tests for these files. `tests` maps a file to the pattern of its tests, or to undefined for all of them. */

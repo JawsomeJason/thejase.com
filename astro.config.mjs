@@ -3,6 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import { devPages } from "./scripts/dev-pages.mjs";
 import { privatePage } from "./scripts/private-page.mjs";
 import { smallThingFiles } from "./scripts/small-thing-files.mjs";
+import { printedLogos } from "./scripts/printed-logos.mjs";
 
 const UNLISTED = ["/contact/sent/", "/contact/not-sent/", "/resume-lcars"];
 
@@ -12,6 +13,7 @@ export default defineConfig({
     sitemap({ filter: (page) => !UNLISTED.some((path) => new URL(page).pathname.startsWith(path)) }),
     privatePage,
     devPages,
+    printedLogos,
   ],
   vite: {
     plugins: [smallThingFiles],
