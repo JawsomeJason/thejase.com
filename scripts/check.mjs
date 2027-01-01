@@ -15,6 +15,7 @@ import { lookAtPages, NOT_SEEN } from "./check-pages.mjs";
 import { readSources } from "./read-css.mjs";
 import { readPieces, unusedCss } from "./check-unused-css.mjs";
 import { pictureProblems } from "./share-picture.mjs";
+import { loadsOfPages } from "./page-loads.mjs";
 import { overLine, readWeights } from "./page-weights.mjs";
 import { printProblems } from "./printed-logos.mjs";
 
@@ -110,7 +111,11 @@ export function beforePaint(html) {
   return html;
 }
 
-export function siteProblems(dist, lines = {}) {
+/**
+ * `loads` is what a phone loaded of each page (page-loads.mjs). A file that only stands in the page or its CSS weighs nothing for a reader, so it does not count.
+ * A page with a line in `phoneLines` is held to all that the phone loaded. The other lines are older and hold only the files that the page names.
+ */
+export function siteProblems(dist, lines = {}, { loads, phoneLines = {} } = {}) {
   const problems = [];
   const warnings = [];
   const weights = {};
@@ -174,8 +179,8 @@ export function siteProblems(dist, lines = {}) {
       if (name === "a" || name === "area") checkRef(attrs.href);
       if (name === "img") {
         const found = [attrs.src, ...srcsetUrls(attrs.srcset)].map((url) => checkRef(url)).filter(Boolean);
-        const largest = found.sort((a, b) => readFileSync(path.join(dist, b)).length - readFileSync(path.join(dist, a)).length)[0];
-        if (largest) assets.images.add(largest);
+        found.sort((a, b) => readFileSync(path.join(dist, b)).length - readFileSync(path.join(dist, a)).length);
+        for (const picture of loads ? found : found.slice(0, 1)) assets.images.add(picture);
       }
       // shortcut: <picture><source> files are link-checked but not weighed, weigh them if a page uses <picture>.
       if (name === "source") for (const url of [attrs.src, ...srcsetUrls(attrs.srcset)]) checkRef(url);
@@ -222,12 +227,15 @@ export function siteProblems(dist, lines = {}) {
     }
 
     const kib = (files) => Math.round([...files].reduce((sum, f) => sum + size(readFileSync(path.join(dist, f))), 0) / 102.4) / 10;
-    weights[route] = { html: kib([file]), ...Object.fromEntries(Object.entries(assets).map(([kind, set]) => [kind, kib(set)])) };
+    const loaded = loads?.[file];
+    if (loads && !loaded) warnings.push(`${route}: nobody weighed it, because it did not load in the browser`);
+    else weights[route] = loaded && phoneLines[route] ? loaded.kib : { html: kib([file]), ...Object.fromEntries(Object.entries(assets).map(([kind, set]) => [kind, kib([...set].filter((one) => !loaded || loaded.files.has(one)))])) };
   }
   if (!pages.size) problems.push("dist: no HTML pages built");
-  const [over, ...others] = Object.entries(weights).map(([route, now]) => [route, lines[route] && overLine(now, lines[route])]).filter(([, message]) => message);
+  const lineOf = (route) => (loads && phoneLines[route]) || lines[route];
+  const [over, ...others] = Object.entries(weights).map(([route, now]) => [route, lineOf(route) && overLine(now, lineOf(route))]).filter(([, message]) => message);
   if (over) warnings.push(`${over.join(": ")}${others.length ? `, and ${others.length} more page(s) are over their line` : ""}`);
-  const added = Object.keys(weights).filter((route) => !lines[route]);
+  const added = Object.keys(weights).filter((route) => !lineOf(route));
   if (added.length) warnings.push(`${added.length} page(s) without a line for the weight, such as ${added[0]}. Run node scripts/page-weights.mjs`);
   return { problems: [...new Set(problems)], warnings, weights };
 }
@@ -254,9 +262,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let warnings = facts.warnings;
   if (!astro("build")) problems.push("build: astro build failed (run `pnpm install` if node_modules is missing)");
   else {
-    const site = siteProblems(path.join(root, "dist"), readWeights().namedByPage);
+    const { namedByPage, loadedByPhone } = readWeights();
     const seen = lookAtPages(path.join(root, "dist"));
     const states = await stateProblems(path.join(root, "dist"));
+    const loads = await loadsOfPages(path.join(root, "dist"));   // after the others, because each of them has only so much time
+    const site = siteProblems(path.join(root, "dist"), namedByPage, { loads, phoneLines: loadedByPhone });
     const { brands } = JSON.parse(readFileSync(path.join(root, "src/content/deck.json"), "utf8"));
     problems.push(...(await newPageProblems(path.join(root, "dist"), brands)), ...site.problems, ...seen.problems, ...states.problems);
     warnings = [...warnings, ...seen.warnings, ...states.warnings, ...site.warnings];

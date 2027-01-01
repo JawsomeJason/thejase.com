@@ -1,5 +1,6 @@
 import axe from "axe-core";
 import sharp from "sharp";
+import { countRequests, PHONE } from "../page-loads.mjs";
 import { overLine, pathOf, readWeights } from "../page-weights.mjs";
 import { install } from "./in-page.mjs";
 import { keepFromOtherApps } from "./other-apps.mjs";
@@ -13,7 +14,6 @@ const NETWORK = { latency: 562.5, downloadThroughput: (1474.56 * 1024) / 8, uplo
 const CPU_SLOWDOWN = 9;
 const MAX_SCREENS = 60;
 const MAX_STOPS = 500;
-const PHONE = { viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true };
 const mbps = (bytesPerSecond) => ((bytesPerSecond * 8) / 1024 / 1024).toFixed(2);
 export const THROTTLE =
   `Phone profile: ${PHONE.viewport.width}x${PHONE.viewport.height} at ${PHONE.deviceScaleFactor}x, empty cache, ` +
@@ -468,23 +468,18 @@ function readSpeed() {
   };
 }
 
-const KINDS = { Document: "html", Stylesheet: "css", Script: "js", Font: "fonts", Image: "images" };
-
 async function speedRun(target) {
-  const requests = new Map();
+  let counted;
   const before = async (page) => {
     await page.addInitScript(observe);
     const cdp = await page.context().newCDPSession(page);
-    cdp.on("Network.requestWillBeSent", (e) => requests.set(e.requestId, { kind: KINDS[e.type] ?? "other", bytes: 0 }));
-    cdp.on("Network.loadingFinished", (e) => { if (requests.has(e.requestId)) requests.get(e.requestId).bytes = e.encodedDataLength; });
-    await cdp.send("Network.enable");
+    counted = await countRequests(cdp);
     await cdp.send("Network.emulateNetworkConditionsByRule", { matchedNetworkConditions: [{ urlPattern: "", ...NETWORK }] });
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU_SLOWDOWN });
   };
   return withPage(target, { ...PHONE, reducedMotion: "no-preference", before }, async (page) => {
     await page.waitForTimeout(1500);
-    const bytes = { html: 0, css: 0, js: 0, fonts: 0, images: 0, other: 0 };
-    for (const r of requests.values()) bytes[r.kind] += r.bytes;
+    const bytes = counted.bytes();
     bytes.total = Object.values(bytes).reduce((a, b) => a + b, 0);
     return { ...(await page.evaluate(readSpeed)), bytes };
   });

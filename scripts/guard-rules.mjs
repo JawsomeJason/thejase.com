@@ -71,8 +71,9 @@ export const RULES = [
   [/^src\/pages\//, PAGES],
   [/^vercel\.json$/, ["addresses"]],
 
-  [/^(?:public|src\/assets)\//, ["check-pages", "pages-in-browser"]],
+  [/^(?:public|src\/assets)\//, ["check-pages", "pages-in-browser", "page-loads-in-browser"]],
 
+  [/^scripts\/page-loads\.mjs$/, ["page-loads-in-browser"]],
   [/^scripts\/empty-bands\.mjs$/, ["labs-index"]],
   [/^scripts\/([\w-]+)\.test\.mjs$/, ([, name]) => [name]],
   [/^scripts\/(?:read-css|check[\w-]*|print-resume|share-picture|record-accessibility|private-page|printed-logos|small-thing-files|dev-pages|page-weights)\.mjs$|^scripts\/(?:audit|weather)\/|^scripts\/(?:browser-seconds|page-weights)\.json$/, NOTHING],

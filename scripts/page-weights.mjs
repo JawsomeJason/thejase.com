@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { siteProblems } from "./check.mjs";
+import { loadsOfPages } from "./page-loads.mjs";
 
 const FILE = path.join(import.meta.dirname, "page-weights.json");
 
@@ -27,7 +28,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const { total: _, ...kinds } = measures.speed.kib;
       weights.loadedByPhone[pathOf(url)] = kinds;
     }
-  else weights.namedByPage = siteProblems(path.join(import.meta.dirname, "../dist")).weights;
+  else {
+    const dist = path.join(import.meta.dirname, "../dist");
+    weights.namedByPage = siteProblems(dist, {}, { loads: await loadsOfPages(dist) }).weights;
+  }
   const lines = (pages) => Object.entries(pages).sort(([a], [b]) => a.localeCompare(b)).map(([page, kinds]) => `    ${JSON.stringify(page)}: ${JSON.stringify(kinds)}`).join(",\n");
   writeFileSync(FILE, `{\n  "namedByPage": {\n${lines(weights.namedByPage)}\n  },\n  "loadedByPhone": {\n${lines(weights.loadedByPhone)}\n  }\n}\n`);
 }
