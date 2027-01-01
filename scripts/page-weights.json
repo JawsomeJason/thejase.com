@@ -1,4 +1,13 @@
 {
+  "setByHand": {
+    "/contact/sent": {"html":17,"why":"The page was close to its line, and the tokens of the linen add up to 0.2 KB."},
+    "/design-system": {"html":36.5,"why":"It shows logos that are printed on the linen. Their inks and the strips of thread stand in the page, so that no logo waits for them."},
+    "/design-system/materials": {"html":36,"why":"It shows logos that are printed on the linen. Their inks and the strips of thread stand in the page, so that no logo waits for them."},
+    "/design-system/motion": {"html":44.5,"why":"It shows logos that are printed on the linen. Their inks and the strips of thread stand in the page, so that no logo waits for them."},
+    "/design-system/tokens": {"html":24.5,"why":"The page was close to its line, and the tokens of the linen add up to 0.2 KB."},
+    "/labs/button-color": {"html":23,"why":"The page was close to its line, and the tokens of the linen add up to 0.2 KB."},
+    "/labs/frame": {"html":23,"why":"The page was close to its line, and the tokens of the linen add up to 0.2 KB."}
+  },
   "namedByPage": {
     "/": {"html":181.8,"css":0,"js":36.4,"fonts":958.2,"images":152.3},
     "/404.html": {"html":15.9,"css":0,"js":5.4,"fonts":503.2,"images":152.3},

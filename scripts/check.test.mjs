@@ -9,14 +9,14 @@ import { beforePaint, report, repoProblems, siteProblems } from "./check.mjs";
 const page = (body, head = '<title>T</title><link rel="canonical" href="https://thejase.com/">', lang = ' lang="en"') =>
   `<!doctype html><html${lang}><head>${head}</head><body>${body}</body></html>`;
 
-function check(files, lines) {
+function check(files, lines, options) {
   const dist = mkdtempSync(path.join(tmpdir(), "check-"));
   for (const [name, content] of Object.entries(files)) {
     mkdirSync(path.dirname(path.join(dist, name)), { recursive: true });
     writeFileSync(path.join(dist, name), content);
   }
   try {
-    return siteProblems(dist, lines);
+    return siteProblems(dist, lines, options);
   } finally {
     rmSync(dist, { recursive: true });
   }
@@ -95,4 +95,13 @@ test("the last line names the pages that nobody looked at", (t) => {
   assert.match(said.at(-1), /check passed only in part: .*\/labs\/keyboard\/ \/unicycle\//);
   report([], ["/: a phone needs 100.0 KB of HTML before it paints, over the 60 KB goal"]);
   assert.equal(said.at(-1).trim(), "check passed");
+});
+
+test("a line set by hand is exact: a page 1 KB over it warns, and the page at its line does not", () => {
+  const words = (kib) => Buffer.from(Array.from({ length: kib * 1024 }, () => Math.random() * 256)).toString("base64");
+  const heavy = { "index.html": page(`<h1>x</h1><p>${words(30)}</p>`, '<title>T</title><link rel="canonical" href="/">') };
+  const warningsAt = (html) => check(heavy, { "/": { html: 1 } }, { byHand: { "/": { html, why: "a reason" } } }).warnings.join();
+  const now = check(heavy).weights["/"].html;
+  assert.equal(warningsAt(now), "");
+  assert.match(warningsAt(now - 1), /^\/: html weight /);
 });

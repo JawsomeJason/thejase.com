@@ -69,7 +69,7 @@ These lines only warn. The goals for speed are `GOALS` in `scripts/audit/checks.
 - 1 KB is 1,024 bytes here, after compression.
 - `pnpm audit:page` judges the largest paint without the time that the computer needs to open the connection, so that the number means the site. It prints both numbers.
 - `pnpm check` and `pnpm audit:page` weigh only what a phone loads before somebody scrolls. A texture that only stands in the CSS does not count. `pnpm check` holds a page with a line in `loadedByPhone` to everything that the phone loads. The lines in `namedByPage` are older, so there it counts only the files that the page names.
-- When a page has a good reason to get heavier, set its line again in the same commit, as `scripts/page-weights.mjs` says.
+- When a page has a good reason to get heavier, set its line again in the same commit, as `scripts/page-weights.mjs` says. For one kind of file on one page, write the line and its reason into `setByHand`. That line is exact, without the 5 percent.
 - The HTML of the Clover page has a line of 125 KB, because it carries the picture of its first window. As a file of its own, the picture waited behind the fonts. On a test server with a slow phone, the first words came at 1.26 s in place of 1.49 s, and the picture at 1.40 s in place of 2.05 s.
 - Each guard runs `pnpm check` and prints the weight lines that a page is over. No guard runs `pnpm audit:page`. A person starts it.
 

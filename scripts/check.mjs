@@ -115,7 +115,7 @@ export function beforePaint(html) {
  * `loads` is what a phone loaded of each page (page-loads.mjs). A file that only stands in the page or its CSS weighs nothing for a reader, so it does not count.
  * A page with a line in `phoneLines` is held to all that the phone loaded. The other lines are older and hold only the files that the page names.
  */
-export function siteProblems(dist, lines = {}, { loads, phoneLines = {} } = {}) {
+export function siteProblems(dist, lines = {}, { loads, phoneLines = {}, byHand } = {}) {
   const problems = [];
   const warnings = [];
   const weights = {};
@@ -233,7 +233,7 @@ export function siteProblems(dist, lines = {}, { loads, phoneLines = {} } = {}) 
   }
   if (!pages.size) problems.push("dist: no HTML pages built");
   const lineOf = (route) => (loads && phoneLines[route]) || lines[route];
-  const [over, ...others] = Object.entries(weights).map(([route, now]) => [route, lineOf(route) && overLine(now, lineOf(route))]).filter(([, message]) => message);
+  const [over, ...others] = Object.entries(weights).map(([route, now]) => [route, lineOf(route) && overLine(now, lineOf(route), byHand?.[route])]).filter(([, message]) => message);
   if (over) warnings.push(`${over.join(": ")}${others.length ? `, and ${others.length} more page(s) are over their line` : ""}`);
   const added = Object.keys(weights).filter((route) => !lineOf(route));
   if (added.length) warnings.push(`${added.length} page(s) without a line for the weight, such as ${added[0]}. Run node scripts/page-weights.mjs`);
@@ -262,11 +262,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let warnings = facts.warnings;
   if (!astro("build")) problems.push("build: astro build failed (run `pnpm install` if node_modules is missing)");
   else {
-    const { namedByPage, loadedByPhone } = readWeights();
+    const { namedByPage, loadedByPhone, setByHand } = readWeights();
     const seen = lookAtPages(path.join(root, "dist"));
     const states = await stateProblems(path.join(root, "dist"));
     const loads = await loadsOfPages(path.join(root, "dist"));   // after the others, because each of them has only so much time
-    const site = siteProblems(path.join(root, "dist"), namedByPage, { loads, phoneLines: loadedByPhone });
+    const site = siteProblems(path.join(root, "dist"), namedByPage, { loads, phoneLines: loadedByPhone, byHand: setByHand });
     const { brands } = JSON.parse(readFileSync(path.join(root, "src/content/deck.json"), "utf8"));
     problems.push(...(await newPageProblems(path.join(root, "dist"), brands)), ...site.problems, ...seen.problems, ...states.problems);
     warnings = [...warnings, ...seen.warnings, ...states.warnings, ...site.warnings];

@@ -15,9 +15,10 @@ export const readWeights = () => JSON.parse(readFileSync(FILE, "utf8"));
 
 export const pathOf = (url) => new URL(url).pathname.replace(/(.)\/$/, "$1");
 
-export const overLine = (now, set) =>
+/** A kind of file may weigh 5 percent more than when its line was set. A line in `setByHand` is exact, and says why it is there. */
+export const overLine = (now, set, byHand = {}) =>
   Object.entries(now).flatMap(([kind, kib]) => {
-    const before = set[kind] ?? 0, line = Math.max(before * 1.05, before + 1);
+    const before = set[kind] ?? 0, line = byHand[kind] ?? Math.max(before * 1.05, before + 1);
     return kib > line ? [`${kind} weight ${kib.toFixed(1)} KB, over the line of ${line.toFixed(1)} KB`] : [];
   }).join(", ");
 
@@ -33,5 +34,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     weights.namedByPage = siteProblems(dist, {}, { loads: await loadsOfPages(dist) }).weights;
   }
   const lines = (pages) => Object.entries(pages).sort(([a], [b]) => a.localeCompare(b)).map(([page, kinds]) => `    ${JSON.stringify(page)}: ${JSON.stringify(kinds)}`).join(",\n");
-  writeFileSync(FILE, `{\n  "namedByPage": {\n${lines(weights.namedByPage)}\n  },\n  "loadedByPhone": {\n${lines(weights.loadedByPhone)}\n  }\n}\n`);
+  writeFileSync(FILE, `{\n  "setByHand": {\n${lines(weights.setByHand)}\n  },\n  "namedByPage": {\n${lines(weights.namedByPage)}\n  },\n  "loadedByPhone": {\n${lines(weights.loadedByPhone)}\n  }\n}\n`);
 }
