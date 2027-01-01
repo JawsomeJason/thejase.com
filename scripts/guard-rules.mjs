@@ -25,7 +25,7 @@ export const RULES = [
   [/^public\/design-system\//, ["design-tokens-in-browser", "addresses"]],
   [/^public\/(?:resume\.pdf|share\.jpg)$|^src\/data\/(?:share-picture|resume-printed)\.json$/, ["check-pages"]],
 
-  [/^(?:package\.json|pnpm-lock\.yaml|astro\.config\.mjs|tsconfig\.json|\.nvmrc|src\/content\.config\.ts|src\/env\.d\.ts)$|^src\/assets\/fonts\//, EVERYTHING],
+  [/^(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|astro\.config\.mjs|tsconfig\.json|\.nvmrc|src\/content\.config\.ts|src\/env\.d\.ts)$|^src\/assets\/fonts\//, EVERYTHING],
   [/^src\/styles\/(?:thejase\/|layers\.css|materials\/|aspects\/)|^src\/scripts\/materials\/|^src\/components\/(?:SiteHead|SiteMenu|Masthead|Page|Footer)\.astro$|^src\/styles\/page\.css$/, EVERYTHING],
   [/^scripts\/(?:in-browser|serve|guard|guard-rules|browser-part)\.mjs$/, EVERYTHING],
 
