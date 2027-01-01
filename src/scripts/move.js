@@ -175,7 +175,7 @@
     for (const element of named) element.style.viewTransitionName = "";
     for (const part of afloat) part.part.remove(...[...part.part].filter((name) => name.startsWith("move-")));
     [named, afloat] = [[], []];
-    for (const id of ["color", "names"]) one(`#move-${id}`)?.remove();
+    for (const part of all("#move-color, #move-names, .move-ground")) part.remove();
     for (const frame of all(".frame")) frame.style.clipPath = "";
     for (const part of all("[data-moves]")) delete part.dataset.moves;
     for (const part of all(".line, .shade")) part.style.visibility = "";
@@ -238,6 +238,22 @@
       if (hidden < 1) continue;
       edge.parentElement.style.clipPath = `inset(${hidden}px -2px -100vh)`;
       for (const part of edge.parentElement.querySelectorAll(".window > :is(.line, .shade)")) part.style.visibility = "hidden";
+    }
+  };
+
+  /** The browser paints the page that goes once more after pageswap, when the move already has the color of the card. */
+  const keepGrounds = ({ color, frame }) => {
+    const fill = (box) => `position:fixed;inset:0;${polygon(outline(shapeAt(box, box, 0)).map(([x, y]) => [x + box.x, y + box.y]))}`;
+    const bar = getComputedStyle(one("[data-moves] .edge"), "::after").borderBottomWidth;
+    const grounds = { tab: fill(color), edge: `position:absolute;inset:0 0 auto;block-size:${bar};border-radius:inherit` };
+    if (frame) grounds.frame = fill(frame);
+    for (const [part, css] of Object.entries(grounds)) {
+      const ground = document.createElement("i");
+      ground.className = "move-ground";
+      ground.style.cssText = `${css};pointer-events:none;background:var(--thejase-color-brand)`;
+      one(`[data-moves] .${part}`).prepend(ground);
+      name(ground, `move-ground-${part}`);
+      ground.style.viewTransitionClass = "move-ground";
     }
   };
 
@@ -418,7 +434,10 @@
     sessionStorage.setItem(NOTE, JSON.stringify({ from: here, to: there, stands: { ...stands, floats: stands.floats?.map(({ query, fades, nth, box }) => ({ query, fades, nth, box })) }, turn: tile && turnOf(sheetSite(tile)) }));
     if (!viewTransition) return;
     if (tile) dressTile(tile, true, stands);
-    else dressPage(stands);
+    else {
+      dressPage(stands);
+      keepGrounds(stands);
+    }
     viewTransition.finished.finally(undress).catch(() => {});
   });
 

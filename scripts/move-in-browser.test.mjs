@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
 import { test } from "node:test";
 import playwright from "playwright";
 import sharp from "sharp";
@@ -291,4 +292,43 @@ test("two quick presses go two pages on and stay there, also when the page betwe
     return new URL(page.url()).pathname;
   });
   assert.equal(ends, `/${brands[2]}/`);
+});
+
+test("the first picture of the way back still has the color of the card", async () => {
+  const browser = await playwright.chromium.launch();
+  try {
+    await Promise.all([["clover-health", 1151, 0], ["kickstarter", 1151, 250], ["kickstarter", 390, 0], ["hgtv", 390, 500]].map(async ([brand, width, down]) => {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      await page.goto(`${home}/${brand}/`);
+      await page.evaluate((y) => scrollTo(0, y), down);
+      await page.waitForTimeout(500);
+      const picture = async () => sharp(await page.screenshot({ animations: "disabled" })).removeAlpha().raw().toBuffer();
+      const color = await page.evaluate(() => {
+        const pen = new OffscreenCanvas(1, 1).getContext("2d");
+        pen.fillStyle = getComputedStyle(document.querySelector(".part .cap")).backgroundColor;
+        pen.fillRect(0, 0, 1, 1);
+        return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      });
+      const rest = await picture();
+      await page.evaluate(() => {
+        const neverFinishes = new Promise(() => {});
+        dispatchEvent(Object.assign(new Event("pageswap"), { viewTransition: { finished: neverFinishes }, activation: { entry: { url: `${location.origin}/` } } }));
+      });
+      assert.equal(await page.locator("[data-moves]").count(), 1, `${brand}: the page did not get ready for the move`);
+      const held = await picture();
+      const isColor = (picture, at) => color.every((value, channel) => Math.abs(picture[at + channel] - value) < 6);
+      let painted = 0, kept = 0;
+      for (let at = 0; at < rest.length; at += 3) if (isColor(rest, at)) { painted++; kept += isColor(held, at); }
+      assert.ok(painted > 5000, `${brand} at ${width}: only ${painted} dots of the card to look at`);
+      assert.ok(kept / painted > 0.98, `${brand} at ${width}, ${down} px down: ${Math.round(100 * kept / painted)} % of the color stays`);
+    }));
+  } finally { await browser.close(); }
+});
+
+test("no group of a move is hidden with display: none, which crashes Chromium 161", async () => {
+  const hides = /::view-transition-group\([^)]*\)[^{}]*\{[^}]*display:\s*none/;
+  const files = (await readdir("src", { recursive: true })).filter((file) => /\.(?:css|astro|js|ts)$/.test(file));
+  const wrong = [];
+  for (const file of files) if (hides.test(await readFile(`src/${file}`, "utf8"))) wrong.push(file);
+  assert.deepEqual(wrong, []);
 });

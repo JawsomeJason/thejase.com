@@ -1,6 +1,7 @@
 @layer page {
 /* The move between a tile and its page, and from company to company. move.js measures where things stand and writes the keyframes that are called tile-. */
 @media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*.move-ground) { opacity: 0 }   /* display: none crashes Chromium 161 */
   html:active-view-transition-type(grow) {
     &::view-transition { --thejase-move-time: var(--thejase-duration-slow) }   /* not on html, or every element of the page would inherit it anew */
 
