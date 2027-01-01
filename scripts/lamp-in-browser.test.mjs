@@ -424,3 +424,16 @@ test("a tile can be a dome: its top is round, where a plateau is flat", async (t
   const flat = await steps("plateau"), round = await steps("dome");
   assert.ok(flat <= 4 && round >= flat + 6, `the light changes by ${flat} over a plateau and by ${round} over a dome`);
 });
+
+test("a tile that is alone on its page is light toward the light and dark away from it", async (t) => {
+  const page = await open(t);
+  await page.goto(new URL("/design-system/materials/", home).href);
+  await page.waitForSelector("[data-sun]");
+  await page.addStyleTag({ content: ":root { --thejase-paper-grain: none !important; --thejase-paper-light: none !important } .trial .tile * { visibility: hidden !important }" });
+  await page.evaluate(() => dispatchEvent(new Event("look")));
+  await page.waitForTimeout(1500);
+  const { x, y, width, height } = await page.locator(".trial .tile").boundingBox();
+  const light = async (left, top) => { const { data } = await sharp(await page.screenshot({ clip: { x: left, y: top, width: 1, height: 1 } })).greyscale().raw().toBuffer({ resolveWithObject: true }); return data[0]; };
+  const [left, right, top, flat] = [await light(x - 4, y + height / 2), await light(x + width + 4, y + height / 2), await light(x + width / 2, y - 4), await light(x + width / 2, y + height / 2)];
+  assert.ok(left > flat + 3 && top > flat + 3 && right < flat - 10, `left ${left}, top ${top}, right ${right}, and the tile ${flat}`);
+});

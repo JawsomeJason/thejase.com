@@ -86,7 +86,7 @@ float lightAt(vec2 p, int which, int beside) {
   vec2 away = vec2(dist(p + vec2(.5, 0), which) - dist(p - vec2(.5, 0), which), dist(p + vec2(0, .5), which) - dist(p - vec2(0, .5), which));
   away /= middle > 0. ? 1. : max(length(away), 1e-4);   // on the round top of a dome the way gets shorter, and so does its slope
   /* In a narrow gap the higher of two edges counts. */
-  float other = middle > 0. ? 0. : lift(second, beside);
+  float other = middle > 0. || beside == which ? 0. : lift(second, beside);
   if (other > z && a > 0.) { z = other; slope = -slopeOf(second, beside); }
   float up = 1. / sqrt(1. + slope * slope);
   vec3 normal = vec3(away * slope * up, up);
@@ -95,7 +95,7 @@ float lightAt(vec2 p, int which, int beside) {
   if (abs(a) < w * 3. + 24.) for (int i = 0; i < 6; i++) {
     float far = w * (.12 + float(i) * float(i) * .09);
     inward = max(inward, (lift(a - far, which) - z) / far);
-    outward = max(outward, (max(lift(a + far, which), middle == 0. && a > -w ? lift(second - far, beside) : 0.) - z) / far);
+    outward = max(outward, (max(lift(a + far, which), middle == 0. && beside != which && a > -w ? lift(second - far, beside) : 0.) - z) / far);
   }
   float sky = .5 * (cos(max(atan(inward), max(tilt, 0.)) - tilt) + cos(max(atan(outward), max(-tilt, 0.)) + tilt));
   /* White paper sends light back into its own corners (each bounce sends on .8 of the light that found no way out). */
@@ -144,6 +144,8 @@ vec4 plateauAt(vec2 p, int which, int beside) {
 void main() {
   vec2 p = vec2(gl_FragCoord.x, high - gl_FragCoord.y) / ratio;
   ivec2 two = ivec2(texture(names, on(p)).rg * 255. + .5);
+  /* A thing of the height 0 is the paper itself, and so is an empty place of the map. It has no say at the rim of a thing that stands out. */
+  if (abs(rises[two.x]) < .05) two.x = two.y; else if (abs(rises[two.y]) < .05) two.y = two.x;
   float one = outline(p, two.x), other = outline(p, two.y);
   if (other < one) { two = two.yx; float nearer = other; other = one; one = nearer; }
   color = plateauAt(p, two.x, two.y);
