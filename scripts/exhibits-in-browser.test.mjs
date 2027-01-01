@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { home, inBrowser } from "./in-browser.mjs";
+import { STILL } from "./frame-fit.mjs";
+import { home, inBrowser, PAGES } from "./in-browser.mjs";
 
 test("every link to another company names a page and a screen that exist", async () => {
   const screensOf = Object.fromEntries((await inBrowser("chromium", ["/hgtv/#mvp/home", "/diy-network/#mvp/kitchens"], async (page, address) => {
@@ -52,3 +53,45 @@ for (const engine of ["chromium", "webkit", "firefox"])
       assert.equal(await status(), "5 of 12 days are open");
     });
   });
+
+/** It runs after the page is read and before a script of an exhibit. */
+function keepEmptyPlaces() {
+  const NEVER_HAS_TEXT = "img, video, audio, source, track, canvas, input, select, textarea, progress, meter, br, hr, wbr, style, script, svg, svg *";
+  document.addEventListener("readystatechange", () => {
+    if (document.readyState !== "interactive") return;
+    window.emptyPlaces = [...document.querySelectorAll("[data-slot] *")].filter(({ shadowRoot }) => shadowRoot).flatMap((host) =>
+      [...host.shadowRoot.querySelectorAll("*")].flatMap((element) => {
+        const isPicture = element.matches("img") && !element.getAttribute("src");
+        const isEmpty = !element.matches(NEVER_HAS_TEXT) && !element.textContent.trim() && !element.childElementCount;
+        return isPicture || isEmpty ? [{ host, element, parent: element.parentNode, before: element.previousElementSibling, after: element.nextElementSibling }] : [];
+      }));
+  });
+}
+
+test("the HTML of every window has its content, so that no place waits for a script", async () => {
+  const found = await inBrowser("chromium", PAGES.filter((address) => !["/", "/contact/"].includes(address)), async (page, address) => {
+    await page.addInitScript(keepEmptyPlaces);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(home + address);
+    const windows = await page.locator(".window:has(> [data-slot])").all();
+    for (const window of windows) {
+      await window.scrollIntoViewIfNeeded();
+      if (!(await window.locator(STILL).count())) await window.locator("[data-ready]").first().waitFor({ state: "attached" });
+    }
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(500);
+    const filled = await page.evaluate(() => {
+      const nowAt = ({ element, parent, before, after }) => {
+        if (element.isConnected) return element;
+        const next = before ? before.isConnected && before.nextElementSibling : parent.isConnected && parent.firstElementChild;
+        return next !== after && next;
+      };
+      const isFull = (element) => element && (element.getAttribute("src") || element.textContent.trim());
+      return window.emptyPlaces.filter((place) => isFull(nowAt(place)))
+        .map(({ host, element }) => `.${host.classList[0]} ${element.localName}${[...element.classList].map((name) => `.${name}`).join("")}`);
+    });
+    return { windows: windows.length, filled: filled.map((place) => `${address} ${place}`) };
+  });
+  assert.ok(found.reduce((sum, { windows }) => sum + windows, 0) >= 30, "some windows were not looked at");
+  assert.deepEqual(found.flatMap(({ filled }) => filled), [], "the build has to write what stands there at rest");
+});
