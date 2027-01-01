@@ -15,6 +15,7 @@ import captions from "../../small-things/marble-run.vtt?url";
 import poster from "../../small-things/marble-run.jpg?url";
 import { partsOf, THINGS } from "../../small-things/things.ts";
 import { deck, labels } from "../../site/words.ts";
+import { codeInk } from "../../site/code-ink.ts";
 import { LABS } from "../../site/menu.ts";
 
 export const getStaticPaths = () => THINGS.map((thing) => ({ params: { thing: thing.slug }, props: { thing } }));
@@ -22,7 +23,7 @@ export const getStaticPaths = () => THINGS.map((thing) => ({ params: { thing: th
 const { thing } = Astro.props;
 const { title, css, script, source, lang, stage, pen } = partsOf(thing);
 // The film stands in the code as data, in one line of many thousand signs. The page shows its beginning, and the copy has all of it.
-const cutLongData: ComponentProps<typeof Code>["transformers"] = [{
+const cutLongData: NonNullable<ComponentProps<typeof Code>["transformers"]> = [{
   span(node) {
     const [text] = node.children;
     if (text?.type === "text" && text.value.length > 1000) this.addClassToHast(node, "long-data");
@@ -58,7 +59,7 @@ const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.
             <Button icon={ExternalLink} type="submit">{openPen}</Button>
           </form>}
         </div>
-        <Code code={source} lang={lang} theme="github-light-high-contrast" transformers={cutLongData} />
+        <Code code={source} lang={lang} theme="github-light-high-contrast" transformers={[codeInk, ...cutLongData]} />
         <p>{license}{thing.slug === "film-player" && ` ${filmLicense}`}</p>
       </section>
     </main>

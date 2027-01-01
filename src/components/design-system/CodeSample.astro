@@ -2,6 +2,7 @@
 import { Code } from "astro:components";
 import CopyIcon from "@lucide/astro/icons/copy";
 import words from "../../content/design-system/words.json";
+import { codeInk } from "../../site/code-ink.ts";
 import Button from "../Button.astro";
 
 type Props = { code: string };
@@ -9,7 +10,7 @@ const { copy, copied, notCopied } = words.part;
 ---
 
 <div class="code">
-  <Code code={Astro.props.code} lang="astro" theme="github-light-high-contrast" />
+  <Code code={Astro.props.code} lang="astro" theme="github-light-high-contrast" transformers={[codeInk]} />
   <Button variant="secondary" icon={CopyIcon} data-copied={copied} data-not-copied={notCopied}><span role="status">{copy}</span></Button>
 </div>
 

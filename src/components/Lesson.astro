@@ -2,6 +2,7 @@
 import { Code } from "astro:components";
 import support from "../content/raised-button/support.json";
 import { lessonOf } from "../small-things/lesson.ts";
+import { codeInk } from "../site/code-ink.ts";
 import { labels } from "../site/words.ts";
 
 const { file } = Astro.props as { file: string };
@@ -15,7 +16,7 @@ const words = labels.table.lesson;
       <h2>{i + 1}. {title}</h2>
       <div class="lesson-text">
         <Content />
-        {code && <Code code={code} lang="css" theme="github-light-high-contrast" wrap />}
+        {code && <Code code={code} lang="css" theme="github-light-high-contrast" transformers={[codeInk]} wrap />}
       </div>
       <div class="lesson-frames">
         {frames.map((frame, at) => <iframe srcdoc={frame} title={part === "limits" ? words.limits[at] : says} loading="lazy" />)}
