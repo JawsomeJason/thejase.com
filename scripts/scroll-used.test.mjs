@@ -23,6 +23,36 @@ for (const engine of ENGINES)
     }
   });
 
+const LIST_STATES = {
+  "before its script arrives": { width: 600, prepare: (page) => page.route(/\.js$/, () => {}), isOpen: (host) => !("ready" in host.dataset) },
+  "while its story plays": { width: 412, prepare: () => {}, isOpen: (host) => "ready" in host.dataset },
+};
+for (const [state, { width, prepare, isOpen }] of Object.entries(LIST_STATES))
+  test(`on a slow narrow screen, the list of the Brightwheel editor leaves the wheel to the page ${state}`, async () => {
+    const browser = await playwright.chromium.launch();
+    try {
+      const page = await browser.newPage({ viewport: { width, height: 860 } });
+      await page.addInitScript(helpers);
+      await prepare(page);
+      await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: 6 });
+      await page.goto(`${server.origin}/brightwheel/`, { waitUntil: "commit" });
+      await page.locator(".tokens-editor .win").waitFor();
+      const at = await page.evaluate(() => [...document.querySelectorAll(".frame")].findIndex((frame) => frame.querySelector(".tokens-editor")));
+      await page.evaluate((index) => window.scrollToExhibit(index), at);
+      const list = await page.waitForFunction(`(() => {
+        const list = window.exhibit.shadowRoot.querySelector(".options");
+        return (${isOpen})(window.exhibit) && list?.scrollHeight > list?.clientHeight + 1 && list;
+      })()`, null, { timeout: 30_000 });
+      const { x, y, height } = await list.boundingBox();
+      const was = await page.evaluate(() => scrollY);
+      await page.mouse.move(x + 20, y + height / 2);
+      await page.mouse.wheel(0, NOTCH);
+      await page.waitForFunction((top) => scrollY > top, was, { timeout: 5000 });
+    } finally {
+      await browser.close();
+    }
+  });
+
 test("a finger over an exhibit moves the page", async () => {
   assert.deepEqual(await eachExhibit("chromium", { ...PHONE, reducedMotion: "reduce" }, async (page, { x, y }, context) => {
     const was = await page.evaluate(() => window.scrollOffsets());

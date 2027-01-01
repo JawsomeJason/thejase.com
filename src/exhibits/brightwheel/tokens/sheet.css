@@ -414,6 +414,7 @@
     scrollbar-width: thin;
     scrollbar-color: var(--brightwheel-color-scrollbar) transparent;
   }
+  :host(:not(.used)) .options { overflow-y: hidden; }
   .opt {
     display: flex;
     align-items: center;
