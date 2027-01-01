@@ -45,10 +45,13 @@
   }
   .tile-foot, .tile-foot > i, .tile-foot > i::before { --thejase-tile-outline: inherit; position: absolute; inset: 0; border-radius: inherit; pointer-events: none }
   .tile-foot { z-index: -2 }
-  .tile-foot > i::before { content: ""; clip-path: var(--thejase-tile-outline); background-color: var(--thejase-relief-print) }
+  /* WebKit blurs a filter without the graphics card, so the foot is drawn at half its size and then doubled: 109 ms and not 443. */
+  .tile-foot > i, .tile-foot > i::before { inset: 0 auto auto 0; transform-origin: 0 0 }
+  .tile-foot > i { inline-size: 50%; block-size: 50%; scale: 2 }
+  .tile-foot > i::before { inline-size: 200%; block-size: 200%; scale: 0.5; content: ""; clip-path: var(--thejase-tile-outline); background-color: var(--thejase-relief-print) }
   /* The ground of a cut tile is clipped, so without a graphics card its foot draws the crisp rim, the glow and the shade of a plateau as a filter. */
   .tile-foot > i {
-    --_far: calc(1px * var(--thejase-elevation-high));
+    --_far: calc(0.5px * var(--thejase-elevation-high));
     --_long: calc(1 / tan(max(20deg, var(--thejase-light-altitude))));
     filter: drop-shadow(calc(var(--_east) * 0.45 * var(--_far)) calc(var(--_south) * 0.45 * var(--_far)) calc(0.12 * var(--_far)) rgb(0 0 0 / 0.1)) drop-shadow(calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.7 * var(--_far)) calc(0.9 * var(--_far)) oklch(from var(--thejase-shine-color) l c h / 0.7)) drop-shadow(calc(var(--_long) * var(--_east) * var(--_far)) calc(var(--_long) * var(--_south) * var(--_far)) calc((0.84 + 0.36 * var(--_long)) * var(--_far)) oklch(from var(--thejase-shade-color) l c h / 0.17));
   }

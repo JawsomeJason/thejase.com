@@ -110,7 +110,6 @@ async function start() {
     for (const { effect } of marks) know(effect.target);
     for (const mark of marks) mark.cancel();
   };
-  learn();
   await new Promise(afterMove);
   learn();
   const isInside = (node) => { for (let at = node.parentElement; at; at = at.parentElement) if (swollen.has(at) || at.matches(STANDS)) return true; return false; };

@@ -5,6 +5,7 @@
   const root = document.documentElement;
   const NOTE = "wall:move";
   const LEFT = "transitions:left";
+  const TABLE = "wall:table";
   const FINE = { tip: 7, bay: 20 };   // points for each arc
   const read = (key) => JSON.parse(sessionStorage.getItem(key) ?? "null");
   const { place, here, isCompany } = _pages;
@@ -419,6 +420,33 @@
     });
   };
 
+  /* ---------------------------------------------------------------- the table below the wall */
+  /* One pass over the styles costs WebKit 54 ms with the table and 30 ms without it, and a page that comes back needs several. So a table below the window is away until the move back is over, and keeps its room. */
+  let room;
+  const putAway = ({ isBelow, height }) => {
+    room?.remove();
+    if (!isBelow) return;
+    room = document.createElement("style");
+    room.textContent = `.table { box-sizing: border-box; block-size: ${height}px !important; > * { display: none !important } }`;
+    document.head.append(room);
+  };
+  const noteTable = () => {
+    const { top, height } = one(".table").getBoundingClientRect();
+    sessionStorage.setItem(TABLE, JSON.stringify({ isBelow: top > innerHeight, height, wide: innerWidth }));
+  };
+  if (here === 0) {
+    const noted = read(TABLE);
+    if (noted && !location.hash && read(NOTE)?.to === here && !matchMedia("(prefers-reduced-motion: reduce)").matches) putAway(noted);
+    addEventListener("pagehide", ({ persisted }) => { if (persisted && read(NOTE)?.from === here) putAway(read(TABLE)); });
+    /* First of all listeners, because the light looks for its things as soon as a page has no move. */
+    addEventListener("pagereveal", ({ viewTransition }) => {
+      if (!room?.isConnected) return;
+      const isSeen = innerWidth !== read(TABLE).wide || one(".table").getBoundingClientRect().top < innerHeight;
+      if (!viewTransition || isSeen) room.remove();
+      else viewTransition.finished.catch(() => {}).then(() => room.remove());
+    }, { capture: true });
+  }
+
   /* ---------------------------------------------------------------- leaving and coming */
   const isPlain = CSS.supports("-moz-appearance", "none");   // Firefox shows white pictures in the middle of a move, so there the pages just change
   addEventListener("pageswap", ({ viewTransition, activation }) => {
@@ -431,6 +459,7 @@
     if (goesIn && !tile) return;
     undress();
     const stands = tile ? onWall(tile) : onPage();
+    if (tile) noteTable();
     sessionStorage.setItem(NOTE, JSON.stringify({ from: here, to: there, stands: { ...stands, floats: stands.floats?.map(({ query, fades, nth, box }) => ({ query, fades, nth, box })) }, turn: tile && turnOf(sheetSite(tile)) }));
     if (!viewTransition) return;
     if (tile) dressTile(tile, true, stands);

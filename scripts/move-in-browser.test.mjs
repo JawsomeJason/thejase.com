@@ -376,3 +376,80 @@ test("WebKit: a page that is busy when it comes does not eat its move", async ()
     await page.waitForFunction(() => !document.activeViewTransition, null, { timeout: 10_000 });
   } finally { await browser.close(); }
 });
+
+for (const [name, change] of [
+  ["a window that is taller now", (page) => page.setViewportSize({ width: 1151, height: 2600 })],
+  ["a page without moves", (page) => page.emulateMedia({ reducedMotion: "reduce" })],
+]) test(`the table is there at once in ${name}`, async () => {
+  const browser = await playwright.chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1151, height: 1063 } });
+    await page.addInitScript(() => addEventListener("pagereveal", () => requestAnimationFrame(() => { globalThis.shown = [...document.querySelectorAll(".table > *")].filter((one) => one.offsetHeight).length; })));
+    await page.goto(home);
+    await page.waitForTimeout(700);
+    await page.evaluate(() => document.querySelector("#clover-health > a").click());
+    await page.waitForURL(({ pathname }) => pathname === "/clover-health/");
+    await page.waitForTimeout(900);
+    await change(page);
+    await page.evaluate(() => document.querySelector("[data-wall]").click());
+    await page.waitForURL(({ pathname }) => pathname === "/");
+    await page.waitForFunction(() => "shown" in globalThis);
+    assert.ok(await page.evaluate(() => globalThis.shown) > 0, "the place of the table is empty");
+  } finally { await browser.close(); }
+});
+
+test("on the way back the table below the wall is away until the move is over, and the page is as long as it was", async () => {
+  const browser = await playwright.chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1151, height: 1063 } });
+    const look = () => page.evaluate(() => ({ tall: document.documentElement.scrollHeight, things: [...document.querySelectorAll(".table > *")].map((one) => [one.tagName, Math.round(one.getBoundingClientRect().height)].join(" ")) }));
+    await page.addInitScript(() => addEventListener("pagereveal", ({ viewTransition }) => viewTransition?.ready.then(() => {
+      globalThis.during = { tall: document.documentElement.scrollHeight, shown: [...document.querySelectorAll(".table > *")].filter((one) => one.offsetHeight).length };
+    })));
+    await page.goto(home);
+    await page.waitForTimeout(1500);
+    const before = await look();
+    await page.evaluate(() => document.querySelector("#clover-health > a").click());
+    await page.waitForURL(({ pathname }) => pathname === "/clover-health/");
+    await page.waitForTimeout(900);
+    await page.evaluate(() => document.querySelector("[data-wall]").click());
+    await page.waitForURL(({ pathname }) => pathname === "/");
+    await page.waitForFunction(() => globalThis.during && !document.activeViewTransition);
+    await page.waitForTimeout(1500);
+    assert.deepEqual(await page.evaluate(() => globalThis.during), { tall: before.tall, shown: 0 });
+    assert.deepEqual(await look(), before);
+  } finally { await browser.close(); }
+});
+
+/* Measured on 1 January 2027: 17 to 34 ms. WebKit draws the card in the thread of the page, so a longer frame is a jump. */
+const LONGEST_FRAME_MS = 60;
+test("WebKit: once the card moves, no frame keeps it waiting, in two of three ways back", async () => {
+  const browser = await playwright.webkit.launch();
+  try {
+    const longest = [];
+    for (let run = 0; run < 3; run++) {
+      const page = await browser.newPage({ viewport: { width: 1151, height: 1063 } });
+      await page.addInitScript(() => addEventListener("pagereveal", ({ viewTransition }) => viewTransition?.ready.then(() => {
+        const card = document.getAnimations().find(({ effect }) => effect.pseudoElement === "::view-transition-image-pair(tile-color)");
+        const shown = [];
+        const note = () => requestAnimationFrame(() => {
+          if (card.playState === "finished" || card.currentTime === null) return void (globalThis.shown = shown);
+          if (card.currentTime > 0) shown.push(performance.now());
+          note();
+        });
+        note();
+      })));
+      await page.goto(home);
+      await page.waitForTimeout(700);
+      await page.evaluate(() => document.querySelector("#clover-health > a").click());
+      await page.waitForURL(({ pathname }) => pathname === "/clover-health/");
+      await page.waitForTimeout(1200);
+      await page.evaluate(() => document.querySelector("[data-wall]").click());
+      await page.waitForURL(({ pathname }) => pathname === "/");
+      const shown = await (await page.waitForFunction(() => location.pathname === "/" && globalThis.shown)).jsonValue();
+      longest.push(shown.length < 10 ? Infinity : Math.max(...shown.slice(1).map((at, i) => at - shown[i])));
+      await page.close();
+    }
+    assert.ok(longest.filter((one) => one < LONGEST_FRAME_MS).length >= 2, `the longest frames of three ways back are ${longest.map(Math.round).join(", ")} ms`);
+  } finally { await browser.close(); }
+});
