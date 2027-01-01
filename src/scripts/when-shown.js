@@ -3,3 +3,7 @@ globalThis.whenShown = (start) => {
   if (document.prerendering) document.addEventListener("prerenderingchange", start, { once: true });
   else start();
 };
+{
+  const moveIsOver = "onpagereveal" in window ? new Promise((done) => addEventListener("pagereveal", ({ viewTransition }) => { viewTransition ? viewTransition.finished.then(done, done) : done(); }, { once: true })) : Promise.resolve();
+  globalThis.afterMove = (start) => moveIsOver.then(start);
+}

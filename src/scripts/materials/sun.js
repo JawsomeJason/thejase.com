@@ -103,9 +103,16 @@ async function start() {
   const views = new IntersectionObserver((entries) => { for (const { target, isIntersecting } of entries) inView[isIntersecting ? "add" : "delete"](target); if (!isHome) ask(); });
   const know = (node) => {
     if (!relieved.has(node)) { relieved.add(node); if (isSwollen(node)) swollen.add(node); }
-    node.getAnimations({ subtree: true }).find(({ animationName, effect }) => animationName === "lit" && effect.target === node)?.cancel();
   };
-  for (const { animationName, effect } of document.getAnimations()) if (animationName === "lit") know(effect.target);
+  /* Read all, then cancel all: a read after a cancel works out the style of the whole page again. */
+  const learn = () => {
+    const marks = document.getAnimations().filter(({ animationName }) => animationName === "lit");
+    for (const { effect } of marks) know(effect.target);
+    for (const mark of marks) mark.cancel();
+  };
+  learn();
+  await new Promise(afterMove);
+  learn();
   const isInside = (node) => { for (let at = node.parentElement; at; at = at.parentElement) if (swollen.has(at) || at.matches(STANDS)) return true; return false; };
   const isSmall = (node) => node.matches(SMALL) || (isSwollen(node) && Number(getComputedStyle(node, "::before").getPropertyValue("--thejase-relief-now")) < 0);
   const onPaper = [...document.querySelectorAll(STANDS), ...swollen].filter((node) => !node.closest(NOT_ON_PAPER));
@@ -122,7 +129,7 @@ async function start() {
   }
   const follow = (node) => { if (!("drawn" in node.dataset) && !node.matches(".tile, .sticker")) views.observe(node); };
   if (!isStill) relieved.forEach(follow);
-  document.addEventListener("animationstart", ({ animationName, target }) => { if (animationName !== "lit" || relieved.has(target)) return; know(target); if (!isStill) follow(target); });
+  document.addEventListener("animationstart", ({ animationName, target }) => { if (animationName !== "lit" || relieved.has(target)) return; know(target); target.getAnimations({ subtree: true }).find((mark) => mark.animationName === "lit" && mark.effect.target === target)?.cancel(); if (!isStill) follow(target); });
   sun = home();
   const fit = () => { readSun(); for (const sheet of sheets) { sheet.fit(); sheet.paper = partsOf(sheet.host === document.body ? getComputedStyle(document.body).backgroundColor : getComputedStyle(sheet.host, "::before").backgroundColor); sheet.rise(); sheet.print(printOf); } draw(isStill ? "page" : undefined); };
   fit();

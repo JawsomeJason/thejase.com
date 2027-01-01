@@ -14,9 +14,9 @@ function follow(word, moveLight) {
 /* A small thing on its own page brings its own light. */
 const words = [...document.querySelectorAll(".word-ink:not(.stage *)")].filter((ink) => getComputedStyle(ink.parentElement).getPropertyValue("--thejase-ink") === "hologram");
 if (words.length)
-  import("./hologram.js").then(({ hologram }) => {
+  afterMove(() => import("./hologram.js").then(({ hologram }) => {
     for (const word of words) {
       const moveLight = hologram(word);
       onLight(() => follow(word, moveLight));
     }
-  });
+  }));

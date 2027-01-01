@@ -441,6 +441,24 @@
     viewTransition.finished.finally(undress).catch(() => {});
   });
 
+  /** WebKit draws an animated clip-path in the thread of the page, so a slow first frame takes its time from the move. Chromium has a thread of its own for it. */
+  const isWebKit = "GestureEvent" in window;
+  const CALM_FRAME_MS = 40, CALM_FRAMES = 3, LONGEST_WAIT_MS = 700;
+  const waitForCalm = () => {
+    const moves = document.getAnimations().filter(({ effect }) => effect?.pseudoElement?.startsWith("::view-transition"));
+    for (const one of moves) one.pause();
+    const start = performance.now();
+    let last = start, calm = 0;
+    const look = () => requestAnimationFrame(() => {
+      const now = performance.now();
+      calm = now - last < CALM_FRAME_MS ? calm + 1 : 0;
+      last = now;
+      if (calm < CALM_FRAMES && now - start < LONGEST_WAIT_MS) return look();
+      for (const one of moves) one.play();
+    });
+    look();
+  };
+
   addEventListener("pagereveal", ({ viewTransition }) => {
     const note = read(NOTE);
     sessionStorage.removeItem(NOTE);
@@ -464,6 +482,7 @@
     else dressPage(stands, pairs);
     const sheet = draw(note.stands, stands, stops, pairs);
     viewTransition.types.add("grow");
+    if (isWebKit) viewTransition.ready.then(waitForCalm).catch(() => {});
     findSky(viewTransition, (goesIn ? stands : note.stands).sky, sheet).catch(() => {});
     moving.then(() => { undress(); sheet.remove(); });
   });

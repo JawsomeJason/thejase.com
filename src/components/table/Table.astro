@@ -50,6 +50,7 @@ const { names, stop } = labels.table;
     async (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       near.disconnect();
+      await new Promise(afterMove);
       await import("../../scripts/table/table.js");
     },
     { rootMargin: "600px" },

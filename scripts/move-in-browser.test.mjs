@@ -332,3 +332,47 @@ test("no group of a move is hidden with display: none, which crashes Chromium 16
   for (const file of files) if (hides.test(await readFile(`src/${file}`, "utf8"))) wrong.push(file);
   assert.deepEqual(wrong, []);
 });
+
+test("the light of the page and its foil word wait until the move is over", async () => {
+  const browser = await playwright.chromium.launch({ args: ["--use-angle=metal"] });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1151, height: 1063 } });
+    await page.addInitScript(() => addEventListener("pagereveal", ({ viewTransition }) => {
+      const drawings = () => document.querySelectorAll("body > canvas, h1 .word-ink canvas").length;
+      viewTransition?.finished.then(() => { globalThis.drawnDuring = drawings(); });
+    }));
+    await page.goto(`${home}/clover-health/`);
+    await page.waitForTimeout(500);
+    await page.evaluate(() => document.querySelector("[data-wall]").click());
+    await page.waitForURL(({ pathname }) => pathname === "/");
+    await page.waitForFunction(() => "drawnDuring" in globalThis);
+    assert.equal(await page.evaluate(() => globalThis.drawnDuring), 0, "a drawing started while the card still moved");
+    await page.waitForFunction(() => document.querySelector("body > canvas, h1 .word-ink canvas"), null, { timeout: 10_000 });
+  } finally { await browser.close(); }
+});
+
+test("WebKit: a page that is busy when it comes does not eat its move", async () => {
+  const browser = await playwright.webkit.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1151, height: 1063 } });
+    await page.addInitScript(() => addEventListener("pagereveal", ({ viewTransition }) => viewTransition?.ready.then(() => {
+      const card = document.getAnimations().find(({ effect }) => effect.pseudoElement === "::view-transition-image-pair(tile-color)");
+      let frames = 0;
+      const work = () => requestAnimationFrame(() => {
+        const until = performance.now() + 120;
+        while (performance.now() < until);
+        if (++frames < 3) return work();
+        setTimeout(() => { globalThis.goneMs = card.currentTime ?? Infinity; });
+      });
+      work();
+    })));
+    await page.goto(`${home}/clover-health/`);
+    await page.waitForTimeout(500);
+    await page.evaluate(() => document.querySelector("[data-wall]").click());
+    await page.waitForURL(({ pathname }) => pathname === "/");
+    await page.waitForFunction(() => "goneMs" in globalThis);
+    const gone = await page.evaluate(() => globalThis.goneMs);
+    assert.ok(gone < 90, `after three busy frames ${Math.round(gone)} ms of the move are gone`);
+    await page.waitForFunction(() => !document.activeViewTransition, null, { timeout: 10_000 });
+  } finally { await browser.close(); }
+});
