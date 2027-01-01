@@ -67,6 +67,7 @@ export const RULES = [
   [/^src\/components\/(?:Button|Breadcrumb|Pager|PageMeta|Strip)\.astro$/, [...PAGES, "company-in-browser", "buttons-in-browser", "light-in-browser", "dome-in-browser"]],
   [/^src\/components\/FilmPlayer\.astro$|^src\/scripts\/(?:small-thing|copy-code)\.js$/, [{ file: "small-things", names: "(film-player|^a )" }, "labs-index", "check-pages"]],
   [/^src\/(?:components\/company\/|pages\/\[company\]\.astro|site\/)|^src\/styles\/company\.css$/, COMPANY],
+  [/^src\/dev\/raised-button\/|^scripts\/dev-server\.mjs$/, ["dev-lesson-in-browser"]],
   [/^src\/dev\/|^src\/(?:components|pages)\/design-system\/|^src\/design-system\/|^src\/pages\/design-system/, ["check-pages", "pages-in-browser"]],
   [/^src\/pages\//, PAGES],
   [/^vercel\.json$/, ["addresses"]],

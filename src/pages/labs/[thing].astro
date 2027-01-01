@@ -49,7 +49,7 @@ const { copy, copied, notCopied, openPen, license, filmLicense } = labels.table.
       {thing.slug === "film-player"
         ? <div class="stage" style={`view-transition-name:thing-${thing.name}`}><FilmPlayer title={labels.table.film.title} src={film} poster={poster} captions={captions} /></div>
         : <div class="stage" style={`view-transition-name:thing-${thing.name}`} set:html={stage} />}
-      {thing.lesson && <Lesson file={source} />}
+      {thing.lesson && <slot name="lesson"><Lesson file={source} /></slot>}
       <section aria-label={labels.table.page.code}>
         <div class="row">
           <Button icon={Copy} data-copied={copied} data-not-copied={notCopied}><span>{copy}</span></Button>

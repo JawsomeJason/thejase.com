@@ -46,6 +46,7 @@ export interface Thing {
   penExtras?: { html?: string; css?: string };
   copiesReact?: true;
   lesson?: true;
+  ownCode?: string;
 }
 
 const DOES = labels.table.does;
@@ -138,8 +139,8 @@ const lcarsStyleWith = (fonts: Record<string, string>) => {
   return `${lcars}\n/*\n${LCARS_FONTS}\n\n${license.slice(license.indexOf("This Font Software")).trim()}\n*/\n${faces.join("\n")}`.replace(/^(?=.)/gm, "  ");
 };
 
-export function codeOf(slug: string, fonts = fontData, sheetOf = materialOf) {
-  const file = putIn(files[`./code/${slug}.html`] ?? "", (part) => PARTS[part] ?? shared[`./shared/${part}`] ?? sheetOf(part)).trimEnd().replace("marble.mp4", filmData).replace("marble.jpg", coverData).replace('  @import "lcars.css";', () => lcarsStyleWith(fonts));
+export function codeOf(slug: string, fonts = fontData, sheetOf = materialOf, text = files[`./code/${slug}.html`] ?? "") {
+  const file = putIn(text, (part) => PARTS[part] ?? shared[`./shared/${part}`] ?? sheetOf(part)).trimEnd().replace("marble.mp4", filmData).replace("marble.jpg", coverData).replace('  @import "lcars.css";', () => lcarsStyleWith(fonts));
   const [, html, css] = file?.match(/^([\s\S]*?)\n<style>\n([\s\S]*?)<\/style>/) ?? [];
   if (!file || !html || !css) throw new Error(`src/small-things/code/${slug}.html needs markup and a style block`);
   const script = file.match(/<script type="module">\n([\s\S]*?)<\/script>/)?.[1] ?? "";
@@ -154,15 +155,15 @@ export function frameOf(slug: string, title: string, style = "") {
   return `<iframe class="page-frame" title="${title}"${style && ` style="${style}"`} srcdoc="${page.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}"></iframe>`;
 }
 
-export function partsOf({ slug, name, enlargingStyle, forStage = (html) => html, penExtras = {}, copiesReact }: Thing) {
-  const { file, html, css, script } = codeOf(slug);
+export function partsOf({ slug, name, enlargingStyle, forStage = (html) => html, penExtras = {}, copiesReact, ownCode }: Thing) {
+  const { file, html, css, script } = codeOf(slug, fontData, materialOf, ownCode);
   const title = labels.table.names[name];
   const by = `${title}, by ${labels.name}. https://thejase.com/labs/${slug}/ MIT`;
   if (copiesReact) return { title, css: "", script: "", source: `// ${by}\n${react[`./react/${slug}.tsx`]!.trimEnd()}`, lang: "tsx" as const, stage: frameOf(slug, labels.table.headings, enlargingStyle), pen: undefined };
   return {
     title, script,
     /* The page has the materials of the site already. A second copy makes the browser match each of their rules twice. */
-    css: codeOf(slug, fontData, () => "").css,
+    css: codeOf(slug, fontData, () => "", ownCode).css,
     source: `<!-- ${by} -->\n${file}`,
     lang: "html" as const,
     stage: forStage(html.replace(/^(?:<!--[\s\S]*?-->\n)*<(\w+)/, (_, tag) => `<${tag} style="${enlargingStyle}"`)),

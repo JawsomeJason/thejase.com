@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { devPages } from "./dev-pages.mjs";
+import { devPages, marksOf } from "./dev-pages.mjs";
 
 const { "astro:config:setup": setup, "astro:build:done": done } = devPages.hooks;
 
@@ -27,7 +27,7 @@ test("only the development server has the pages", () => {
     setup({ command, injectRoute: ({ pattern }) => routes.push(pattern) });
     return routes;
   };
-  assert.deepEqual(routesOf("dev"), ["/accessibility"]);
+  assert.deepEqual(routesOf("dev"), ["/accessibility", "/labs/raised-button"]);
   assert.deepEqual(routesOf("build"), []);
 });
 
@@ -48,4 +48,13 @@ test("a build stops when anything in it links to such a page", async () => {
 
 test("the word itself and the addresses of other sites are fine", async () => {
   await build({ "index.html": '<h2 id="accessibility">Accessibility</h2><a href="#accessibility">Keyboard</a><a href="https://www.example.com/accessibility/">Theirs</a><a href="/accessibility-notes/">Notes</a>' });
+});
+
+test("a build stops when it contains a word, a style or a script of the lesson that only development shows", async () => {
+  const marks = await marksOf();
+  for (const mark of ["Two shapes stand on the pages of this site", "--words-apart", "lesson-controls"]) {
+    const found = marks.find((one) => one.startsWith(mark));
+    assert.ok(found, `"${mark}" is no mark of the lesson`);
+    await assert.rejects(build({ "labs/raised-button/index.html": `<p>${found}</p>` }), /index\.html has ".*" from src\/dev\//);
+  }
 });

@@ -1,0 +1,275 @@
+<div class="light-scene">
+  <button class="raised-button" type="button">Press</button>
+  <div class="light-dot">
+    <input type="range" min="-100" max="100" step="any" aria-label="Light, left to right" />
+    <input type="range" min="-100" max="100" step="any" aria-label="Light, up and down" />
+  </div>
+</div>
+
+<style>
+  @layer paper, light, dome, press, words, turn, borders;
+
+  @layer paper {
+    .light-scene {
+      --thejase-raised-paper: #e4e0d7; /* not white, or no side can be lighter */
+      --light-x: -60; /* the light, in px from the middle of the scene. More is to the right */
+      --light-y: -90; /* and here more is down */
+      --light-rise: 45; /* at this distance the light comes at 45 degrees */
+
+      position: relative;
+      display: grid;
+      place-items: center;
+      inline-size: 17em;
+      aspect-ratio: 1;
+      border-radius: 1.5em;
+      background: var(--thejase-raised-paper);
+      color: #161616;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .raised-button {
+      --button-color: var(--thejase-raised-paper);
+      position: relative;
+      isolation: isolate;
+      rotate: var(--thing-turn, 0deg);
+      min-block-size: 44px;
+      padding: 0.5em 1.4em;
+      border: 0;
+      border-radius: 99em;
+      background: none;
+      color: inherit;
+      font: 500 1em system-ui, sans-serif;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .raised-button::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--_ground, var(--button-color));
+      box-shadow:
+        var(--_foot, 0 0 #0000),
+        var(--_near, 0 0 #0000),
+        var(--_away, 0 0 #0000),
+        var(--_hollow, 0 0 #0000),
+        var(--_cast, 0 0 #0000);
+    }
+    .raised-button:focus-visible {
+      outline: 2px solid;
+      outline-offset: 4px;
+    }
+  }
+
+  @layer light {
+    @property --_slant {
+      syntax: "<number>";
+      inherits: false;
+      initial-value: 0;
+    }
+    .raised-button::before {
+      --_way-x: var(--_own-x, calc(var(--light-x) - var(--button-x, 0)));
+      --_way-y: var(--_own-y, calc(var(--light-y) - var(--button-y, 0)));
+      --_far: max(0.01, hypot(var(--_way-x), var(--_way-y)));
+      /* 0 is light from straight above, and 1 would be light along the paper. */
+      --_slant: min(0.89, var(--_far) / hypot(var(--_far), var(--light-rise)));
+      /* The side of the light, as long as the light is slanting. */
+      --_x: calc(var(--_way-x) / var(--_far) * var(--_slant));
+      --_y: calc(var(--_way-y) / var(--_far) * var(--_slant));
+      --_raised: 1;
+      --_cast: calc(-6px * var(--_x)) calc(-6px * var(--_y)) calc(26px - 15px * var(--_slant)) rgb(0 3 12 / calc(0.08 * var(--_up, var(--_raised))));
+    }
+  }
+
+  @layer dome {
+    .raised-button::before {
+      --_bright: color(from var(--_ground, var(--button-color)) srgb min(1, 1.7 * r + 0.06) min(1, 1.5 * g + 0.08) min(1, 1.7 * b + 0.06));
+      /* The steep foot, all the way round. */
+      --_foot: inset 0 0 2.5px rgb(0 3 12 / calc(0.2 * var(--_up, 1)));
+      /* The side toward the light. */
+      --_near: inset calc(-18px * var(--_x)) calc(-18px * var(--_y)) 13px calc(-12px * var(--_slant) * var(--_slant)) rgb(from var(--_bright) r g b / calc(0.5 * var(--_slant) * var(--_slant) * var(--_up, 1)));
+      /* The side away from it. */
+      --_away: inset calc(9px * var(--_x)) calc(9px * var(--_y)) calc(23px - 11px * var(--_slant)) calc(4px * var(--_slant) - 4px) rgb(0 3 12 / calc(0.2 * var(--_up, 1)));
+    }
+  }
+
+  @layer press {
+    @property --relief {
+      syntax: "raised | pressed | flat";
+      inherits: false;
+      initial-value: flat;
+    }
+    @property --_depth {
+      syntax: "<number>";
+      inherits: false;
+      initial-value: 0;
+    }
+    .raised-button {
+      --elevation: 3.6; /* how high the button stands, in px without a unit */
+      --press: 4; /* how many times as deep a press goes */
+      --relief: raised;
+    }
+    .raised-button:is(:active, [aria-pressed="true"]) {
+      --relief: pressed;
+    }
+    .raised-button:disabled {
+      --relief: flat;
+    }
+    .raised-button::before {
+      --_depth: var(--elevation); /* for a browser that cannot ask for the word */
+      /* How strong the shadows are. 1 is a dome 3.6 px high, and a hollow 14.4 px deep. */
+      --_up: max(0, var(--_depth) / 3.6);
+      --_down: max(0, var(--_depth) / -14.4);
+      --_hollow:
+        inset 0 0 5px rgb(0 3 12 / calc(0.42 * var(--_down))),
+        inset calc(9px * var(--_x)) calc(9px * var(--_y)) 14px -2.5px rgb(from var(--_bright) r g b / calc(0.42 * var(--_down) * min(1, 3 * var(--_slant)))),
+        inset calc(-25px * var(--_slant) * var(--_x)) calc(-25px * var(--_slant) * var(--_y)) 13px 4px rgb(0 3 12 / calc(0.23 * var(--_down)));
+      transition:
+        --_depth 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        background-color 200ms;
+    }
+    @container style(--relief: flat) {
+      .raised-button::before {
+        --_depth: 0;
+      }
+    }
+    @container style(--relief: pressed) {
+      .raised-button::before {
+        --_depth: calc(-1 * var(--press) * var(--elevation));
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .raised-button::before {
+        transition: none;
+      }
+    }
+  }
+
+  @layer words {
+    .raised-button {
+      --words-apart: 0; /* how much white or black the color takes, away from the words. 0.1 is 10 percent */
+      --_other: oklch(from currentcolor clamp(0, 100 * (0.6 - l), 1) 0 0);
+    }
+    .raised-button::before {
+      --_ground: color-mix(in oklab, var(--_other) calc(100% * (var(--words-apart) + var(--_more, 0))), var(--button-color));
+    }
+    @container style(--relief: pressed) {
+      .raised-button::before {
+        --_more: 0.2;
+      }
+    }
+  }
+
+  @layer turn {
+    @property --thing-turn {
+      syntax: "<angle>";
+      inherits: true;
+      initial-value: 0deg;
+    }
+    .raised-button::before {
+      --_there-x: calc(var(--light-x) - var(--button-x, 0));
+      --_there-y: calc(var(--light-y) - var(--button-y, 0));
+      --_own-x: calc(var(--_there-x) * cos(var(--thing-turn)) + var(--_there-y) * sin(var(--thing-turn)));
+      --_own-y: calc(var(--_there-y) * cos(var(--thing-turn)) - var(--_there-x) * sin(var(--thing-turn)));
+    }
+  }
+
+  @layer borders {
+    @media (forced-colors: active) {
+      .raised-button {
+        border: 2px solid ButtonText;
+      }
+      .raised-button:is(:active, [aria-pressed="true"]) {
+        color: SelectedItemText;
+      }
+      .raised-button:is(:active, [aria-pressed="true"])::before {
+        background: SelectedItem;
+      }
+      .raised-button:disabled {
+        border-color: GrayText;
+      }
+    }
+    @media (prefers-contrast: more) {
+      .raised-button {
+        border: 2px solid;
+      }
+    }
+  }
+
+  /* The dot that moves the light. Leave it out on a page of your own, with the script below. */
+  .light-dot {
+    position: absolute;
+    inset: calc(50% - 22px) auto auto calc(50% - 22px);
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 50%;
+    translate: calc(1px * var(--light-x)) calc(1px * var(--light-y));
+    cursor: grab;
+    touch-action: none;
+  }
+  .light-dot::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 1px solid #161616;
+    border-radius: 50%;
+    background: #ffd76a;
+  }
+  .light-dot:active {
+    cursor: grabbing;
+  }
+  .light-dot:has(:focus-visible) {
+    outline: 2px solid;
+    outline-offset: -6px;
+  }
+  .light-dot > input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+
+<script type="module">
+  for (const scene of document.querySelectorAll(".light-scene")) {
+    const light = scene.querySelector(".light-dot"), ranges = [...light.querySelectorAll("input")];
+    const start = getComputedStyle(scene);
+    let at = [start.getPropertyValue("--light-x"), start.getPropertyValue("--light-y")].map(Number);
+    /* How far the light can go before it leaves the scene. */
+    const reach = () => [scene.offsetWidth, scene.offsetHeight].map((size) => (size - light.offsetWidth) / 2);
+    const hang = (place) => {
+      at = reach().map((most, i) => Math.max(-most, Math.min(most, place[i])));
+      scene.style.setProperty("--light-x", at[0]);
+      scene.style.setProperty("--light-y", at[1]);
+      show();
+    };
+    const show = () => ranges.forEach((range, i) => {
+      range.value = (100 * at[i]) / reach()[i];
+      range.ariaValueText = `${Math.round(at[i])} px`;
+    });
+    show();
+    let grip;
+    light.addEventListener("pointerdown", (event) => {
+      if (event.button) return;
+      event.preventDefault();
+      light.setPointerCapture(event.pointerId);
+      ranges[0].focus({ preventScroll: true, focusVisible: false });
+      grip = [event.clientX - at[0], event.clientY - at[1]];
+    });
+    light.addEventListener("pointermove", (event) => {
+      if (grip) hang([event.clientX - grip[0], event.clientY - grip[1]]);
+    });
+    light.addEventListener("lostpointercapture", () => (grip = undefined));
+    light.addEventListener("input", () => hang(reach().map((most, i) => (ranges[i].valueAsNumber * most) / 100)));
+    /* Each arrow key moves the light its own way, whichever of the two ranges has the focus. */
+    light.addEventListener("keydown", (event) => {
+      const step = { ArrowRight: [10, 0], ArrowLeft: [-10, 0], ArrowDown: [0, 10], ArrowUp: [0, -10] }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      hang(at.map((one, i) => one + step[i]));
+    });
+  }
+</script>

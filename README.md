@@ -10,7 +10,7 @@ You need [Node.js](https://nodejs.org/en/) in the version of `.nvmrc`, and [pnpm
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm dev            # the site with live changes
+pnpm dev            # the site with live changes, and the pages of src/dev/, which no build has
 pnpm build          # check the tokens, the names and the facts, then build into dist/
 pnpm check          # types, tokens, names, facts, a build, and the HTML, links, margins, pictures and rules for a state of every built page
 pnpm test           # the quick tests

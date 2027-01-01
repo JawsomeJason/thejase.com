@@ -1,0 +1,11 @@
+---
+import ThingPage from "../../pages/labs/[thing].astro";
+import { THINGS } from "../../small-things/things.ts";
+import ownCode from "./button.html?raw";
+import Lesson from "./Lesson.astro";
+import { intro, publicLesson } from "./lesson.ts";
+
+const thing = { ...THINGS.find(({ slug }) => slug === "raised-button")!, does: intro, ownCode, more: { text: publicLesson, href: "https://thejase.com/labs/raised-button/" } };
+---
+
+<ThingPage thing={thing}><Lesson slot="lesson" file={ownCode} /></ThingPage>
