@@ -39,12 +39,12 @@ ${group({ label: 'Picture', body: thumbs('pic', PICTURES, REWARD.pic), grow: 2 }
 ${field({ id: 'date', label: 'Estimated delivery', grow: 1, control: `<select id="date" name="date">${months}</select>` })}
 </div>
 <div class="row limit">
-${switchOf({ id: 'limited', name: 'limited', label: 'Limit the quantity', on: true })}
+${switchOf({ id: 'limited', name: 'limited', label: 'Limit the quantity', on: REWARD.limited })}
 ${stepper({ id: 'quantity', label: 'Quantity', value: REWARD.of, hint: `${REWARD.backers} backers have it` })}
 </div>
 ${group({ label: 'Shipping', body: radioCards('ship', PLACES, REWARD.ship) })}
 ${group({ label: 'Included items', body: chips('items', ITEMS, REWARD.items) })}
-${tick({ name: 'early', label: 'Early bird', say: 'Backers see a label on the reward.', on: true })}
+${tick({ name: 'early', label: 'Early bird', say: 'Backers see a label on the reward.', on: REWARD.early })}
 </form>
 <aside aria-label="Preview">${preview()}
 <button class="m button save" form="reward"><span>Save reward</span></button></aside>`

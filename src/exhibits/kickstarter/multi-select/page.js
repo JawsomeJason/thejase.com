@@ -2,6 +2,7 @@ import { picture } from '../shared/base/pictures.js'
 import { iconSheet } from '../shared/components/icon-sheet.js'
 import { PROJECTS } from '../shared/data/projects.js'
 import { multiSelect } from './components/multi-select.js'
+import { countryCount } from './countries.js'
 import { draft, rateRow, saved, zoneCard } from './zones.js'
 
 const project = PROJECTS.find(({ id }) => id === 'tumble')
@@ -16,7 +17,7 @@ export const view = () => `<h1>Shipping by weight</h1>
 <button type="button" class="btn line add-zone" hidden><svg class="i" aria-hidden="true"><use href="#plus"/></svg>Add a zone</button>
 <form class="edit" aria-labelledby="edit-title" novalidate>
 <h2 id="edit-title">New zone</h2>
-${multiSelect({ id: 'countries', name: 'country', label: 'Countries in this zone', hint: 'Search countries', chosen: draft.countries })}
+${multiSelect({ id: 'countries', name: 'country', label: 'Countries in this zone', hint: 'Search countries', chosen: draft.countries, sum: countryCount(draft.countries.length) })}
 <fieldset><legend class="sr">Rates by weight</legend><div class="rates">${draft.rates.map(rateRow).join('')}</div></fieldset>
 <button type="button" class="more"><svg class="i" aria-hidden="true"><use href="#plus"/></svg>Add another range</button>
 <div class="ends"><button type="button" class="btn line cancel">Cancel</button><button class="btn black save"><span>Save zone</span></button></div>

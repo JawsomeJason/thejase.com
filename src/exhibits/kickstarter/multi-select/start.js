@@ -1,5 +1,5 @@
 import { startMultiSelect } from './components/multi-select.js'
-import { COUNTRIES, OTHER_NAMES } from './countries.js'
+import { COUNTRIES, countryCount, OTHER_NAMES } from './countries.js'
 import { blank, MOST_RATES, rateRow, saved, zoneCard } from './zones.js'
 
 const host = document.querySelector('.countries-window')
@@ -27,13 +27,12 @@ function say(text) {
   sayIt.textContent = ''
   requestAnimationFrame(() => (sayIt.textContent = text))
 }
-const countries = (n, found) => (found ? `${n} ${n === 1 ? 'match' : 'matches'}` : `${n} ${n === 1 ? 'country' : 'countries'} chosen`)
 
 const zoneOf = name => zones.findIndex((zone, at) => at !== editing && zone.countries.includes(name))
 const field = startMultiSelect($('.multi'), {
   options: COUNTRIES,
   others: OTHER_NAMES,
-  count: countries,
+  count: countryCount,
   nothing: 'No country found for',
   reasonAgainst: name => zoneOf(name) >= 0 && `Already in zone ${zoneOf(name) + 1}`,
   say,

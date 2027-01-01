@@ -2,38 +2,55 @@ import { picture } from '../../shared/base/pictures.js'
 import { esc, money, whole } from '../../shared/base/text.js'
 import { PICTURES, REWARD } from '../reward.js'
 
-const fact = (name, key) => `<div data-fact="${key}"><dt>${name}</dt><dd></dd></div>`
+const PLACES_ON_CARD = { 'Only in the United States': 'United States', 'No shipping': 'None' }
 
-export const preview = () => `<article class="m card"><figure><img alt=""><figcaption></figcaption></figure>
-<div><h2></h2><p class="price"></p><p class="about">${REWARD.say}</p></div>
-<div class="claimed"><label for="claimed"></label><progress id="claimed" value="${REWARD.backers}"></progress></div>
-<dl>${fact('Estimated delivery', 'date')}${fact('Ships to', 'ship')}</dl>
-<ul></ul></article>`
+const cardOf = ({ name, price, pic, of, limited, early, date, ship, items }, hidden) => {
+  const most = Number(of)
+  const isLimited = limited && most >= REWARD.backers
+  return {
+    isLimited,
+    max: Math.max(most, 1),
+    pic,
+    alt: PICTURES.find(([file]) => file === pic)[1],
+    items: (items.length ? items : ['No items yet']).map(item => `<li>${esc(item)}</li>`).join(''),
+    texts: {
+      figcaption: hidden ? 'Hidden from backers' : early ? 'Early bird' : '',
+      h2: name.trim() || 'No name yet',
+      '.price': money(whole(price)),
+      '.claimed label': isLimited ? `${most - REWARD.backers} left of ${most}` : `${REWARD.backers} backers`,
+      '[data-fact=date] dd': date,
+      '[data-fact=ship] dt': ship === 'No shipping' ? 'Shipping' : 'Ships to',
+      '[data-fact=ship] dd': PLACES_ON_CARD[ship] ?? ship,
+    },
+  }
+}
+
+export const preview = () => {
+  const { isLimited, max, pic, alt, items, texts } = cardOf(REWARD)
+  const say = at => esc(texts[at])
+  const fact = (name, key) => `<div data-fact="${key}"><dt>${name}</dt><dd>${say(`[data-fact=${key}] dd`)}</dd></div>`
+  return `<article class="m card"><figure><img src="${picture(pic)}" alt="${alt}" data-pic="${pic}"><figcaption>${say('figcaption')}</figcaption></figure>
+<div><h2>${say('h2')}</h2><p class="price">${say('.price')}</p><p class="about">${REWARD.say}</p></div>
+<div class="claimed"><label for="claimed">${say('.claimed label')}</label><progress id="claimed" value="${REWARD.backers}" max="${max}"${isLimited ? '' : ' hidden'}></progress></div>
+<dl>${fact('Estimated delivery', 'date')}${fact(say('[data-fact=ship] dt'), 'ship')}</dl>
+<ul>${items}</ul></article>`
+}
 
 export function showPreview(card, form, hidden) {
   const data = new FormData(form)
-  const say = (at, text) => {
-    card.querySelector(at).textContent = text
-  }
-  const most = Number(data.get('quantity'))
-  const isLimited = data.has('limited') && most >= REWARD.backers
-  const pic = data.get('pic')
+  const { isLimited, max, pic, alt, items, texts } = cardOf(
+    { ...Object.fromEntries(data), of: data.get('quantity'), limited: data.has('limited'), early: data.has('early'), items: data.getAll('items') },
+    hidden,
+  )
   const image = card.querySelector('img')
   if (image.dataset.pic !== pic) {
     image.dataset.pic = pic
     image.src = picture(pic)
-    image.alt = PICTURES.find(([name]) => name === pic)[1]
+    image.alt = alt
   }
-  say('figcaption', hidden ? 'Hidden from backers' : data.has('early') ? 'Early bird' : '')
-  say('h2', data.get('name').trim() || 'No name yet')
-  say('.price', money(whole(data.get('price'))))
-  say('.claimed label', isLimited ? `${most - REWARD.backers} left of ${most}` : `${REWARD.backers} backers`)
+  for (const [at, text] of Object.entries(texts)) card.querySelector(at).textContent = text
   const bar = card.querySelector('progress')
   bar.hidden = !isLimited
-  bar.max = Math.max(most, 1)
-  say('[data-fact=date] dd', data.get('date'))
-  say('[data-fact=ship] dt', data.get('ship') === 'No shipping' ? 'Shipping' : 'Ships to')
-  say('[data-fact=ship] dd', { 'Only in the United States': 'United States', 'No shipping': 'None' }[data.get('ship')] ?? data.get('ship'))
-  const items = data.getAll('items')
-  card.querySelector('ul').innerHTML = items.length ? items.map(i => `<li>${esc(i)}</li>`).join('') : '<li>No items yet</li>'
+  bar.max = max
+  card.querySelector('ul').innerHTML = items
 }

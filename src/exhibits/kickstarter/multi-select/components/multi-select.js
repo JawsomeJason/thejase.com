@@ -4,12 +4,12 @@ import { icon } from '../../shared/components/icon.js'
 const chip = (name, value) =>
   `<li data-value="${esc(value)}"><input type="hidden" name="${name}" value="${esc(value)}"><span>${esc(value)}</span><button type="button" tabindex="-1" aria-label="Remove ${esc(value)}">${icon('cross')}</button></li>`
 
-export const multiSelect = ({ id, name, label, hint, chosen }) => `<div class="multi" data-name="${name}">
+export const multiSelect = ({ id, name, label, hint, chosen, sum }) => `<div class="multi" data-name="${name}">
 <label for="${id}">${label}</label>
 <div class="box"><div class="inside"><ul class="chips" role="list" aria-label="Chosen">${chosen.map(value => chip(name, value)).join('')}</ul>
 <span class="words"><input id="${id}" type="text" role="combobox" placeholder="${hint}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="enter" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-list" aria-describedby="${id}-wrong ${id}-sum"><button type="button" class="wipe" tabindex="-1" aria-label="Clear search">${icon('cross')}</button></span></div>
 <button type="button" class="turn" tabindex="-1" aria-label="Show the list" aria-expanded="false" aria-controls="${id}-list">${icon('down')}</button></div>
-<p class="wrong" id="${id}-wrong"></p><p class="sr" id="${id}-sum"></p>
+<p class="wrong" id="${id}-wrong"></p><p class="sr" id="${id}-sum">${sum}</p>
 <div class="sheet" popover="manual"><div><ul id="${id}-list" role="listbox" tabindex="-1" aria-label="${label}" aria-multiselectable="true"></ul><p class="none" hidden></p></div></div></div>`
 
 /** One letter stays one letter, so that a place in the plain words is the same place in the name. */
@@ -156,7 +156,6 @@ export function startMultiSelect(field, { options, others = {}, count, nothing, 
   const sum = () => count(chips.children.length)
   const total = $(`#${input.id}-sum`)
   const showTotal = () => (total.textContent = sum())
-  showTotal()
 
   function add(values) {
     settle(() => {

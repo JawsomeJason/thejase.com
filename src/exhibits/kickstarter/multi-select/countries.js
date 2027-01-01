@@ -78,3 +78,5 @@ export const OTHER_NAMES = {
   'United Kingdom': 'UK',
   'United States': 'USA',
 }
+
+export const countryCount = (n, found) => (found ? `${n} ${n === 1 ? 'match' : 'matches'}` : `${n} ${n === 1 ? 'country' : 'countries'} chosen`)
