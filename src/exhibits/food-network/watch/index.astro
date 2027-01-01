@@ -1,4 +1,5 @@
 ---
+import { account, searchScope, STARTS_SIGNED_IN } from "./header.js";
 import markup from "./markup.html?raw";
 import sheet from "./sheet.css?inline";
 
@@ -9,6 +10,8 @@ export const hasStory = true;
 export const hasBrands = false;
 const media = import.meta.glob<string>("./**/*.{avif,webp,png,jpg,svg,woff2,mp4,webm,vtt}", { eager: true, query: "?url", import: "default" });
 const html = markup
+  .replace('<div class="scope dd"></div>', searchScope())
+  .replace('<div class="mine"></div>', `<div class="mine">${account(STARTS_SIGNED_IN)}</div>`)
   .replace(/\.\/[\w./-]+\.\w+/g, (file) => media[file] ?? file)
   .replace(/<template shadowrootmode="open"[^>]*>/, (root) => `${root}<style>${sheet}</style>`);
 ---

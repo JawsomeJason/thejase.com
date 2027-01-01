@@ -1,3 +1,5 @@
+import { account, dd, link, STARTS_SIGNED_IN } from './header.js'
+
 const root = document.querySelector('.fn-real'), $ = root.shadowRoot
 const q1 = (s, el = $) => el.querySelector(s), all = (s, el = $) => [...el.querySelectorAll(s)]
 const view = q1('.view'), page = q1('.page'), main = q1('.body'), say = q1('[role=status]'), field = q1('.find input')
@@ -146,11 +148,9 @@ function sorted(list, by) {
   return key ? list.toSorted((a, b) => key(a) - key(b)) : list
 }
 
-const link = (attr, text) => `<a role="link" tabindex="0" ${attr}>${text}</a>`
 const toR = (r, text = r.title) => link(`data-r="${r.id}"`, text), toQ = (q, text = q) => link(`data-q="${esc(q)}"`, esc(text)), toV = (k, text = V[k].t) => link(`data-v="${k}"`, text)
 const img = (n, alt = '', w = 384, h = 288) => `<img src="${PIC[n]}" alt="${alt}" width="${w}" height="${h}">`
 const stars = (n, label = true) => `<span class="st"${label ? ` role="img" aria-label="Rated: ${n} stars out of 5"` : ''}>${[1, 2, 3, 4, 5].map(i => `<i${i <= n ? ' class="f"' : ''}></i>`).join('')}</span>`
-const dd = (name, options, value, label = name, cls = '') => `<div class="dd ${cls}" data-dd="${name}"><button type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="${label}: ${value}">${value}</button><ul class="pop" role="listbox" aria-label="${label}" hidden>${options.map(o => `<li role="option" tabindex="-1" aria-selected="${o === value}">${o}</li>`).join('')}</ul></div>`
 const acco = (title, rows, open) => `<button type="button" aria-expanded="${!!open}">${title}</button><div class="panel"><div class="pad">${rows}</div></div>`
 const lis = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`, dots = a => lis(a).replace('<ul', '<ul class="dots"')
 const popular = () => `<div class="pod acco"><h3 class="dark">Food Network’s Most Popular</h3>${acco('Recipes', lis(['burger', 'chocolate-cake', 'pancakes', 'apple-crisp', 'lemon-chicken'].map(i => toR(byId[i]))), true)}${acco('Videos', lis(Object.keys(V).map(k => `${toV(k)} <small>(${len(V[k])})</small>`)))}${acco('Topics', lis(['Eggs', 'Breakfast', 'Soup', 'Apple', 'Pasta'].map(t => toQ(t))))}</div>`
@@ -209,7 +209,7 @@ const SCREENS = {
 }
 
 const homeHTML = main.innerHTML, START = { v: 'home', q: '' }, slug = t => words(t).join('-')
-let hushed = false, player, signedIn = true, now = START, keepsFocus = false
+let hushed = false, player, signedIn = STARTS_SIGNED_IN, now = START, keepsFocus = false
 function address(s) {
   const r = byId[s.id]
   return 'http://www.foodnetwork.com/' + { home: () => '', results: () => `search/${encodeURIComponent(s.q || 'recipes').replace(/%20/g, '+')}/results.do`, recipe: () => s.tab === 'video' ? `${slug(r.title)}/video/index.html` : `recipes/${slug(r.title)}-recipe/${s.tab === 'reviews' ? 'reviews/' : ''}index.html`, section: () => 'recipes-and-cooking/index.html', video: () => `videos/${slug(V[s.k].t)}/index.html`, lib: () => 'video-library/index.html' }[s.v]()
@@ -292,9 +292,7 @@ function choose(li) {
 }
 
 let folders = ['All My Recipes'], quiet = false
-function drawMe() {
-  q1('.mine').innerHTML = signedIn ? `<span>weekendcook</span>${dd('me', ['My Profile', 'My Recipe Box', 'My Reviews', 'My Settings', 'Sign Out'], '', 'weekendcook').replace('aria-label="weekendcook: "', 'aria-label="weekendcook"')}<br> <a>My Recipe Box</a>` : `<a>My Recipe Box</a><i class="sep"></i>${link('data-signin', 'Sign In')}<i class="sep"></i><a>Register</a>`
-}
+const drawMe = () => { q1('.mine').innerHTML = account(signedIn) }
 function me(v) { if (v === 'Sign Out') { signedIn = false; drawMe(); tip(); q1('[data-signin]').focus({ preventScroll: true }) } }
 const saveBox = () => signedIn
   ? `<button type="button" class="x" aria-label="Close">×</button><h3>Add To My Recipe Box</h3><form method="dialog" data-save><fieldset><label>Add To</label>${dd('folder', folders, folders[0], 'Select Folder')}</fieldset><fieldset><label for="nf">Or Create New Folder</label><input id="nf" class="tb" maxlength="20" autocomplete="off" spellcheck="false"><p class="minor">Please limit to 20 characters</p></fieldset><div class="row"><button class="btn">Add</button><span>Or ${link('data-close', 'Do Not Add')}</span></div></form>`
@@ -629,8 +627,7 @@ function makePlayer(frame, key) {
   }
 }
 
-q1('.scope').outerHTML = dd('scope', ['Entire Site', 'Recipes'], 'Entire Site', 'Search in', 'scope')
-drawMe(); wake()
+wake()
 new IntersectionObserver(([e]) => { if (!e.isIntersecting) player?.pause() }).observe(root)
 
 root.story = {
