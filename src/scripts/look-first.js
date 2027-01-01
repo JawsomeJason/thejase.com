@@ -9,5 +9,6 @@
   put();
   addEventListener("pagereveal", put);
   addEventListener("pageshow", put);
-  if (location.search.includes("look=")) document.head.append(Object.assign(document.createElement("script"), { type: "module", src: "/look.js", blocking: "render" }));
+  const hasEarlierName = /--thejase-(?:parallax-reach|foiled-shine)/.test(sessionStorage.getItem("look"));
+  if (hasEarlierName || location.search.includes("look=")) document.head.append(Object.assign(document.createElement("script"), { type: "module", src: "/look.js", blocking: "render" }));
 }

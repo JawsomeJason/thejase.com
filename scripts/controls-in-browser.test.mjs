@@ -63,6 +63,19 @@ for (const engine of ["chromium", "webkit", "firefox"]) test(`${engine}: the key
   } finally { await browser.close(); }
 });
 
+test("a choice from before a setting got its name of today still holds", async () => {
+  const browser = await playwright.chromium.launch();
+  try {
+    const context = await browser.newContext();
+    await stayHome(context);
+    const page = await context.newPage();
+    await page.addInitScript(() => sessionStorage.setItem("look", ":root:root{--thejase-parallax-reach:1.7;--thejase-foiled-shine:0.3}"));
+    await page.goto(`${home}/`);
+    await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue("--thejase-stack-reach").trim() === "1.7", null, { timeout: 10_000 });
+    assert.equal(parseFloat(await valueOf(page, "--thejase-finish-shine")), 0.3);
+  } finally { await browser.close(); }
+});
+
 test("a wish of the system wins over a choice", async () => {
   const browser = await playwright.chromium.launch();
   try {
