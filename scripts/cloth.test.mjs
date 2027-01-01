@@ -11,7 +11,6 @@ const read = (file) => readFileSync(path.join(ROOT, file), "utf8");
 const tokens = read("src/styles/thejase/tokens.css"), paper = read("src/styles/materials/paper.css"), brands = read("src/site/brands.ts"), tile = read("src/components/wall/Tile.astro");
 const COMPANIES = [...brands.matchAll(/\{ color: "(#[0-9a-f]{6})"/g)].map(([, color]) => color);
 
-/** What the page paints with this text of the tokens: the paper of the body, and each logo at rest. It fails where one of them has a number of its own. */
 function painted({ tokens, paper, brands, tile }) {
   const [, body] = /body:not\(\.company\) \{ background: ([^}]*)\}/.exec(paper) ?? [];
   assert.match(body ?? "", /var\(--thejase-color-background\)\s*$/, "the paper has a color of its own");
@@ -38,25 +37,22 @@ for (const [what, broken, says] of [
   ["a logo with its own number", { tile: tile.replace("color: var(--thejase-color-print)", "color: #06562e") }, /a logo at rest has a color of its own/],
 ]) test(`red: ${what}`, () => { assert.throws(() => painted({ ...site, ...broken }), says); });
 
-/** How high the sun stands and on which side, 0 at noon. Good to half a degree, and a test of colors needs no more. */
 const sunOf = (day, latitude, hour) => {
   const turn = Math.PI / 180, tilt = 23.44 * turn * Math.sin((2 * Math.PI * (284 + day)) / 365), at = (hour - 12) * 15 * turn, place = latitude * turn;
   return { height: Math.asin(Math.sin(place) * Math.sin(tilt) + Math.cos(place) * Math.cos(tilt) * Math.cos(at)) / turn, side: Math.atan2(Math.cos(tilt) * Math.sin(at), Math.sin(place) * Math.cos(tilt) * Math.cos(at) - Math.cos(place) * Math.sin(tilt)) / turn };
 };
-const DAYS = [80, 172, 266, 355], LATITUDES = [0, 40, 60], STEPS = 72;   // the two equinoxes and the two solstices, every 20 minutes
-const DUSK = Array.from({ length: 900 }, (_, i) => ({ height: 20 - i / 20, side: 100 }));   // a dusk from 20 degrees over the horizon to 25 under it. A minute moves the sun by a quarter of a degree at most
+const DAYS = [80, 172, 266, 355], LATITUDES = [0, 40, 60], STEPS = 72;
+const DUSK = Array.from({ length: 900 }, (_, i) => ({ height: 20 - i / 20, side: 100 }));
 const everySun = () => [...DAYS.flatMap((day) => LATITUDES.flatMap((latitude) => Array.from({ length: STEPS }, (_, step) => sunOf(day, latitude, step / 3)))), ...DUSK];
-/** The light of a sun on the page, far from the lamp and right under it, and the cloth at its darkest and brightest place. */
 function sceneAt(sun, { cloth, darkest }) {
   const light = lightOf({ is: sun.height < -1.5 ? "night" : "day", sun }), at = (far) => Math.min(1, lum(flat(light, far)) * light.level), far = at(), near = at(0);
-  const left = Math.min(1, Math.max(0, (sun.height + 2) / 6)), fade = left * left * (3 - 2 * left);   // the light from the top left goes out from 4 degrees over the horizon to 2 under it
+  const left = Math.min(1, Math.max(0, (sun.height + 2) / 6)), fade = left * left * (3 - 2 * left);
   return { far, isNight: far < TURNS_AT, cloths: [cloth.map((part, at) => (part + (darkest[at] - part) * fade) * far), cloth.map((part) => part * near)] };
 }
 const hueOf = (color) => { const [, a, z] = toLab(color); return { strength: Math.hypot(a, z), hue: (Math.atan2(z, a) * 180) / Math.PI }; };
 const turnOf = (one, other) => Math.abs(((hueOf(other).hue - hueOf(one).hue + 540) % 360) - 180);
-const MOST_TURN = 10;   // degrees of hue, with the small tint that the light from the top left has by day
+const MOST_TURN = 10;
 
-/** The least contrast and the largest turn of hue of one company over all suns. */
 function throughTheDays(company, inksFor) {
   const scene = sceneOf(tokens), inks = inksFor(colorOf(company), scene), found = { contrast: 99, turn: 0 };
   for (const sun of everySun()) {
@@ -81,7 +77,6 @@ test("a logo changes smoothly with the light, and turns once", () => {
     assert.equal(steps.filter((step, at) => at && step.isNight !== steps[at - 1].isNight).length, 1);
   }
 });
-/* A second place that works out colors would sooner or later differ from the first. These numbers of OKLab stand in each such place. */
 const colorFiles = (files) => Object.entries(files).filter(([, text]) => /0?\.4122214708/.test(text)).map(([file]) => file);
 const sources = Object.fromEntries(readdirSync(path.join(ROOT, "src"), { recursive: true }).filter((file) => /\.(?:[jt]s|mjs|astro)$/.test(file)).map((file) => [`src/${file}`, read(`src/${file}`)]));
 test("one file works out the ink, and a second one fails", () => {
@@ -90,7 +85,6 @@ test("one file works out the ink, and a second one fails", () => {
 });
 
 const alphaOf = async (file) => { const { data, info } = await sharp(path.join(ROOT, `src/assets/paper/${file}`)).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return Float32Array.from({ length: info.width * info.height }, (_, i) => data[i * info.channels + 3]); };
-/** How well the raised threads of the ink lie on the light threads of the paper: 1 is all of them, 0 is chance. */
 const together = (pores, warp, weft) => {
   const size = warp.length, high = Float32Array.from(pores, (_, i) => warp[i % size] * weft[Math.floor(i / size)]), mean = (list) => list.reduce((sum, v) => sum + v, 0) / list.length, [a, b] = [mean(pores), mean(high)];
   let both = 0, one = 0, other = 0;
@@ -107,7 +101,6 @@ test("the threads of the paper and of the ink come from one weave", async () => 
   assert.deepEqual(sizes, [1, 2], "the paper and both strips have the same size on the page");
 });
 
-/* The cloth is the largest paint of the home page. Without the early start it came more than a second later on a slow phone. */
 test("the home page asks for the cloth before it reads the CSS", { skip: !existsSync(path.join(ROOT, "dist/index.html")) && "there is no build" }, () => {
   const home = read("dist/index.html"), cloth = home.match(/--thejase-paper-grain-cloth: ?url\("?([^")]+)/)?.[1];
   assert.ok(cloth && home.slice(0, home.indexOf("<style")).includes(`<link rel="preload" href="${cloth}" as="image"`), `no early start for ${cloth}`);

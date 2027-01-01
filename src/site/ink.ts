@@ -7,7 +7,7 @@ export type Color = Rgb;
 export interface Scene {
   /** What the bare cloth sends back in white light. */
   cloth: Color;
-  /** By day a light from the top left lies on the paper. What it leaves of the cloth at the darkest place of the window, and what it leaves of a logo in the middle. It goes out while the sun sets, so at the turn the cloth is the same everywhere. */
+  /** By day a light from the top left lies on the paper. What it leaves of the cloth at the darkest place of the window, and what it leaves of a logo in the middle. */
   darkest: Color;
   warm: Color;
 }
@@ -18,15 +18,14 @@ export interface Inks {
   night: { of: Color; more: Color };
 }
 
-/** Under this light the page turns: light words on a dark cloth. The light says when (src/light), and writes color-scheme at that moment. */
 export const TURNS_AT = 0.224;
-const LETS_THROUGH = 0.18;   // how much of the cloth the mask of aspects/printed-ink.css shows, on average
-const BY_DAY = 3.5, FROM_DUSK = 3.12;   // to 1. The ink is thin on the lightest threads, so a print of thin lines shows a little less. From dusk on each tenth more costs color: at the turn a logo is nearly black or white already
-const KEEPS = 0.78;   // how much of the strength of its color a company keeps at night
+const LETS_THROUGH = 0.18;
+const CONTRAST_BY_DAY = 3.5, CONTRAST_FROM_DUSK = 3.12;
+const COLOR_KEPT_AT_NIGHT = 0.78;
 
 const DAY_ENDS = 5, DEEP_NIGHT = -18;
 const lightAt = (height: number, far?: number) => { const light = lightOf({ is: height < -1.5 ? "night" : "day", sun: { height, side: 100 } }); return lum(flat(light, far)) * light.level; };
-const LAST_OF_DAY = lightAt(DAY_ENDS), OF_NIGHT = lightAt(DEEP_NIGHT), lampAt = (height: number) => lightAt(height, 0) - lightAt(height), LAMP_AT_THE_TURN = lampAt(-3.05), LAMP_AT_NIGHT = lampAt(DEEP_NIGHT);   // it hangs at the pointer, so any logo can be under it
+const LAST_OF_DAY = lightAt(DAY_ENDS), OF_NIGHT = lightAt(DEEP_NIGHT), lampAt = (height: number) => lightAt(height, 0) - lightAt(height), LAMP_AT_THE_TURN = lampAt(-3.05), LAMP_AT_NIGHT = lampAt(DEEP_NIGHT);
 
 const each = (color: Color, change: (part: number, at: number) => number) => color.map(change) as Color;
 const toLinear = (part: number) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4);
@@ -48,7 +47,6 @@ export const toLab = ([r, g, b]: Color): Color => {
   const [l, m, s] = [0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b, 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b, 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b].map(Math.cbrt) as Color;
   return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
 };
-/** The same hue at another lightness. It gives color away where the screen has no such color. */
 function atLightness(company: Color, light: number, keeps = 1): Color {
   const [, a, z] = toLab(company);
   for (let much = keeps; ; much -= 0.02) {
@@ -58,7 +56,6 @@ function atLightness(company: Color, light: number, keeps = 1): Color {
   }
 }
 const STEP = 0.005;
-/** The first lightness from `from` on that has the contrast, or the last one that there is. */
 function first(from: number, step: number, inkAt: (light: number) => Color, cloth: Color, least: number): Color {
   let light = from;
   while (light > 0 && light < 1 && contrast(printed(inkAt(light), cloth), cloth) < least) light = Math.min(1, Math.max(0, light + step));
@@ -67,13 +64,13 @@ function first(from: number, step: number, inkAt: (light: number) => Color, clot
 const inLight = (color: Color, light: number) => each(color, (part) => part * light);
 const lineThrough = (low: number, atLow: Color, high: number, atHigh: Color) => { const of = each(atLow, (part, at) => (atHigh[at]! - part) / (high - low)); return { of, more: each(atLow, (part, at) => part - of[at]! * low) }; };
 
-/** The inks of a company on a cloth. Pure: no page and no clock. Only the build calls it. In linear light a contrast is a straight line of the light, so an ink that holds at both ends of a stretch of light holds at each moment between them. */
+/** The inks of a company on a cloth. Pure: no page and no clock. */
 export function inksOf(company: Color, { cloth, darkest, warm }: Scene): Inks {
   const own = toLab(company)[0];
-  const day = each(first(own, -STEP, (light) => inLight(each(atLightness(company, light), (part, at) => part * warm[at]!), LAST_OF_DAY), inLight(darkest, LAST_OF_DAY), BY_DAY), (part) => part / LAST_OF_DAY);
-  const darkAtTurn = first(toLab(inLight(day, TURNS_AT))[0], -STEP, (light) => atLightness(company, light), inLight(cloth, TURNS_AT), FROM_DUSK);
-  const lightOn = (light: number, least: number) => { const under = inLight(cloth, light); return first(toLab(under)[0], STEP, (one) => atLightness(company, one, KEEPS), under, least); };
-  return { day, dusk: lineThrough(TURNS_AT, darkAtTurn, LAST_OF_DAY, inLight(day, LAST_OF_DAY)), night: lineThrough(OF_NIGHT, lightOn(OF_NIGHT + LAMP_AT_NIGHT, FROM_DUSK), TURNS_AT, lightOn(TURNS_AT + LAMP_AT_THE_TURN, FROM_DUSK)) };
+  const day = each(first(own, -STEP, (light) => inLight(each(atLightness(company, light), (part, at) => part * warm[at]!), LAST_OF_DAY), inLight(darkest, LAST_OF_DAY), CONTRAST_BY_DAY), (part) => part / LAST_OF_DAY);
+  const darkAtTurn = first(toLab(inLight(day, TURNS_AT))[0], -STEP, (light) => atLightness(company, light), inLight(cloth, TURNS_AT), CONTRAST_FROM_DUSK);
+  const lightOn = (light: number, least: number) => { const under = inLight(cloth, light); return first(toLab(under)[0], STEP, (one) => atLightness(company, one, COLOR_KEPT_AT_NIGHT), under, least); };
+  return { day, dusk: lineThrough(TURNS_AT, darkAtTurn, LAST_OF_DAY, inLight(day, LAST_OF_DAY)), night: lineThrough(OF_NIGHT, lightOn(OF_NIGHT + LAMP_AT_NIGHT, CONTRAST_FROM_DUSK), TURNS_AT, lightOn(TURNS_AT + LAMP_AT_THE_TURN, CONTRAST_FROM_DUSK)) };
 }
 /** The ink in a light, as the page paints it. */
 export const inkIn = ({ day, dusk, night }: Inks, light: Color, isNight: boolean): Color =>

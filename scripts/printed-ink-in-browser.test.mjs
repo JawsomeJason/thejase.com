@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { colorOf, inkIn, inksOf, onScreen, sceneOf } from "../src/site/ink.ts";
 
-/** What each logo that can be seen at rest is made of. A tile that is not shown has no look to ask for: Firefox answers no style query inside display: none. */
+/** Firefox answers no style query inside display: none. */
 const logosAtRest = (page) => page.evaluate(() => {
   const logos = [...document.querySelectorAll(".tile:not(.held) > .stack:not(.is-pulled) .inner > .company-logo")].filter((logo) => logo.checkVisibility());
   return Object.fromEntries(logos.map((logo) => [logo.id.replace("logo-", ""), getComputedStyle(logo).maskImage.includes("url(") ? "in the weave" : getComputedStyle(logo).maskImage === "none" ? "flat" : "whole ink"]));
@@ -45,8 +45,7 @@ for (const engine of ["chromium", "webkit", "firefox"]) {
 }
 
 const source = (file) => readFileSync(path.join(import.meta.dirname, "..", file), "utf8");
-const HOURS = [["rgb(255 255 255)", "light"], ["rgb(224 224 224)", "light"], ["rgb(206 206 206)", "light"], ["rgb(150 150 150)", "light"], ["rgb(128 128 128)", "dark"], ["rgb(107 107 107)", "dark"], ["rgb(57 57 57)", "dark"]];   // noon, the light without a clock, a sun of 5 degrees, dusk before and after the turn, later, and the night
-/** What paints each logo in each of these lights, and what the module says. They may differ by the rounding of a screen. */
+const HOURS = [["rgb(255 255 255)", "light"], ["rgb(224 224 224)", "light"], ["rgb(206 206 206)", "light"], ["rgb(150 150 150)", "light"], ["rgb(128 128 128)", "dark"], ["rgb(107 107 107)", "dark"], ["rgb(57 57 57)", "dark"]];
 const scene = sceneOf(source("src/styles/thejase/tokens.css")), COMPANIES = [...source("src/site/brands.ts").matchAll(/"?([\w-]+)"?: \{ color: "(#[0-9a-f]{6})"/g)];
 const paintedInks = (page, hours) => page.evaluate((hours) => {
   const dot = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
@@ -77,10 +76,9 @@ for (const engine of ["chromium", "webkit", "firefox"]) test(`${engine}: the pag
 });
 
 const LATER_MS = 10_000;
-const LEAST_SEEN = 2;   // levels of 255. The sheet of the light takes the place of the CSS after the paint, and rounds a little differently
+const LEAST_SEEN = 2;
 const FIRST_WINDOW = ["humu", "unicycle", "kickstarter", "nerdwallet"];
 
-/** The mean color of each logo's ink in a picture of the window. The ink is where the logo is darkest, and at night where it is lightest, so the paper beside it does not count. */
 const inksIn = (page, picture, boxes, isNight) => page.evaluate(async ({ picture, boxes, isNight }) => {
   const image = new Image();
   image.src = `data:image/png;base64,${picture}`;
@@ -97,7 +95,6 @@ const inksIn = (page, picture, boxes, isNight) => page.evaluate(async ({ picture
 
 for (const [hour, scheme] of [[], HOURS[2], HOURS[6]]) test(`chromium: no logo changes its color between the first painted frame and ten seconds later, ${!hour ? "without a clock" : scheme === "dark" ? "at night" : "at the end of a day"}`, async (t) => {
   const [[first, later, at]] = await inBrowser("chromium", ["/"], async (page, address) => {
-    /* As the head does with the clock: the hour stands on <html> before the first paint. */
     if (hour) await page.addInitScript(([hour, scheme]) => new MutationObserver((_, watch) => { if (document.documentElement) { document.documentElement.style.setProperty("--thejase-light-color", hour); document.documentElement.style.colorScheme = scheme; watch.disconnect(); } }).observe(document, { childList: true }), [hour, scheme]);
     const devtools = await page.context().newCDPSession(page), frames = [];
     await devtools.send("Emulation.setCPUThrottlingRate", { rate: 4 });
@@ -110,7 +107,7 @@ for (const [hour, scheme] of [[], HOURS[2], HOURS[6]]) test(`chromium: no logo c
     const start = await page.evaluate(() => performance.timeOrigin);
     for (const [at, frame] of frames) {
       const inks = await inksIn(page, frame, boxes, scheme === "dark");
-      if (scheme === "dark" ? inks.kickstarter[1] > 90 && inks.kickstarter[1] < 240 : inks.kickstarter[0] < 200) return [inks, await inksIn(page, last, boxes, scheme === "dark"), at - start];   // the first frame that is no empty page
+      if (scheme === "dark" ? inks.kickstarter[1] > 90 && inks.kickstarter[1] < 240 : inks.kickstarter[0] < 200) return [inks, await inksIn(page, last, boxes, scheme === "dark"), at - start];
     }
     return [];
   });

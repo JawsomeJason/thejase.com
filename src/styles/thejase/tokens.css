@@ -11,7 +11,6 @@
     /* A grain is one picture of a small piece of the sheet, drawn at one or two dots for each px. It loads only when it is chosen. */
     --thejase-paper-light-warm: radial-gradient(150% 135% at 10% -10%, #fffaf7, #fbf5f2 35%, #efe8e5 75%, #e6dedb);
     --thejase-paper-grain-cloth: url("../../assets/paper/cloth.avif?no-inline") 0 0 / 256px;
-    /* The raised threads of the same cloth, where printed ink is thin: a strip of the warp and a strip of the weft, and a dot stands out where both do. scripts/make-cloth.mjs draws them with the grain. They are small and stand in the page, so no logo waits for them. */
     --thejase-paper-weave: url("../../assets/paper/cloth-warp.webp?inline") 0 0 / 256px 1px no-clip intersect, url("../../assets/paper/cloth-weft.webp?inline") 0 0 / 1px 256px no-clip;
     --thejase-paper-grain-linen: url("../../assets/paper/linen.webp?no-inline") 0 0 / 192px;
     --thejase-paper-grain-laid: url("../../assets/paper/laid.webp?no-inline") 0 0 / 192px;

@@ -7,7 +7,7 @@
   @container style(--thejase-ink: printed) {
     svg, .word-ink {
       --thejase-printed-thinning: inherit;
-      /* From the bottom up: the raised threads, as much of them as asked, and the ink without them. A browser mixes what shows through on the numbers of the screen, and that rule came nearest to real prints. */
+      /* A browser mixes what shows through on the numbers of the screen, and that rule came nearest to real prints. */
       mask: linear-gradient(rgb(0 0 0 / 0.92) 0 0) no-clip subtract, linear-gradient(rgb(0 0 0 / var(--thejase-printed-thinning)) 0 0) no-clip intersect, var(--thejase-paper-weave);
       @media (forced-colors: active), (prefers-contrast: more), print { mask: none }
     }

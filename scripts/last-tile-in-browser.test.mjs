@@ -59,7 +59,7 @@ test("the open form covers the whole page, header and table included", async () 
     });
   });
   assert.deepEqual(found.through, []);
-  assert.equal(found.ground, "rgb(247, 227, 202)");   // the paper of the site
+  assert.equal(found.ground, "rgb(247, 227, 202)");
 });
 
 test("the fields and the button have the same edge on the wall as on the page of the form", async () => {

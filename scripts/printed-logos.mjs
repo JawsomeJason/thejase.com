@@ -4,10 +4,9 @@ import { fileURLToPath } from "node:url";
 
 const STRIPS = /\s*--thejase-paper-weave:\s*url\("data:[^"]*"\)[^;"]*url\("data:[^"]*"\)[^;"]*;?/;
 const INK = /\s*--thejase-color-print:[^;}]*;?/;
-/* A logo is printed while it rests on a tile. The strip at the side of a company page and the logos on white paper are not. */
 const PRINTED_LOGO = /<li\b[^>]*\bclass="tile brand-surface\b/;
 
-export const withoutUnusedPrint = (html) => (PRINTED_LOGO.test(html) ? html : [STRIPS, INK].reduce((left, one) => left.replace(new RegExp(one, "g"), ""), html));   // some pages carry the tokens twice
+export const withoutUnusedPrint = (html) => (PRINTED_LOGO.test(html) ? html : [STRIPS, INK].reduce((left, one) => left.replace(new RegExp(one, "g"), ""), html));
 
 export const printProblems = (html) => {
   const isPrinted = PRINTED_LOGO.test(html);

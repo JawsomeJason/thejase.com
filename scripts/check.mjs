@@ -265,7 +265,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const { namedByPage, loadedByPhone, setByHand } = readWeights();
     const seen = lookAtPages(path.join(root, "dist"));
     const states = await stateProblems(path.join(root, "dist"));
-    const loads = await loadsOfPages(path.join(root, "dist"));   // after the others, because each of them has only so much time
+    const loads = await loadsOfPages(path.join(root, "dist"));
     const site = siteProblems(path.join(root, "dist"), namedByPage, { loads, phoneLines: loadedByPhone, byHand: setByHand });
     const { brands } = JSON.parse(readFileSync(path.join(root, "src/content/deck.json"), "utf8"));
     problems.push(...(await newPageProblems(path.join(root, "dist"), brands)), ...site.problems, ...seen.problems, ...states.problems);
