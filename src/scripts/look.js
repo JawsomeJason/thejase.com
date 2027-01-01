@@ -12,10 +12,11 @@ export function allows(name, value) {
   return /^\d+(?:\.\d+)?$/.test(value) && Number(value) >= one.min && Number(value) <= one.max;
 }
 export const firstOf = (name) => String(PLAYABLE[name].first);
-export const cssValueOf = (name, value) => PLAYABLE[name].values?.[value] ?? (PLAYABLE[name].unit === "ms" ? `${value}ms` : value);
+const WITH_UNIT = new Set(["ms", "deg"]);
+export const cssValueOf = (name, value) => PLAYABLE[name].values?.[value] ?? (WITH_UNIT.has(PLAYABLE[name].unit) ? `${value}${PLAYABLE[name].unit}` : value);
 const choiceFromCss = (name, css) => {
   const { values, unit } = PLAYABLE[name] ?? {};
-  return values ? Object.keys(values).find((key) => values[key] === css) ?? css : unit === "ms" ? css.replace("ms", "") : css;
+  return values ? Object.keys(values).find((key) => values[key] === css) ?? css : WITH_UNIT.has(unit) ? css.replace(unit, "") : css;
 };
 const allowedChanges = (pairs) => Object.fromEntries(pairs.filter(([name, value]) => allows(name, value) && value !== firstOf(name)));
 

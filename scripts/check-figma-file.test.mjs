@@ -25,7 +25,7 @@ test("a file that is older than the CSS is found, and the message has the comman
   await oneIn((css) => css.replace("--thejase-color-hint:", "--thejase-color-new: #00ff00; --thejase-color-hint:"), "color/new");
   await oneIn((css) => css.replace("--thejase-color-hint-edge: #fff;", ""), "color/hint-edge");
   await oneIn((css) => css.replace("--thejase-leading-tight: 1.15", "--thejase-leading-tight: 1.2"), "text/title");
-  await oneIn((css) => css.replace("--thejase-elevation-low: 3", "--thejase-elevation-low: 4"), "shadow/embossed");
+  await oneIn((css) => css.replace("--thejase-dome-height: 3.6", "--thejase-dome-height: 4"), "shadow/embossed");
 });
 
 test("a change in the drawing without a new file, and a format that nobody opened, are found", async () => {

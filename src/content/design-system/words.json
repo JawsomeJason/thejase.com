@@ -571,7 +571,7 @@
     "title": "Materials",
     "description": "What gives an element of thejase.com its shape, its relief, its foil and its depth, with a slider for each option that changes the look.",
     "says": "A class says what an element is, such as `tile`, and a flag says how it looks, such as `--thejase-relief`. The foil and the layers come with a class. Each of them works alone and with the others. Their options are custom properties, and a component sets them on the element.",
-    "one": "One lamp lights the page from the upper left. The foil and the layers also follow the pointer. One number, `--thejase-pull`, says how far somebody has pulled an element out, and the relief, the layers and the color all read it.",
+    "one": "One low sun lights the page, from the upper left while nobody moves the mouse. The foil and the layers also follow the pointer. One number, `--thejase-pull`, says how far somebody has pulled an element out, and the relief, the layers and the color all read it.",
     "together": "Alone and together",
     "options": "Options",
     "optionsSays": "Each row shows the lowest useful value, the value without the option, and the highest useful one. Point at an element with layers to pull it out.",
@@ -784,27 +784,11 @@
         "start": 1
       },
       {
-        "option": "--thejase-lamp-height",
-        "label": "Height of the lamp",
-        "says": "A lamp hangs at the mouse, over the whole page. The lower it hangs, the longer the shades get.",
-        "least": 60,
-        "most": 700,
-        "start": 220
-      },
-      {
-        "option": "--thejase-lamp-size",
-        "label": "Size of the lamp",
-        "says": "A small lamp cuts sharp shades, and a large one makes them soft.",
-        "least": 2,
-        "most": 90,
-        "start": 24
-      },
-      {
-        "option": "--thejase-lamp-share",
-        "label": "Lamp or room",
-        "says": "How much of the light comes from the lamp and not from the room.",
+        "option": "--thejase-light-share",
+        "label": "Sun or room",
+        "says": "How much of the light comes from the sun and not from the room.",
         "least": 0.1,
-        "most": 0.8,
+        "most": 0.6,
         "start": 0.36
       },
       {

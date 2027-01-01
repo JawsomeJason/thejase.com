@@ -105,12 +105,12 @@
         },
         {
           "property": "--thejase-paper-hills",
-          "label": "Bumps under the lamp",
-          "says": "Small bumps in the paper that only the lamp shows. They are clearest with the texture Smooth.",
+          "label": "Bumps under the light",
+          "says": "Small bumps in the paper that only the light at the mouse shows. They are clearest with the texture Smooth.",
           "choices": {
             "off": {
               "name": "Off",
-              "says": "The lamp shows no bumps."
+              "says": "The light shows no bumps."
             },
             "on": {
               "name": "On",
@@ -121,7 +121,7 @@
         {
           "property": "--thejase-paper-light",
           "label": "Light on the paper",
-          "says": "A still light over the whole window. The lamp at the mouse comes on top of it.",
+          "says": "A still light over the whole window. The light at the mouse comes on top of it.",
           "choices": {
             "warm": {
               "name": "Warm",
@@ -136,127 +136,81 @@
       ]
     },
     {
-      "name": "Lamp",
+      "name": "Sun",
       "rests": {
-        "contrast": "Your system asks for more contrast or its own colors, so the page has no lamp.",
-        "calm": "Your system asks for less motion, so the lamp stands still at the top left.",
-        "touch": "A touch screen has no mouse, so the lamp stands still. Its height, size and fading change nothing here."
+        "contrast": "Your system asks for more contrast or its own colors, so the page has no sun.",
+        "calm": "Your system asks for less motion, so the sun stands still at the top left.",
+        "touch": "A touch screen has no mouse, so the sun stands still at the top left."
       },
       "controls": [
         {
-          "property": "--thejase-lamp-height",
+          "property": "--thejase-light-lowest",
           "label": "Height",
-          "says": "How high the lamp hangs over the paper. A low lamp lights less of the page. It stops at 120, because a lower one is slow on a weak computer.",
+          "says": "How high the sun stands for a thing far from the mouse. A low sun makes long shadows.",
           "stands": [
             [
-              170,
-              "low"
+              20,
+              "low, long shadows"
             ],
             [
-              310,
-              "a hand above the paper"
+              26,
+              "late in the afternoon"
             ],
             [
-              490,
-              "high"
+              34,
+              "in the afternoon"
             ],
             [
-              700,
-              "as high as a ceiling lamp"
+              45,
+              "high, short shadows"
             ]
           ]
         },
         {
-          "property": "--thejase-lamp-size",
-          "label": "Size",
-          "says": "How large the lamp is. A small lamp makes sharp shadows, and a large one makes soft shadows. Look at the end of a long shadow.",
+          "property": "--thejase-light-size",
+          "label": "Haze",
+          "says": "How far the haze spreads the sun. A small sun makes sharp shadows, and a large one makes soft shadows.",
           "stands": [
             [
-              6,
-              "very small, sharp shadows"
+              3,
+              "a clear sky"
             ],
             [
-              16,
-              "a small bulb"
+              7,
+              "a little haze"
             ],
             [
-              38,
-              "a bulb, soft shadows"
+              12,
+              "haze, soft shadows"
             ],
             [
-              64,
-              "a large globe"
-            ],
-            [
-              90,
-              "a lantern, very soft shadows"
+              20,
+              "thick haze, very soft shadows"
             ]
           ]
         },
         {
-          "property": "--thejase-lamp-share",
-          "label": "Brightness",
-          "says": "How much of the light comes from the lamp. The rest comes from the room. More lamp makes the page darker far away from the mouse.",
+          "property": "--thejase-light-share",
+          "label": "Sun or room",
+          "says": "How much of the light comes from the sun. The rest comes from the room. More sun makes darker shadows.",
           "stands": [
             [
               0.2,
-              "a bright room"
+              "mostly the room"
             ],
             [
-              0.32,
-              "a calm room"
-            ],
-            [
-              0.44,
-              "evening"
-            ],
-            [
-              0.6,
-              "a dim room"
-            ],
-            [
-              0.8,
-              "almost night"
-            ]
-          ]
-        },
-        {
-          "property": "--thejase-lamp-fade",
-          "label": "Fading",
-          "says": "How fast the light on the tiles gets weaker with the distance from the lamp. At 0 the lamp lights every tile the same.",
-          "stands": [
-            [
-              0,
-              "no fading"
+              0.3,
+              "pale shadows"
             ],
             [
               0.4,
-              "slowly"
+              "clear shadows"
             ],
             [
-              0.95,
-              "slower"
-            ],
-            [
-              1,
-              "as in nature"
+              0.6,
+              "dark shadows"
             ]
           ]
-        },
-        {
-          "property": "--thejase-lamp-model",
-          "label": "Shadows",
-          "says": "How the shadows are worked out.",
-          "choices": {
-            "physical": {
-              "name": "Like real light",
-              "says": "The shadows follow the laws of light. They get longer and softer away from the lamp. Height, size and brightness change them."
-            },
-            "drawn": {
-              "name": "Simple",
-              "says": "The shadows hardly change with the lamp. Height, size and brightness of the lamp have no effect here."
-            }
-          }
         }
       ]
     },
@@ -413,29 +367,82 @@
       },
       "controls": [
         {
-          "property": "--thejase-elevation-low",
+          "property": "--thejase-shape-button",
+          "label": "Shape of buttons",
+          "says": "The curve on which a button rises out of the paper.",
+          "choices": {
+            "dome": {
+              "name": "Dome",
+              "says": "Steep at the foot and round at the top. So it is on the site."
+            },
+            "plateau": {
+              "name": "Plateau",
+              "says": "A flat top with a crisp rim, like a tile."
+            },
+            "plain": {
+              "name": "Plain",
+              "says": "A flat top with a crisp rim, and a shadow by the law of light alone."
+            }
+          }
+        },
+        {
+          "property": "--thejase-dome-height",
           "label": "Height of buttons",
-          "says": "How far a button stands out of the paper. The menu button on a phone and the buttons of the form for a note show it well.",
+          "says": "How far a button stands out of the paper. Look at the menu button on a phone or at the buttons of the form for a note.",
           "stands": [
             [
-              1,
-              "flat"
-            ],
-            [
               2,
-              "lower"
+              "low"
             ],
             [
-              3,
-              "as on the site"
+              3.2,
+              "a little raised"
+            ],
+            [
+              4.5,
+              "raised"
             ],
             [
               6,
               "high"
+            ]
+          ]
+        },
+        {
+          "property": "--thejase-dome-reach",
+          "label": "Reach of the shadow",
+          "says": "How long the shadow of a dome is.",
+          "stands": [
+            [
+              0.8,
+              "short"
             ],
             [
-              12,
-              "very high"
+              1.4,
+              "longer"
+            ],
+            [
+              2,
+              "long"
+            ]
+          ]
+        },
+        {
+          "property": "--thejase-dome-strength",
+          "label": "Strength",
+          "says": "How dark the shadow of a dome is, and how bright its light.",
+          "stands": [
+            [
+              0.8,
+              "pale"
+            ],
+            [
+              1.3,
+              "clear"
+            ],
+            [
+              1.8,
+              "strong"
             ]
           ]
         },
@@ -463,33 +470,6 @@
           ]
         },
         {
-          "property": "--thejase-lamp-fade-button",
-          "label": "Fading on buttons",
-          "says": "How fast the light on the buttons gets weaker with the distance from the lamp.",
-          "stands": [
-            [
-              0,
-              "no fading"
-            ],
-            [
-              0.35,
-              "slower"
-            ],
-            [
-              0.4,
-              "as on the site"
-            ],
-            [
-              0.95,
-              "faster"
-            ],
-            [
-              1,
-              "as in nature"
-            ]
-          ]
-        },
-        {
           "property": "--thejase-tertiary-rise",
           "label": "Tertiary buttons",
           "says": "What a tertiary button does under the mouse. The copy buttons in Labs show it.",
@@ -501,21 +481,6 @@
             "flat": {
               "name": "Stay flat",
               "says": "A tertiary button gets a light tint under the mouse, and does not rise."
-            }
-          }
-        },
-        {
-          "property": "--thejase-tertiary-lit",
-          "label": "Lamp on tertiary buttons",
-          "says": "If the lamp lights a tertiary button while the mouse is on it.",
-          "choices": {
-            "lit": {
-              "name": "On",
-              "says": "The lamp lights a tertiary button while the mouse is on it. So it is on the site."
-            },
-            "unlit": {
-              "name": "Off",
-              "says": "A tertiary button keeps the same light under the mouse."
             }
           }
         }

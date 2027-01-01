@@ -15,7 +15,7 @@ Labs had two kinds of entries: small things, and twelve interface jobs with tabl
 - Small things are little ideas or parts of an interface.
 - More things come, and none of them may need a new layout.
 - A sticker is cut along its shape, and the control on it stays sharp.
-- The lamp turns all shadows at once, so nothing may be computed again in each frame that a browser cannot move by itself.
+- The light turns all shadows at once, so nothing may be computed again in each frame that a browser cannot move by itself.
 
 ## Considered Options
 
@@ -25,7 +25,7 @@ Labs had two kinds of entries: small things, and twelve interface jobs with tabl
 
 ## Decision Outcome
 
-Chosen option: "One table for both pages", because Jason likes the free layout. A filter would be computed again in each frame while the lamp turns.
+Chosen option: "One table for both pages", because Jason likes the free layout. A filter would be computed again in each frame while the light turns.
 
 The rules:
 

@@ -19,7 +19,7 @@ test("a shadow, a foil or a lamp outside the materials fails, and the message na
     assert.equal(more.length, 0);
   }
   const lamp = { "src/scripts/card.js": 'card.style.setProperty("--thejase-light-x", 1);' };
-  assert.match(materialProblems(lamp)[0], /the one lamp/);
+  assert.match(materialProblems(lamp)[0], /the one light/);
 });
 
 test("a script that writes a shadow by hand fails", () => {

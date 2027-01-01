@@ -1,5 +1,5 @@
 title: Site controls
-says: The site controls let a visitor change the paper, the lamp, the tiles, the buttons and the way that a page opens. A small pi sign in the footer opens them.
+says: The site controls let a visitor change the paper, the sun, the tiles, the buttons and the way that a page opens. A small pi sign in the footer opens them.
 frame: { height: 34rem, note: "Press the small sign at the right end of the black field." }
 needs:
   - Do not add them to a page with a `Footer`, which has them already.

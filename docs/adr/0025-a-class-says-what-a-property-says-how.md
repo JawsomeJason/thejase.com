@@ -33,34 +33,34 @@ Chosen option: "A registered property that a style query reads", because it keep
 | Property | Kind | Inherits | Values |
 | --- | --- | --- | --- |
 | `--thejase-relief` | Flag | No | `flat`, `embossed`, `debossed`, `swollen`, `raised` |
-| `--thejase-relief-shape` | Flag | No | `plain`, `plateau` |
+| `--thejase-relief-shape` | Flag | No | `plain`, `plateau`, `dome` |
 | `--thejase-finish` | Flag | No | `plain`, `foiled` |
 | `--thejase-ink` | Flag | No | `plain`, `foiled`, `hologram` |
-| `--thejase-lit` | Flag | No | `unlit`, `lit` |
 | `--thejase-elevation` | Parameter of a thing | No | A token `--thejase-elevation-*` |
 | `--thejase-surface`, `--thejase-sheet` | Parameter of a thing | No | A color |
 | `--thejase-finish-strength` | Parameter of a thing | Yes | A number from 0 to 1 |
 | `--thejase-ambient` | Parameter of a thing | No | A number from 0 to 1 |
 | `--thejase-plateau-strength`, `--thejase-plateau-reach` | Parameter of a thing | No | A number |
-| `--thejase-thing-wide`, `--thejase-thing-tall` | Parameter of a thing, from a script | No | A number of px |
+| `--thejase-dome-height`, `--thejase-dome-reach`, `--thejase-dome-strength` | Parameter of the scene or of a thing | Yes | A number |
+| `--thejase-thing-wide`, `--thejase-thing-tall` | Parameter of a thing | No | A number of px |
 | `--thejase-edge-width` | Parameter of a thing | Yes | A number of px |
 | `--thejase-thing-turn` | Parameter of a thing | Yes | An angle |
 | `--thejase-hologram-shine`, `--thejase-hologram-depth`, `--thejase-hologram-grain` | Parameter of a word | Yes | A number |
 | `--thejase-hologram-edge` | Parameter of a word | Yes | A length |
 | `--thejase-paper-share`, `--thejase-paper-most` | Parameter of the scene or of a section | Yes | A number from 0 to 1 |
-| `--thejase-lamp-fade` | Parameter of the scene or of a thing | Yes | A number from 0 to 1 |
+| `--thejase-ground-apart`, `--thejase-label-apart` | Parameter of the scene or of a section | Yes | A number from 0 to 1 |
 | `--thejase-light-azimuth`, `--thejase-light-altitude` | Parameter of the scene | Yes | An angle |
-| `--thejase-lamp-x`, `--thejase-lamp-y`, `--thejase-lamp-side` | Between `lit.css` and `lamp.js` alone | No | Any |
-| `--thejase-lit-found` | Between `lit.css` and `lamp.js` alone | No | A number |
+| `--thejase-lit-found` | Between `lit.css` and `sun.js` alone | No | A number |
 
 - A flag switches an aspect on. It has a closed list of words, and the first word means off. The browser takes a wrong word for the first one.
 - A parameter gives an aspect a value. It switches nothing on.
 - One flag answers one question. So two materials cannot stand on one surface.
-- The relief has a second question, the curve on which a thing rises. `--thejase-relief-shape` answers it, so a thing can be embossed as a plateau, and pressed in as the hollow of one. The owner of the site named it: "call one plateau (the soft raised)", and "these styles could be chosen and used on anything: buttons or cards". The first word, `plain`, keeps the edge as it was.
+- The relief has a second question, the curve on which a thing rises. `--thejase-relief-shape` answers it, so a thing can be embossed as a plateau, and pressed in as the hollow of one. The owner of the site named it: "call one plateau (the soft raised)", and "these styles could be chosen and used on anything: buttons or cards". The first word, `plain`, keeps the edge as it was. A button is a `dome`: steep at the foot and round at the top. The owner chose its height of 3.6 px, its reach of 200 % and its strength of 180 % with his own hands. A pressed dome is a dent that is four times as deep, because under a sun straight above it a dent of the same depth looks like the dome.
+- A dome brings light and shade under its words. So the words of a main button and the top of the others move apart by a little black or white, and more while the button is pressed. `site/brands.ts` has the numbers of each company, and a test holds 4.5 to 1 in every state.
 - A flag does not inherit. Without this, each child of an embossed tile would be embossed.
 - The light inherits, so the root or a section sets it once. The turn inherits, because all that lies on a turned thing turns with it.
 - A `::before` does not get a value that does not inherit. It gets it with `inherit`.
-- The relief reads the light and the elevation, and knows no lamp. The aspect `lit` changes the azimuth of one thing, and only on its `::before`. An unlit thing inside keeps the light of the scene.
+- The relief reads the light and the elevation, and knows no pointer. The script `sun.js` writes the side and the height of the sun on each thing with a relief that can be seen.
 - The states stand in the file of the aspect. A press debosses what is embossed. `:active` also matches everything around the pressed thing, so the aspect counts it on a control alone.
 - The variants of a component are a closed list of roles. The button has `primary`, `secondary` and `tertiary`. One line for each variant says which look it has.
 - Two aspects share one `::before`. Each CSS property has one owner, so two aspects never write the same one. Two files may draw different words of one flag, because a thing has one word at a time. `relief.css` draws `embossed` and `debossed`, and `swell.css` draws `swollen` and `raised`.
@@ -102,7 +102,7 @@ An exhibit is a system of its own, as [0016](0016-each-exhibit-stands-alone.md) 
 
 All numbers come from a shared computer with a load of 10 to 40. The two sides ran in turns, five times or more, in Chromium 161.
 
-- The lamp writes its azimuth on each lit thing. With 39 lit things, that takes 3.3 ms of style work for each move. One value on the root takes 43.9 ms, because the whole page inherits it.
+- The sun is the same for the whole page, and yet it is written on each thing. On the page of the keyboard, with the processor slowed four times, a frame takes 26 ms that way. One value on the root takes 446 ms, because the whole page inherits it.
 - A full style pass of the home page takes 34.2 ms, and 30.7 ms with the class. Eight more aspects add 0.9 ms.
 - On the live home page, slowed four times, one style pass takes 10.9 ms, and 9.1 ms with the class. The same page against itself differs by 0.6 ms.
 - Two rules in place of five, rules that skip drawings, and a marker attribute on each thing made no difference above the noise.
@@ -150,5 +150,5 @@ The check knows the words of a look, and refuses a class with one of them in any
 
 - `node scripts/aspect-support.mjs` shows what each engine can do. `node scripts/css-inventory.mjs` counts the selectors that name a thing, a look and a state.
 - [0018](0018-names-of-custom-properties.md) has the names of custom properties. An aspect begins with `--thejase-`.
-- This record replaces the sentence of 0022 that each material is one class. The one lamp and the one camera of 0022 stay.
+- This record replaces the sentence of 0022 that each material is one class. The one light and the one camera of 0022 stay.
 - [CSS Conditional Rules 5](https://drafts.csswg.org/css-conditional-5/#style-container) and [CSS Properties and Values](https://drafts.css-houdini.org/css-properties-values-api/) define style queries and registered properties.

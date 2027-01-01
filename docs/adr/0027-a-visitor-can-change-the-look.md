@@ -8,7 +8,7 @@ decision-makers: Jason
 
 ## Context and Problem Statement
 
-The paper, the lamp and the tiles of the site follow registered properties. A visitor who opens the site controls can set them. How do the controls stay in step with the properties, and how does the page stay whole?
+The paper, the sun and the tiles of the site follow registered properties. A visitor who opens the site controls can set them. How do the controls stay in step with the properties, and how does the page stay whole?
 
 ## Decision Drivers
 

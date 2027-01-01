@@ -16,9 +16,9 @@ const open = async (t, { args = ["--use-angle=metal"], ...options } = {}) => {
   return page;
 };
 
-test("the lamp turns the shades of the page and no shade in a picture", async (t) => {
+test("the sun turns the shades of the page and no shade in a picture", async (t) => {
   const page = await open(t);
-  await page.waitForSelector("[data-lamp]");
+  await page.waitForSelector("[data-sun]");
   const pictures = new Set(), papers = new Set();
   for (const [x, y] of PLACES) {
     await page.mouse.move(x, y);
@@ -37,7 +37,7 @@ test("the lamp turns the shades of the page and no shade in a picture", async (t
   assert.equal(pictures.size, 1, "a shade in a picture follows the mouse");
 });
 
-test("no page breaks under the lamp, and no shade in the interface of a company follows it", async (t) => {
+test("no page breaks under the sun, and no shade in the interface of a company follows it", async (t) => {
   const page = await open(t);
   const faults = [];
   page.on("pageerror", ({ message }) => faults.push(`${new URL(page.url()).pathname}: ${message}`));
@@ -62,7 +62,6 @@ test("no page breaks under the lamp, and no shade in the interface of a company 
   assert.deepEqual(faults, []);
 });
 
-/* Without a graphics card CSS draws the shades. With reduced motion and on a phone the drawing is there too, under a lamp that stands still. */
 for (const [name, options, isDrawn] of [["without a graphics card", { args: [] }, false], ["with reduced motion", { reducedMotion: "reduce" }, true], ["on a phone", { hasTouch: true, isMobile: true }, true]])
   test(`the shades stand still ${name}`, async (t) => {
     const page = await open(t, options);
@@ -82,32 +81,9 @@ for (const [name, options, isDrawn] of [["without a graphics card", { args: [] }
     assert.equal(await look(), before, "the shades move");
   });
 
-test("the lamp hangs high over the paper, higher over a tile and highest over a small thing, and sinks again", async (t) => {
+test("every word on the paper keeps 4.5 to 1 where the shade is darkest, at each place of the sun", async (t) => {
   const page = await open(t);
-  await page.waitForSelector("[data-lamp]");
-  const height = () => page.locator("body > .relief-shade").evaluate((node) => Number(getComputedStyle(node).getPropertyValue("--thejase-light-now")));
-  const heights = [];
-  for (const place of [undefined, "#unicycle", undefined, ".sticker >> nth=0", undefined]) {
-    if (place) {
-      await page.locator(place).scrollIntoViewIfNeeded();
-      await page.locator(place).hover();
-    } else await page.mouse.move(3, 450);
-    await page.waitForTimeout(1300);
-    heights.push(await height());
-  }
-  assert.deepEqual(heights, [130, 210, 130, 274, 130]);
-  await page.locator("#unicycle > a").focus();
-  await page.keyboard.press("Tab");
-  await page.waitForTimeout(1300);
-  assert.equal(await height(), 210, "the lamp does not rise over a tile with the focus of the keyboard");
-  await page.mouse.move(5, 460);
-  await page.waitForTimeout(1300);
-  assert.equal(await height(), 130, "the lamp stays up over the focus, though the mouse is on the paper");
-});
-
-test("every word on the paper keeps 4.5 to 1 where the shade is darkest, at each place of the lamp", async (t) => {
-  const page = await open(t);
-  await page.waitForSelector("[data-lamp]");
+  await page.waitForSelector("[data-sun]");
   const part = (value) => ((value /= 255) <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
   const light = ([r, g, b]) => 0.2126 * part(r) + 0.7152 * part(g) + 0.0722 * part(b);
   const words = await page.evaluate(() => [...document.querySelectorAll("body > header a, body > header span, main h2, main p")]
@@ -136,7 +112,7 @@ test("every word on the paper keeps 4.5 to 1 where the shade is darkest, at each
   assert.ok(least.every((one) => one >= 4.5), `${least.map((one) => one.toFixed(2)).join(", ")} to 1`);
 });
 
-test("what is pressed into the paper keeps its shade under the lamp, on the page of each small thing", async (t) => {
+test("what is pressed into the paper keeps its shade under the sun, on the page of each small thing", async (t) => {
   const page = await open(t);
   await page.goto(new URL("/labs/", home).href);
   const pages = await page.locator('main a[href^="/labs/"]').evaluateAll((links) => [...new Set(links.map(({ pathname }) => pathname))]);
@@ -153,9 +129,93 @@ test("what is pressed into the paper keeps its shade under the lamp, on the page
   assert.deepEqual(flat, []);
 });
 
-test("every tile answers the lamp", async (t) => {
+test("each thing is lit from the side where the mouse is, also far from the middle of the window", async (t) => {
+  const browser = await playwright.chromium.launch({ args: ["--use-angle=metal"] });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 2 }), PINS = [150, 600, 1050].flatMap((x) => [120, 450, 780].map((y) => [x, y]));
+  await page.addInitScript((pins) => addEventListener("DOMContentLoaded", () => {
+    document.body.innerHTML = pins.map(([x, y]) => `<div class="tile" style="position:absolute;left:${x - 30}px;top:${y - 30}px;inline-size:60px;block-size:60px;border-radius:50%;--thejase-relief-shape:plain;pointer-events:none"></div>`).join("");
+    document.body.style.cssText = "min-height:900px;isolation:isolate;margin:0";
+    document.documentElement.style.cssText = "--thejase-paper-light:none;--thejase-paper-grain:none;--thejase-paper-hour:none;--thejase-color-background:#aaa";
+  }), PINS);
+  await page.goto(home);
+  await page.waitForSelector("[data-sun]");
+  const faults = [];
+  for (const [x, y] of [[600, 450], [150, 450], [380, 280], [1050, 120], [820, 700]]) {
+    await page.mouse.move(x - 5, y);
+    await page.mouse.move(x, y);
+    await page.waitForTimeout(1300);
+    const { data, info } = await sharp(await page.screenshot()).greyscale().raw().toBuffer({ resolveWithObject: true });
+    for (const [left, top] of PINS) {
+      const far = Math.hypot(x - left, y - top);
+      let [east, south, all] = [0, 0, 0];
+      for (let j = -110; j < 110; j++) for (let i = -110; i < 110; i++) {
+        const away = Math.hypot(i + 0.5, j + 0.5);
+        if (away < 62 || away > 108) continue;
+        const dark = 170 - data[((top * 2 + j) * info.width + left * 2 + i) * info.channels];
+        [east, south, all] = [east + (dark * i) / away, south + (dark * j) / away, all + Math.abs(dark)];
+      }
+      if (far < 40) { if (Math.hypot(east, south) > all / 6) faults.push(`the pin under the mouse at ${x}, ${y} is lit from a side`); continue; }
+      const off = ((((Math.atan2(south, east) - Math.atan2(top - y, left - x)) * 180) / Math.PI + 540) % 360) - 180;
+      if (Math.abs(off) > 5) faults.push(`mouse at ${x}, ${y}, pin at ${left}, ${top}: ${off.toFixed(0)} degrees off`);
+    }
+  }
+  assert.deepEqual(faults, []);
+});
+
+const MAP_PX = 4, JUMP = 7;
+for (const dots of [1, 2]) test(`where the corner of a tile meets the next tile, no step of the map is seen, at ${dots} dots a px`, async (t) => {
+  const page = await open(t, { viewport: { width: 1151, height: 1063 }, deviceScaleFactor: dots });
+  await page.waitForSelector("[data-sun]");
+  await page.addStyleTag({ content: ":root{--thejase-paper-grain:none!important;--thejase-paper-light:none!important}.tile>*,.page-header,main h2,main p{visibility:hidden!important}.tile{pointer-events:none!important}" });
+  const box = (brand) => page.locator(`.tile[data-brand="${brand}"]`).boundingBox(), wallet = await box("nerdwallet"), wheel = await box("brightwheel");
+  const round = parseFloat(await page.locator('.tile[data-brand="brightwheel"]').evaluate((tile) => getComputedStyle(tile).borderTopLeftRadius)), found = [];
+  for (const [name, own, x, y] of [["NerdWallet", wallet, wallet.x + wallet.width, wallet.y], ["brightwheel", wheel, wheel.x, wheel.y]]) for (const [right, down] of [[640, 560], [300, 760], [1000, 900], [500, 300]]) {
+    await page.mouse.move(right - 5, down);
+    await page.mouse.move(right, down);
+    await page.waitForTimeout(1200);
+    const [left, top] = [Math.round(x) - 34, Math.round(y) - 22];
+    const { data, info } = await sharp(await page.screenshot({ clip: { x: left, y: top, width: 68, height: 56 } })).greyscale().raw().toBuffer({ resolveWithObject: true });
+    const at = (i, j) => data[(j * info.width + i) * info.channels];
+    const isBetween = (i, j) => {
+      const [across, below] = [left + (i + 0.5) / dots, top + (j + 0.5) / dots], [a, b] = [Math.abs(across - own.x - own.width / 2) - own.width / 2 + round, Math.abs(below - own.y - own.height / 2) - own.height / 2 + round];
+      const away = Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - round;
+      return away > 2 && away < 14;
+    };
+    const isLine = (place) => (((place - MAP_PX / 2) % MAP_PX) + MAP_PX) % MAP_PX === 0;
+    let [onMap, elsewhere] = [0, 0];
+    for (let j = 1; j < info.height - 2; j++) for (let i = 1; i < info.width - 2; i++) for (const [a, b, place] of [[1, 0, left + (i + 1) / dots], [0, 1, top + (j + 1) / dots]]) {
+      if (!isBetween(i, j) || !isBetween(i + a, j + b)) continue;
+      const jump = Math.abs(at(i, j) - at(i + a, j + b)), beside = Math.max(Math.abs(at(i - a, j - b) - at(i, j)), Math.abs(at(i + a, j + b) - at(i + 2 * a, j + 2 * b)));
+      if (jump > JUMP && jump > 2 * beside) { if (isLine(place)) onMap++; else elsewhere++; }
+    }
+    found.push([`${name}, mouse at ${right}, ${down}`, onMap, elsewhere]);
+  }
+  t.diagnostic(found.map(([, onMap, elsewhere]) => `${onMap}/${elsewhere}`).join(" "));
+  const sum = (part) => found.reduce((all, one) => all + one[part], 0);
+  assert.ok(sum(1) * 2 < sum(2), `${sum(1)} sharp dots lie on the lines of the map, and ${sum(2)} elsewhere`);
+});
+
+test("the light follows the mouse on the way home from the contact page, and waits while somebody types", async (t) => {
   const page = await open(t);
-  await page.waitForSelector("[data-lamp]");
+  await page.goto(new URL("/contact/", home).href);
+  await page.goto(home);
+  await page.waitForSelector("[data-sun]");
+  await page.waitForTimeout(600);
+  await page.locator(".yours textarea").focus();
+  const place = () => page.evaluate(() => document.documentElement.dataset.sun);
+  await page.keyboard.type("a");
+  await page.mouse.move(500, 450);
+  assert.notEqual(await place(), "mouse", "the light moves while somebody types");
+  await page.waitForTimeout(1400);
+  await page.mouse.move(520, 450);
+  await page.waitForTimeout(200);
+  assert.equal(await place(), "mouse", "a field with the focus holds the light, though nobody types");
+});
+
+test("every tile answers the sun", async (t) => {
+  const page = await open(t);
+  await page.waitForSelector("[data-sun]");
   /* How much darker the paper is on the right of each tile than on its left, 3 px from its edge, where the slope of the edge lies. */
   const balance = () => page.evaluate(() => {
     const drawing = document.querySelector("body > .relief-shade"), ratio = drawing.width / drawing.offsetWidth;
@@ -182,7 +242,7 @@ test("every tile answers the lamp", async (t) => {
   assert.deepEqual(names.filter((id) => seen[0][id] - seen[1][id] < 4), [], `these tiles do not answer the lamp: ${JSON.stringify(seen)}`);
 });
 
-test("the shade points away from the lamp on the screen, however far a thing is turned", async (t) => {
+test("the shade points away from the sun on the screen, however far a thing is turned", async (t) => {
   const browser = await playwright.chromium.launch({ args: ["--use-angle=metal"] });
   t.after(() => browser.close());
   const faults = [];
@@ -193,11 +253,10 @@ test("the shade points away from the lamp on the screen, however far a thing is 
       await page.addInitScript(([turn, isSmall]) => addEventListener("DOMContentLoaded", () => {
         document.body.innerHTML = `<div style="position:absolute;left:440px;top:340px;inline-size:120px;block-size:120px;--thejase-thing-turn:${turn}deg;rotate:var(--thejase-thing-turn)">${isSmall ? '<button style="all:unset;position:absolute;inset:0"><i style="--thejase-relief:swollen;position:absolute;isolation:isolate;inset:0;border-radius:50%"></i></button>' : '<div style="--thejase-relief:swollen;position:absolute;isolation:isolate;inset:0;border-radius:50%"></div>'}</div><footer style="position:absolute;top:800px"></footer>${isSmall ? '<div class="formed" style="position:absolute;left:10px;top:740px;inline-size:40px;block-size:40px"></div>' : ""}`;
         document.body.style.cssText = "min-height:800px;isolation:isolate";
-        /* On paper without a light and a grain of its own, and with the drawn lamp: under the physical one the paper is brighter near the lamp, and that would count as a shade. */
-        document.documentElement.style.cssText = "--thejase-paper-light:none;--thejase-paper-grain:none;--thejase-color-background:#fff;--thejase-lamp-model:drawn";
+        document.documentElement.style.cssText = "--thejase-paper-light:none;--thejase-paper-grain:none;--thejase-color-background:#fff";
       }), [turn, isSmall]);
       await page.goto(home);
-      await page.waitForSelector("[data-lamp]");
+      await page.waitForTimeout(1200);
       for (const [x, y] of [[100, 100], [900, 150], [850, 700]]) {
         await page.mouse.move(x - 5, y);
         await page.mouse.move(x, y);
@@ -212,7 +271,7 @@ test("the shade points away from the lamp on the screen, however far a thing is 
           south += (dark * down) / away;
         }
         const off = ((((Math.atan2(south, east) - Math.atan2(400 - y, 500 - x)) * 180) / Math.PI + 540) % 360) - 180;
-        if (Math.abs(off) > 1) faults.push(`${isSmall ? "a small part" : "a thing"} turned ${turn} with the lamp at ${x}, ${y}: ${off.toFixed(1)} degrees off`);
+        if (Math.abs(off) > 1) faults.push(`${isSmall ? "a small part" : "a thing"} turned ${turn} with the mouse at ${x}, ${y}: ${off.toFixed(1)} degrees off`);
       }
       await page.close();
     }
@@ -220,11 +279,10 @@ test("the shade points away from the lamp on the screen, however far a thing is 
   assert.deepEqual(faults, []);
 });
 
-test("under the physical lamp no side of a tile outshines the other from above its middle, and a far shade is longer than a near one", async (t) => {
+test("under a sun over its middle no side of a tile outshines the other, and a far shade is longer than a near one", async (t) => {
   const page = await open(t);
-  await page.waitForSelector("[data-lamp]");
-  /* A narrow and strong lamp over plain gray paper, so that every step of the light can be counted. */
-  await page.evaluate(() => { document.documentElement.style.cssText = "--thejase-color-background:#888;--thejase-paper-grain:none;--thejase-paper-light:none;--thejase-lamp-size:6;--thejase-lamp-share:0.8"; dispatchEvent(new Event("look")); });
+  await page.waitForSelector("[data-sun]");
+  await page.evaluate(() => { document.documentElement.style.cssText = "--thejase-color-background:#888;--thejase-paper-grain:none;--thejase-paper-light:none;--thejase-light-size:2deg;--thejase-light-share:0.6"; dispatchEvent(new Event("look")); });
   await page.addStyleTag({ content: "body *:not(.relief-shade) { visibility: hidden !important; pointer-events: none !important }" });
   const { x, y, width, height } = await page.locator("#clover-health").boundingBox();
   const middle = [x + width / 2, y + height / 2];
@@ -236,20 +294,22 @@ test("under the physical lamp no side of a tile outshines the other from above i
   await page.mouse.move(...middle);
   await page.waitForTimeout(1800);
   const [left, right] = await sides(), apart = Math.max(...left.map((value, i) => Math.abs(value - right[i])));
-  assert.ok(apart <= 4, `with the lamp over the middle the two sides differ by ${apart} of 255`);
-  await page.mouse.move(x - 70, middle[1]);
+  assert.ok(apart <= 4, `with the sun over its middle the two sides differ by ${apart} of 255`);
+  await page.mouse.move(x + width - 10, middle[1]);
+  await page.waitForTimeout(1800);
+  const [, high] = await sides();
+  await page.mouse.move(x - 400, middle[1]);
   await page.waitForTimeout(1800);
   const [near, far] = await sides();
-  /* The rim is the darkest place, and the shade beyond it is paler. It ends where the light is back but for a tenth. */
-  const shadeOf = (light) => { const out = light.slice(14), least = Math.min(...out), whole = Math.max(...out.slice(-6)); return out.findLastIndex((value) => value < whole - (whole - least) / 10) + 1; };
-  assert.ok(shadeOf(far) >= shadeOf(right) + 6, `the shade is ${shadeOf(far)} px long with the lamp far away, and ${shadeOf(right)} with the lamp near`);
-  assert.ok(Math.max(...near.slice(0, 20)) > near.at(-1), "the edge next to the lamp is not brighter than the paper beyond its glow");
+  const shadeOf = (light) => light.findLastIndex((value) => value < light[0] - 5) + 1;
+  assert.ok(shadeOf(far) >= shadeOf(high) + 6, `the shade is ${shadeOf(far)} px long with the mouse far away, and ${shadeOf(high)} with the mouse near`);
+  assert.ok(Math.max(...near.slice(0, 20)) > near.at(-1), "the edge next to the sun is not brighter than the paper beyond its glow");
 });
 
-test("no line runs along the step of a stepped tile under the lowest lamp", async (t) => {
+test("no line runs along the step of a stepped tile under the lowest sun", async (t) => {
   const page = await open(t);
-  await page.waitForSelector("[data-lamp]");
-  await page.evaluate(() => { document.documentElement.style.cssText = "--thejase-paper-grain:none;--thejase-paper-light:none;--thejase-lamp-height:60"; dispatchEvent(new Event("look")); });
+  await page.waitForSelector("[data-sun]");
+  await page.evaluate(() => { document.documentElement.style.cssText = "--thejase-paper-grain:none;--thejase-paper-light:none;--thejase-light-lowest:15deg"; dispatchEvent(new Event("look")); });
   await page.addStyleTag({ content: "body * { pointer-events: none !important }" });   // no tile may open under the mouse
   const faults = [], tiles = page.locator(".tile[data-neighbor]");
   assert.ok(await tiles.count(), "no stepped tile to look at");
@@ -274,7 +334,7 @@ test("no line runs along the step of a stepped tile under the lowest lamp", asyn
       await page.mouse.move(step.from + step.across * lamp, step.y + step.out * 10);
       await page.waitForTimeout(1300);
       const line = await lineOf(Math.round(step.from + step.across * look), Math.round(step.y));
-      if (line > 4) faults.push(`${await tile.getAttribute("id")} with the lamp at ${lamp ? "the right" : "the left"} end of its step: a line ${line} of 255 lighter than what is beside it`);
+      if (line > 4) faults.push(`${await tile.getAttribute("id")} with the mouse at ${lamp ? "the right" : "the left"} end of its step: a line ${line} of 255 lighter than what is beside it`);
     }
   }
   assert.deepEqual(faults, []);
@@ -282,7 +342,7 @@ test("no line runs along the step of a stepped tile under the lowest lamp", asyn
 
 test("a tile that closes while the window cuts it leaves no color on the paper, with reduced motion", async (t) => {
   const page = await open(t, { reducedMotion: "reduce", viewport: { width: 1151, height: 700 } });
-  await page.waitForSelector("[data-lamp]");
+  await page.waitForSelector("[data-sun]");
   await page.waitForTimeout(800);
   const to = async (top) => { await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), top); await page.waitForTimeout(700); };
   const { x, y, width, height } = await page.locator("#pagerduty").boundingBox();
@@ -301,37 +361,19 @@ test("a tile that closes while the window cuts it leaves no color on the paper, 
   assert.ok(most <= 3, `the tile looks different after it has closed: ${most} of 255`);
 });
 
-test("the drawn lamp rises over a key, a question and a tile, and sinks again on the paper", async (t) => {
-  const page = await open(t);
-  const heightOver = async (address, thing) => {
-    await page.goto(new URL(address, home).href);
-    await page.waitForSelector("[data-lamp]");
-    await page.evaluate(() => { document.documentElement.style.setProperty("--thejase-lamp-model", "drawn"); dispatchEvent(new Event("look")); });
-    await page.locator(thing).first().hover();
-    await page.waitForTimeout(1200);
-    const over = await page.evaluate(() => Number(getComputedStyle(document.querySelector(".relief-shade")).getPropertyValue("--thejase-light-now")));
-    await page.mouse.move(3, 300);
-    await page.waitForTimeout(1500);
-    return [over, await page.evaluate(() => Number(getComputedStyle(document.querySelector(".relief-shade")).getPropertyValue("--thejase-light-now")))];
-  };
-  for (const [address, thing] of [["/labs/keyboard/", ".keyboard-keys button:not(.is-away)"], ["/labs/answer-questions/", ".answer-question"], ["/", ".tile > a"]])
-    assert.deepEqual(await heightOver(address, thing), [210, 130], address);
-});
-
 test("the drawing reaches the top edge of a page of any length", async (t) => {
   const page = await open(t);
   await page.goto(new URL("/labs/foil/", home).href);
-  await page.waitForSelector("[data-lamp]");
+  await page.waitForSelector("[data-sun]");
   const empty = await page.evaluate(async () => {
     const drawing = document.querySelector("body > .relief-shade"), code = document.querySelector("pre"), faults = [];
-    const row = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
+    const gl = drawing.getContext("webgl2");
     code.style.cssText = "box-sizing:border-box;overflow:hidden";
     for (let tall = 6000; tall < 6400; tall += 13) {
       code.style.blockSize = `${tall}px`;
       await new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))); });
-      row.clearRect(0, 0, 1, 1);
-      row.drawImage(drawing, 5, 0, 1, 1, 0, 0, 1, 1);
-      if (!row.getImageData(0, 0, 1, 1).data[3]) faults.push(drawing.style.blockSize);
+      const [, foot, , high] = gl.getParameter(gl.SCISSOR_BOX);
+      if (foot + high < drawing.height) faults.push(drawing.style.blockSize);
     }
     return faults;
   });
@@ -347,4 +389,38 @@ test("each example frame draws its shades without a script error, also one witho
     await page.waitForTimeout(300);
   }
   assert.deepEqual(wrong, []);
+});
+
+test("a page that opens further down has the same still light at its top", async (t) => {
+  const tops = [];
+  for (const down of [0, 1500]) {
+    const page = await open(t, { reducedMotion: "reduce" });
+    await page.addInitScript((down) => document.addEventListener("readystatechange", () => scrollTo({ top: down, behavior: "instant" }), { once: true }), down);
+    await page.reload();
+    await page.waitForSelector("[data-sun=still]");
+    await page.waitForTimeout(800);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForTimeout(500);
+    tops.push(await sharp(await page.screenshot()).greyscale().raw().toBuffer());
+  }
+  const most = tops[0].reduce((found, value, i) => Math.max(found, Math.abs(value - tops[1][i])), 0);
+  assert.ok(most <= 2, `the shades differ by ${most} of 255`);
+});
+
+test("a tile can be a dome: its top is round, where a plateau is flat", async (t) => {
+  const page = await open(t);
+  await page.waitForSelector("[data-sun]");
+  await page.addStyleTag({ content: ":root { --thejase-paper-grain: none !important; --thejase-paper-light: none !important } body *:not(.relief-shade) { visibility: hidden !important; pointer-events: none !important }" });
+  const { x, y, width, height } = await page.locator("#clover-health").boundingBox();
+  await page.mouse.move(x - 300, y + height / 2);
+  const steps = async (shape) => {
+    await page.addStyleTag({ content: `.tile { --thejase-relief-shape: ${shape} !important }` });
+    await page.evaluate(() => dispatchEvent(new Event("look")));
+    await page.waitForTimeout(1500);
+    const { data, info } = await sharp(await page.screenshot({ clip: { x: x + 20, y: y + height / 2, width: width - 40, height: 1 } })).greyscale().raw().toBuffer({ resolveWithObject: true });
+    const line = Array.from({ length: info.width }, (_, i) => data[i * info.channels]);
+    return Math.max(...line) - Math.min(...line);
+  };
+  const flat = await steps("plateau"), round = await steps("dome");
+  assert.ok(flat <= 4 && round >= flat + 6, `the light changes by ${flat} over a plateau and by ${round} over a dome`);
 });

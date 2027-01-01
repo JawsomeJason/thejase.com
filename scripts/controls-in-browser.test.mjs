@@ -54,9 +54,9 @@ for (const engine of ["chromium", "webkit", "firefox"]) test(`${engine}: the key
     await page.mouse.click(5, 300);
     assert.equal(await isOpen(page), false, "a press outside closes it");
 
-    await page.goto(`${home}/?look=lamp-height:120,z-open:9,lamp-size:9999`);
+    await page.goto(`${home}/?look=light-lowest:30,z-open:9,light-size:9999`);
     await page.waitForFunction(() => document.querySelector("#look"));
-    assert.equal((await valueOf(page, "--thejase-lamp-height")).trim(), "120");
+    assert.equal((await valueOf(page, "--thejase-light-lowest")).trim(), "30deg");
     assert.equal((await valueOf(page, "--thejase-z-open")).trim(), "20", "a link changes only what has a control");
     assert.equal(new URL(page.url()).search, "");
     assert.deepEqual(faults, []);

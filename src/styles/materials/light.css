@@ -1,37 +1,21 @@
-/* light: a small lamp hangs low over the page, at the mouse. scripts/materials/lamp.js carries it, and shade.js draws all shades of the page for it.
-   Without a mouse and with reduced motion it stands still at the top left. Without a graphics card CSS draws the shades (aspects/relief.css). The height, over and reach are set on :root, for the lamp model drawn.
-   --thejase-light-height     how high the lamp hangs over the paper, in px without a unit. A lower lamp makes longer shades. 130
-   --thejase-light-over       how far the lamp rises over a thing, in heights of that thing. 0 keeps it level, and at 1 it keeps its distance. 8
-   --thejase-light-now        is for reading: the height of this moment, while the lamp rises and sinks
-   --thejase-light-reach      how long a shade may get, in px without a unit. 130
-   The side and the height of the still light are in aspects/contract.css. */
-/* The lamp of the tiles and of the small things. Set these on <html>, then send window the event look, and the lamp reads them again.
-   --thejase-lamp-model       physical: a real lamp over a real sheet, by the laws of light. drawn: shades by taste, from .relief-recipe in formed.css. physical
-   --thejase-lamp-height      how high the physical lamp hangs over the paper, in px without a unit, from 60 to 700. 220
-   --thejase-lamp-size        how large it is, from 2 to 90. A small one cuts sharp shades. 24
-   --thejase-lamp-share       how much of the light is the lamp's and not the room's, from 0.1 to 0.8. 0.36 */
-@property --thejase-lamp-model { syntax: "physical | drawn"; inherits: true; initial-value: physical }
-@property --thejase-lamp-height { syntax: "<number>"; inherits: true; initial-value: 220 }
-@property --thejase-lamp-size { syntax: "<number>"; inherits: true; initial-value: 24 }
-@property --thejase-lamp-share { syntax: "<number>"; inherits: true; initial-value: 0.36 }
-@property --thejase-light-height { syntax: "<number>"; inherits: true; initial-value: 130 }
-@property --thejase-light-over { syntax: "<number>"; inherits: true; initial-value: 8 }
-@property --thejase-light-reach { syntax: "<number>"; inherits: true; initial-value: 130 }
-@property --thejase-light-now { syntax: "<number>"; inherits: false; initial-value: 130 }
+/* light: one low sun behind haze. It stands where the pointer is, and each thing sees it from its own side: straight over it under the pointer, and lower the farther the pointer is away. It gets no weaker with the distance, so a thing far away keeps its shade. scripts/materials/sun.js carries it, and shade.js draws the shades of the tiles and the small things.
+   Without a pointer and with reduced motion it stands still at the top left. Without a graphics card CSS draws the shades (aspects/relief.css).
+   These values are the light of one hour. Their first values are the look when nobody knows the hour: a sun 23 degrees high, late in the afternoon. Set all of them for another hour on <html>, then send window the event look, and the sun reads them again.
+   --thejase-light-lowest     how high the sun stands for a thing that is far from the pointer. Later in the day it stands lower. 23deg
+   --thejase-light-size       half of the disc that the haze makes of it. A larger one makes softer shades. 9.5deg
+   --thejase-light-share      how much of the light on flat paper is the sun's and not the room's. 0.36
+   --thejase-light-color      what the hour makes of white paper: darker and warmer when it is later. #e4e0d7
+   --thejase-shade-warmth   how warm the gray of the shades is, from 0 to 12. 0 is a plain gray. 4
+   The side and the height of the sun at this moment are --thejase-light-azimuth and --thejase-light-altitude (aspects/contract.css). */
+@property --thejase-light-lowest { syntax: "<angle>"; inherits: true; initial-value: 23deg }
+@property --thejase-light-size { syntax: "<angle>"; inherits: true; initial-value: 9.5deg }
+@property --thejase-light-share { syntax: "<number>"; inherits: true; initial-value: 0.36 }
+@property --thejase-light-color { syntax: "<color>"; inherits: true; initial-value: white }
+@property --thejase-shade-warmth { syntax: "<number>"; inherits: true; initial-value: 4 }
 /* Where the pointer is, seen from the thing that shines, from -1 to 1. They do not inherit, so what stands on a foil is not worked out again when the pointer moves. */
 @property --thejase-light-x { syntax: "<number>"; inherits: false; initial-value: -0.35 }
 @property --thejase-light-y { syntax: "<number>"; inherits: false; initial-value: -0.5 }
 
 @layer materials {
-  /* The lamp rides over what lies under it. It rises at once and waits before it sinks, so it stays up over the gap between two tiles.
-     The height moves on the drawing and not on the root. There each step of it would work out the style of the whole page again. */
-  :root {
-    .relief-shade {
-      --_thing: 0;
-      --thejase-light-now: calc(var(--thejase-light-height) + var(--_thing) * var(--thejase-light-over));
-      transition: --thejase-light-now var(--thejase-duration-slow) cubic-bezier(0.4, 0, 0.3, 1) 250ms;   /* no-token: a rise as soft at its start as at its end, and the time that a hand needs for a gap */
-    }
-    &:has(:is(.tile:not([data-open]), .strip, .sticker, [data-drawn], [data-turned]):hover), &[data-lamp="keys"]:has(:is(.tile:not([data-open]), .strip, .sticker, [data-drawn], [data-turned]):focus-visible, :is(.tile:not([data-open]), .strip, .sticker, [data-drawn], [data-turned]) :focus-visible) { .relief-shade { --_thing: 10; transition-delay: 0s } }
-    &:has(.sticker.sticker.sticker:hover), &[data-lamp="keys"]:has(.sticker.sticker.sticker :focus-visible) { .relief-shade { --_thing: 18 } }
-  }
+  .stack { --thejase-light-azimuth: 330deg }
 }

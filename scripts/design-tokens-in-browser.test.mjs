@@ -13,8 +13,8 @@ const css = readFiles(ROOT);
 const made = designTokens(css);
 const PROBE = { color: "color:color(from VAR srgb r g b / alpha)", dimension: "margin-left:VAR", duration: "transition-duration:VAR", fontWeight: "font-weight:VAR", fontFamily: "font-family:VAR", typography: "font:VAR", gradient: "background-image:VAR" };
 const SHADOWS = {
-  embossed: '<button style="--thejase-relief:embossed;--thejase-elevation:var(--thejase-elevation-low);--thejase-lamp-fade:var(--thejase-lamp-fade-button)"></button>',
-  debossed: '<button style="--thejase-relief:debossed;--thejase-elevation:var(--thejase-elevation-low);--thejase-lamp-fade:var(--thejase-lamp-fade-button)"></button>',
+  embossed: '<button style="--thejase-relief:embossed;--thejase-relief-shape:dome;--thejase-elevation:var(--thejase-dome-height)"></button>',
+  debossed: '<button style="--thejase-relief:debossed;--thejase-relief-shape:dome;--thejase-elevation:var(--thejase-dome-height)"></button>',
   tile: '<div class="tile"></div>',
   field: '<div class="ask"><input class="field"></div>',
 };

@@ -20,17 +20,13 @@ const NO_PLACE = {
   "ease-glide": "The format knows a cubic Bézier curve and no linear() curve with many stops.",
   "focus-ring": "The ring takes the color of the text around it, and the format has no currentcolor.",
   relief: "A flag that a style query reads. The format has no type for a word from a list. The shadows embossed and debossed show its two results.",
-  lit: "A flag. The shade of a lit thing follows the pointer, and a token has one value.",
-  elevation: "A parameter of one thing. The token for it is elevation.low.",
+  elevation: "A parameter of one thing. The tokens for it are elevation.middle, elevation.high and dome.height.",
   surface: "A parameter of one thing, with no value of its own.",
   sheet: "A parameter of one thing, with no value of its own.",
   ambient: "A parameter of one thing.",
   "thing-wide": "The size of one thing. A script writes it.",
   "thing-tall": "The size of one thing. A script writes it.",
   "thing-turn": "A parameter of one thing.",
-  "lamp-x": "A script works it out from the pointer.",
-  "lamp-y": "A script works it out from the pointer.",
-  "lamp-side": "A script works it out from the pointer.",
   finish: "A flag. A foil is a picture that follows the pointer, and the format has no type for it.",
   "finish-strength": "A parameter of one thing.",
   ink: "A flag. The foil and the hologram of a word follow the pointer, and the format has no type for them.",
@@ -42,8 +38,8 @@ const NO_PLACE = {
   "hologram-grain": "A parameter of one word.",
   "hologram-edge": "A parameter of one word.",
   "lit-found": "It tells a script that a thing is lit.",
+  "paper-hour": "It is light.color as a layer of CSS.",
   "paper-hills": "A switch. With 1, a script shows hills in the paper.",
-  "lamp-model": "A word from a list, and the format has no type for it.",
 };
 const whyNoPlace = (short) => NO_PLACE[short] ?? (short.startsWith("paper-grain") ? "A picture of the paper, and the format has no type for a picture." : undefined);
 
@@ -135,15 +131,15 @@ export function designTokens(css) {
     return Object.fromEntries(found.filter(({ value }) => value !== "inherit").map(({ name, value }) => [name, value]));
   };
   const relief = (kind, own, shape) => {
-    const drawn = rule("relief", "::before", "style(--thejase-relief: embossed) or style(--thejase-relief: debossed)");
-    return shadowOf(drawn["box-shadow"], { ...known, ...drawn, ...rule("relief", "::before", `style(--thejase-relief: ${kind})`), "--_relief-plateau": "0", ...(shape && rule("relief", "::before", `style(--thejase-relief-shape: ${shape})`)), ...own });
+    const both = "style(--thejase-relief: embossed) or style(--thejase-relief: debossed)", drawn = { ...rule("relief", "::before", both), ...rule("relief", "::before", shape === "dome" ? "style(--thejase-relief-shape: dome)" : "style(--thejase-relief-shape: plain) or style(--thejase-relief-shape: plateau)") };
+    return shadowOf(drawn["box-shadow"], { ...known, ...drawn, ...rule("relief", "::before", `style(--thejase-relief: ${kind})`), "--_relief-plateau": "0", ...(shape === "plateau" && rule("relief", "::before", "style(--thejase-relief-shape: plateau)")), ...own });
   };
   const field = { ...known, ...rule("formed", ".field"), "--thejase-relief-height": rule("contact", ":is(textarea, input)")["--thejase-relief-height"] };
-  const button = { "--thejase-elevation": known["--thejase-elevation-low"], "--thejase-lamp-fade": known["--thejase-lamp-fade-button"] };
+  const button = { "--thejase-elevation": known["--thejase-dome-height"] };
   const shadows = {
-    embossed: [`A thing that stands out of ${PAPER.name} paper, at elevation.low, in the light of the scene.`, relief("embossed", button)],
-    debossed: [`A thing that is pressed into ${PAPER.name} paper, at elevation.low, in the light of the scene.`, relief("debossed", button)],
-    tile: ["A tile of the wall while nobody touches it, at elevation.high, as the site draws it without its lamp.", relief("embossed", { ...rule("formed", ".tile:not([data-open])") }, "plateau")],
+    embossed: [`A thing that stands out of ${PAPER.name} paper, at dome.height, as a dome like a button, in the light of the scene.`, relief("embossed", button, "dome")],
+    debossed: [`A thing that is pressed into ${PAPER.name} paper, at dome.height, as the hollow of a dome, in the light of the scene.`, relief("debossed", button, "dome")],
+    tile: ["A tile of the wall while nobody touches it, at elevation.high, as the site draws it without a graphics card.", relief("embossed", { ...rule("formed", ".tile:not([data-open])") }, "plateau")],
     field: [`A field of a form, pressed into ${PAPER.name} paper.`, shadowOf(field["box-shadow"], field)],
   };
   all.shadow = Object.fromEntries(Object.entries(shadows).map(([name, [$description, $value]]) => [name, { $type: "shadow", $description, $value }]));

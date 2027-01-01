@@ -25,7 +25,7 @@ export function controlProblems({ playable, notPlayable, groups, css }) {
     if (shown.filter((other) => other === name).length !== 1) problems.push(`${name} is playable and has ${shown.includes(name) ? "more than one control" : "no control"}`);
     if (!css.replace(/@property[^{]*\{[^}]*\}/g, "").includes(`var(${name}`) && !components.includes(`var(${name}`) && !scripts.includes(`"${name}"`) && !(name in known)) problems.push(`no rule reads ${name}`);
     const first = known[name]?.initial, onRoot = declared(name);
-    const own = one.values ? one.values[one.first] : `${one.first}${one.unit === "ms" ? "ms" : ""}`;
+    const own = one.values ? one.values[one.first] : `${one.first}${["ms", "deg"].includes(one.unit) ? one.unit : ""}`;
     const site = onRoot ?? first ?? "1";
     if (site !== own) problems.push(`${name} is ${site} on the site, and the panel begins with ${own}`);
     const words = controls.find(({ property }) => property === name);
@@ -53,18 +53,18 @@ test("every playable property has one control, and every control sets what the c
 
 test("the comparison finds each kind of fault", () => {
   const finds = (fault, words) => assert.ok(controlProblems({ ...now, ...fault }).some((one) => one.includes(words)), words);
-  finds({ playable: without(PLAYABLE, "--thejase-lamp-size") }, "the control --thejase-lamp-size is not in PLAYABLE");
-  finds({ groups: GROUPS.filter(({ name }) => name !== "Lamp") }, "--thejase-lamp-size is playable and has no control");
+  finds({ playable: without(PLAYABLE, "--thejase-light-share") }, "the control --thejase-light-share is not in PLAYABLE");
+  finds({ groups: GROUPS.filter(({ name }) => name !== "Sun") }, "--thejase-light-share is playable and has no control");
   finds({ css: `${css}\n@property --thejase-paper-fold { syntax: "<number>"; inherits: true; initial-value: 0 }` }, "--thejase-paper-fold is a property of the whole page without a control");
   finds({ playable: { ...PLAYABLE, "--thejase-paper-smell": { min: 0, max: 1, step: 1, first: 1 } } }, "no rule reads --thejase-paper-smell");
-  finds({ css: css.replace("--thejase-lamp-size: 24;", "--thejase-lamp-size: 30;") }, "--thejase-lamp-size is 30 on the site");
+  finds({ css: css.replace("--thejase-light-share: 0.36;", "--thejase-light-share: 0.5;") }, "--thejase-light-share is 0.5 on the site");
 });
 
 const code = readFileSync(path.join(ROOT, "src/scripts/look.js"), "utf8");
 const look = await import(`data:text/javascript,${encodeURIComponent(`const PLAYABLE = ${JSON.stringify(PLAYABLE)};\n${code}`)}`);
 
 test("a look comes back the same from the page and from a link", () => {
-  const chosen = { "--thejase-color-background": "#dfd2c8", "--thejase-paper-grain": "tooth", "--thejase-lamp-height": "120", "--thejase-duration-slow": "3000" };
+  const chosen = { "--thejase-color-background": "#dfd2c8", "--thejase-paper-grain": "tooth", "--thejase-light-lowest": "30", "--thejase-duration-slow": "3000" };
   assert.deepEqual(look.readCss(look.cssOf(chosen)), chosen);
   assert.deepEqual(look.readLink(look.linkOf(chosen)), chosen);
   assert.match(look.cssOf(chosen), /@media \(prefers-reduced-motion:no-preference\)\{:root\{--thejase-duration-slow:3000ms\}\}/);
@@ -72,7 +72,7 @@ test("a look comes back the same from the page and from a link", () => {
 });
 
 test("a link can only bring what the list allows", () => {
-  for (const bad of ["color-text:#fff", "z-open:9", "lamp-height:5", "lamp-height:701", "lamp-height:1e2", "paper-grain:url(x)", "paper-grain:constructor", "color-background:red", "color-background:oklch(0.9 0.02 50)", "color-background:#fff", "elevation-high:21", "color-background:#fff}body{display:none", "x", ""])
+  for (const bad of ["color-text:#fff", "z-open:9", "light-lowest:5", "light-lowest:46", "light-lowest:2e1", "lamp-height:220", "paper-grain:url(x)", "paper-grain:constructor", "color-background:red", "color-background:oklch(0.9 0.02 50)", "color-background:#fff", "elevation-high:21", "color-background:#fff}body{display:none", "x", ""])
     assert.deepEqual(look.readLink(bad), {}, bad);
   assert.deepEqual(look.readLink("parallax-reach:2,foiled-shine:0.5"), { "--thejase-stack-reach": "2", "--thejase-finish-shine": "0.5" }, "a link with the earlier names keeps its choices");
   assert.deepEqual(look.readCss(":root{--thejase-parallax-reach:2;--thejase-foiled-shine:0.5}"), { "--thejase-stack-reach": "2", "--thejase-finish-shine": "0.5" });

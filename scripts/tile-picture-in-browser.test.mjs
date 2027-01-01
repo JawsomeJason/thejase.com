@@ -177,10 +177,10 @@ test("the paper is the one of the tokens and white on a company page, the gaps a
       return { down, line: Math.max(...down.slice(3, -3).map((value, at) => Math.min(down[at], down[at + 6]) - value)) };
     };
     const { down, line } = await look();
-    if (line > 24) faults.push(`a line in the field at ${width}: ${line} of 255 darker than both its sides`);
+    if (line > 20) faults.push(`a line in the field at ${width}: ${line} of 255 darker than both its sides`);
     await field.evaluate((node) => { node.style.border = "1px solid #8f929e"; });
     const drawn = await look();
-    if (drawn.line <= 24) faults.push(`the check does not see a pale line of 1 px: ${drawn.line} of 255`);
+    if (drawn.line <= 20) faults.push(`the check does not see a pale line of 1 px: ${drawn.line} of 255`);
     if (Math.min(...down) > 250) faults.push(`no slope in the field at ${width}`);
     console.log(`darkest shade of a field at ${width}px: ${Math.min(...down)} of 255`);
   }

@@ -63,7 +63,7 @@ The parent sets the distance between its children with `gap`. An element has no 
 
 A thing has one of five reliefs. An `embossed` thing stands out of the paper, a `debossed` one is pressed into it, and a `flat` one has no shade. A part of a small thing is `swollen`, so the paper swells up softly under it. A strip is `raised`, so it lies on the paper like a sheet of its own. In the code this is the property `--thejase-relief`. No outline is drawn around an embossed thing. Its shades and a pale glow on the lit side make the edge.
 
-The height of a thing is a number without a unit. A button and a control have {{raw:elevation.low}}, a small thing of Labs has {{raw:elevation.middle}}, and a tile has {{raw:elevation.high}}. A higher thing has a longer and softer shade.
+The height of a thing is a number without a unit. A button and a control have {{raw:dome.height}}, a small thing of Labs has {{raw:elevation.middle}}, and a tile has {{raw:elevation.high}}. A higher thing has a longer and softer shade.
 
 The light stands at {{raw:light.azimuth}} degrees, where 0 is the top and 90 is the right, and {{raw:light.altitude}} degrees above the paper. So a shade falls down and to the right.
 
@@ -83,7 +83,7 @@ A button while it is pressed uses the debossed shade, which lies inside the butt
 box-shadow: {{shadow:debossed}};
 ```
 
-A tile at rest, without the lamp:
+A tile at rest, without a graphics card:
 
 ```css
 box-shadow: {{shadow:tile}};
@@ -97,7 +97,7 @@ box-shadow: {{shadow:field}};
 
 On a company color the shade is a deep tone of that color. The recipe is in [`relief.css`]({{file:src/styles/aspects/relief.css}}). A component of this repository sets `--thejase-relief`, `--thejase-elevation`, `--thejase-surface` and `--thejase-sheet`, and never writes a shadow.
 
-With a mouse, a lamp hangs at the pointer, {{raw:lamp.height}}px over the paper. It draws the shades of the tiles and the small things by the laws of light, and the shades of a button turn away from it. The lamp gives {{percent:lamp.share}} percent of the light, and the room gives the rest. This needs a script and a graphics card. Without them the light stands still, and the shades are those of this file.
+One light stands where the pointer is, and each thing sees it from its own side: from straight above under the pointer, and lower the farther away it is, down to {{raw:light.lowest}} degrees. It gives {{percent:light.share}} percent of the light on flat paper. The room gives the rest. The sheet of the wall needs a script and a graphics card for it. Without them the light stands still at the top left, and CSS draws the same shades.
 
 Text, photos and exhibits stay flat.
 

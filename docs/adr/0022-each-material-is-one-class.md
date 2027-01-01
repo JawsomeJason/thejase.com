@@ -14,7 +14,7 @@ Tiles, buttons, fields and the small things share a relief, a foil and an outlin
 
 - The aspects of the design stand apart in the code.
 - An aspect may have options, and a component sets them.
-- One lamp lights the whole page.
+- One light shines on the whole page.
 
 ## Considered Options
 
@@ -27,7 +27,7 @@ Tiles, buttons, fields and the small things share a relief, a foil and an outlin
 Chosen option: "One class for each material", because the aspects of the design stand apart in the code, and custom properties hold their options.
 
 - `tiled` is the shape, `formed` is the relief, `foiled` is the foil, `hologram` is a black word with a hologram under its surface, and `parallax` holds the layers. Each has one file in `src/styles/materials/`.
-- `light.css` holds the lamp and the pointer. `src/scripts/materials/light.js` turns the foil toward the pointer. `src/scripts/materials/lamp.js` hangs one lamp at the pointer and draws the shades of all raised things at once. On a phone, with less motion, in high contrast and without a graphics card the light stands still at the top left.
+- `light.css` holds the sun and the pointer. `src/scripts/materials/light.js` turns the foil toward the pointer. `src/scripts/materials/sun.js` lets one light stand where the pointer is and draws the shades of all raised things at once. On a phone, with less motion, in high contrast and without a graphics card the light stands still at the top left.
 - One number from 0 to 1, `--thejase-pull`, says how far somebody has pulled an element out. `src/scripts/materials/pull.js` is the only script that works it out. The layers, the color and the foil calculate with it. The way of the picture and of the logo is a CSS transition of its own, so an opening tile has two clocks.
 - A tile with a cut corner says in its class which corner it is, such as `cut cut-bottom-left`. One outline for all four corners made the first paint in WebKit about 50 ms later.
 - One camera over the middle of an element looks at all its layers. The outline is the plane that does not move, and nothing leaves it.
@@ -39,7 +39,7 @@ Chosen option: "One class for each material", because the aspects of the design 
 
 - Good, because one line in one file changes the relief of the whole site.
 - Good, because the site stays usable when a file is taken out.
-- Bad, because the lamp and the hologram need a script and a graphics card. Without them the shades stand still, and the word is black.
+- Bad, because the moving light and the hologram need a script and a graphics card. Without them the shades stand still, and the word is black.
 - Bad, because the layers need a script. Without it a tile is flat, and still a link.
 
 ### Confirmation

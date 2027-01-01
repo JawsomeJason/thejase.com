@@ -33,7 +33,7 @@ Chosen option: "Faults in the code stop a release, and measured times and weight
 
 A commit goes to `master` only when `pnpm guard --verify <commit>` finds its green release run. This is a rule in the [README](../../README.md). No server enforces it.
 
-In this record, a move is the animation between a tile and its page. The lamp is the light that follows the pointer.
+In this record, a move is the animation between a tile and its page. The sun is the light that stands where the pointer is.
 
 | What the reader feels | Line | Check in `scripts/` |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ In this record, a move is the animation between a tile and its page. The lamp is
 | No white between two pages in Chromium | The old page stays for at least 33 ms, which is two frames at 60 Hz | `move-in-browser.test.mjs` |
 | No page stays white in WebKit | A press on a tile finds no page that was loaded ahead | `load-ahead-webkit-in-browser.test.mjs` |
 | A company page opens fast in Chromium | The page loads before the press, while a mouse is on its tile | `load-ahead.test.mjs` |
-| The home page does no work for the lamp where the lamp does not fit | There is no lamp on a phone, with reduced motion or without a graphics card | `lamp-in-browser.test.mjs` |
+| The home page does no work for the sun where a moving light does not fit | The sun stands still on a phone, with reduced motion or without a graphics card | `lamp-in-browser.test.mjs` |
 
 - Most limits of a move are in `MOST` and `CHANGES` in `move-in-browser.test.mjs`. That test measures all tiles in Chromium, in one window of 1512 x 830 px.
 - The list `SINKS` in the same test names the small parts that fade and have no place on the page.
@@ -94,7 +94,7 @@ Nobody is warned when the site misses one of these. Do not say that the site hol
 
 ### When an effect costs time
 
-The lamp is the model. It is in `src/scripts/materials/lamp.js`. Follow these steps for the next effect:
+The sun is the model. It is in `src/scripts/materials/sun.js`. Follow these steps for the next effect:
 
 1. Build the still version first. It must be good enough to stay.
 2. Start the effect after the `load` event, so that it does not delay the first paint.
@@ -123,7 +123,7 @@ The command opens the page five times with an empty cache. It slows the network 
 - A test server is no proof for the live site. After a release, measure the live site. Say that a goal is reached only when the live site reaches it.
 - Close other heavy programs first. If the fastest and the slowest run are far apart, measure again.
 - Compare only numbers from the same command. Measure two versions in turns on the same computer, and run the command at least three times for each. Call one faster only when all its medians are below all medians of the other.
-- For the work that the lamp gives each frame, run `pnpm build` and then `node scripts/lamp-cost.mjs`. It moves the mouse over the home page and the keyboard, and it warns when one of them is over its line. A new query on `::before` or a selector without a class costs time on both pages.
+- For the work that the sun gives each frame, run `pnpm build` and then `node scripts/lamp-cost.mjs`. It moves the mouse over the home page and the keyboard, and it warns when one of them is over its line. A new query on `::before` or a selector without a class costs time on both pages.
 - For frames, record the page in the **Performance** panel of the Chromium tools, with the processor slowed four times. Look at the page in WebKit and Firefox too. A shadow made with `filter` can be fast in one engine and slow in another.
 - Measure a first visit. A second visit has the files in its cache.
 - Before you trust a new check, plant the fault that it looks for. The check must fail.
@@ -138,7 +138,7 @@ The command opens the page five times with an empty cache. It slows the network 
 
 ### Confirmation
 
-The first command builds the site and runs four test files, which must pass. They fail when a move jumps, when the old page leaves too early, or when the lamp runs on a phone. The second command proves that the audit still finds a planted layout shift and a planted heavy script. No test plants a slow paint.
+The first command builds the site and runs four test files, which must pass. They fail when a move jumps, when the old page leaves too early, or when the sun moves on a phone. The second command proves that the audit still finds a planted layout shift and a planted heavy script. No test plants a slow paint.
 
 ```sh
 pnpm exec astro build && node --test scripts/move-in-browser.test.mjs scripts/load-ahead.test.mjs scripts/load-ahead-webkit-in-browser.test.mjs scripts/lamp-in-browser.test.mjs
@@ -152,6 +152,6 @@ Nobody has tested the speed of the site with these:
 - A real phone. The audit imitates one on a computer.
 - Safari itself. The tests use the WebKit of Playwright.
 - A screen reader.
-- A slow computer that has a graphics card. It gets the lamp.
+- A slow computer that has a graphics card. It gets the moving sun.
 
 Related records: [0001](0001-new-features-with-a-fallback.md) about features with a fallback, [0021](0021-labs-is-a-table-of-stickers.md) about shadows on the table, and [0022](0022-each-material-is-one-class.md) about the materials.

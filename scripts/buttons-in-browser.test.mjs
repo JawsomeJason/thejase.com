@@ -13,45 +13,43 @@ const open = async (t, address = "/design-system/button/", engine = "chromium") 
 };
 const kind = (page, variant) => page.locator(`main .button[data-variant="${variant}"]:visible`).first();
 const lookOf = (button) => button.evaluate((node) => { const { boxShadow, backgroundColor, backgroundImage } = getComputedStyle(node, "::before"); return [boxShadow, backgroundColor, backgroundImage].join(" | "); });
-/** The shades of a button in the order of relief.css: the slopes in the east, the west, the south and the north, then the shade that it throws. */
 const shadesOf = async (button) => [...(await lookOf(button)).split(" | ")[0].matchAll(/(\w+\([^)]*\)) (-?[\d.e-]+)px (-?[\d.e-]+)px ([\d.e-]+)px (-?[\d.e-]+)px( inset)?/g)]
   .map(([, color, x, y, blur, spread, inset]) => ({ x: Number(x), y: Number(y), blur: Number(blur), spread: Number(spread), isInside: Boolean(inset), alpha: Number(/\/ ([\d.e-]+)\)/.exec(color)?.[1] ?? /rgba\(.*, ([\d.e-]+)\)/.exec(color)?.[1] ?? 1) }))
   .slice(2);   // the first two are the glow and the shade of a plateau, and a button is plain
 const middleOf = async (button) => { const { x, y, width, height } = await button.boundingBox(); return [x + width / 2, y + height / 2]; };
-const hangLamp = async (page, x, y) => { await page.mouse.move(x + 25, y + 25); await page.mouse.move(x, y, { steps: 4 }); await page.waitForTimeout(1300); };
+const moveTo = async (page, x, y) => { await page.mouse.move(x + 25, y + 25); await page.mouse.move(x, y, { steps: 4 }); await page.waitForTimeout(1300); };
 
 for (const engine of ["chromium", "firefox", "webkit"])
-  test(`${engine}: the shade of a button grows with the distance of the mouse, and under the mouse no side is brighter`, async (t) => {
+  test(`${engine}: a button throws its shade away from the mouse, longer when the mouse is farther away, and none to a side under the mouse`, async (t) => {
     const page = await open(t, undefined, engine), button = kind(page, "secondary"), [x, y] = await middleOf(button);
-    const long = async (far) => { await hangLamp(page, x - far, y); const thrown = (await shadesOf(button))[4]; assert.ok(thrown.x > 0, `the shade does not point away from the mouse: ${JSON.stringify(thrown)}`); return thrown.x + thrown.spread + thrown.blur / 2; };
-    const [near, middle, far] = [await long(100), await long(220), await long(500)];
-    assert.ok(near < middle && middle < far && far > 3, `the shade is ${near}, ${middle} and ${far} px long`);
-    await hangLamp(page, x, y);
-    const [east, west, south, north, thrown] = await shadesOf(button), sides = [east, west, south, north].map(({ alpha }) => alpha);
-    assert.ok(Math.hypot(thrown.x, thrown.y) < 0.2, `under the mouse the shade lies ${thrown.x}, ${thrown.y} px aside`);
-    assert.ok(Math.abs(east.alpha - west.alpha) < 0.02 && Math.abs(south.alpha - north.alpha) < 0.02, `the four sides are ${sides}`);
+    const thrown = async (right, down) => { await moveTo(page, x + right, y + down); return (await shadesOf(button)).at(-1); };
+    const [near, far] = [await thrown(-60, 0), await thrown(-400, 0)];
+    assert.ok(far.x > near.x && near.x >= 0 && far.x > 3, `the shade lies ${near.x} px aside with the mouse beside it, and ${far.x} px with the mouse far away`);
+    const under = await thrown(0, 0);
+    assert.ok(Math.hypot(under.x, under.y) < 0.6, `under the mouse the shade lies ${under.x}, ${under.y} px aside`);
+    for (const [right, down] of [[300, 0], [0, 300], [-250, -250], [250, -250]]) {
+      const { x: east, y: south } = await thrown(right, down), off = ((((Math.atan2(south, east) - Math.atan2(-down, -right)) * 180) / Math.PI + 540) % 360) - 180;
+      assert.ok(Math.abs(off) < 4, `with the mouse at ${right}, ${down} the shade is ${off.toFixed(1)} degrees off`);
+    }
   });
 
-test("a quiet button is lit while it is under the mouse, and costs the lamp nothing before and after", async (t) => {
+test("a quiet button lies in the paper, and rises while the mouse is on it", async (t) => {
   const page = await open(t), quiet = kind(page, "tertiary"), [x, y] = await middleOf(quiet);
-  const lit = () => page.locator(".button[data-variant='tertiary'][style*='--thejase-lamp-x']").count();
-  await hangLamp(page, x, y + 300);
-  assert.equal(await lit(), 0, "a quiet button at rest has a lamp");
-  const rest = await lookOf(quiet);
-  await hangLamp(page, x, y);
-  assert.equal(await lit(), 1);
-  assert.notEqual(await lookOf(quiet), rest, "nothing shows that the mouse is on it");
-  await hangLamp(page, x, y + 300);
-  assert.equal(await lit(), 0, "the lamp goes on with a button that the mouse has left");
-  assert.equal(await lookOf(quiet), rest);
+  const strongest = async () => Math.max(...(await shadesOf(quiet)).map(({ alpha }) => alpha));
+  await moveTo(page, x, y + 300);
+  assert.equal(await strongest(), 0, "a quiet button at rest has a shade");
+  await moveTo(page, x, y);
+  assert.ok(await strongest() > 0.05, "nothing shows that the mouse is on it");
+  await moveTo(page, x, y + 300);
+  assert.equal(await strongest(), 0, "the shade stays on a button that the mouse has left");
 });
 
-const OPTIONS = [["--thejase-paper-share", "0", "primary"], ["--thejase-lamp-fade-button", "1", "secondary"], ["--thejase-tertiary-rise", "0", "tertiary"], ["--thejase-tertiary-lit", "unlit", "tertiary"]];
+const OPTIONS = [["--thejase-paper-share", "0", "primary"], ["--thejase-dome-height", "2", "secondary"], ["--thejase-dome-strength", "1", "secondary"], ["--thejase-shape-button", "plateau", "secondary"], ["--thejase-tertiary-rise", "0", "tertiary"]];
 test("each option of the buttons on the root changes the look of a button", async (t) => {
   const page = await open(t);
   for (const [name, value, variant] of OPTIONS) {
     const button = kind(page, variant), [x, y] = await middleOf(button);
-    await hangLamp(page, x + (variant === "tertiary" ? 12 : 300), y);
+    await moveTo(page, x + (variant === "tertiary" ? 12 : 300), y);
     const before = await lookOf(button);
     await page.evaluate(([name, value]) => document.documentElement.style.setProperty(name, value), [name, value]);
     await page.waitForTimeout(500);
@@ -60,24 +58,6 @@ test("each option of the buttons on the root changes the look of a button", asyn
     await page.waitForTimeout(500);
     assert.equal(await lookOf(button), before, `${name} does not go back`);
   }
-});
-
-test("the fade of the lamp on the root changes the shade of the tiles", async (t) => {
-  const page = await open(t, "/");
-  await page.waitForSelector("[data-lamp]");
-  await hangLamp(page, 200, 500);
-  const drawing = async () => {
-    await page.evaluate(() => dispatchEvent(new Event("look")));
-    await page.waitForTimeout(400);
-    return page.evaluate(() => {
-      const from = document.querySelector("body > .relief-shade"), copy = Object.assign(document.createElement("canvas"), { width: 120, height: 80 }).getContext("2d");
-      copy.drawImage(from, 0, 0, from.width, innerHeight * (from.width / from.offsetWidth), 0, 0, 120, 80);
-      return copy.getImageData(0, 0, 120, 80).data.reduce((sum, part) => sum + part, 0);
-    });
-  };
-  const strict = await drawing();
-  await page.evaluate(() => document.documentElement.style.setProperty("--thejase-lamp-fade", "0"));
-  assert.ok(Math.abs((await drawing()) - strict) > 1000, "the tiles look the same without a fade");
 });
 
 test("the ring of a focus covers no word beside it", async (t) => {

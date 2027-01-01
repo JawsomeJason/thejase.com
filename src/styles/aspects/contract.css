@@ -3,10 +3,9 @@
    A parameter gives an aspect a value. What belongs to one surface does not inherit, so a ::before gets it with "inherit". What belongs to the scene or to all that lies on a thing inherits. */
 
 @property --thejase-relief { syntax: "flat | embossed | debossed | swollen | raised"; inherits: false; initial-value: flat }   /* it lies in the paper, stands out of it, is pressed into it, swells up softly from it, or stands on it as a sheet of its own */
-@property --thejase-relief-shape { syntax: "plain | plateau"; inherits: false; initial-value: plain }        /* the curve on which it rises: by the law of light alone, or to a flat top with a crisp rim, under a wide glow and a wide shade */
+@property --thejase-relief-shape { syntax: "plain | plateau | dome"; inherits: false; initial-value: plain }        /* the curve on which it rises: by the law of light alone, or to a flat top with a crisp rim, under a wide glow and a wide shade, or steep at the foot and round at the top, with no rim and no flat face */
 @property --thejase-finish { syntax: "plain | foiled"; inherits: false; initial-value: plain }                  /* what its surface is made of */
 @property --thejase-ink { syntax: "plain | foiled | hologram"; inherits: false; initial-value: plain }      /* what the letters of a word are made of. They sit in one .word-ink inside it */
-@property --thejase-lit { syntax: "unlit | lit"; inherits: false; initial-value: unlit }                     /* it keeps the light of the scene, or answers the lamp at the pointer */
 
 @property --thejase-elevation { syntax: "<number>"; inherits: false; initial-value: 3 }   /* how far it stands out or goes in: one of the tokens --thejase-elevation-* */
 @property --thejase-surface { syntax: "*"; inherits: false }                              /* the color of the surface. The background of the page */
@@ -14,25 +13,26 @@
 @property --thejase-ambient { syntax: "<number>"; inherits: false; initial-value: 0 }     /* how dark the shade is that lies all round it and does not follow the light, from 0 to 1 */
 @property --thejase-plateau-strength { syntax: "<number>"; inherits: false; initial-value: 1.5 }  /* how strong the glow and the shade of a plateau are: 0 is none, 1 is a light one. Over 1 only the shade gets stronger */
 @property --thejase-plateau-reach { syntax: "<number>"; inherits: false; initial-value: 1 }       /* how far they go out, as a number: 1 is the look of the site, and 2 is twice as far. A higher thing has them farther out */
+@property --thejase-dome-height { syntax: "<number>"; inherits: true; initial-value: 3.6 }        /* how far a dome stands out, in px without a unit. A button takes it as its --thejase-elevation */
+@property --thejase-dome-reach { syntax: "<number>"; inherits: true; initial-value: 2 }           /* how long the shade of a dome is, as a number: 1 is the shade under the lamp of the site, and 2 is twice as long */
+@property --thejase-dome-strength { syntax: "<number>"; inherits: true; initial-value: 1.8 }      /* how dark the shade of a dome is and how bright its light: 0 is none */
 @property --thejase-finish-strength { syntax: "<number>"; inherits: true; initial-value: 0.9 }  /* how much of the finish shows, from 0 to 1 */
-@property --thejase-thing-wide { syntax: "<number>"; inherits: false; initial-value: 0 }   /* its width and its height in px. Each side sees the lamp from its own place, so scripts/materials/lamp.js writes them on a lit thing */
+@property --thejase-thing-wide { syntax: "<number>"; inherits: false; initial-value: 0 }   /* its width and its height in px. Each side is worked out from its own place, so a thing whose size is known says it, as a button does */
 @property --thejase-thing-tall { syntax: "<number>"; inherits: false; initial-value: 0 }
 @property --thejase-edge-width { syntax: "<number>"; inherits: true; initial-value: 11 }     /* how wide the edge of a tile is, in px, from 2 to 24. A lower thing has a narrower one */
 @property --thejase-thing-turn { syntax: "<angle>"; inherits: true; initial-value: 0deg } /* how far it is turned. All that lies on it is turned too, so it inherits */
 
 @property --thejase-paper-share { syntax: "<number>"; inherits: true; initial-value: 0 }     /* how much of the paper a strong surface takes in, from 0 to 1. It holds for the whole site or for a section */
 @property --thejase-paper-most { syntax: "<number>"; inherits: true; initial-value: 1 }      /* the most of it that the color of a company allows, so that words on the thing stay readable */
-@property --thejase-lamp-fade { syntax: "<number>"; inherits: true; initial-value: 1 }        /* how fast the light of the lamp gets weaker with the distance: 1 as in nature, 0 not at all. A thing may set its own */
+@property --thejase-ground-apart { syntax: "<number>"; inherits: true; initial-value: 0 }        /* how much black or white the top of a button takes, away from the words on it, from 0 to 1. The color of a company sets it, so that words stay readable */
+@property --thejase-label-apart { syntax: "<number>"; inherits: true; initial-value: 0 }         /* the same for the words of a main button, which have the color of the company */
 @property --thejase-light-azimuth { syntax: "<angle>"; inherits: true; initial-value: 330deg }   /* the side the light comes from: 0deg is the top, 90deg the right */
-@property --thejase-light-altitude { syntax: "<angle>"; inherits: true; initial-value: 45deg }   /* how high it stands over the paper. At 45deg a shade is as long as the thing is high */
+@property --thejase-light-altitude { syntax: "<angle>"; inherits: true; initial-value: 25deg }   /* how high it stands over the paper. At 45deg a shade is as long as the thing is high */
 
 @property --thejase-hologram-shine { syntax: "<number>"; inherits: true; initial-value: 1 }   /* how bright the flashes are, from 0 to 1 */
 @property --thejase-hologram-depth { syntax: "<number>"; inherits: true; initial-value: 1 }   /* how deep they lie, and so how far they slide with the light */
 @property --thejase-hologram-grain { syntax: "<number>"; inherits: true; initial-value: 1 }   /* how strong the fine dark lines in them are, from 0 to 1 */
 @property --thejase-hologram-edge { syntax: "<length>"; inherits: true; initial-value: 0px }  /* how wide a white edge around the letters is */
 
-/* Between lit.css and scripts/materials/lamp.js alone: where the lamp hangs, in px to the right of the middle of a lit thing and below it, on which side of a swollen or raised thing it hangs, as an angle, and a number whose animation says that a thing is lit */
-@property --thejase-lamp-x { syntax: "*"; inherits: false }
-@property --thejase-lamp-y { syntax: "*"; inherits: false }
-@property --thejase-lamp-side { syntax: "*"; inherits: false }
+/* Between lit.css and scripts/materials/sun.js alone: a number whose animation says that a swollen or raised thing is there */
 @property --thejase-lit-found { syntax: "<number>"; inherits: false; initial-value: 0 }

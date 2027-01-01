@@ -6,7 +6,7 @@ colors:
   primary: "{colors.text}"
   background: "#f1f0ef"
   text: "#161616"
-  text-muted: "#4a4a4a"
+  text-muted: "#3d3d3d"
   border: "#d3d2d1"
   brand: "{colors.background}"
   on-brand: "{colors.text}"
@@ -187,21 +187,19 @@ The parent sets the distance between its children with `gap`. An element has no 
 
 A thing has one of five reliefs. An `embossed` thing stands out of the paper, a `debossed` one is pressed into it, and a `flat` one has no shade. A part of a small thing is `swollen`, so the paper swells up softly under it. A strip is `raised`, so it lies on the paper like a sheet of its own. In the code this is the property `--thejase-relief`. No outline is drawn around an embossed thing. Its shades and a pale glow on the lit side make the edge.
 
-The height of a thing is a number without a unit. A button and a control have 3, a small thing of Labs has 8, and a tile has 11. A higher thing has a longer and softer shade.
+The height of a thing is a number without a unit. A button and a control have 3.6, a small thing of Labs has 8, and a tile has 11. A higher thing has a longer and softer shade.
 
-The light stands at 330 degrees, where 0 is the top and 90 is the right, and 45 degrees above the paper. So a shade falls down and to the right.
+The light stands at 330 degrees, where 0 is the top and 90 is the right, and 25 degrees above the paper. So a shade falls down and to the right.
 
 These shadows are for warm, pale paper. Use the whole list, because each layer has its own softness.
 
 An embossed button:
 
 ```css
-box-shadow: 1.71px 0px 1.9px -0.73px rgb(0 0 0 / 0.07),
-  -1.71px 0px 1.9px -0.73px rgb(0 0 0 / 0.01),
-  0px 1.71px 1.9px -0.73px rgb(0 0 0 / 0.02),
-  0px -1.71px 1.9px -0.73px rgb(253 252 251 / 1),
-  0.65px 1.76px 0.81px 0.87px rgb(0 0 0 / 0.12),
-  0px 0px 7.5px 1.8px rgb(0 0 0 / 0.02);
+box-shadow: inset 6.92px 11.99px 13.09px -10.79px rgb(255 255 255 / 0.41),
+  inset -0.28px -0.49px 3.48px 0px rgb(0 3 12 / 0.16),
+  inset -4.45px -7.71px 12.43px 0.22px rgb(0 3 12 / 0.13),
+  2.59px 4.48px 12.34px -0.8px rgb(0 3 12 / 0.08);
 ```
 
 The two `inset` layers are the edge of a thing in the color of the paper. A dark thing, such as `button-primary`, needs a stronger light edge inside, and the recipe makes it from the color of the thing.
@@ -209,24 +207,21 @@ The two `inset` layers are the edge of a thing in the color of the paper. A dark
 A button while it is pressed uses the debossed shade, which lies inside the button as a hollow. While it is pressed, halve every offset and every blur of this list, and keep the colors:
 
 ```css
-box-shadow: inset -1.52px 0px 1.47px 0.3px rgb(0 0 0 / 0),
-  inset 1.52px 0px 1.47px 0.3px rgb(0 0 0 / 0.03),
-  inset 0px -1.52px 1.47px 0.3px rgb(253 252 251 / 0.6),
-  inset 0px 1.52px 1.47px 0.3px rgb(0 0 0 / 0),
-  inset 1.46px 2.53px 1.54px 0px rgb(0 0 0 / 0.12),
-  inset 0px 0px 7.5px 1.8px rgb(0 0 0 / 0.01);
+box-shadow: inset -4.02px -6.96px 10.17px -2.25px rgb(255 255 255 / 0.1),
+  inset -1.02px -1.77px 3.93px 0px rgb(0 3 12 / 0.1),
+  inset 9px 15.58px 13.41px 3.79px rgb(0 3 12 / 0.06);
 ```
 
-A tile at rest, without the lamp:
+A tile at rest, without a graphics card:
 
 ```css
-box-shadow: -3.85px -6.67px 19.8px 0px rgb(251 250 250 / 0.7),
-  5.5px 9.53px 26.4px 0px rgb(58 65 96 / 0.21),
-  6.28px 0px 6.95px -2.68px rgb(0 0 0 / 0.05),
-  -6.28px 0px 6.95px -2.68px rgb(0 0 0 / 0.02),
-  0px 6.28px 6.95px -2.68px rgb(0 0 0 / 0.02),
-  0px -6.28px 6.95px -2.68px rgb(253 252 251 / 0.8),
-  2.37px 6.44px 2.96px 3.19px rgb(0 0 0 / 0.07),
+box-shadow: -3.85px -6.67px 19.8px 0px rgb(250 246 237 / 0.7),
+  11.79px 20.43px 35.46px 0px rgb(70 67 63 / 0.17),
+  6.28px 0px 6.95px -2.68px rgb(253 252 251 / 0.15),
+  -6.28px 0px 6.95px -2.68px rgb(253 252 251 / 1),
+  0px 6.28px 6.95px -2.68px rgb(0 0 0 / 0.07),
+  0px -6.28px 6.95px -2.68px rgb(253 252 251 / 1),
+  10.18px 18.91px 12.73px 1.74px rgb(0 0 0 / 0.17),
   0px 0px 27.5px 6.6px rgb(0 0 0 / 0.02);
 ```
 
@@ -240,7 +235,7 @@ box-shadow: inset 1.05px 2.34px 6px 0px rgb(58 65 96 / 0.2),
 
 On a company color the shade is a deep tone of that color. The recipe is in [`relief.css`](https://github.com/JawsomeJason/thejase.com/blob/master/src/styles/aspects/relief.css). A component of this repository sets `--thejase-relief`, `--thejase-elevation`, `--thejase-surface` and `--thejase-sheet`, and never writes a shadow.
 
-With a mouse, a lamp hangs at the pointer, 220px over the paper. It draws the shades of the tiles and the small things by the laws of light, and the shades of a button turn away from it. The lamp gives 36 percent of the light, and the room gives the rest. This needs a script and a graphics card. Without them the light stands still, and the shades are those of this file.
+One light stands where the pointer is, and each thing sees it from its own side: from straight above under the pointer, and lower the farther away it is, down to 23 degrees. It gives 36 percent of the light on flat paper. The room gives the rest. The sheet of the wall needs a script and a graphics card for it. Without them the light stands still at the top left, and CSS draws the same shades.
 
 Text, photos and exhibits stay flat.
 

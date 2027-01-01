@@ -5,6 +5,7 @@
     /* The paper of the site. styles/materials/paper.css holds its light and its grains, and the other papers. */
     --thejase-color-background: #f1f0ef;
     --thejase-paper-light: var(--thejase-paper-light-warm);
+    --thejase-paper-hour: linear-gradient(var(--thejase-light-color) 0 0);
     --thejase-paper-grain: var(--thejase-paper-grain-linen);
     --thejase-paper-hills: 0;
     /* A grain is one picture of a small piece of the sheet, drawn at one or two dots for each px. It loads only when it is chosen. */
@@ -17,7 +18,7 @@
     --thejase-paper-grain-fine: url("../../assets/paper/fine.webp?no-inline") 0 0 / 256px;
     --thejase-paper-grain-pressed: url("../../assets/paper/pressed.webp?no-inline") 0 0 / 320px;
     --thejase-color-text: #161616;
-    --thejase-color-text-muted: #4a4a4a;
+    --thejase-color-text-muted: #3d3d3d;
     --thejase-color-border: color-mix(in oklab, var(--thejase-color-text) 12%, var(--thejase-color-background));
 
     --thejase-color-brand: var(--thejase-color-background);
@@ -98,18 +99,20 @@
     --thejase-focus-inside: -4px;
 
     /* How far a thing stands out of the paper. */
-    --thejase-elevation-low: 3;
     --thejase-elevation-middle: 8;
     --thejase-elevation-high: 11;
+    --thejase-dome-height: 3.6;
+    --thejase-dome-reach: 2;
+    --thejase-dome-strength: 1.8;
     --thejase-paper-share: 0.25;
 
-    /* The lamp over the tiles and the small things, described in styles/materials/light.css. */
-    --thejase-lamp-model: physical;
-    --thejase-lamp-height: 220;
-    --thejase-lamp-size: 24;
-    --thejase-lamp-share: 0.36;
-    --thejase-lamp-fade: 1;
-    --thejase-lamp-fade-button: 0.4;
+    --thejase-light-lowest: 23deg;
+    --thejase-light-size: 9.5deg;
+    --thejase-light-share: 0.36;
+    --thejase-light-color: #e4e0d7;
+    --thejase-shade-warmth: 4;
+    --thejase-shade-color: color-mix(in srgb, #6b3f13 calc(2% * var(--thejase-shade-warmth)), #434343);
+    --thejase-shine-color: oklch(from var(--thejase-light-color) 0.975 c h);
     --thejase-edge-width: 11;
 
     --thejase-container-wall: 2200px;

@@ -17,7 +17,7 @@ const RULES = [
   { finds: /box-shadow:\s*([^;}]+)/g, when: ([, value]) => soft(value), use: 'the flag "--thejase-relief" of src/styles/aspects/contract.css' },
   { finds: /\b(?:drop-shadow\([^)]*\)|text-shadow:\s*(?!none)[^;}]+)/g, use: 'the flag "--thejase-relief" of src/styles/aspects/contract.css' },
   { finds: /(?:longer hue|(?:-webkit-)?background-clip:\s*text)/g, use: 'the flag "--thejase-ink" on a word with a .word-ink in it, or the class "foil-sheet"' },
-  { finds: /setProperty\(\s*["'`]--(?:thejase-light-|_light)[\w-]*/g, use: "the one lamp of src/scripts/materials/lamp.js, and read --thejase-light-azimuth, -x and -y" },
+  { finds: /setProperty\(\s*["'`]--(?:thejase-light-|_light)[\w-]*/g, use: "the one light of src/scripts/materials/sun.js, and read --thejase-light-azimuth, -x and -y" },
 ];
 
 const lineOf = (text, index) => text.slice(0, index).split("\n").length;

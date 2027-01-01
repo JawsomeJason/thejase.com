@@ -36,7 +36,7 @@ for (const css of [
 for (const [name, problems, message] of [
   ["a query for a property that nobody registered", () => added("@container style(--thejase-glow: on) { ::before { color: red } }"), /--thejase-glow is no flag/],
   ["a ::before inside :is()", () => added(".b:is(.a:not(.c)::before, .d) { color: red }"), /drops ::before inside :is\(\)/],
-  ["a flag that takes an option with other words", () => after(BUTTON, 'syntax: "lit | unlit"', 'syntax: "yes | no"'), /has no word "var\(--thejase-tertiary-lit\)"/],
+  ["a flag that takes an option with other words", () => after(BUTTON, 'syntax: "dome | plateau | plain"', 'syntax: "yes | no"'), /has no word "var\(--thejase-shape-button\)"/],
   ["a wrong word in a style attribute", () => page('<i style="--thejase-relief: embosed" />'), /has no word "embosed"/],
   ["two aspects that write a part of one property", () => after("src/styles/aspects/lit.css", "animation: lit 1ms paused", "animation: lit 1ms paused; outline-color: red"), /outline(?:-color)? of ::before belongs to/],
   ["a class that names a look", () => added(".raised { color: red }"), /new\.css:1: the class "raised" says how a thing looks/],
@@ -51,7 +51,7 @@ for (const [name, problems, message] of [
   ["the word of a shape in a class", () => page('<b class="pillow-button"></b>'), /the class "pillow-button" says how/],
   ["an earlier word for a shape", () => added(".card { position: relative; isolation: isolate; --thejase-relief-shape: soft }"), /has no word "soft"/],
   ["a flag that is not registered", () => after(RELIEF, "style(--thejase-relief: debossed)", "style(--thejase-shiny: yes)"), /--thejase-shiny is no flag/],
-  ["a flag that inherits", () => after(CONTRACT, 'syntax: "unlit | lit"; inherits: false', 'syntax: "unlit | lit"; inherits: true'), /the flag --thejase-lit inherits/],
+  ["a flag that inherits", () => after(CONTRACT, 'syntax: "plain | foiled"; inherits: false', 'syntax: "plain | foiled"; inherits: true'), /the flag --thejase-finish inherits/],
   ["a wrong word for a flag", () => after(BUTTON, "--thejase-relief: embossed", "--thejase-relief: embosed"), /has no word "embosed"/],
   ["a wrong word in a query", () => after(RELIEF, "style(--thejase-relief: debossed)", "style(--thejase-relief: sunken)"), /has no word "sunken"/],
   ["a component that asks for a flag", () => added("@container style(--thejase-relief: embossed) { ::before { color: red } }"), /only the file of an aspect asks/],
@@ -107,11 +107,11 @@ test("the record has each kept class with its reason, and no other", () => {
 });
 
 test("the record has each property of the contract as it is registered, and no other", () => {
-  const says = (contract) => recordProblems(record, contract, KEPT).join("\n"), { "--thejase-lit": lit, ...without } = contract;
+  const says = (contract) => recordProblems(record, contract, KEPT).join("\n"), { "--thejase-finish": finish, ...without } = contract;
   assert.ok(Object.keys(contract).length > 20, "the contract was not read");
-  assert.match(says(without), /the property --thejase-lit, and the code does not/);
-  assert.match(says({ ...contract, "--thejase-scent": lit }), /no property --thejase-scent/);
-  assert.match(says({ ...contract, "--thejase-lit": { ...lit, inherits: true } }), /--thejase-lit inherits/);
-  assert.match(says({ ...contract, "--thejase-lit": { ...lit, values: ["unlit", "lit", "dim"] } }), /--thejase-lit has the words unlit, lit, dim/);
+  assert.match(says(without), /the property --thejase-finish, and the code does not/);
+  assert.match(says({ ...contract, "--thejase-scent": finish }), /no property --thejase-scent/);
+  assert.match(says({ ...contract, "--thejase-finish": { ...finish, inherits: true } }), /--thejase-finish inherits/);
+  assert.match(says({ ...contract, "--thejase-finish": { ...finish, values: ["plain", "foiled", "dim"] } }), /--thejase-finish has the words plain, foiled, dim/);
   assert.match(recordProblems(record.replace("`--thejase-edge-width`", "`--thejase-rim-width`"), contract, KEPT).join("\n"), /no property --thejase-edge-width[\s\S]*the property --thejase-rim-width/);
 });

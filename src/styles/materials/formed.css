@@ -4,8 +4,8 @@
    --thejase-relief-sheet     the color of the sheet around it. The background of the page
    --thejase-relief-bevel     1 lets the shine of a tile that somebody touches begin inside its outline, softly. 0
    --thejase-relief-rise      is for reading: how far a tile or a sticker stands out at this moment, less than 0 when it is pressed in. scripts/materials/shade.js draws by it
-   .tile-foot                 on a child of a tile with a neighbor in its corner, with one <i> in it: without a lamp the shade follows the cut corner
-   Tiles and stickers stand out of the sheet like a button (aspects/relief.css). The lamp draws them (scripts/materials/shade.js), and without a graphics card their ::before does. An open form is a page with a ground of its own.
+   .tile-foot                 on a child of a tile with a neighbor in its corner, with one <i> in it: without a graphics card the shade follows the cut corner
+   Tiles and stickers stand out of the sheet like a button (aspects/relief.css). The sun draws them (scripts/materials/shade.js), and without a graphics card their ::before does. An open form is a page with a ground of its own.
    Owns box-shadow, filter and background-color. */
 @property --thejase-relief-rise { syntax: "<number>"; inherits: false; initial-value: 0 }
 
@@ -16,10 +16,8 @@
     --thejase-relief: embossed;
     --thejase-relief-shape: plateau;
     --thejase-surface: var(--thejase-relief-print);
-    --_east: calc(-1 * sin(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--thejase-light-slant, 1));
-    --_south: calc(cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--thejase-light-slant, 1));
-    --_sheet: var(--thejase-relief-sheet, var(--thejase-color-background));
-    --_shade: color(from var(--_sheet) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4));
+    --_east: calc(-1 * sin(var(--thejase-light-azimuth) - var(--thejase-thing-turn)));
+    --_south: calc(cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn)));
     position: relative;
     isolation: isolate;
   }
@@ -41,24 +39,26 @@
 
   .sticker:has(> .stay) {
     --_far: calc(1px * var(--thejase-relief-now));
+    --_long: calc(1 / tan(max(20deg, var(--thejase-light-altitude))));
     background-color: #0000;
-    filter: drop-shadow(calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.7 * var(--_far)) calc(0.9 * var(--_far)) oklch(from #fbfafa l c h / 0.7)) drop-shadow(calc(var(--_east) * var(--_far)) calc(var(--_south) * var(--_far)) calc(1.2 * var(--_far)) oklch(from #3a4160 l c h / 0.214));
+    filter: drop-shadow(calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.7 * var(--_far)) calc(0.9 * var(--_far)) oklch(from var(--thejase-shine-color) l c h / 0.7)) drop-shadow(calc(var(--_long) * var(--_east) * var(--_far)) calc(var(--_long) * var(--_south) * var(--_far)) calc((0.84 + 0.36 * var(--_long)) * var(--_far)) oklch(from var(--thejase-shade-color) l c h / 0.17));
   }
   .tile-foot, .tile-foot > i, .tile-foot > i::before { --thejase-tile-outline: inherit; position: absolute; inset: 0; border-radius: inherit; pointer-events: none }
   .tile-foot { z-index: -2 }
   .tile-foot > i::before { content: ""; clip-path: var(--thejase-tile-outline); background-color: var(--thejase-relief-print) }
-  /* The ground of a cut tile is clipped, so without a lamp its foot draws the crisp rim, the glow and the shade of a plateau as a filter. */
+  /* The ground of a cut tile is clipped, so without a graphics card its foot draws the crisp rim, the glow and the shade of a plateau as a filter. */
   .tile-foot > i {
     --_far: calc(1px * var(--thejase-elevation-high));
-    filter: drop-shadow(calc(var(--_east) * 0.45 * var(--_far)) calc(var(--_south) * 0.45 * var(--_far)) calc(0.12 * var(--_far)) rgb(0 0 0 / 0.1)) drop-shadow(calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.7 * var(--_far)) calc(0.9 * var(--_far)) oklch(from #fbfafa l c h / 0.7)) drop-shadow(calc(var(--_east) * var(--_far)) calc(var(--_south) * var(--_far)) calc(1.2 * var(--_far)) oklch(from #3a4160 l c h / 0.214));
+    --_long: calc(1 / tan(max(20deg, var(--thejase-light-altitude))));
+    filter: drop-shadow(calc(var(--_east) * 0.45 * var(--_far)) calc(var(--_south) * 0.45 * var(--_far)) calc(0.12 * var(--_far)) rgb(0 0 0 / 0.1)) drop-shadow(calc(var(--_east) * -0.7 * var(--_far)) calc(var(--_south) * -0.7 * var(--_far)) calc(0.9 * var(--_far)) oklch(from var(--thejase-shine-color) l c h / 0.7)) drop-shadow(calc(var(--_long) * var(--_east) * var(--_far)) calc(var(--_long) * var(--_south) * var(--_far)) calc((0.84 + 0.36 * var(--_long)) * var(--_far)) oklch(from var(--thejase-shade-color) l c h / 0.17));
   }
 
   /* It draws no ::before, so no flag can do this. */
   .field {
     --thejase-relief-now: calc(var(--thejase-relief-height) * var(--_state, 1));
     --thejase-relief-print: var(--thejase-relief-color, var(--thejase-tile-color, var(--thejase-relief-sheet, var(--thejase-color-background))));
-    --_east: calc(sin(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--thejase-light-slant, 1));
-    --_south: calc(-1 * cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn)) * var(--thejase-light-slant, 1));
+    --_east: calc(sin(var(--thejase-light-azimuth) - var(--thejase-thing-turn)));
+    --_south: calc(-1 * cos(var(--thejase-light-azimuth) - var(--thejase-thing-turn)));
     --_far: calc(-1px * var(--thejase-relief-now));
     --_dark: color(from var(--thejase-relief-print) srgb calc(r * 0.24) calc(g * 0.27) calc(b * 0.4) / 0.2);
     position: relative;
@@ -75,19 +75,8 @@
     @media (prefers-contrast: more) { &:not(:focus-visible) { outline: var(--thejase-line-thin) solid var(--thejase-color-text) } }
   }
 
-  .relief-recipe { display: none; position: relative; isolation: isolate; --thejase-sheet: var(--thejase-relief-sheet); --thejase-relief: embossed; --thejase-elevation: 10; --thejase-light-azimuth: 0deg; --thejase-thing-turn: 0deg }
-  /* The lamp that is drawn by taste takes its four layers from here: the shades of a thing that is 10 px high, with the light from the top. */
-  .relief-recipe::before {
-    --_shade: oklch(from var(--thejase-sheet, var(--thejase-color-background)) calc(l * 0.4) min(5 * c, 0.05) h);
-    box-shadow:
-      0 3px 5px oklch(from var(--_shade) l c h / 0.12),
-      0 10px 24px oklch(from var(--_shade) l c h / calc(0.18 + 0.4 * (1 - l / 0.4))),
-      0 0 14px oklch(from var(--_shade) l c h / 0.05),
-      0 -7px 18px oklch(from var(--thejase-sheet, var(--thejase-color-background)) calc(l + (0.15 + 0.8 * pow(l, 5)) * (1 - l)) c h);
-  }
-
   .relief-shade { position: absolute; z-index: -1; inset-block-start: 0; pointer-events: none; max-inline-size: none }
-  [data-lamp] :is(.tile, .sticker) { filter: none; &::before { box-shadow: none } > .tile-foot { display: none } }
+  [data-sun] :is(.tile, .sticker) { filter: none; &::before { box-shadow: none } > .tile-foot { display: none } }
   [data-draws="paper"] :is(.tile, .sticker) { background-color: #0000; &::before { background: none; transition: none } }
 
   ul:has(> .tile), li:has(> .sticker), body:has(> .tile:not([data-open])) { isolation: isolate }

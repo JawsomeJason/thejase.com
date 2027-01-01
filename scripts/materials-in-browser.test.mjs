@@ -153,11 +153,12 @@ test("a button with the focus shows a ring that stands out from the page and fro
   assert.deepEqual(faint, []);
 });
 
-test("each slider of the Materials page changes the tile, says its line of CSS, and goes back", async () => {
-  const browser = await playwright.chromium.launch({ args: ["--use-angle=metal"] });   // the lamp needs a graphics card
+test("each slider of the Materials page changes the tile, says its line of CSS, and goes back", async (t) => {
+  const browser = await playwright.chromium.launch({ args: ["--use-angle=metal"] });
+  t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1512, height: 982 }, reducedMotion: "no-preference" });
   await page.goto(new URL("/design-system/materials/", home).href);
-  await page.waitForSelector("[data-lamp]");
+  await page.waitForSelector("[data-sun]");
   /* The picture in the tile moves by itself, and a change of its own would hide a slider that does nothing. */
   const film = await page.addStyleTag({ content: ".trial .screen { visibility: hidden !important }" });
   const tile = page.locator(".trial .tile");
@@ -165,7 +166,6 @@ test("each slider of the Materials page changes the tile, says its line of CSS, 
   let box;
   const look = async () => sharp(await page.screenshot({ clip: { x: box.x - 14, y: box.y - 14, width: box.width + 28, height: box.height + 28 } })).removeAlpha().raw().toBuffer();
   const faults = [];
-  /* The lamp comes from far away to the first focus, and its way would count as a change of the first slider. */
   await page.mouse.move(2, 2);
   await page.locator(".trial [data-option] input").first().focus();
   await page.waitForTimeout(1500);
@@ -178,7 +178,7 @@ test("each slider of the Materials page changes the tile, says its line of CSS, 
       await page.keyboard.press(key === "Home" ? "End" : "Home");
       await page.keyboard.press(key);
       box = await tile.boundingBox();   // the page scrolls to the slider, and the tile stays beside it
-      const [across, down] = option === "--thejase-light-height" ? [-0.1, 0.5] : [0.9, 0.15];   // the height of the lamp shows beside a tile, and its rise over one
+      const [across, down] = /^--thejase-(light|shade)-/.test(option) ? [-0.1, 0.5] : [0.9, 0.15];
       if (option !== "--thejase-elevation-high") await page.mouse.move(box.x + box.width * across, box.y + box.height * down);
       await page.waitForTimeout(option === "--thejase-pull-speed" ? 0 : 900);
       const line = await page.locator(".trial .line code").textContent();
@@ -192,11 +192,10 @@ test("each slider of the Materials page changes the tile, says its line of CSS, 
     await page.waitForTimeout(100);
     if (await tile.evaluate((node, name) => node.style.getPropertyValue(name), option)) faults.push(`${option}: it does not go back`);
   }
-  await browser.close();
   assert.deepEqual(faults, []);
 });
 
-test("without the lamp the Materials page shows no slider for it", async () => {
+test("without the light the Materials page shows no slider for it", async () => {
   const browser = await playwright.chromium.launch({ args: ["--use-angle=metal"] });
   const page = await browser.newPage({ viewport: { width: 412, height: 915 }, reducedMotion: "reduce" });
   await page.goto(new URL("/design-system/materials/", home).href);
@@ -241,7 +240,7 @@ test("the amount on the gift card and the number of the hologram can be read at 
   assert.ok(least.foil >= 0.9 && least.hologram >= 0.5, JSON.stringify(least));
 });
 
-test("a thing that is not lit takes a new elevation and a new surface at once, in every browser", async (t) => {
+test("a thing takes a new elevation and a new surface at once, in every browser", async (t) => {
   /* Each aspect alone, because one that is painted again takes the others on the same ::before with it. */
   const ASPECTS = { boxShadow: "--thejase-relief: embossed", backgroundImage: "--thejase-relief: flat; --thejase-finish: foiled" };
   for (const engine of ["chromium", "webkit", "firefox"]) {
@@ -250,7 +249,7 @@ test("a thing that is not lit takes a new elevation and a new surface at once, i
     for (const [paints, flags] of Object.entries(ASPECTS)) {
       const page = await browser.newPage({ reducedMotion: "reduce" });
       await page.goto(new URL("/contact/", home).href);
-      await page.addStyleTag({ content: `@layer page { .button[type=submit] { ${flags}; --thejase-lit: unlit; &.is-changed { --thejase-elevation: 9; --thejase-surface: rgb(200, 0, 0) } } }` });
+      await page.addStyleTag({ content: `@layer page { .button[type=submit] { ${flags}; &.is-changed { --thejase-elevation: 9; --thejase-surface: rgb(200, 0, 0) } } }` });
       const button = page.locator(".button[type=submit]");
       const look = () => button.evaluate((node, paints) => getComputedStyle(node, "::before")[paints], paints);
       const before = await look();

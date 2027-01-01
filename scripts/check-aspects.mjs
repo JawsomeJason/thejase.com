@@ -82,7 +82,8 @@ export const contractOf = (css) =>
 const wordsAsked = (within) => within.filter((one) => /^@container/.test(one) && !/\bnot\b/.test(one)).flatMap((one) => [...one.matchAll(/style\(\s*(--[\w-]+)\s*:\s*([\w-]+)/g)].map(([, name, word]) => `${name}: ${word}`));
 /* A shorthand sets its parts, but border sets no radius. */
 const isPartOf = (one, other) => one === other || [one, other].every((name) => name !== "border-radius") && (one.startsWith(`${other}-`) || other.startsWith(`${one}-`));
-const canMeet = (one, other) => !one.length || !other.length || new Set([...one, ...other].map((asked) => asked.split(":")[0])).size > 1 || one.some((asked) => other.includes(asked));
+const flagsAsked = (asked) => Map.groupBy(asked, (one) => one.split(":")[0]);
+const canMeet = (one, other) => { const theirs = flagsAsked(other); return [...flagsAsked(one)].every(([flag, words]) => !theirs.has(flag) || words.some((word) => theirs.get(flag).includes(word))); };
 
 const RECORD = "docs/adr/0025-a-class-says-what-a-property-says-how.md";
 function rowsUnder(text, headRow) {
