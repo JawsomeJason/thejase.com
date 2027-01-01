@@ -6,6 +6,9 @@
 import path from "node:path";
 import { chromium } from "playwright";
 import { serve } from "./serve.mjs";
+import { startOnlyOnCall } from "./speed-on-call.mjs";
+
+startOnlyOnCall(["node scripts/lamp-cost.mjs", ...process.argv.slice(2)].join(" "));
 
 const MEDIANS_OF_31_DECEMBER_2026_MS = { "/": 11.7, "/labs/keyboard/": 26.1 }, MARGIN = 1.1;
 const LINES = Object.fromEntries(Object.entries(MEDIANS_OF_31_DECEMBER_2026_MS).map(([address, median]) => [address, Number((median * MARGIN).toFixed(1))]));

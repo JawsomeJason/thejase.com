@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import playwright from "playwright";
 import { home } from "./in-browser.mjs";
+import { reasonToSkipSpeedRun } from "./speed-on-call.mjs";
 
 let browser;
 before(async () => { browser = await playwright.chromium.launch({ args: ["--disable-3d-apis"] }); });
@@ -68,7 +69,7 @@ test("the press area of every tile, and what lies on it, follow its outline", as
   assert.deepEqual(wrong, []);
 });
 
-test("after the way back a tile takes its color as soon as it opens, in Firefox too, which says of no pointer that it enters", async () => {
+test("after the way back a tile takes its color as soon as it opens, in Firefox too, which says of no pointer that it enters", { skip: reasonToSkipSpeedRun() }, async () => {
   const firefox = await playwright.firefox.launch();
   const page = await firefox.newPage({ viewport: { width: 1512, height: 900 } });
   await page.goto(home);

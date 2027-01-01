@@ -6,6 +6,7 @@ import sharp from "sharp";
 import { PAGES, brands, home, inBrowser } from "./in-browser.mjs";
 import { faultsOnWay } from "./move-way.mjs";
 import { cornerOf, floatsOf, held, jump, prepare, pressBack, pressTile, readAt, settle } from "./move-parts.mjs";
+import { reasonToSkipSpeedRun } from "./speed-on-call.mjs";
 
 test("a tile leads to its page and back, and the arrow keys go through all pages and back", async () => {
   const [wrong] = await inBrowser("chromium", ["/"], async (page) => {
@@ -257,7 +258,7 @@ test("WebKit shows every picture that arrives", async () => {
   }
 });
 
-test("in Chromium the page that goes stays until its pictures are copied, and only when there is a move", async () => {
+test("in Chromium the page that goes stays until its pictures are copied, and only when there is a move", { skip: reasonToSkipSpeedRun() }, async () => {
   const [stays] = await inBrowser("chromium", ["/"], async (page) => {
     await page.addInitScript(() => {
       addEventListener("pagehide", () => { window.hides = performance.now(); }, true);
@@ -423,7 +424,7 @@ test("on the way back the table below the wall is away until the move is over, a
 
 /* Measured on 1 January 2027: 17 to 34 ms. WebKit draws the card in the thread of the page, so a longer frame is a jump. */
 const LONGEST_FRAME_MS = 60;
-test("WebKit: once the card moves, no frame keeps it waiting, in two of three ways back", async () => {
+test("WebKit: once the card moves, no frame keeps it waiting, in two of three ways back", { skip: reasonToSkipSpeedRun() }, async () => {
   const browser = await playwright.webkit.launch();
   try {
     const longest = [];

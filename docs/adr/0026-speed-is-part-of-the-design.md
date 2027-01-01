@@ -109,10 +109,12 @@ Use `will-change` only when a measurement shows a slow start. Set it shortly bef
 
 ### How to measure
 
-To measure the largest paint, the layout shift and the weight, run this command:
+A run that measures speed starts only when the owner of the site calls for it. Without the call, `pnpm audit:page`, `scripts/lamp-cost.mjs` and the tests that judge a time refuse or skip. `scripts/speed-on-call.mjs` decides it for all of them, and its test fails when a new script measures a time without asking there.
+
+To measure the largest paint, the layout shift and the weight, put the date of today and the words of the owner into the command:
 
 ```sh
-pnpm audit:page https://thejase.com/
+SPEED_CALL="2027-01-01: measure the home page" pnpm audit:page https://thejase.com/
 ```
 
 The command opens the page five times with an empty cache. It slows the network to Slow 4G and the processor nine times. The report gives the median, the fastest and the slowest run.
@@ -120,10 +122,10 @@ The command opens the page five times with an empty cache. It slows the network 
 - To measure a version that is not live, run `pnpm build` and `pnpm preview`, and give the address that it prints. To compare two versions, build each in a checkout of its own, and give each preview its own port.
 - Do not use the default time of Lighthouse. Lighthouse loads the page fast and [calculates the slow time](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md).
 - Measure over the protocol that the live site speaks, which is HTTP/2. `pnpm preview` speaks HTTP/1.1. There a page can look fast that is slow on the live site.
-- A test server is no proof for the live site. After a release, measure the live site. Say that a goal is reached only when the live site reaches it.
+- A test server is no proof for the live site. Measure the live site when the owner calls for it. Say that a goal is reached only when the live site reaches it.
 - Close other heavy programs first. If the fastest and the slowest run are far apart, measure again.
 - Compare only numbers from the same command. Measure two versions in turns on the same computer, and run the command at least three times for each. Call one faster only when all its medians are below all medians of the other.
-- For the work that the sun gives each frame, run `pnpm build` and then `node scripts/lamp-cost.mjs`. It moves the mouse over the home page and the keyboard, and it warns when one of them is over its line. A new query on `::before` or a selector without a class costs time on both pages.
+- For the work that the sun gives each frame, run `pnpm build` and then `node scripts/lamp-cost.mjs`, with `SPEED_CALL` as above. It moves the mouse over the home page and the keyboard, and it warns when one of them is over its line. A new query on `::before` or a selector without a class costs time on both pages.
 - For frames, record the page in the **Performance** panel of the Chromium tools, with the processor slowed four times. Look at the page in WebKit and Firefox too. A shadow made with `filter` can be fast in one engine and slow in another.
 - Measure a first visit. A second visit has the files in its cache.
 - Before you trust a new check, plant the fault that it looks for. The check must fail.

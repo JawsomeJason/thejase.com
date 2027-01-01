@@ -7,17 +7,19 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { auditPage, markdown } from "./audit.mjs";
-import { largestPaint, lateBy } from "./checks.mjs";
+import { CHECKS, largestPaint, lateBy } from "./checks.mjs";
 import { serve } from "../serve.mjs";
+import { reasonToSkipSpeedRun } from "../speed-on-call.mjs";
 
 const work = mkdtempSync(path.join(tmpdir(), "audit-"));
 const audits = {};
+const WITHOUT_A_CALL = Object.keys(CHECKS).filter((check) => check !== "speed" || !reasonToSkipSpeedRun());
 before(async () => {
   cpSync(fileURLToPath(new URL("./fixtures/", import.meta.url)), work, { recursive: true });
   writeFileSync(path.join(work, "broken/heavy.js"), `// ${randomBytes(30 * 1024).toString("base64")}`);
   const browser = await chromium.launch();
   try {
-    for (const [name, only] of [["broken"], ["clean"], ["trap", ["keyboard"]], ["frame", ["keyboard"]], ["leaves", ["keyboard"]], ["moves", ["keyboard"]]]) {
+    for (const [name, only] of [["broken", WITHOUT_A_CALL], ["clean", WITHOUT_A_CALL], ["trap", ["keyboard"]], ["frame", ["keyboard"]], ["leaves", ["keyboard"]], ["moves", ["keyboard"]]]) {
       const site = await serve(path.join(work, name));
       audits[name] = await auditPage(browser, { url: `${site.origin}/`, name, line: name === "broken" ? { html: 9, fonts: 9, other: 9 } : undefined }, path.join(work, "out", name), only);
       site.close();
@@ -63,7 +65,7 @@ const FAULTS = [
   ["weight", "warn", /^js weight \d+\.\d KB, over the line of 1\.0 KB/],
 ];
 for (const [topic, level, message, target = "", where] of FAULTS)
-  test(`catches ${topic}, ${level}: ${message.source}${where ? ` at ${where}` : ""}`, () => {
+  test(`catches ${topic}, ${level}: ${message.source}${where ? ` at ${where}` : ""}`, { skip: ["speed", "weight"].includes(topic) && reasonToSkipSpeedRun() }, () => {
     const seen = audits.broken.findings.filter((f) => f.topic === topic && f.level === level && message.test(f.message));
     const hit = seen.some((f) => (!target || f.targets.some((t) => t.includes(target))) && (!where || f.where.includes(where)));
     assert.ok(hit, JSON.stringify(seen.length ? seen : audits.broken.findings.filter((f) => f.topic === topic), null, 1));
@@ -106,7 +108,8 @@ test("focus in a frame is judged on the control it lands on", () => {
 
 test("the report names the page, the verdict and the throttling, and the screenshots exist", () => {
   const text = markdown(Object.values(audits).map((a) => ({ ...a, folder: a.name })));
-  assert.match(text, /## broken[\s\S]*\*\*Fails\*\*[\s\S]*Slow 4G applied by the browser[\s\S]*## clean[\s\S]*\*\*Passes\*\*: 0 broken/);
+  assert.match(text, /## broken[\s\S]*\*\*Fails\*\*[\s\S]*## clean[\s\S]*\*\*Passes\*\*: 0 broken/);
+  if (!reasonToSkipSpeedRun()) assert.match(text, /Slow 4G applied by the browser/);
   for (const label of ["320-px", "200-percent-zoom", "forced-colors-390", "no-javascript", "reduced-motion"])
     assert.ok(existsSync(path.join(work, "out/clean", `${label}.png`)), label);
 });

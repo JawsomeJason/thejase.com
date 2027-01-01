@@ -2,6 +2,7 @@ import axe from "axe-core";
 import sharp from "sharp";
 import { countRequests, PHONE } from "../page-loads.mjs";
 import { overLine, pathOf, readWeights } from "../page-weights.mjs";
+import { startOnlyOnCall } from "../speed-on-call.mjs";
 import { install } from "./in-page.mjs";
 import { keepFromOtherApps } from "./other-apps.mjs";
 
@@ -498,6 +499,7 @@ export function lateBy(url, { ms, withConnection }) {
 }
 
 async function speedCheck(target, { add, measures }) {
+  startOnlyOnCall(`pnpm audit:page ${target.url}`);
   const runs = [];
   for (let i = 0; i < RUNS; i++) runs.push(await speedRun(target));
   const paint = largestPaint(runs);

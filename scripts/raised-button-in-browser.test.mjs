@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import playwright from "playwright";
 import { home } from "./in-browser.mjs";
+import { reasonToSkipSpeedRun } from "./speed-on-call.mjs";
 
 const ENGINES = ["chromium", "webkit", "firefox"];
 const PAGE = "/labs/raised-button/";
@@ -138,14 +139,31 @@ test("right under the lamp no side shines, and beside it the near side is light 
 });
 
 for (const engine of ENGINES)
-  test(`${engine}: a press answers at once, turns round half-way without a jump, and forgets no press`, async (t) => {
+  test(`${engine}: a press shows within 60 ms`, { skip: reasonToSkipSpeedRun() }, async (t) => {
+    const page = await open(t, engine);
+    const button = page.locator(".stage .lamp-button");
+    await button.hover();
+    await page.waitForTimeout(200);
+    await button.evaluate((node) => {
+      node.addEventListener("pointerdown", () => {
+        const pressedAt = performance.now();
+        const go = () => { if (getComputedStyle(node, "::before").getPropertyValue("--_depth").trim() === "6") requestAnimationFrame(go); else globalThis.shownAfter = performance.now() - pressedAt; };
+        requestAnimationFrame(go);
+      }, { capture: true, once: true });
+    });
+    await page.mouse.down();
+    await page.waitForFunction(() => globalThis.shownAfter);
+    assert.ok(await page.evaluate(() => shownAfter) < 60, "the press shows late");
+  });
+
+for (const engine of ENGINES)
+  test(`${engine}: a press turns round half-way without a jump, and forgets no press`, async (t) => {
     const page = await open(t, engine);
     const button = page.locator(".stage .lamp-button");
     await button.hover();
     await page.waitForTimeout(200);
     await button.evaluate((node) => {
       globalThis.depths = [];
-      node.addEventListener("pointerdown", () => { globalThis.pressedAt ??= performance.now(); }, true);
       const go = () => { depths.push([performance.now(), Number(getComputedStyle(node, "::before").getPropertyValue("--_depth"))]); requestAnimationFrame(go); };
       go();
     });
@@ -160,8 +178,6 @@ for (const engine of ENGINES)
     await page.mouse.up();
     await page.waitForTimeout(500);
     const half = await page.evaluate(() => depths.splice(0));
-    const first = whole.find(([, depth]) => depth !== 6);
-    assert.ok(first[0] - await page.evaluate(() => pressedAt) < 60, "the press shows late");
     assert.ok(Math.abs(Math.min(...whole.map(([, depth]) => depth)) + 6) < 0.01, "a held press does not reach the bottom");
     assert.ok(stepsOf(half) <= stepsOf(whole) * 1.25, `a press let go half-way jumps by ${stepsOf(half)}, and a whole one by ${stepsOf(whole)}`);
     assert.equal(half.at(-1)[1], 6);

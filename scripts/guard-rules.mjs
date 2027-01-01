@@ -74,6 +74,7 @@ export const RULES = [
 
   [/^(?:public|src\/assets)\//, ["check-pages", "pages-in-browser", "page-loads-in-browser"]],
 
+  [/^scripts\/speed-on-call\.mjs$/, ["parallax-in-browser", "move-in-browser", "raised-button-in-browser", "dev-lesson-in-browser"]],
   [/^scripts\/page-loads\.mjs$/, ["page-loads-in-browser"]],
   [/^scripts\/empty-bands\.mjs$/, ["labs-index"]],
   [/^scripts\/([\w-]+)\.test\.mjs$/, ([, name]) => [name]],

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { report } from "../check.mjs";
 import { serve } from "../serve.mjs";
+import { startOnlyOnCall } from "../speed-on-call.mjs";
 import { CHECKS, RUNS, THROTTLE } from "./checks.mjs";
 
 const RESULTS = fileURLToPath(new URL("../../audit-results/", import.meta.url));
@@ -102,6 +103,7 @@ async function main(args) {
     console.error("usage: pnpm audit:page <url or folder>...");
     return 2;
   }
+  startOnlyOnCall(`pnpm audit:page ${args.join(" ")}`);
   const results = path.join(RESULTS, new Date().toISOString().slice(0, 19).replaceAll(":", "-"));
   const sources = [];
   const pages = [];

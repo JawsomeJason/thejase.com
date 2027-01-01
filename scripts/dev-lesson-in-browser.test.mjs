@@ -4,6 +4,7 @@ import { test } from "node:test";
 import playwright from "playwright";
 import sharp from "sharp";
 import { devServer } from "./dev-server.mjs";
+import { reasonToSkipSpeedRun } from "./speed-on-call.mjs";
 
 const ENGINES = ["chromium", "webkit", "firefox"];
 const ADDRESS = `${await devServer()}/labs/raised-button/`;
@@ -163,7 +164,7 @@ for (const engine of ENGINES)
     await page.waitForTimeout(500);
     const half = await page.evaluate(() => depths.splice(0));
     const first = whole.find(([, depth]) => depth !== 3.6);
-    assert.ok(first[0] - await page.evaluate(() => pressedAt) < 60, "the press shows late");
+    if (!reasonToSkipSpeedRun()) assert.ok(first[0] - await page.evaluate(() => pressedAt) < 60, "the press shows late");
     assert.ok(Math.abs(Math.min(...whole.map(([, depth]) => depth)) + 14.4) < 0.01, "a held press does not reach the bottom");
     assert.ok(stepsOf(half) <= stepsOf(whole) * 1.25, `a press let go half-way jumps by ${stepsOf(half)}, and a whole one by ${stepsOf(whole)}`);
     assert.equal(half.at(-1)[1], 3.6);

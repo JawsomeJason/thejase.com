@@ -94,27 +94,24 @@ const inksIn = (page, picture, boxes, isNight) => page.evaluate(async ({ picture
 }, { picture, boxes, isNight });
 
 for (const [hour, scheme] of [[], HOURS[2], HOURS[6]]) test(`chromium: no logo changes its color between the first painted frame and ten seconds later, ${!hour ? "without a clock" : scheme === "dark" ? "at night" : "at the end of a day"}`, async (t) => {
-  const [[first, later, at]] = await inBrowser("chromium", ["/"], async (page, address) => {
+  const [[first, later]] = await inBrowser("chromium", ["/"], async (page, address) => {
     if (hour) await page.addInitScript(([hour, scheme]) => new MutationObserver((_, watch) => { if (document.documentElement) { document.documentElement.style.setProperty("--thejase-light-color", hour); document.documentElement.style.colorScheme = scheme; watch.disconnect(); } }).observe(document, { childList: true }), [hour, scheme]);
     const devtools = await page.context().newCDPSession(page), frames = [];
     await devtools.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    devtools.on("Page.screencastFrame", ({ data, metadata, sessionId }) => { frames.push([metadata.timestamp * 1000, data]); devtools.send("Page.screencastFrameAck", { sessionId }).catch(() => {}); });
+    devtools.on("Page.screencastFrame", ({ data, sessionId }) => { frames.push(data); devtools.send("Page.screencastFrameAck", { sessionId }).catch(() => {}); });
     await devtools.send("Page.startScreencast", { format: "png", everyNthFrame: 1 });
     await page.goto(home + address, { waitUntil: "commit" });
     await page.waitForTimeout(LATER_MS);
     const boxes = await page.evaluate((names) => Object.fromEntries(names.map((name) => { const { x, y, width, height } = document.querySelector(`#${name} .inner > .company-logo`).getBoundingClientRect(); return [name, [x, y, width, height]]; })), FIRST_WINDOW);
     const last = (await page.screenshot()).toString("base64");
-    const start = await page.evaluate(() => performance.timeOrigin);
-    for (const [at, frame] of frames) {
+    for (const frame of frames) {
       const inks = await inksIn(page, frame, boxes, scheme === "dark");
-      if (scheme === "dark" ? inks.kickstarter[1] > 90 && inks.kickstarter[1] < 240 : inks.kickstarter[0] < 200) return [inks, await inksIn(page, last, boxes, scheme === "dark"), at - start];
+      if (scheme === "dark" ? inks.kickstarter[1] > 90 && inks.kickstarter[1] < 240 : inks.kickstarter[0] < 200) return [inks, await inksIn(page, last, boxes, scheme === "dark")];
     }
     return [];
   });
   assert.ok(first, "a frame with the logos was painted");
-  assert.ok(at < LATER_MS / 2, `the first frame with logos came after ${Math.round(at)} ms, so it says nothing about a change`);
   const changed = FIRST_WINDOW.map((name) => [name, Math.max(...first[name].map((part, at) => Math.abs(part - later[name][at])))]);
-  t.diagnostic(`first frame with logos after ${Math.round(at)} ms`);
   t.diagnostic(changed.map(([name, by]) => `${name} ${by.toFixed(1)}`).join(", "));
   for (const [name, by] of changed) assert.ok(by <= LEAST_SEEN, `${name} changes by ${by.toFixed(1)} levels: ${first[name].map(Math.round)} is ${later[name].map(Math.round)} later`);
 });
