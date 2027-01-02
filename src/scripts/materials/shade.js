@@ -217,7 +217,7 @@ export async function sheetOn(host, nodes) {
     ratio = Math.min(devicePixelRatio, 2, Math.sqrt(MOST_PIXELS / (size[0] * size[1])));
     canvas.width = Math.round(size[0] * ratio);
     canvas.height = Math.round(size[1] * ratio);
-    Object.assign(canvas.style, { inlineSize: `${size[0]}px`, blockSize: `${size[1]}px`, insetInlineStart: isBody ? "0" : "calc(50% - 50vw)" });
+    Object.assign(canvas.style, { inlineSize: `${size[0]}px`, blockSize: `${size[1]}px`, insetInlineStart: isBody ? "0" : `calc(50% - ${size[0] / 2}px)` });
     arrange();
   };
   /** Measures where each thing stands and how far it is turned, and draws the map of them. */
